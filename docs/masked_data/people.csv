@@ -1,0 +1,21 @@
+person_id,name,role,batch,lives_in,time_zone,class_time_india,class_time_local,app_language,pain_named_when_joining
+T,The teacher,teacher,all four,,Asia/Kolkata,,,en,
+S01,Rohan,student,beginner,Mumbai,Asia/Kolkata,07:00,07:00,en,
+S02,Farah,student,beginner,Hyderabad,Asia/Kolkata,07:00,07:00,hi,
+S03,Sunita,student,beginner,Nashik,Asia/Kolkata,07:00,07:00,mr,knee
+S04,Arjun,student,beginner,Ahmedabad,Asia/Kolkata,07:00,07:00,en,back
+S05,Neha,student,beginner,Indore,Asia/Kolkata,07:00,07:00,hi,
+S06,Kiran,student,beginner,Nagpur,Asia/Kolkata,07:00,07:00,mr,
+S07,Asha,student,intermediate,Pune,Asia/Kolkata,08:00,08:00,en,knee
+S08,Meera,student,intermediate,Chennai,Asia/Kolkata,08:00,08:00,en,back
+S09,Priya,student,intermediate,"San Jose, California",America/Los_Angeles,08:00,"18:30, the evening before",en,
+S10,Deepa,student,intermediate,Bengaluru,Asia/Kolkata,08:00,08:00,en,neck
+S11,Tanvi,student,intermediate,Pune,Asia/Kolkata,08:00,08:00,mr,
+S12,Sameer,student,intermediate,Mumbai,Asia/Kolkata,08:00,08:00,en,
+S13,Sunil,student,advanced,Pune,Asia/Kolkata,09:00,09:00,mr,
+S14,Ritu,student,advanced,Jaipur,Asia/Kolkata,09:00,09:00,hi,
+S15,Vikram,student,advanced,Delhi,Asia/Kolkata,09:00,09:00,hi,
+S16,Kavita,student,pain_management,Pune,Asia/Kolkata,17:30,17:30,en,"knee, back"
+S17,Lakshmi,student,pain_management,London,Europe/London,17:30,12:00,en,neck
+S18,Anil,student,pain_management,Thane,Asia/Kolkata,17:30,17:30,mr,back
+S19,Usha,student,pain_management,Kolhapur,Asia/Kolkata,17:30,17:30,mr,knee

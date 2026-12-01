@@ -1,0 +1,13 @@
+practice_id,person_id,name,date,started_local,time_zone,minutes,items
+P01,S07,Asha,2026-11-22,07:00,Asia/Kolkata,20,3
+P02,S07,Asha,2026-11-26,06:30,Asia/Kolkata,22,3
+P03,S07,Asha,2026-11-29,07:00,Asia/Kolkata,18,3
+P04,S13,Sunil,2026-11-22,19:00,Asia/Kolkata,35,4
+P05,S13,Sunil,2026-11-28,18:30,Asia/Kolkata,30,3
+P06,S05,Neha,2026-11-25,20:00,Asia/Kolkata,15,3
+P07,S16,Kavita,2026-11-26,18:00,Asia/Kolkata,12,3
+P08,S16,Kavita,2026-11-29,17:30,Asia/Kolkata,12,3
+P09,S14,Ritu,2026-11-26,06:00,Asia/Kolkata,25,3
+P10,S09,Priya,2026-11-22,08:00,America/Los_Angeles,20,3
+P11,S09,Priya,2026-11-29,08:30,America/Los_Angeles,15,3
+P12,S17,Lakshmi,2026-11-29,10:00,Europe/London,15,3

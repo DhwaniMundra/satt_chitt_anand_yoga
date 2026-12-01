@@ -93,8 +93,8 @@ emulator: `SCA_AVD=sca_phone_2 SCA_PORT=5556 scripts/run_emulator.sh`.
 | `android/` | The app: `Data.kt` (the envelope client and models), `AppViewModel.kt`, `ui/` (one file per screen), `companion/` (Gemma on the phone, its tools and the notes' search), text in `res/values{,-hi,-mr}` |
 | `appsscript/` | The live backend: `src/` (one file per part), `dist/Code.gs` (the file to paste), `test/` (every route, on fakes of the Sheet) |
 | `content/` | The studio in three languages (`studio.json`: name, teacher, batches, the intake's poses), the curriculum and asana library (`curriculum.json`), and the companion's notes (`knowledge/`) |
-| `scripts/` | Run it (`demo.sh`, `dev_backend.mjs`, `seed_demo.mjs`, `build_app.sh`, `run_emulator.sh`), test it on phones (`eval_phone.py`, `capture_tour.py`, `two_phone_test.py`, `phone.py`), make media (`make_figures.py`, `make_diagrams.py`, `make_video.py`, `preview_readme.py`) |
-| `docs/` | `decisions.md`, `iterations/` (the log), `evals/` (every answer), `media/` (what the README shows) |
+| `scripts/` | Run it (`demo.sh`, `dev_backend.mjs`, `seed_demo.mjs`, `build_app.sh`, `run_emulator.sh`), test it on phones (`eval_phone.py`, `capture_tour.py`, `two_phone_test.py`, `phone.py`), make media (`make_figures.py`, `make_diagrams.py`, `make_video.py`, `make_masked_data.py`, `preview_readme.py`) |
+| `docs/` | `decisions.md`, `iterations/` (the log), `evals/` (every answer), `media/` (what the README shows), `masked_data/` (stand-in first ten days, not the class) |
 | `.local/` | *Not committed.* The live URL and the release key; recordings and raw screenshots in `visualization/` |
 | `data/`, `tools/`, `models/` | *Not committed.* The dev backend's Sheets; the toolchain; the Gemma model |
 

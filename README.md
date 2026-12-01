@@ -96,13 +96,24 @@ Findings that changed the design:
 The record: [iteration log](docs/iterations/README.md) · [evaluations, every answer](docs/evals/) ·
 [decisions](docs/decisions.md) · [development](docs/DEVELOPMENT.md).
 
-## The field test
+## In class
 
-From late November 2026, the teacher and the first students use v1.0 in class, with their consent. The studio's
-Sheet records what the app is for (attendance, moods, how each item went, strain or pain, notes on items, practice
-alone, the teacher's feedback), to learn whether the record helps the teacher guide each student and what to change
-next. The Gemma chat stays on the phones, and so do health notes unless a student shares one. Results will be added
-here.
+The class uses [v1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0), published on 21
+November 2026. About 20 people in the four batches — the teacher and the students — use it, with their consent.
+The studio's Sheet records what the app is for (attendance, moods, how each item went, strain or pain, notes on
+items, practice alone, the teacher's feedback), to learn whether the record helps the teacher guide each student
+and what to change next. The Gemma chat stays on the phones, and so do health notes unless a student shares one.
+
+### Masked data: the first ten days
+
+**This chart is not the class.** No row is a real student or a real class. A stand-in teacher and 19 stand-in students, from 21 to 30 November 2026, show the shape of ten days. The class's own record stays with the studio.
+
+![Masked data: each class's mood before and after, by batch and day, and how the items went in class](docs/media/figures/masked_data.png)
+
+The top shows each class's average mood before and after, by batch and day, on the days each batch meets. The bottom
+shows how the items of the classes went on the app's scale, and how often a student turned on "Felt strain or pain".
+A few small stories run through the rows, such as a knee in Ushtrasana that the teacher answers the same day. The
+files and what each column means: [`docs/masked_data/`](docs/masked_data/).
 
 ## How it works
 
