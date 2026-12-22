@@ -15,8 +15,9 @@ flowchart LR
 
 1. **Build** from the brief, or from the last round's findings (including outside reviews).
 2. **Tour.** `scripts/capture_tour.py <version>` drives the app on the emulator through the same steps every
-   time (a student's class, how it went, her practice and an asana's history, practice on her own, Ask, Me, Hindi and
-   Marathi, then the teacher's screens) and saves screenshots and two screen recordings locally
+   time (signing up with a preferred batch, a student's class, how it went, her class times and calendar, her practice
+   and an asana's history, practice on her own, Ask, Me, Hindi and Marathi, a student waiting to be placed, then the
+   teacher's screens) and saves screenshots and two screen recordings locally
    (`.local/visualization/`). `scripts/make_figures.py` turns
    each tour into one contact sheet in [`docs/media/iterations/`](../media/iterations/), so versions can be compared
    side by side.
@@ -45,6 +46,7 @@ The people, check-ins and comments in the screenshots are demo data.
 | [v0.9](v0.9.md) | A practice tracker: asanas in class and on one's own, the teacher's feedback, batches and the intake; Gemma answers about each asana; the release for testing | [screens](../media/iterations/v0.9.jpg), [`companion_v0.9_phone`](../evals/companion_v0.9_phone.md), [two phones before the release](../evals/two_phones_v0.9_first.md), [two phones without WhatsApp](../evals/two_phones_v0.9.md) |
 | [v0.9.1](v0.9.1.md) | Works without WhatsApp; attendance without a check-in; the streak counted in classes; the fixes from two reviews | [two phones, 131 of 131](../evals/two_phones_v0.9.1.md) |
 | [v1.0](v1.0.md) | Tested on the real backend; waits that feel natural, with answers saved on the phone first; the teacher moves a class from the app; Reset the studio; the fixes from three reviews | [two phones before the live test](../evals/two_phones_v1.0-hardening.md), [two phones, 178 of 178 and 173 of 173](../evals/two_phones_v1.0-natural-waits.md) |
+| [v1.1](v1.1.md) | From the studio's feedback: batches by day and time, a tag for each student's level, a sign-up that asks for name, phone and preferred batch, and the class in the phone's calendar, fixed to India time, with a reminder | [screens](../media/iterations/v1.1.jpg), [`companion_v1.1_phone`](../evals/companion_v1.1_phone.md); the two-phone test is updated and not yet run |
 
 ## Who did what
 

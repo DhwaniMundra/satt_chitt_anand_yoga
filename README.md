@@ -9,9 +9,11 @@ teacher reads it to guide them.
 
 ## The studio and the problem
 
-One teacher teaches live on Google Meet, in four batches: Beginner, Intermediate, Advanced, and Pain management for
-knee, back and neck pain. The teacher guides each body safely, and a strain or a pain is the signal not to miss.
-Students should be able to see their own progress, in English, Hindi or Marathi, and keep their health private.
+One teacher teaches live on Google Meet, in three batches by day and time: two in the morning and one in the evening,
+India time. Each class holds several levels: Beginner, Intermediate, Advanced, and Pain management for knee, back and
+neck pain. The teacher guides each body safely, and a strain or a pain is the signal not to miss. Students should be
+able to see their own progress, in English, Hindi or Marathi, and keep their health private. Some join from abroad,
+where the class falls at another hour, and at a different one when their clocks change.
 
 A Meet call and a chat group run the class but keep little of it: the link gets buried in the chat, how each pose felt
 goes unsaid, and nothing is remembered from week to week. The app keeps that record.
@@ -26,9 +28,12 @@ goes unsaid, and nothing is remembered from week to week. The app keeps that rec
 </p>
 
 **For a student**
-- **Joining:** a phone number, the group code, and a few questions for the teacher, who places them in a batch.
-- **The Today tab:** the next class in their own time zone, with its sequence and Meet link; after class, one tap per
-  item and a flag for strain or pain.
+- **Joining:** a name, a phone number, the group code and the batch they prefer; the teacher confirms the batch. A
+  few questions for the teacher are optional, at any time.
+- **The Today tab:** the next class in their own time zone, with the sequence of their level and the Meet link; after
+  class, one tap per item and a flag for strain or pain.
+- **Class times:** the batch's classes in the phone's calendar, fixed to India time, and a reminder before each
+  class.
 - **The Practice tab:** how each asana has gone, in class and alone, and what the teacher wrote; a stopwatch for
   practice on one's own.
 - **The Ask tab:** Gemma 4 on the phone, answering from their own practice and the studio's notes: "How is my Setu
@@ -42,9 +47,10 @@ goes unsaid, and nothing is remembered from week to week. The app keeps that rec
 </p>
 
 **For the teacher**
-- **The Today tab:** a card per batch with the class's sequence and Meet link, to share anywhere; Change time moves one
-  class, for a make-up class or a quick try.
-- **The Students tab:** a new student's answers and the batch they point to; placing and moving students; feedback on
+- **The Today tab:** a card per batch with the class's Meet link, to share anywhere; each student follows the sequence
+  of their own tag, or the teacher chooses one for the whole class; Change time moves one class.
+- **The Students tab:** the batch a new student asked for and their answers; placing and moving students; a tag for
+  each student's level (Beginner, Intermediate, Advanced, Pain management), which the student also sees; feedback on
   any asana.
 - **The Insights tab:** mood before and after each class, and how each class went, strain or pain first.
 
@@ -58,6 +64,8 @@ goes unsaid, and nothing is remembered from week to week. The app keeps that rec
 | **A Google Sheet as the backend**, under an Apps Script web app | Free, with nothing to run, and every table is a tab the studio can read and correct |
 | **WhatsApp as one way to share.** A phone number is the account; shares go through Android's share sheet | The studio asked: a student may not use WhatsApp, and a class may keep in touch elsewhere |
 | **The streak counted in classes** of the student's batch | Batches do not meet daily. Counted in days, a Mon, Wed, Fri student never had a streak above 1 |
+| **Batches are times; a level is a tag** the teacher gives each student | The studio asked: a student who misses a class joins another, so every class holds several levels. The tag chooses the sequence each student sees |
+| **Class times fixed to India time**, in the phone's own calendar and in a reminder from the app | A student abroad converted the time herself, missed a change of daylight saving time, and joined almost an hour late. The calendar entry moves by itself when her clocks change, and the studio needs no e-mail address |
 
 Every decision, with the options considered: [`docs/decisions.md`](docs/decisions.md).
 
@@ -75,6 +83,7 @@ and answer is read, and each finding is fixed, with a test where one fits.
 | v0.9 | The practice tracker, released for testing |
 | v0.9.1 | Works without WhatsApp; the fixes from two reviews and a two-phone test |
 | v1.0 | Tested on the studio's real backend; waits that feel natural, with answers saved on the phone first; the teacher can move a class |
+| v1.1 | From the studio's feedback: batches by day and time, a tag for each student's level, a quick sign-up, and the class in the phone's calendar with a reminder |
 
 ![v0.1 against v0.2: Log in moved to the top, and a Hindi question finds its notes](docs/media/figures/before_after.png)
 
@@ -92,6 +101,11 @@ Findings that changed the design:
   students sending at once. v1.0 saves an answer on the phone at once and sends it in the background, saying "Not sent
   yet" until it lands. A fresh review then found that a practice resent after the server's ten-minute memory of a
   request could be written twice; each practice now keeps its request id in its row, so it is written once.
+- **Feedback from the class.** A student abroad had joined almost an hour late after a change of daylight saving
+  time, and the teacher fits a student who misses a class into another one, so batches cannot be levels. v1.1 puts
+  each class in the phone's calendar, fixed to India time, makes the batches three times of the week, and keeps the
+  level as a tag. On the emulator, with its clock in Los Angeles, the entry moved from 5:30 PM to 6:30 PM across the
+  change of clocks and stayed at 7:00 AM in India.
 
 The record: [iteration log](docs/iterations/README.md) · [evaluations, every answer](docs/evals/) ·
 [decisions](docs/decisions.md) · [development](docs/DEVELOPMENT.md).
@@ -103,6 +117,8 @@ November 2026. About 20 people in the four batches — the teacher and the stude
 The studio's Sheet records what the app is for (attendance, moods, how each item went, strain or pain, notes on
 items, practice alone, the teacher's feedback), to learn whether the record helps the teacher guide each student
 and what to change next. The Gemma chat stays on the phones, and so do health notes unless a student shares one.
+v1.1 follows once the studio's Sheet has been moved to the three batches
+([how](appsscript/README.md#update-later)); the four level batches then become each student's tag.
 
 ### Masked data: the first ten days
 

@@ -4,9 +4,10 @@ Everything needed to run, test and change the app. The README is the overview; t
 
 ## Requirements
 
-Linux. The toolchain (JDK 21, Android SDK and emulator images, Node 22) and the Gemma model live in `tools/` and
-`models/`, which git ignores (see [a fresh machine](#a-fresh-machine)). Gemma runs on the phone, so the laptop needs no
-GPU.
+Linux, or Windows with Git Bash (v1.1 was built and tested there; run every script from Git Bash after
+`source scripts/env.sh`). The toolchain (JDK 21, Android SDK and emulator images, Node 22) and the Gemma model live in
+`tools/` and `models/`, which git ignores (see [a fresh machine](#a-fresh-machine)). Gemma runs on the phone, so the
+laptop needs no GPU.
 
 ## Run it
 
@@ -17,23 +18,24 @@ scripts/demo.sh two      # two 2 GB phones: the teacher on one, a student on the
 scripts/demo.sh stop
 ```
 Logins, password `demo123`: the teacher `9800000001`; students `9800000002` to `9800000006` and `9800000008` (Asha
-is in the Intermediate batch, Kavita in Pain management); `9800000007` (Neha) is waiting to be placed, with her answers
-given.
+is in Batch 1 with the tag Intermediate, Kavita in Batch 2 with Pain management); `9800000007` (Neha) has asked for
+Batch 2 and is waiting to be placed, with her answers given.
 For Ask, download Gemma once in the app (2.6 GB, kept on the emulator).
 
 **Step by step**
 ```bash
 source scripts/env.sh                                   # java, node, adb and the emulator from tools/
 node scripts/seed_demo.mjs data/demo.json               # the synthetic demo (or skip it: an empty Sheet)
-node scripts/dev_backend.mjs data/demo.json             # port 8000; SCA_DELAY_MS=1500 to feel the live speed
+node scripts/dev_backend.mjs data/demo.json             # port 8000 (PORT=8001 for another); SCA_DELAY_MS=1500 to feel the live speed
 scripts/build_app.sh                                    # android/app/build/outputs/apk/debug/app-debug.apk
 SCA_AVD=sca_phone_big scripts/run_emulator.sh           # the 6 GB phone, which runs Gemma (sca_phone has 2 GB)
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 The dev backend is the live backend's own `appsscript/dist/Code.gs`, run in Node on the test fakes, with its Sheet in
 a JSON file. On an empty Sheet it prints the teacher sign-up code (or set `SCA_TEACHER_CODE`). The emulator reaches
-the laptop at `http://10.0.2.2:8000`; for a phone on the same Wi-Fi, build with
-`scripts/build_app.sh -PscaServer=http://<laptop IP>:8000`.
+the laptop at `http://10.0.2.2:8000`; for a phone on the same Wi-Fi, or a dev backend on another port, build with
+`scripts/build_app.sh -PscaServer=http://<laptop IP>:<port>`. The phone scripts (`capture_tour.py`,
+`two_phone_test.py`, `eval_phone.py`) read the same `PORT`.
 
 **The release**
 ```bash
@@ -75,8 +77,8 @@ each tour shot with its UI dump beside it (`<name>.xml`, every element's bounds)
 made from them in `tours/`. Only what the README and the iteration log show goes in `docs/media/`.
 
 ```bash
-python3 scripts/capture_tour.py v0.9.1                     # one version's screenshots and recordings (6 GB emulator)
-python3 scripts/two_phone_test.py v0.9.1-two-phones PILOT1 # two 2 GB emulators, one dev backend, an empty Sheet
+python3 scripts/capture_tour.py v1.1                       # one version's screenshots and recordings (6 GB emulator)
+python3 scripts/two_phone_test.py v1.1-two-phones PILOT1   # two 2 GB emulators, one dev backend, an empty Sheet
 scripts/setup_media.sh                                     # once: tools/media-venv
 tools/media-venv/bin/python scripts/make_figures.py        # hero, GIF strips, contact sheets
 tools/media-venv/bin/python scripts/make_diagrams.py       # the diagrams
@@ -84,7 +86,8 @@ tools/media-venv/bin/python scripts/make_video.py          # the narrated tour (
 python3 scripts/preview_readme.py                          # the README as GitHub renders it
 ```
 Both start their own dev backend, so stop any other first (`scripts/demo.sh stop`). The two-phone test needs a second
-emulator: `SCA_AVD=sca_phone_2 SCA_PORT=5556 scripts/run_emulator.sh`.
+emulator: `SCA_AVD=sca_phone_2 SCA_PORT=5556 scripts/run_emulator.sh`. The tour gives the phone a local test calendar
+when it has none, so "Add to my calendar" has somewhere to write, and allows the app its notifications and calendar.
 
 ## Where things are
 
@@ -106,5 +109,8 @@ emulator: `SCA_AVD=sca_phone_2 SCA_PORT=5556 scripts/run_emulator.sh`.
    `sdkmanager "platform-tools" "emulator" "platforms;android-36" "build-tools;36.0.0" "system-images;android-36;google_apis_playstore;x86_64"`.
 3. With `ANDROID_AVD_HOME=tools/avd`: `avdmanager create avd -n sca_phone -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6`,
    the same for `sca_phone_2`, and `sca_phone_big` with `hw.ramSize=6144` in its `config.ini`, for Gemma.
-4. Gemma itself is downloaded by the app, in Ask. For the evaluations on the laptop in `docs/evals/` before v0.9,
+4. On Windows: the Windows builds of the same tools, `git config core.autocrlf false` before the first checkout,
+   `python3` and `pkill` on the path of Git Bash (two small wrapper scripts in `tools/node/bin` do it), and
+   `python -m pip install tzdata`, which the two-phone test's time zones need.
+5. Gemma itself is downloaded by the app, in Ask. For the evaluations on the laptop in `docs/evals/` before v0.9,
    `gemma-4-E2B-it.litertlm` and `gemma-4-E4B-it.litertlm` from Hugging Face (`litert-community`) go in `models/`.
