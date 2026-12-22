@@ -1,8 +1,9 @@
 // ---------- Practice: the curriculum, each class's plan, how each item went, and each student's history ----------
 // The curriculum lives in three tabs (library, curricula, curriculum_items), so the owner can change it in the Sheet.
-// The teacher picks one curriculum per class; students react to its items after class, one tap each, and practise
-// on their own with a stopwatch; the teacher reads each student's history per item and can write feedback on an
-// item, which the student sees with it.
+// The teacher gives each student a tag, their level (a key of the curricula tab), and the student follows its sequence
+// in whichever class they come to; for one class the teacher may choose one sequence for everyone. Students react to
+// its items after class, one tap each, and practise on their own with a stopwatch; the teacher reads each student's
+// history per item and can write feedback on an item, which the student sees with it.
 
 const MAX_HOLD_S_ = 3600; // the app's stopwatch stops at an hour
 
@@ -28,20 +29,45 @@ function curriculum_(ctx) {
   return { library: library, curricula: ctx.db.t('curricula').rows.filter((r) => r.key), items: items };
 }
 
-/** Each session's curriculum by session id: its own, else its batch's, else the first in the curricula tab. */
-function sessionCurricula_(ctx) {
-  const known = {};
-  const keys = ctx.db.t('curricula').rows.filter((r) => r.key).map((r) => r.key);
-  keys.forEach((k) => {
-    known[k] = true;
-  });
+/** The keys of the curricula tab, in its order. */
+function curriculumKeys_(ctx) {
+  return ctx.db.t('curricula').rows.filter((r) => r.key).map((r) => r.key);
+}
+
+/** Each session's curriculum by session id. For `student`: the class's own, when the teacher chose one for that class;
+ * else the one of the student's tag; else the batch's, when the batches tab gives it one (the level batches of before
+ * v1.1); else the first in the curricula tab. Without a student, the class's as the teacher's day shows it: the same
+ * with no tag. */
+function sessionCurricula_(ctx, student) {
+  const keys = curriculumKeys_(ctx);
+  const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
+  const tag = student && known(student.tag) ? student.tag : null;
   const batches = batches_(ctx);
   const out = {};
   ctx.db.t('class_sessions').rows.forEach((r) => {
     const batch = batches[r.batch];
-    out[r.id] = (known[r.curriculum] && r.curriculum) || (batch && known[batch.curriculum] && batch.curriculum) || keys[0] || null;
+    out[r.id] = (known(r.curriculum) && r.curriculum) || tag || (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
   });
   return out;
+}
+
+/** The sequence a student followed in a class already held, as far as the Sheet still says: the class's own; else the
+ * student's tag, when it was theirs by then (the users tab keeps the latest tag and its date, not those before it);
+ * else the batch's, when it has one; else the first, for a student who has never been tagged; else null, not known. */
+function sequenceThen_(ctx, student, session) {
+  const keys = curriculumKeys_(ctx);
+  const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
+  if (known(session.curriculum)) return session.curriculum;
+  const tag = known(student.tag) ? student.tag : null;
+  if (tag && (student.tag_since === null || student.tag_since <= session.starts_at)) return tag;
+  const batch = batches_(ctx)[session.batch];
+  if (batch && known(batch.curriculum)) return batch.curriculum;
+  return tag ? null : keys[0] || null;
+}
+
+/** The sequence the teacher chose for this one class, for everyone in it; null when each student follows their tag. */
+function ownCurriculum_(ctx, row) {
+  return row.curriculum && curriculumKeys_(ctx).indexOf(row.curriculum) >= 0 ? row.curriculum : null;
 }
 
 /** The library and the curricula in the student's language (the Devanagari names serve Hindi and Marathi). An item's
@@ -69,13 +95,28 @@ function curricula_(ctx) {
   };
 }
 
+/** One sequence for everyone in one class, whatever their tags; null puts the class back to each student's tag. */
 function setCurriculum_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.curriculum });
   const row = sessionRow_(ctx, path.session_id);
-  if (!ctx.db.t('curricula').rows.some((r) => r.key === body.curriculum)) throw new HttpError_(400, 'no_curriculum');
+  if (body.curriculum !== null && curriculumKeys_(ctx).indexOf(body.curriculum) < 0) throw new HttpError_(400, 'no_curriculum');
   ctx.db.t('class_sessions').update(row, { curriculum: body.curriculum, updated_at: ctx.now });
   return { ok: true, curriculum: body.curriculum };
+}
+
+/** The teacher's tag for a student, their level: a key of the curricula tab, whose sequence the student then follows
+ * in class, or null to remove it. Kept with the moment it was given (`tag_since`); giving the same tag again keeps
+ * that moment. */
+function setTag_(ctx) {
+  teacher_(ctx);
+  const { path, body } = ctx.check({ path: PATH_USER_, body: BODY_.tag });
+  const student = studentRow_(ctx, path.user_id);
+  if (body.tag !== null && curriculumKeys_(ctx).indexOf(body.tag) < 0) throw new HttpError_(400, 'no_tag');
+  if ((student.tag || null) !== body.tag) {
+    ctx.db.t('users').update(student, { tag: body.tag, tag_since: body.tag === null ? null : ctx.now });
+  }
+  return { ok: true, student: userJson_(student) };
 }
 
 /** After class, how each item went for this student. Open while the "after" check-in is, to one who checked in or
@@ -175,7 +216,10 @@ function mondayOf_(ms) {
 
 /** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
  * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
- * deleted is named "A former student", in `lang`. */
+ * deleted is named "A former student", in `lang`. Its items are those of the sequences it covers (`curricula`): the
+ * class's own, when the teacher chose one; else those of the students who came (checked in, or said how it went), each
+ * by their tag as it is now, in the curricula tab's order; then any other item someone answered. `curriculum` is the
+ * first of them, as apps before v1.1 read it. */
 function classReview_(ctx) {
   teacher_(ctx);
   const { path, query } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_ });
@@ -187,7 +231,30 @@ function classReview_(ctx) {
   const nameOf = (id) => names[id] || pick_(TEXT_.former_student, query.lang);
   const plan = sessionCurricula_(ctx)[row.id];
   const entries = ctx.db.t('practice').rows.filter((r) => r.session_id === row.id).sort((a, b) => a.id - b.id);
-  const order = (curriculum_(ctx).items[plan] || []).map((i) => i.item);
+  const came = ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before');
+  const theirs = {};
+  if (!ownCurriculum_(ctx, row)) {
+    const present = {};
+    came.forEach((c) => {
+      present[c.user_id] = true;
+    });
+    entries.forEach((e) => {
+      present[e.user_id] = true;
+    });
+    const keys = curriculumKeys_(ctx);
+    ctx.db.t('users').rows.filter((u) => present[u.id] === true).forEach((u) => {
+      theirs[u.tag && keys.indexOf(u.tag) >= 0 ? u.tag : plan] = true; // as sessionCurricula_ gives it for them
+    });
+  }
+  const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);
+  if (!covered.length && plan) covered.push(plan);
+  const sequences = curriculum_(ctx).items;
+  const order = [];
+  covered.forEach((key) => {
+    (sequences[key] || []).forEach((i) => {
+      if (order.indexOf(i.item) < 0) order.push(i.item);
+    });
+  });
   entries.forEach((e) => {
     if (order.indexOf(e.item) < 0) order.push(e.item);
   });
@@ -207,8 +274,9 @@ function classReview_(ctx) {
   return {
     id: row.id,
     starts_at: isoTime_(row.starts_at),
-    curriculum: plan,
-    joined: ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before').length,
+    curriculum: covered.length ? covered[0] : plan,
+    curricula: covered,
+    joined: came.length,
     answered: Object.keys(answered).length,
     items: items.filter((i) => i.pain.length).concat(items.filter((i) => !i.pain.length)),
   };

@@ -486,7 +486,8 @@ test('the teacher sees students, pending first, then the newest', () => {
   const list = b.call('GET', '/teacher/students', { token: t.token }).body.students;
   assert.deepEqual(list.map((x) => x.id), [p.user.id, c.user.id, a.user.id]);
   assert.deepEqual(list.map((x) => x.joined), [0, 0, 1]);
-  assert.deepEqual(Object.keys(list[0]), ['id', 'name', 'phone', 'role', 'status', 'lang', 'batch', 'batch_since', 'joined', 'intake']);
+  assert.deepEqual(Object.keys(list[0]), ['id', 'name', 'phone', 'role', 'status', 'lang', 'batch', 'batch_since', 'preferred_batch', 'tag',
+    'tag_since', 'joined', 'intake']);
   assert.equal(b.call('GET', '/teacher/home', { token: t.token }).body.pending_students, 1);
   assert.deepEqual(b.call('POST', '/teacher/students/' + t.user.id + '/status', { token: t.token, body: { status: 'approved' } }),
     { status: 404, body: { detail: 'no_student' } });
@@ -562,7 +563,8 @@ test('the teacher home: the next day\'s classes, every batch\'s, with links and 
   const home = b.call('GET', '/teacher/home', { token: t.token, query: { lang: 'mr' } }).body;
   assert.deepEqual(home.sessions.map((x) => x.batch.key), ['beginner', 'intermediate', 'advanced', 'pain_management']); // Wednesday
   assert.deepEqual(Object.keys(home.sessions[0]), ['id', 'starts_at', 'duration_min', 'batch', 'meet_link', 'has_link', 'own_link', 'joined', 'curriculum',
-    'time_set']);
+    'own_curriculum', 'time_set']);
+  assert.deepEqual(Object.keys(home.sessions[0].batch), ['key', 'name', 'about', 'days', 'time', 'duration_min']);
   assert.deepEqual(home.sessions.map((x) => x.curriculum), ['beginner', 'intermediate', 'advanced', 'pain_management']);
   assert.deepEqual(home.settings, { group_link: null, group_code: code });
   assert.deepEqual(home.batches.map((x) => [x.key, x.name, x.time, x.meet_link]), [['beginner', 'नवशिके', '07:00', null],

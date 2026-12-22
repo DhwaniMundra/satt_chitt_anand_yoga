@@ -18,7 +18,8 @@ function studio_(ctx) {
 }
 
 /** One teacher, with the teacher code, which then works no more; students with the group code, which the teacher
- * gives with the invite, and who then wait for the teacher to place them in a batch. The code is checked first, under
+ * gives with the invite, and who then wait for the teacher to place them in a batch: the one they asked for
+ * (`preferred_batch`, an open batch, else 400 no_batch; apps before v1.1 name none) or another. The code is checked first, under
  * its brake on guessing, then the slow password hash is done; the users tab is read only under the lock after it, so a
  * sign-up another request has just written cannot be missed, and a number already taken costs one hash. One number,
  * one account: the users tab says so, and the numbers kept in the script properties (phoneHeld_) say it again. */
@@ -36,6 +37,8 @@ function signup_(ctx) {
       throw new HttpError_(400, teacher ? 'bad_teacher_code' : 'bad_group_code');
     }
   }, true);
+  const preferred = teacher ? null : (body.preferred_batch || '').trim() || null;
+  if (preferred !== null) openBatch_(ctx, preferred);
   const pwHash = hashPassword_(body.password);
   return ctx.lock(() => {
     const kept = replayed_(ctx.request); // a copy of this sign-up, with its request id, that had the lock first
@@ -45,11 +48,18 @@ function signup_(ctx) {
     if (users.rows.some((u) => phoneOf_(u) === phone) || phoneHeld_(ctx, phone, users)) throw new HttpError_(409, 'phone_taken');
     const user = users.insert([{
       id: newIds_(ctx, 'users', 1), name: body.name.trim(), phone: phone, role: body.role, status: teacher ? 'approved' : 'pending',
-      pw_hash: pwHash, lang: body.lang, created_at: ctx.now,
+      pw_hash: pwHash, lang: body.lang, created_at: ctx.now, preferred_batch: preferred,
     }])[0];
     holdPhone_(ctx, phone, user.id);
     return keepAnswer_(ctx.request, signIn_(ctx, user));
   });
+}
+
+/** The open batch with this key, or 400 no_batch: a closed one (no days) takes no students. */
+function openBatch_(ctx, key) {
+  const batch = batches_(ctx)[key];
+  if (!batch || !batch.open) throw new HttpError_(400, 'no_batch');
+  return batch;
 }
 
 /** Teacher and group codes are compared in capitals, so "yoga2024" and "YOGA2024" are the same code. */
@@ -143,12 +153,19 @@ function changePassword_(ctx) {
   });
 }
 
+/** One's own name or language, and for a student the batch they ask for (an open one, else 400 no_batch), which the
+ * teacher sees until they are placed. What is left out stays as it is. */
 function updateMe_(ctx) {
   const user = currentUser_(ctx);
   const { body } = ctx.check({ body: BODY_.me });
   const changes = {};
   if (body.name !== null) changes.name = body.name.trim();
   if (body.lang !== null) changes.lang = body.lang;
+  if (body.preferred_batch !== null) {
+    if (user.role !== 'student') throw new HttpError_(403, 'students_only');
+    openBatch_(ctx, body.preferred_batch);
+    changes.preferred_batch = body.preferred_batch;
+  }
   ctx.db.t('users').update(user, changes);
   return { user: userJson_(user) };
 }
@@ -157,7 +174,7 @@ function updateMe_(ctx) {
 function myPractice_(ctx) {
   const user = member_(ctx);
   const { query } = ctx.check({ query: { days: F_.int({ def: 7 }), lang: QUERY_LANG_.lang } });
-  return practiceSummary_(ctx, user.id, query.days, query.lang);
+  return practiceSummary_(ctx, user, query.days, query.lang);
 }
 
 /** One note the student chose to share with the teacher. Sharing the same words again returns the same note. The lock
@@ -198,7 +215,7 @@ function home_(ctx) {
   ctx.db.t('practice').rows.forEach((p) => {
     if (p.user_id === user.id) answered[p.session_id] = true;
   });
-  const plan = sessionCurricula_(ctx);
+  const plan = sessionCurricula_(ctx, user); // each class's sequence for this student: by their tag, unless the class has its own
   const sessions = coming.map((r) => {
     const s = sessionJson_(r, lang, member, batches);
     s.checked_in = Boolean(joined[r.id]);
@@ -293,7 +310,7 @@ function feedback_(ctx) {
 
 /** The teacher's day: the classes of the next day that has some left (today, or tomorrow once today's are over),
  * every batch's, each with its curriculum and link; today's classes already over (`earlier`), to give one a later time;
- * the batches with their everyday links; the settings. */
+ * the open batches with their everyday links; the settings; and how many students wait to be placed (toPlace_). */
 function teacherHome_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -313,9 +330,9 @@ function teacherHome_(ctx) {
   return {
     sessions: ahead.filter((r) => istDay_(r.starts_at) === day).map(show),
     earlier: earlier.map(show),
-    batches: Object.keys(batches).map((key) => Object.assign(batchJson_(batches[key], key, query.lang), { meet_link: batches[key].meet_link })),
+    batches: openBatches_(batches).map((key) => Object.assign(batchJson_(batches[key], key, query.lang), { meet_link: batches[key].meet_link })),
     settings: { group_link: ctx.db.setting('group_link'), group_code: ctx.db.setting('group_code') },
-    pending_students: ctx.db.t('users').rows.filter((u) => u.status === 'pending').length,
+    pending_students: ctx.db.t('users').rows.filter(toPlace_).length,
   };
 }
 
@@ -367,13 +384,15 @@ function setTime_(ctx) {
   return teacherSession_(ctx, row, query.lang, batches_(ctx));
 }
 
-/** A class as the teacher's day shows it: with whether it has its own link, how many checked in, its curriculum, and
- * whether the teacher gave it a time of its own. */
+/** A class as the teacher's day shows it: with whether it has its own link, how many checked in, the sequence the
+ * teacher chose for it (`own_curriculum`; null while each student follows their tag), `curriculum` as apps before v1.1
+ * read it (that one, else the one a student with no tag gets), and whether the teacher gave it a time of its own. */
 function teacherSession_(ctx, row, lang, batches, joined, plan) {
   const s = sessionJson_(row, lang, true, batches);
   s.own_link = row.meet_link !== null && row.meet_link !== '';
   s.joined = joined ? joined[row.id] || 0 : ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before').length;
   s.curriculum = (plan || sessionCurricula_(ctx))[row.id];
+  s.own_curriculum = ownCurriculum_(ctx, row);
   s.time_set = Boolean(row.time_set_by);
   return s;
 }
@@ -414,8 +433,8 @@ function students_(ctx) {
   });
   const rows = ctx.db.t('users').rows
     .filter((u) => u.role === 'student')
-    .sort((a, b) => (b.status === 'pending') - (a.status === 'pending') || b.created_at - a.created_at || a.id - b.id);
-  return { students: rows.map((u) => Object.assign(userJson_(u), { joined: joined[u.id] || 0, intake: intakeOf_(ctx, u.id) })) };
+    .sort((a, b) => toPlace_(b) - toPlace_(a) || b.created_at - a.created_at || a.id - b.id); // those to place first
+  return { students: rows.map((u) => Object.assign(userJson_(u), { joined: joined[u.id] || 0, intake: intakeOf_(ctx, u) })) };
 }
 
 /** Removes a student, or takes a removed one back into their batch; placing a new student is placeInBatch_. */
@@ -428,17 +447,18 @@ function setStatus_(ctx) {
   return { ok: true };
 }
 
-/** Places a student in a batch: a new one ("Approve into a batch"), or one moving after a review. Each is logged in
- * batch_changes, with the teacher's note. */
+/** Places a student in an open batch: a new one, in the batch they asked for or another ("Approve into a batch"), or
+ * one moving. Each is logged in batch_changes, with the teacher's note. What the student asked for is answered by it,
+ * and forgotten. */
 function placeInBatch_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_USER_, body: BODY_.place });
   const student = studentRow_(ctx, path.user_id);
-  if (!batches_(ctx)[body.batch]) throw new HttpError_(400, 'no_batch');
+  openBatch_(ctx, body.batch);
   const changes = ctx.db.t('batch_changes');
   changes.insert([{ id: changes.nextId(), student_id: student.id, from: student.batch || null, to: body.batch,
     note: body.note === null ? null : body.note.trim() || null, created_at: ctx.now }]);
-  ctx.db.t('users').update(student, { batch: body.batch, batch_since: ctx.now, status: 'approved' });
+  ctx.db.t('users').update(student, { batch: body.batch, batch_since: ctx.now, status: 'approved', preferred_batch: null });
   return { ok: true, student: userJson_(student) };
 }
 

@@ -15,12 +15,16 @@
 const LATER_ = 'later';
 
 const TABLES_ = {
-  // A student's batch (a key of the batches tab) and since when; empty until the teacher places them.
+  // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
+  // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
+  // curricula tab, whose sequence they then follow), and since when.
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
-    ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time']],
+    ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
+    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
-  // A class of one batch; its own Meet link and curriculum, when set, win over the batch's. `time_set_by` is "teacher"
-  // once the teacher gave the class a time of its own, which the batch's time then no longer moves.
+  // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
+  // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
+  // "teacher" once the teacher gave the class a time of its own, which the batch's time then no longer moves.
   class_sessions: [['id', 'int'], ['batch', 'text'], ['starts_at', 'time'], ['duration_min', 'int'], ['meet_link', 'text?'],
     ['curriculum', 'text?'], ['updated_at', 'time'], ['time_set_by', 'text?', LATER_]],
   // `class` and `class_date` copy the class's batch name and India date, for the owner's queries; the app uses session_id.
@@ -29,16 +33,19 @@ const TABLES_ = {
   feedback: [['id', 'int'], ['user_id', 'int'], ['screen', 'text'], ['text', 'text'], ['created_at', 'time']],
   shared_notes: [['id', 'int'], ['user_id', 'int'], ['text', 'text'], ['created_at', 'time']],
   settings: [['key', 'text'], ['value', 'text?']],
-  // A student's answers about themselves, for the teacher to place them in a batch: health data, hidden, and on the
+  // A student's answers about themselves, each one optional, for the teacher: health data, hidden, and on the
   // Dashboard only as counts. `pain` like "knee, back".
   intake: [['user_id', 'int'], ['age', 'int'], ['height_cm', 'int'], ['weight_kg', 'int'], ['food', 'text'], ['meals', 'text?'],
     ['pain', 'text?'], ['pain_note', 'text?'], ['updated_at', 'time']],
   // The intake's self-assessment: how each assessment asana went, 1 (not yet) to 4 (at ease), pain 1 for strain or pain.
   intake_ratings: [['user_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int']],
-  // Each placement of a student in a batch, and each move between batches: the review history.
+  // Each placement of a student in a batch, and each move between batches: the review history. An empty `to` is a
+  // student leaving a batch that closed (updateTo11_), to wait for a new placement.
   batch_changes: [['id', 'int'], ['student_id', 'int'], ['from', 'text?'], ['to', 'text'], ['note', 'text?'], ['created_at', 'time']],
   // The batches: seeded by setup() from content/studio.json while the tab is empty, then the owner's to edit. `days`
-  // like "mon, tue, wed", `time` like "07:00" in India; `curriculum` is its classes' default.
+  // like "tue, thu, sat", `time` like "07:00" in India. A batch with no days is closed: it has no classes and takes no
+  // students, and its row stays for the names of its past classes. `curriculum`, when given, is the sequence of its
+  // classes for a student with no tag (the level batches of before v1.1 each had one).
   batches: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['curriculum', 'text'], ['days', 'text'],
     ['time', 'clock'], ['duration_min', 'int'], ['meet_link', 'text?'], ['about', 'text'], ['about_hi', 'text'], ['about_mr', 'text']],
   // The curriculum: seeded by setup() from content/curriculum.json while the tabs are empty, then the owner's to edit.

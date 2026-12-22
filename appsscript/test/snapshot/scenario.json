@@ -110,5 +110,14 @@
   {"call": ["POST", "/auth/login", {}, {"phone": "9000000004", "password": "bad5"}]},
   {"call": ["POST", "/auth/login", {}, {"phone": "9000000004", "password": "secret1"}]},
   {"call": ["GET", "/nope"]},
-  {"call": ["DELETE", "/home"]}
+  {"call": ["DELETE", "/home"]},
+  {"call": ["PUT", "/teacher/students/2/tag", {}, {"tag": "intermediate"}, "t"]},
+  {"call": ["PUT", "/teacher/students/2/tag", {}, {"tag": "expert"}, "t"]},
+  {"call": ["PUT", "/teacher/students/2/tag", {}, {}, "t"]},
+  {"call": ["PUT", "/teacher/students/99/tag", {}, {"tag": null}, "t"]},
+  {"call": ["PUT", "/teacher/students/4/tag", {}, {"tag": null}, "t"]},
+  {"call": ["GET", "/teacher/students", {}, null, "t"]},
+  {"call": ["PUT", "/teacher/sessions/1/curriculum", {}, {"curriculum": null}, "t"]},
+  {"call": ["GET", "/teacher/sessions/1/practice", {}, null, "t"]},
+  {"call": ["POST", "/me", {}, {"preferred_batch": "beginner"}, "t"]}
 ]

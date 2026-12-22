@@ -235,7 +235,16 @@ function signIn_(ctx, user) {
   return { token: token, user: userJson_(user) };
 }
 
+/** A person for the app. A student's `batch` is null until the teacher places them (`preferred_batch` is the one they
+ * asked for meanwhile); `tag` is the level the teacher noted for them, a key of the curricula, or null. */
 function userJson_(u) {
   return { id: u.id, name: u.name, phone: u.phone, role: u.role, status: u.status, lang: u.lang, batch: u.batch || null,
-    batch_since: u.batch_since ? isoTime_(u.batch_since) : null };
+    batch_since: u.batch_since ? isoTime_(u.batch_since) : null, preferred_batch: u.preferred_batch || null, tag: u.tag || null,
+    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null };
+}
+
+/** A student the teacher has still to place in a batch: one who signed up and waits, or one approved whose batch is
+ * empty (their batch closed: updateTo11_). */
+function toPlace_(u) {
+  return u.role === 'student' && (u.status === 'pending' || (u.status === 'approved' && !u.batch));
 }

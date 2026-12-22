@@ -28,6 +28,8 @@ function onOpen() {
     .addItem('Reset the studio…', 'resetStudio')
     .addSeparator()
     .addItem('New group code…', 'newGroupCode')
+    .addSeparator()
+    .addItem('Move to the v1.1 batches…', 'moveToNewBatches')
     .addToUi();
 }
 

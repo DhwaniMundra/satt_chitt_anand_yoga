@@ -7,6 +7,8 @@
 //   {"status": <the HTTP status of the answer: 200, 400, 401, ...>, "body": <the answer's JSON>}.
 // A write may carry a "request_id": the same id again (the app retrying after a timeout) gets the first answer back;
 // for sign-up and login, which carry no token, the same id with the same phone number.
+// From v1.1 the app adds "app", its version code (7 for v1.1); nothing reads it yet: it is there so that a later
+// backend can tell the apps apart.
 // A GET with no envelope answers /health. appsscript/README.md describes the envelope and every route.
 
 const METHODS_ = ['GET', 'POST', 'PUT', 'DELETE'];
@@ -143,6 +145,7 @@ function routes_() {
     ['GET', '/teacher/students', students_],
     ['POST', '/teacher/students/{user_id}/status', setStatus_, LOCK_],
     ['PUT', '/teacher/students/{user_id}/batch', placeInBatch_, LOCK_],
+    ['PUT', '/teacher/students/{user_id}/tag', setTag_, LOCK_],
     ['POST', '/teacher/students/{user_id}/password', resetPassword_, OWN_REPLAY_],
     ['GET', '/teacher/students/{user_id}/asanas', studentItems_],
     ['GET', '/teacher/students/{user_id}/asanas/{item}', studentItem_],

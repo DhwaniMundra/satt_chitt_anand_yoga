@@ -13,14 +13,12 @@
     }
   },
   "batches": [
-    {"key": "beginner", "name": {"en": "Beginner", "hi": "शुरुआती", "mr": "नवशिके"}, "curriculum": "beginner", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "time": "07:00", "duration_min": 55,
-     "about": {"en": "Foundations at an easy pace: the breath, simple postures held steady, then stillness.", "hi": "आसान गति से बुनियाद: साँस, स्थिर रखे सरल आसन, फिर स्थिरता।", "mr": "सोप्या गतीने पाया: श्वास, स्थिर ठेवलेली सोपी आसने, मग स्थिरता."}},
-    {"key": "intermediate", "name": {"en": "Intermediate", "hi": "मध्यम", "mr": "मध्यम"}, "curriculum": "intermediate", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "time": "08:00", "duration_min": 55,
-     "about": {"en": "For a steady practice: sun salutations, standing poses, twists and backbends, longer holds.", "hi": "नियमित अभ्यास के लिए: सूर्य नमस्कार, खड़े आसन, मोड़ और पीछे झुकना, लंबे ठहराव।", "mr": "नियमित सरावासाठी: सूर्यनमस्कार, उभी आसने, पीळ आणि मागे वाकणे, जास्त वेळ धरणे."}},
-    {"key": "advanced", "name": {"en": "Advanced", "hi": "उन्नत", "mr": "प्रगत"}, "curriculum": "advanced", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "time": "09:00", "duration_min": 55,
-     "about": {"en": "For an established practice: inversions with the teacher, stronger breathwork, longer meditation.", "hi": "पक्के अभ्यास के लिए: शिक्षक के साथ उलटे आसन, गहरा प्राणायाम, लंबा ध्यान।", "mr": "पक्क्या सरावासाठी: शिक्षकांसोबत उलटी आसने, सखोल प्राणायाम, जास्त वेळ ध्यान."}},
-    {"key": "pain_management", "name": {"en": "Pain management", "hi": "दर्द प्रबंधन", "mr": "वेदना व्यवस्थापन"}, "curriculum": "pain_management", "days": ["mon", "wed", "fri"], "time": "17:30", "duration_min": 45,
-     "about": {"en": "Gentle and supported, for knee, back and neck pain: easier variants, the breath and deep rest.", "hi": "कोमल और सहारे के साथ, घुटने, पीठ और गर्दन के दर्द के लिए: आसान रूप, साँस और गहरा विश्राम।", "mr": "सौम्य आणि आधारासह, गुडघा, पाठ आणि मानदुखीसाठी: सोपे प्रकार, श्वास आणि खोल विश्रांती."}}
+    {"key": "batch_1", "name": {"en": "Batch 1", "hi": "बैच 1", "mr": "बॅच १"}, "days": ["tue", "thu", "sat"], "time": "07:00", "duration_min": 60,
+     "about": {"en": "Early morning in India. All levels practise together, each with their own sequence.", "hi": "भारत में सुबह जल्दी। सभी स्तर साथ अभ्यास करते हैं, हर कोई अपने क्रम के साथ।", "mr": "भारतात पहाटे. सर्व स्तर एकत्र सराव करतात, प्रत्येकजण आपल्या क्रमानुसार."}},
+    {"key": "batch_2", "name": {"en": "Batch 2", "hi": "बैच 2", "mr": "बॅच २"}, "days": ["tue", "thu", "sat"], "time": "10:30", "duration_min": 60,
+     "about": {"en": "Mid-morning in India. All levels practise together, each with their own sequence.", "hi": "भारत में दोपहर से पहले। सभी स्तर साथ अभ्यास करते हैं, हर कोई अपने क्रम के साथ।", "mr": "भारतात दुपारपूर्वी. सर्व स्तर एकत्र सराव करतात, प्रत्येकजण आपल्या क्रमानुसार."}},
+    {"key": "batch_3", "name": {"en": "Batch 3", "hi": "बैच 3", "mr": "बॅच ३"}, "days": ["mon", "wed", "fri"], "time": "19:00", "duration_min": 60,
+     "about": {"en": "Evening in India. All levels practise together, each with their own sequence.", "hi": "भारत में शाम को। सभी स्तर साथ अभ्यास करते हैं, हर कोई अपने क्रम के साथ।", "mr": "भारतात संध्याकाळी. सर्व स्तर एकत्र सराव करतात, प्रत्येकजण आपल्या क्रमानुसार."}}
   ],
   "intake": {
     "assessment": [

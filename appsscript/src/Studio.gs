@@ -127,8 +127,10 @@ function cleanGroupLink_(raw) {
   }, 'bad_group_link');
 }
 
-/** The batches, from the batches tab, by key: names and words in each language, the default curriculum, the days
- * ("mon"…), the start in minutes after midnight in India, the length and the everyday Meet link. */
+/** The batches, from the batches tab, by key: names and words in each language, the days ("mon"…), the start in
+ * minutes after midnight in India, the length, the everyday Meet link, and the curriculum of its classes for a student
+ * with no tag, when the tab gives one. `open`: it meets on some day. A batch with no days is closed: it has no classes,
+ * is not offered and takes no students; its row stays for the names of its past classes. */
 function batches_(ctx) {
   const out = {};
   ctx.db.t('batches').rows.forEach((r) => {
@@ -138,13 +140,24 @@ function batches_(ctx) {
       name: { en: r.name, hi: r.name_hi || r.name, mr: r.name_mr || r.name },
       about: { en: r.about, hi: r.about_hi || r.about, mr: r.about_mr || r.about },
       curriculum: r.curriculum,
-      days: String(r.days || '').split(',').map((d) => d.trim().toLowerCase().slice(0, 3)).filter((d) => DAYS_.indexOf(d) >= 0),
+      days: batchDays_(r.days),
       start_min: startMinutes_(r.time),
       duration_min: r.duration_min || 55,
       meet_link: r.meet_link,
     };
+    out[r.key].open = out[r.key].days.length > 0;
   });
   return out;
+}
+
+/** A batch's days as the owner typed them ("Tue, Thu, Saturday") as "tue", "thu", "sat"; none for an empty cell. */
+function batchDays_(text) {
+  return String(text || '').split(',').map((d) => d.trim().toLowerCase().slice(0, 3)).filter((d) => DAYS_.indexOf(d) >= 0);
+}
+
+/** The keys of the batches that are open, in the tab's order. */
+function openBatches_(batches) {
+  return Object.keys(batches).filter((key) => batches[key].open);
 }
 
 /** A batch's time as the owner typed it ("07:00", "7.00", "17", "5:30 pm", "7 am", Devanagari digits too) as minutes
@@ -159,11 +172,13 @@ function startMinutes_(time) {
   return hour < 24 && minute < 60 ? hour * 60 + minute : null;
 }
 
-/** A batch for the app, in `lang`: its key, name, words, days and start ("07:00", or null while its time is no time). */
+/** A batch for the app, in `lang`: its key, name, words, its days and start in India ("tue", "07:00"; null while its
+ * time is no time) and its classes' length, which together say when it meets every week: enough for the phone to show
+ * the class in its own time zone, put it in its calendar and remind before it. */
 function batchJson_(batch, key, lang) {
-  if (!batch) return { key: key, name: key || '', about: '', days: [], time: null };
+  if (!batch) return { key: key, name: key || '', about: '', days: [], time: null, duration_min: null };
   return { key: batch.key, name: pick_(batch.name, lang), about: pick_(batch.about, lang), days: batch.days,
-    time: batch.start_min === null ? null : clockOf_(batch.start_min) };
+    time: batch.start_min === null ? null : clockOf_(batch.start_min), duration_min: batch.duration_min };
 }
 
 /** A session for the app. The link is shown only to approved members; without its own link a session uses its batch's
@@ -189,7 +204,7 @@ function studioJson_(ctx, lang) {
     tagline: pick_(STUDIO.tagline, lang),
     since: STUDIO.since,
     teacher: { name: teacher.name, title: pick_(teacher.title, lang), bio: pick_(teacher.bio, lang) },
-    batches: Object.keys(batches).map((key) => batchJson_(batches[key], key, lang)),
+    batches: openBatches_(batches).map((key) => batchJson_(batches[key], key, lang)),
   };
 }
 
@@ -395,7 +410,8 @@ function average1_(values) {
 /** The student's classes over the last `days` days (1 to 90), with the sums done: classes joined, average mood
  * before and after (a class attended with no mood before counts in neither), and the same per class, class names in
  * `lang`. */
-function practiceSummary_(ctx, userId, days, lang) {
+function practiceSummary_(ctx, user, days, lang) {
+  const userId = user.id;
   days = Math.max(1, Math.min(days, 90));
   const sessions = sessionsById_(ctx);
   const batches = batches_(ctx);
@@ -413,10 +429,9 @@ function practiceSummary_(ctx, userId, days, lang) {
     .sort((a, b) => a.session.starts_at - b.session.starts_at);
   const classes = [];
   const byClass = {};
-  const plan = sessionCurricula_(ctx);
   rows.forEach((r) => {
     const name = batchJson_(batches[r.session.batch], r.session.batch, lang).name;
-    classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: plan[r.session.id],
+    classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: sequenceThen_(ctx, user, r.session),
       mood_before: r.before, mood_after: r.after });
     const entry = byClass[name] || (byClass[name] = { times: 0, before: [], after: [] });
     entry.times += 1;

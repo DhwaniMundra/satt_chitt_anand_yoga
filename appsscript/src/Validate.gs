@@ -24,12 +24,15 @@ const BODY_ = {
     role: F_.oneOf(['student', 'teacher'], { def: 'student' }),
     code: F_.str({ def: '' }),
     lang: F_.oneOf(LANGS_, { def: 'en' }),
+    // The batch a student asks for; the teacher confirms it or chooses another. Apps before v1.1 send none.
+    preferred_batch: F_.str({ nullable: true, def: null, max: 40 }),
   },
   login: { phone: F_.str(REQUIRED_), password: F_.str(REQUIRED_) },
   password: { current_password: F_.str(REQUIRED_), new_password: F_.str({ required: true, min: 6, max: 200 }) },
   me: {
     name: F_.str({ min: 1, max: 80, nullable: true, def: null }),
     lang: F_.oneOf(LANGS_, { nullable: true, def: null }),
+    preferred_batch: F_.str({ min: 1, max: 40, nullable: true, def: null }),
   },
   checkin: { phase: F_.oneOf(['before', 'after'], REQUIRED_), mood: F_.int({ required: true, ge: 1, le: 5 }) },
   feedback: { screen: F_.str({ required: true, max: 40 }), text: F_.str({ required: true, min: 1, max: 2000 }) },
@@ -38,11 +41,12 @@ const BODY_ = {
   // Left out, the group link stays as it is; empty or null removes it.
   settings: { group_link: F_.str({ nullable: true, max: 500 }) },
   place: { batch: F_.str({ required: true, min: 1, max: 40 }), note: F_.str({ nullable: true, def: null, max: 600 }) },
+  // Every answer is optional: a student gives what they wish, when they wish.
   intake: {
-    age: F_.int({ required: true, ge: 5, le: 100 }),
-    height_cm: F_.int({ required: true, ge: 80, le: 230 }),
-    weight_kg: F_.int({ required: true, ge: 15, le: 250 }),
-    food: F_.oneOf(['vegetarian', 'eggetarian', 'non_vegetarian', 'vegan'], REQUIRED_),
+    age: F_.int({ nullable: true, def: null, ge: 5, le: 100 }),
+    height_cm: F_.int({ nullable: true, def: null, ge: 80, le: 230 }),
+    weight_kg: F_.int({ nullable: true, def: null, ge: 15, le: 250 }),
+    food: F_.oneOf(['vegetarian', 'eggetarian', 'non_vegetarian', 'vegan'], { nullable: true, def: null }),
     meals: F_.str({ nullable: true, def: null, max: 600 }),
     pain: F_.str({ nullable: true, def: null, max: 100 }),
     pain_note: F_.str({ nullable: true, def: null, max: 600 }),
@@ -50,11 +54,14 @@ const BODY_ = {
       item: F_.str({ required: true, min: 1, max: 40 }),
       reaction: F_.int({ nullable: true, def: null, ge: 1, le: 4 }),
       pain: F_.int({ def: 0, ge: 0, le: 1 }),
-    }, { required: true, max: 20 }),
+    }, { def: [], max: 20 }),
   },
   status: { status: F_.oneOf(['approved', 'rejected'], REQUIRED_) },
   shared: { text: F_.str({ required: true, min: 1, max: 1000 }) },
-  curriculum: { curriculum: F_.str({ required: true, min: 1, max: 40 }) },
+  // A class's own sequence, for everyone in it; null puts the class back to each student's tag.
+  curriculum: { curriculum: F_.str({ required: true, nullable: true, min: 1, max: 40 }) },
+  // A student's tag, a key of the curricula; null removes it.
+  tag: { tag: F_.str({ required: true, nullable: true, min: 1, max: 40 }) },
   // A class's own start in India ("18:30"), on its own date, and its length: 10 minutes (after class opens as it
   // starts) to 3 hours.
   time: { time: F_.str({ required: true, min: 1, max: 5 }), duration_min: F_.int({ required: true, ge: 10, le: 180 }) },

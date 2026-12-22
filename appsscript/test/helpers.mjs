@@ -1,7 +1,9 @@
 // Shared steps for the tests: a set-up backend, sign-ups, and rows written straight into the fake Sheet, for past
 // classes the API cannot create.
 import assert from 'node:assert/strict';
-import { loadBackend } from './fakes.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, loadBackend } from './fakes.mjs';
 
 export const MIN = 60000;
 export const DAY = 86400000;
@@ -18,12 +20,30 @@ export function testBackend({ code, now = NOW, staleReads } = {}) {
   return loadBackend({ code, now, staleReads });
 }
 
-/** A backend after setup(), with the teacher code known. */
-export function freshBackend({ teacherCode = 'TEACH123', now, staleReads } = {}) {
+/** The batches tab as v1.0's setup() filled it: a batch per level, each with its curriculum, three of them meeting
+ * Monday to Saturday. */
+export const LEVEL_BATCHES = JSON.parse(readFileSync(join(ROOT, 'test', 'level_batches.json'), 'utf8'));
+
+/** A backend after setup(), with the teacher code known. Its batches are the level batches of v1.0, as on a Sheet set
+ * up before v1.1 and not yet moved over (update.test.mjs moves one): the tests of what does not depend on which
+ * batches there are (check-ins, the week's classes, moves, the lock) were written on them, with a class every
+ * weekday morning, and v1.1 must go on serving such a Sheet. `batches: 'studio'` leaves the batches setup() makes
+ * from content/studio.json, for the tests of v1.1's own (v11.test.mjs). */
+export function freshBackend({ teacherCode = 'TEACH123', now, staleReads, batches = 'levels' } = {}) {
   const b = testBackend({ now, staleReads });
   b.context.setup();
+  if (batches === 'levels') levelBatches(b);
   if (teacherCode !== null) setSetting(b, 'teacher_code', teacherCode);
   return b;
+}
+
+/** Writes the level batches over the batches tab, before any request is made. */
+export function levelBatches(b) {
+  const sheet = b.ss.getSheetByName('batches');
+  const seeded = sheet.getLastRow() - 1;
+  if (seeded > 0) sheet.deleteRows(2, seeded);
+  LEVEL_BATCHES.forEach((row) => addRow(b, 'batches', row));
+  b.context.onEdit({});
 }
 
 export function settingsRows(b) {

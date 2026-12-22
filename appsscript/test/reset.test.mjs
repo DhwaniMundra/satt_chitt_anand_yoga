@@ -190,7 +190,7 @@ test('the menu: its items, and each asks before it removes anything', () => {
   const { state, context } = b;
   context.onOpen();
   assert.deepEqual(state.menus.map((m) => [m.caption, m.items]), [['Satt Chitt Anand', [['Remove test people…', 'removeTestPeople'],
-    ['Reset the studio…', 'resetStudio'], ['-'], ['New group code…', 'newGroupCode']]]]);
+    ['Reset the studio…', 'resetStudio'], ['-'], ['New group code…', 'newGroupCode'], ['-'], ['Move to the v1.1 batches…', 'moveToNewBatches']]]]);
   for (const [, fn] of state.menus[0].items.filter(([, fn]) => fn)) assert.equal(typeof context[fn], 'function', fn);
   const users = () => tab(b, 'users').length - 1;
 

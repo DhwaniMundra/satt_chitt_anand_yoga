@@ -43,10 +43,11 @@ test('setup builds the tabs, makes the codes once, and can run again', () => {
   assert.ok(!names.includes('Sheet1'), 'the empty first tab is removed');
   assert.equal(b.ss.timeZone, 'Asia/Kolkata');
   assert.deepEqual(b.ss.getSheetByName('users').rows()[0],
-    ['id', 'name', 'phone', 'role', 'status', 'pw_hash', 'lang', 'created_at', 'batch', 'batch_since']);
-  assert.deepEqual(b.ss.getSheetByName('batches').rows().slice(1).map((r) => [r[0], r[5], r[6]]), [['beginner', 'mon, tue, wed, thu, fri, sat', '07:00'],
-    ['intermediate', 'mon, tue, wed, thu, fri, sat', '08:00'], ['advanced', 'mon, tue, wed, thu, fri, sat', '09:00'],
-    ['pain_management', 'mon, wed, fri', '17:30']]);
+    ['id', 'name', 'phone', 'role', 'status', 'pw_hash', 'lang', 'created_at', 'batch', 'batch_since', 'preferred_batch', 'tag', 'tag_since']);
+  // The batches of content/studio.json: a time of the week each, an hour long, with no curriculum of their own.
+  assert.deepEqual(b.ss.getSheetByName('batches').rows().slice(1).map((r) => [r[0], r[1], r[4], r[5], r[6], r[7]]), [
+    ['batch_1', 'Batch 1', '', 'tue, thu, sat', '07:00', 60], ['batch_2', 'Batch 2', '', 'tue, thu, sat', '10:30', 60],
+    ['batch_3', 'Batch 3', '', 'mon, wed, fri', '19:00', 60]]);
   assert.ok(b.ss.getSheetByName('settings').isSheetHidden() && b.ss.getSheetByName('tokens').isSheetHidden());
   const teacherCode = setting(b, 'teacher_code');
   const groupCode = setting(b, 'group_code');

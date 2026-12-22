@@ -1,6 +1,7 @@
 // ---------- Setup: the tabs, the codes and the Dashboard ----------
 // Run setup() once from the script editor (it asks for permission the first time). Running it again is safe: it adds
-// what is missing and leaves the data, the codes, the batches, the curriculum and an existing Dashboard alone.
+// what is missing and leaves the data, the codes, the batches, the curriculum and an existing Dashboard alone. A Sheet
+// set up before v1.1, with a batch per level, moves to the batches of content/studio.json with updateTo11() (Update.gs).
 
 const DATA_TABS_ = ['users', 'class_sessions', 'checkins', 'practice', 'solo_sessions', 'asana_feedback', 'batch_changes', 'intake',
   'intake_ratings', 'feedback', 'shared_notes', 'tokens', 'settings'];
@@ -71,9 +72,13 @@ function ensureTab_(ss, name) {
 function seedBatches_(ss) {
   const table = new Table_(ss.getSheetByName('batches'), 'batches');
   if (table.rows.length) return;
-  table.insert(STUDIO.batches.map((b) => ({ key: b.key, name: b.name.en, name_hi: b.name.hi, name_mr: b.name.mr, curriculum: b.curriculum,
-    days: b.days.join(', '), time: b.time, duration_min: b.duration_min, meet_link: null, about: b.about.en, about_hi: b.about.hi,
-    about_mr: b.about.mr })));
+  table.insert(STUDIO.batches.map(batchRow_));
+}
+
+/** A batch of content/studio.json as a row of the batches tab, with no Meet link yet. */
+function batchRow_(b) {
+  return { key: b.key, name: b.name.en, name_hi: b.name.hi, name_mr: b.name.mr, curriculum: b.curriculum || '', days: b.days.join(', '),
+    time: b.time, duration_min: b.duration_min, meet_link: null, about: b.about.en, about_hi: b.about.hi, about_mr: b.about.mr };
 }
 
 /** The batches tab's time column as plain text, so a time the owner types stays as typed ("07:00", not a time of day
@@ -203,6 +208,10 @@ function dashboardBlocks_(ss) {
     ['H5', 'Students per batch', 'Approved students in each batch.',
       '=IFERROR(QUERY(' + users + ', "select ' + u.batch + ', count(' + u.id + ') where ' + u.role + " = 'student' and " + u.status +
         " = 'approved' group by " + u.batch + ' label ' + u.batch + " 'batch', count(" + u.id + ") 'students'\", 1), \"No students yet\")", {}],
+    ['T5', 'Students per tag', 'Approved students by the tag the teacher gave them: their level, whose sequence they follow. ' +
+      'The first row, with no tag, counts those not yet tagged.',
+      '=IFERROR(QUERY(' + users + ', "select ' + u.tag + ', count(' + u.id + ') where ' + u.role + " = 'student' and " + u.status +
+        " = 'approved' group by " + u.tag + ' label ' + u.tag + " 'tag', count(" + u.id + ") 'students'\", 1), \"No students yet\")", {}],
     ['K5', 'Batch changes', 'The latest 8 placements and moves, newest first; the batch_changes tab has them all.',
       '=IFERROR(QUERY({' + [col('batch_changes', m.created_at), nameOf('batch_changes', m.student_id), col('batch_changes', m.from),
         col('batch_changes', m.to), col('batch_changes', m.note)].join(', ') + "}, \"select Col1, Col2, Col3, Col4, Col5 where Col1 is not " +

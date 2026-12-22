@@ -41,7 +41,8 @@ const CHECKS = [
   ['/studio en', () => call('GET', '/studio'), (r) => assert.equal(r.body.name, 'Satt Chitt Anand Yoga')],
   ['/studio hi', () => call('GET', '/studio', { query: { lang: 'hi' } }), (r) => assert.equal(r.body.name, 'सत्·चित्·आनन्द योग')],
   ['/studio mr', () => call('GET', '/studio?lang=mr'), (r) => {
-    assert.deepEqual([r.body.batches.length, r.body.batches[0].key, r.body.batches[0].name], [4, 'beginner', 'नवशिके']);
+    // The batches are the Sheet's: a batch per level before v1.1 (and until updateTo11 is run), then Batch 1 to 3.
+    assert.ok(r.body.batches.length >= 1 && r.body.batches.every((x) => x.key && x.name && x.days.length), JSON.stringify(r.body.batches));
     assert.equal(r.body.tagline, 'सत्य · चैतन्य · आनन्द');
   }],
   ['/studio bad lang', () => call('GET', '/studio', { query: { lang: 'fr' } }), (r) => assert.equal(r.status, 422)],

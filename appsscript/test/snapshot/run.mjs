@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadBackend, ROOT } from '../fakes.mjs';
-import { attend, classStarted, setSetting } from '../helpers.mjs';
+import { attend, classStarted, levelBatches, setSetting } from '../helpers.mjs';
 
 export const HERE = join(ROOT, 'test', 'snapshot');
 
@@ -12,6 +12,9 @@ export function answers() {
   const steps = JSON.parse(readFileSync(join(HERE, 'scenario.json'), 'utf8'));
   const b = loadBackend({ now: Date.parse('2026-11-18T03:00:00Z') }); // 8:30 in India, during the day's class
   b.context.setup();
+  // The batches of a Sheet set up with v1.0, a batch per level: the scenario was recorded on them, and its answers show
+  // that such a Sheet is served as before, with what v1.1 adds. The batches v1.1 sets up are in v11.test.mjs.
+  levelBatches(b);
   setSetting(b, 'teacher_code', 'TEACH123');
   setSetting(b, 'group_code', 'GRP234');
   const tokens = {};
