@@ -8,7 +8,7 @@
 // teacher sign-up code is SCA_TEACHER_CODE, else the one setup() made, printed at start. SCA_DELAY_MS holds each answer
 // back that long, as the live web app takes a second or more, to see the app's loading states.
 //
-// For the tour scripts, never the app: POST /dev/class {"batch": "intermediate", "minutes_from_now": -47} adds a
+// For the tour scripts, never the app: POST /dev/class {"batch": "batch_1", "minutes_from_now": -47} adds a
 // 55-minute class of that batch at that time (here, one under way), so the check-ins are open whatever the time of day;
 // POST /dev/joined {"phone": "9800000002", "starts_at": "2026-11-19T02:30:00Z", "mood": 2} has that student join their
 // batch's class that began then, as if they had checked in before it, so they can say how it went.

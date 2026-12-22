@@ -19,7 +19,8 @@ from pathlib import Path
 PACKAGE = "com.sattchittanand.yoga"
 ROOT = Path(__file__).resolve().parents[1]
 TEACHER_NAME = json.loads((ROOT / "content" / "studio.json").read_text(encoding="utf-8"))["teacher"]["short"]["en"]
-BACKEND = "http://localhost:8000"  # the dev backend as this laptop sees it; the emulator reaches it at 10.0.2.2:8000
+PORT = os.environ.get("PORT", "8000")  # the dev backend's port, as scripts/dev_backend.mjs reads it: set PORT when 8000 is taken
+BACKEND = f"http://localhost:{PORT}"  # the dev backend as this laptop sees it; the emulator reaches it at 10.0.2.2:<PORT>
 
 
 class DevBackend:
@@ -53,7 +54,7 @@ def dev_backend(data: Path, demo: bool, teacher_code: str = ""):
     `demo`, an empty Sheet whose teacher signs up with `teacher_code`. Gives the DevBackend; stopped on leaving."""
     try:
         urllib.request.urlopen(BACKEND, timeout=2)
-        raise SystemExit("something already answers on port 8000: stop it first (scripts/demo.sh stop)")
+        raise SystemExit(f"something already answers on port {PORT}: stop it first (scripts/demo.sh stop), or set PORT to another")
     except OSError:
         pass
     data.unlink(missing_ok=True)
@@ -529,6 +530,34 @@ def install(apk: Path) -> None:
         adb("install", str(apk))
     elif done.returncode:
         raise RuntimeError(f"adb install {apk}: {done.stdout}{done.stderr}")
+
+
+def allow_reminders_and_calendar() -> None:
+    """Grants the app what it would otherwise ask for in a system dialog over the screen: notifications, for the
+    reminder before class, and the calendar, for "Add to my calendar"."""
+    for name in ("POST_NOTIFICATIONS", "READ_CALENDAR", "WRITE_CALENDAR"):
+        adb("shell", "pm", "grant", PACKAGE, f"android.permission.{name}")
+
+
+def test_calendar() -> None:
+    """A calendar on the phone for "Add to my calendar" to write to: an emulator has none until a Google account signs
+    in, and the app then says it found no calendar. Makes a local one ("Test calendar") when the phone has none, and
+    takes out the classes an earlier run left in any."""
+    calendars = "content://com.android.calendar/calendars"
+    if "Row:" not in adb("shell", "content", "query", "--uri", calendars, "--projection", "_id"):
+        adb("shell", f"content insert --uri '{calendars}?caller_is_syncadapter=true&account_name=Test%20phone&account_type=LOCAL'"
+            " --bind account_name:s:'Test phone' --bind account_type:s:LOCAL --bind name:s:test"
+            " --bind calendar_displayName:s:'Test calendar' --bind calendar_color:i:-16776961 --bind calendar_access_level:i:700"
+            " --bind ownerAccount:s:'Test phone' --bind visible:i:1 --bind sync_events:i:1 --bind calendar_timezone:s:Asia/Kolkata")
+    adb("shell", "content delete --uri content://com.android.calendar/events --where \"title LIKE 'Satt Chitt Anand%'\"")
+
+
+def calendar_events() -> list[dict[str, str]]:
+    """The classes the app has put in the phone's calendar: each entry's title, weekly rule, time zone and length."""
+    rows = adb("shell", "content", "query", "--uri", "content://com.android.calendar/events", "--projection",
+               "title:rrule:eventTimezone:duration:deleted")
+    found = [dict(re.findall(r"(\w+)=([^,]*(?:,(?! \w+=)[^,]*)*)", row)) for row in rows.splitlines() if row.startswith("Row:")]
+    return [e for e in found if e.get("title", "").startswith("Satt Chitt Anand") and e.get("deleted", "0").strip() == "0"]
 
 
 def resumed() -> str:

@@ -6,10 +6,12 @@
 - iterations/<version>.jpg: every screenshot of one tour on one sheet, for the iteration log
 
 The diagrams are drawn separately by make_diagrams.py. Usage: tools/media-venv/bin/python scripts/make_figures.py
+With --sheet <version> it makes that tour's sheet alone, on a machine that holds only the latest tours.
 """
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -227,7 +229,22 @@ def sheet(version: str, caption: str) -> None:
     canvas.save(OUT / "iterations" / f"{version}.jpg", quality=82, optimize=True)
 
 
+# Each tour's sheet for the iteration log, with the line above it.
+SHEETS = (("v0.1", "v0.1, first tour: the findings are in docs/iterations/v0.1.md"),
+          ("v0.2", "v0.2: after the first round of fixes"),
+          ("v0.4", "v0.4: after the code review and the Marathi notes"),
+          ("v0.4-two-phones", "v0.4: two phones, one server (teacher and students, in order)"),
+          ("v0.5", "v0.5: Ask becomes a practice companion that knows the student's own classes"),
+          ("v0.9", "v0.9: a practice tracker; the final tour, on synthetic demo data"),
+          ("v1.1", "v1.1: batches by day and time, a tag for each student, the class in the calendar; synthetic demo data"))
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["--sheet"]:
+        (OUT / "iterations").mkdir(parents=True, exist_ok=True)
+        sheet(sys.argv[2], dict(SHEETS)[sys.argv[2]])
+        print(f"sheet in {OUT / 'iterations'}")
+        return
     if not screens("v0.4").is_dir():
         raise SystemExit(f"{screens('v0.4')} is missing: the tours' screenshots are needed")
     for folder in ("figures", "gifs", "iterations"):
@@ -246,12 +263,7 @@ def main() -> None:
         ("See how classes went", "demo data", ("insights", screens("v0.4") / "16_insights_demo_data.png")),
     ])
     two_phones()
-    for version, caption in (("v0.1", "v0.1, first tour: the findings are in docs/iterations/v0.1.md"),
-                             ("v0.2", "v0.2: after the first round of fixes"),
-                             ("v0.4", "v0.4: after the code review and the Marathi notes"),
-                             ("v0.4-two-phones", "v0.4: two phones, one server (teacher and students, in order)"),
-                             ("v0.5", "v0.5: Ask becomes a practice companion that knows the student's own classes"),
-                             ("v0.9", "v0.9: a practice tracker; the final tour, on synthetic demo data")):
+    for version, caption in SHEETS:
         sheet(version, caption)
     print(f"media in {OUT}")
 

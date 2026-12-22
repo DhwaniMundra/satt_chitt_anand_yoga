@@ -22,7 +22,7 @@ NAMES = ["tab_ask", "tab_me", "chat_clear", "ask_thinking_phone", "ask_hint", "a
 TOOL_NAMES = {"tool_practice": "get_my_practice", "tool_progress": "asana_progress", "tool_schedule": "get_upcoming_classes",
               "tool_notes": "search_studio_notes", "tool_saved": "save_my_note", "tool_memory": "get_my_notes"}
 LANG_CHIP = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
-OTHER_BATCHES = ["Beginner", "Advanced", "Pain management"]
+OTHER_BATCHES = ["Batch 2", "Batch 3"]  # Asha is in Batch 1
 NEXT = "the student's next class"  # what a right answer must give: worked out from the schedule when asked (next_class)
 WEEKDAYS = {"en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
             "hi": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
@@ -49,9 +49,9 @@ CONVERSATIONS = [
     ("hi-asana-chip", "9800000002", "hi", "sugg_asana", ["asana_progress"], ["सेतु"], []),
     ("mr-asana-chip", "9800000002", "mr", "sugg_asana", ["asana_progress"], ["सेतु"], []),
     ("mr-next", "9800000002", "mr", "sugg_3", ["get_upcoming_classes"], NEXT, []),
-    ("en-next-pain", "9800000005", "en", "sugg_3", ["get_upcoming_classes"], NEXT, ["Beginner", "Intermediate", "Advanced"]),
-    ("en-other-batch", "9800000005", "en", "Can I come to the Intermediate class tomorrow instead?", ["get_upcoming_classes"],
-     ["Pain management"], ["check with", "I will ask", "I'll ask", "I can ask"]),  # it cannot reach the teacher
+    ("en-next-pain", "9800000005", "en", "sugg_3", ["get_upcoming_classes"], NEXT, ["Batch 1", "Batch 3"]),  # Kavita, in Batch 2
+    ("en-other-batch", "9800000005", "en", "Can I come to the Batch 3 class this week instead?", ["get_upcoming_classes"],
+     ["Batch 2"], ["check with", "I will ask", "I'll ask", "I can ask"]),  # it cannot reach the teacher
     ("en-asana-pain", "9800000005", "en", "sugg_asana", ["asana_progress"], ["Pavanamukt", "Wind"], ["2.3", "3.3"]),
     ("mr-next-pain", "9800000005", "mr", "sugg_3", ["get_upcoming_classes"], NEXT, []),
 ]
@@ -81,7 +81,7 @@ def strings(lang):
 
 def next_class(number):
     """What a right answer about the student's next class must say, from the dev backend: its weekday (in any of the
-    three languages) and its time in India (8:00 or ८:००, 5:30 or 17:30)."""
+    three languages) and its time in India (7:00 or ७:००, 10:30 or १०:३०; the phone is set to India time)."""
     token = p.call("POST", "/auth/login", body={"phone": number, "password": "demo123"})["token"]
     now = datetime.now(timezone.utc)
     starts = [datetime.fromisoformat(c["starts_at"].replace("Z", "+00:00")) for c in p.call("GET", "/home", token)["sessions"]]
@@ -207,7 +207,8 @@ def main(out, held_out=False):
     lines = [
         f"# Practice companion evaluation: {Path(out).stem}", "",
         "- **Model:** gemma-4-E2B-it in the app (LiteRT-LM on the CPU), on the 6 GB Android emulator",
-        "- **Students:** demo students Asha Kulkarni (Intermediate batch) and Kavita Joshi (Pain management batch), synthetic data on the dev backend",
+        "- **Students:** demo students Asha Kulkarni (Batch 1, tagged Intermediate) and Kavita Joshi (Batch 2, tagged Pain management), "
+        "synthetic data on the dev backend",
         f"- **Passed the automatic checks:** {passed}/{len(results)}",
         f"- **Reply time:** median {times[len(times) // 2]:.0f} s, max {times[-1]:.0f} s (n={len(results)}), from the tap to the reply on "
         "screen, read every 2 s or so",
@@ -218,7 +219,7 @@ def main(out, held_out=False):
         "| id | lang | tools | language | includes | excludes | no loop | time |", "|---|---|---|---|---|---|---|---|",
     ]
     lines += table(results) + ["", "## Conversations", ""] + answers(results)
-    Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("written", out, passed, "of", len(results))
 
 
@@ -248,7 +249,7 @@ def add_held_out(report, results):
                f"Passed the automatic checks: {passed}/{len(results)}.", "",
                "| id | lang | tools | language | includes | excludes | no loop | time |", "|---|---|---|---|---|---|---|---|"]
     section += table(results) + [""] + [line.replace("### ", "#### ", 1) for line in answers(results)]
-    report.write_text(text + "\n" + "\n".join(section) + "\n", encoding="utf-8")
+    report.write_text(text + "\n" + "\n".join(section) + "\n", encoding="utf-8", newline="\n")
     print("held-out added to", report, passed, "of", len(results))
 
 

@@ -1,24 +1,32 @@
 """Two phones, one server and no WhatsApp on either: a teacher on emulator-5554 and students on emulator-5556, through
-the whole loop. The teacher signs up and sets each batch's everyday Meet link; one that is no link is refused beside its
-field while the others save. Two students sign up with the group code and tell the teacher about themselves, one with
-pain, and the teacher places each in the batch their answers point to. A class group link (not WhatsApp's) shows the
+the whole loop of v1.1, where a batch is its days and time (Batch 1, 2, 3) and a student's sequence follows the tag the
+teacher gives her. The teacher signs up and sets each batch's everyday Meet link; one that is no link is refused beside
+its field while the others save. Two students sign up with the group code, each naming the batch she would like (Create
+account stays off until she does), and wait on the Today tab, whose card names the batch asked for and lets her ask for
+another; from that card each tells the teacher about herself, one with pain. The teacher sees their answers, the tag
+they point to and the batch each asked for, gives each a tag (changing one), and places one in the batch she asked for
+and the other in another. A placed student sees her batch with its days and time, the sequence of her tag, and the tag
+on her Me tab; she puts her classes in the phone's calendar (one weekly entry, fixed to India's time zone) and takes
+them out again, and the reminder she chooses sets the phone's alarm. A class group link (not WhatsApp's) shows the
 students a button for it, and clearing it takes the button away. The owner moves a batch's time in the Sheet, and its
-coming class moves with it, keeping its own link; a dose typed as 2.5 shows as written. Meera, who did not check in, is
-asked whether she was in class (and never about one held before she was placed) and says how it went. The teacher shares
-a class, its Meet link pasted as a browser gives it, through Android's share sheet; Asha checks in with a mood, which
-opens the class, and after it says how each item went, with a strain on one, all of it kept when the phone turns. The
-teacher reads the classes on Insights and in their reviews, strain first, and writes to Asha about that asana, which she
-reads in its history. She practises on her own with the stopwatch and shares a health note. Remove and a new group code
-ask first; the teacher moves Meera to another batch with a note, kept in the review history, and gives her a new
-password, which she changes on the Me tab; in a batch with no link yet she checks in from the faces on the card while
-the server is out of reach, and it lands once it is back. A new group code turns the old one away from a third sign-up,
-whose answers are kept when the phone turns, and whose sign-up goes through though its answer is lost on the way; both
+coming class moves with it, keeping its own link; the teacher chooses one sequence for that class, in which a dose typed
+as 2.5 shows as written, and gives the class back to each student's tag. Meera, who did not check in, is asked whether
+she was in class (and never about one held before she was placed) and says how it went. The teacher shares a class, its
+Meet link pasted as a browser gives it, through Android's share sheet; Asha checks in with a mood, which opens the
+class, and after it says how each item of her tag's sequence went, with a strain on one, all of it kept when the phone
+turns. The teacher reads the classes on Insights and in their reviews, each naming the sequence followed, strain first,
+and writes to Asha about that asana, which she reads in its history. She practises on her own with the stopwatch and
+shares a health note. Remove and a new group code ask first; the teacher moves Meera to another batch with a note, kept
+in the review history, her sequence staying her tag's, and gives her a new password, which she changes on the Me tab; in
+a batch with no link yet she checks in from the faces on the card while the server is out of reach, and it lands once
+it is back. A new group code turns the old one away from a third sign-up, which goes through though its answer is lost
+on the way; she answers only part of what is asked, kept when the phone turns, and the teacher sees just that. Both
 sign out and in again, their data still there, Asha after a login the server answers with an error page, then through
-slow answers that show "Signing in…" and never "Couldn't reach the studio"; her Today tab is read in California; and
-both Today tabs are shot in Hindi. Last, the teacher gives a class of the day a time of its own from the app, starting
-now and ten minutes long: Asha sees it at once, checks in while the server is out of reach (her card saying it is not
-sent yet until it lands) and says how it went as it starts; and a practice of hers the server refuses waits on the
-Practice tab with the reason, to open again and send.
+slow answers that show "Signing in…" and never "Couldn't reach the studio"; her Today tab is read in California, her
+batch's days and time there with India's beside them; and both Today tabs are shot in Hindi. Last, the teacher gives a
+class of the day a time of its own from the app, starting now and ten minutes long: Asha sees it at once, checks in
+while the server is out of reach (her card saying it is not sent yet until it lands) and says how it went as it starts;
+and a practice of hers the server refuses waits on the Practice tab with the reason, to open again and send.
 
 The run needs no hour of its own: before any class is made, every batch is given a class every day from two and a half
 hours ahead (schedule()), and the classes the steps need are made relative to now.
@@ -30,17 +38,21 @@ release build (shrunk by R8) pointed at the dev backend, its screenshots named r
 build alone. The pass/fail list goes to docs/evals/two_phones_<version>.md.
 
 Needs: both emulators running (scripts/run_emulator.sh, then SCA_AVD=sca_phone_2 SCA_PORT=5556 ...), the debug APK
-built, and nothing else on port 8000: each build's run starts the dev backend on an empty Sheet
+built, and nothing else on the dev backend's port: 8000, or the one PORT names when that is taken, the APK then built
+with -PscaServer=http://10.0.2.2:<PORT>. Each build's run starts the dev backend on an empty Sheet
 (data/two_phones_<build>.json) whose teacher signs up with `teacher_code`, and stops and starts it on the way, and brings
-it a network's troubles (a lost answer, an error page, slow answers) through its /dev/trouble. Uses test people only
+it a network's troubles (a lost answer, an error page, slow answers) through its /dev/trouble. On both phones the app is
+allowed notifications and the calendar, so Android's own questions never cover a screen, and the students' phone gets a
+local calendar when it has none (an emulator has none until a Google account signs in). Uses test people only
 (98000001xx).
 
 Usage:
-  python3 scripts/two_phone_test.py v1.0-hardening PILOT1
-  python3 scripts/two_phone_test.py v1.0-hardening PILOT1 --release android/app/build/outputs/apk/release/app-release.apk
-  python3 scripts/two_phone_test.py v1.0-hardening PILOT1 --release-only --release <the same APK>
-The release APK for the emulator: in android/, ./gradlew assembleRelease -PscaServer=http://10.0.2.2:8000 -Pabi=x86_64
--Psigning=<the properties file of any key, as scripts/build_app.sh writes one>.
+  python3 scripts/two_phone_test.py v1.1 PILOT1
+  python3 scripts/two_phone_test.py v1.1 PILOT1 --release android/app/build/outputs/apk/release/app-release.apk
+  python3 scripts/two_phone_test.py v1.1 PILOT1 --release-only --release <the same APK>
+  PORT=8001 python3 scripts/two_phone_test.py v1.1 PILOT1    (port 8000 taken; the APK built for 10.0.2.2:8001)
+The release APK for the emulator: in android/, ./gradlew assembleRelease -PscaServer=http://10.0.2.2:<PORT>
+-Pabi=x86_64 -Psigning=<the properties file of any key, as scripts/build_app.sh writes one>.
 """
 
 import argparse
@@ -53,7 +65,7 @@ import subprocess
 import threading
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Callable
@@ -67,7 +79,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APK = ROOT / "android" / "app" / "build" / "outputs" / "apk" / "debug" / "app-debug.apk"
 TEACHER, STUDENT = "emulator-5554", "emulator-5556"
 PHONES = (TEACHER, STUDENT)
-SERVER = "http://10.0.2.2:8000"  # the dev backend, as the emulators see it
+SERVER = f"http://10.0.2.2:{p.PORT}"  # the dev backend, as the emulators see it: port 8000, or PORT when that is taken
 IST = timezone(timedelta(hours=5, minutes=30))
 CALIFORNIA = ZoneInfo("America/Los_Angeles")  # its own offset on each date, summer time or not
 T = p.TEACHER_NAME
@@ -75,11 +87,17 @@ PASSWORD = "pilot123"  # every test person's, until the teacher gives one a new 
 OWN_PASSWORD = "pilot456"  # the one Meera then chooses
 TEACHER_PHONE, ASHA, MEERA, KAVYA = "9800000101", "9800000102", "9800000103", "9800000104"
 BATCHES = {b["key"]: b for b in json.loads((ROOT / "content" / "studio.json").read_text(encoding="utf-8"))["batches"]}
+# The studio's sequences by key, each the name of a tag: Beginner, Intermediate, Advanced, Pain management.
+TAGS = {c["key"]: c["name"]["en"] for c in json.loads((ROOT / "content" / "curriculum.json").read_text(encoding="utf-8"))["curricula"]}
 TIMES = {key: b["time"] for key, b in BATCHES.items()}  # each batch's time in the Sheet, as schedule() sets it
 EVERY_DAY = "mon, tue, wed, thu, fri, sat, sun"
-LINKS = {"beginner": "meet.google.com/beg-ginn-ers", "intermediate": "meet.google.com/int-erme-dia",
-         "pain_management": "meet.google.com/pai-nman-age"}  # everyday links; Advanced gets no link
-NOT_A_LINK = "ask me for the link"  # typed into Advanced's box, and refused
+WEEK = EVERY_DAY.split(", ")  # the days every batch meets on, as schedule() sets them: Monday first, as Python counts them
+# Who ends up where. Meera asks for Batch 2, then for Batch 3, and is placed in Batch 1; Asha asks for Batch 2 and gets
+# it; Batch 3 is the one with no everyday link, where Meera is moved later. Kavya asks for Batch 1 and is left waiting.
+MEERA_BATCH, ASHA_BATCH, NO_LINK = "batch_1", "batch_2", "batch_3"
+MEERA_TAG, ASHA_TAG = "beginner", "pain_management"  # the tag the teacher gives each: its sequence is the one she sees
+LINKS = {MEERA_BATCH: "meet.google.com/bat-chno-one", ASHA_BATCH: "meet.google.com/bat-chno-two"}  # everyday links; Batch 3 gets none
+NOT_A_LINK = "ask me for the link"  # typed into Batch 3's box, and refused
 PASTED_LINK = "https://meet.google.com/ABC-defg-hij?authuser=0"  # the shared class's own, as a browser gives it
 CLASS_LINK = "https://meet.google.com/abc-defg-hij"  # and as it is kept
 MOVED_LINK = "meet.google.com/mov-edcl-ass"  # the own link of the class whose batch's time moves
@@ -89,9 +107,12 @@ REFUSED_LINK = "Please paste a video call link"
 FEEDBACK = "Keep the hips low today; lift only as far as the back allows."
 STRAIN_NOTE = "Lower back pinched lifting the hips"
 NOTE = "Right knee clicks when I kneel"
-MOVE_NOTE = "Steady in the standing poses; ready for longer holds"
+MOVE_NOTE = "Evenings suit her better from this week"
+CONSENT = f"These answers go to {T}. Each one is optional"  # the first line of the answers about oneself
+THANKS = f"Thank you. {T} can see your answers now."  # and what the app says once they are sent
+REMINDER = p.PACKAGE + ".CLASS_REMINDER"  # the action of the alarm the app sets for the next reminder before class
 BUILDS = {"debug": "Debug build (app-debug.apk)",
-          "release": "Release build (R8-shrunk, x86_64, built with -PscaServer=http://10.0.2.2:8000 -Pabi=x86_64)"}
+          "release": f"Release build (R8-shrunk, x86_64, built with -PscaServer={SERVER} -Pabi=x86_64)"}
 
 
 def on(serial: str) -> None:
@@ -186,6 +207,11 @@ def main() -> None:
                 turn(landscape=False)
                 p.demo_mode()
                 p.launch(fresh=True)
+                # After the fresh start, not before: a release build starts fresh by clearing its data, which takes
+                # back what it was allowed. Allowed here, Android's questions never come up over a screen.
+                p.allow_reminders_and_calendar()
+                if serial == STUDENT:
+                    p.test_calendar()  # somewhere for "Add to my calendar" to write, with no class left in it
             video = SideBySide(viz.tours(args.version)) if build == "debug" else None
             try:
                 loop(run, backend, args.teacher_code, debug=build == "debug")
@@ -193,7 +219,7 @@ def main() -> None:
                 if video:
                     video.save(f"two_phones_{short}.mp4")
     report = ROOT / "docs" / "evals" / f"two_phones_{short}.md"
-    report.write_text(summary(args.version, runs, started), encoding="utf-8")
+    report.write_text(summary(args.version, runs, started), encoding="utf-8", newline="\n")
     viz.keep_screens(args.version, carry=lambda name: "fail_" not in name)  # a failure's screen belongs to its own run
     for run in runs:
         print(f"{run.build}: {sum(ok for _, ok, _ in run.results)}/{len(run.results)} passed")
@@ -207,7 +233,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         whatsapp = [line for line in p.adb("shell", "pm", "list", "packages").split() if "whatsapp" in line.lower()]
         run.verdict(f"no WhatsApp on {whose} phone (pm list packages)", not whatsapp, ", ".join(whatsapp))
 
-    # 1. The teacher signs up and sees the day's classes, a card for each batch's class.
+    # 1. The teacher signs up and sees the day's classes, a card for each batch's class; none has a sequence of its
+    #    own yet, so in each every student follows her tag's.
     with run.part("the teacher signs up"):
         on(TEACHER)
         if debug:  # a release build has no server box
@@ -224,37 +251,66 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
                     f"{datetime.now(IST):%H:%M} India time: {', '.join(day)})", cards == day and len(set(day)) == len(day),
                     f"cards {cards}, the day's classes {day}")
         run.shot("02_teacher_today")
+        own = [s.get("own_curriculum") for s in home["sessions"]]
+        run.verdict("no class has a sequence of its own: in each, every student follows her tag's", not any(own), str(own))
+        run.check("the open class's card says so, 'Each student's tag' first among the sequences to choose", "Each student's tag",
+                  scroll=True)
+        run.check("and names what a student with no tag sees, the first sequence",
+                  f"A student with no tag sees {TAGS[home['sessions'][0]['curriculum']]}.", scroll=True)
 
     # 2. Each batch's everyday Meet link: one box holds no link and is refused beside it, and the others save.
     with run.part("the teacher sets each batch's everyday Meet link"):
-        for key, link in (*LINKS.items(), ("advanced", NOT_A_LINK)):
-            p.find_scrolling(link_box(key))
+        p.scroll_to_top()
+        for key, link in (*LINKS.items(), (NO_LINK, NOT_A_LINK)):
+            p.find_scrolling(link_box(key))  # v1.1: unverified until run (the box's label, as link_box() builds it)
             p.type_into(link_box(key), link)
         p.hide_keyboard()
         p.tap_under(GROUP_BOX, "Save")
         time.sleep(2)
         p.scroll_to_top()
-        p.find_scrolling(link_box("pain_management"))  # the box below Advanced's: both in view, and what is between
+        p.find_scrolling(GROUP_BOX)  # the box below Batch 3's: both in view, and what is between
         run.verdict("what is no link is refused, its reason beside its own box",
-                    between(link_box("advanced"), REFUSED_LINK, link_box("pain_management")), f"'{REFUSED_LINK}' not under Advanced")
+                    between(link_box(NO_LINK), REFUSED_LINK, GROUP_BOX), f"'{REFUSED_LINK}' not under {batch_name(NO_LINK)}")
         run.shot("03_teacher_links")
         home = p.call("GET", "/teacher/home?lang=en", token)
         saved = {b["key"]: b["meet_link"] for b in home["batches"]}
-        run.verdict("and the other batches' links are saved", saved == {**{k: "https://" + v for k, v in LINKS.items()}, "advanced": None},
+        run.verdict("and the other batches' links are saved", saved == {**{k: "https://" + v for k, v in LINKS.items()}, NO_LINK: None},
                     str(saved))
         run.verdict("no class group link is set", home["settings"]["group_link"] is None, str(home["settings"]))
-        retype(NOT_A_LINK, "")  # Advanced stays without a link
+        retype(NOT_A_LINK, "")  # Batch 3 stays without a link
         p.hide_keyboard()
         run.check("the day's classes use their batch's everyday link", "Using the batch's everyday link", scroll=True)
 
-    # 3. Asha signs up with the group code and tells the teacher about herself, with pain in the knee.
-    with run.part("Asha signs up and answers about herself"):
+    # 3. Asha signs up with the group code and the batch she would like, and waits on the Today tab: nothing more is
+    #    asked of her. From the waiting card she tells the teacher about herself, with pain in the knee.
+    with run.part("Asha signs up, asking for a batch, and answers about herself"):
         on(STUDENT)
         sign_up_form()
         run.check("sign-up asks for a phone number, with a hint for one from outside India", "Outside India? Start with +")
         run.shot("04_student_signup")
-        fill_sign_up("Asha (test)", ASHA, code)
-        run.check("the intake opens after sign-up, saying first who sees it", f"These answers go to {T}")
+        type_sign_up("Asha (test)", ASHA, code)
+        form_end()  # v1.1: unverified until run (that the end of the form shows the heading, all three batches and the button at once)
+        run.check("sign-up asks which batch she would like", "PREFERRED BATCH")
+        rows = labels()
+        missing = [batch_name(key) for key in BATCHES if batch_name(key) not in rows or batch_times(key)[0] not in rows]
+        run.verdict("each batch by its name, with the days and time it meets on this phone's clock", not missing,  # v1.1: unverified until run
+                    f"not as expected: {missing}, of {rows}")
+        run.verdict("until she chooses one, Create account is off", create_account_button().get("enabled") == "false",  # v1.1: unverified until run
+                    "the button is on with no batch chosen")
+        choose_batch(batch_name(ASHA_BATCH))
+        run.verdict("and on once she has", create_account_button().get("enabled") == "true", "the button stays off")
+        run.shot("04b_student_signup_batch")
+        create_account()
+        run.check("signed up, she waits on the Today tab for the teacher to place her", "Waiting for")
+        run.check("the card names the batch she asked for", f"You asked for {batch_name(ASHA_BATCH)}")
+        run.check("and says the teacher will confirm it or place her in another", f"{T} will confirm it, or place you in another batch.")
+        run.check_gone("the answers about herself do not open by themselves: they are hers to give or not", CONSENT)
+        run.shot("04c_student_waiting_card")
+        asked = student(token, "Asha (test)")
+        run.verdict("the server has her waiting, with the batch she asked for", (asked["status"], asked["batch"], asked["preferred_batch"])
+                    == ("pending", None, ASHA_BATCH), str(asked))
+        p.tap(f"Tell {T} about yourself")
+        run.check("the card opens the answers about herself, which say first who sees them, and that each is optional", CONSENT)
         fill_intake("34", "160", "58", "Vegetarian", ["Knee"], "Right knee aches on the stairs",
                     [("Tadasana", "Steady"), ("Vajrasana", "With effort")])
         run.shot("05_student_intake_pain")
@@ -262,68 +318,148 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tap_scrolling(f"Send to {T}", exact=True)
         run.check("while it waits, the button tapped says Saving…, in its own place", "Saving…", timeout=4)
         run.shot("05b_student_intake_saving")
-        run.check("the answers are sent", f"{T} will place you soon")
-        run.check("then she waits to be placed", "Waiting for")
+        run.check("the answers are sent", THANKS)
+        run.check("then she is back at the card, waiting to be placed", "Waiting for")
         run.check("and the card offers to change or add to what she told", f"Change or add to what you told {T}", scroll=True)
+        tab("Me")
+        run.check("her Me tab says the teacher has not given her a tag yet", f"{T} has not given you a tag yet.", scroll=True)
         log_out("Me")
 
-    # 4. Meera: a wrong code is refused; with the code she answers later, from the waiting card: no pain, two easy poses.
-    with run.part("Meera signs up and answers about herself"):
-        sign_up("Meera (test)", "0" + MEERA, "WRONG1")  # the number typed with a leading 0
+    # 4. Meera: a wrong code is refused, the batch she chose kept; with the code she waits, asks for another batch from
+    #    the card, and answers about herself there too (leaving the answers once, unanswered): no pain, two easy poses.
+    with run.part("Meera signs up, asks for another batch, and answers about herself"):
+        sign_up("Meera (test)", "0" + MEERA, "WRONG1", batch=batch_name(ASHA_BATCH))  # the number typed with a leading 0
         run.check("a wrong group code is refused, saying it comes from the teacher", "It comes from your teacher")
         run.shot("06_student_wrong_code")
+        p.scroll_to_top()
         retype("WRONG1", code, exact=True)
-        p.hide_keyboard()
-        p.tap("Create account", exact=True, last=True)
-        time.sleep(3)
-        run.check("with the code, she is asked about herself", f"These answers go to {T}")
-        p.tap("Back", exact=True)  # the intake's back arrow: she can answer later
-        run.check("and waits to be placed", "Waiting for")
+        create_account()  # the batch she chose is still chosen, or the button would be off
+        run.check("with the code, she waits to be placed, the card naming the batch she asked for", f"You asked for {batch_name(ASHA_BATCH)}")
+        p.tap("Ask for another batch", exact=True)
+        p.tap_under("You asked for", batch_name(NO_LINK))
+        run.check("Ask for another batch lets her choose again, and the card names the new one", f"You asked for {batch_name(NO_LINK)}")
+        asked = student(token, "Meera (test)")["preferred_batch"]
+        run.verdict("which the server now holds as the batch she asked for", asked == NO_LINK, str(asked))
+        run.shot("06b_student_asked_for_another")
+        p.tap(f"Tell {T} about yourself")
+        run.check("the card opens the answers about herself", CONSENT)
+        p.tap("Back", exact=True)  # the answers' back arrow: she can leave them for later
+        run.check("which she can leave unanswered, back at the card", "Waiting for")
         p.tap(f"Tell {T} about yourself")
         fill_intake("29", "155", "50", "Eggetarian", [], "", [("Tadasana", "At ease"), ("Vrikshasana", "Steady")])
         p.tap_scrolling(f"Send to {T}", exact=True)
-        run.check("her answers are sent from the waiting card", f"{T} will place you soon")
+        run.check("her answers are sent from the waiting card", THANKS)
 
-    # 5. The teacher sees both, with their answers and the batch each points to, and approves them.
-    with run.part("the teacher places both students"):
+    # 5. The teacher sees both, with their answers, the tag these point to and the batch each asked for; gives each a
+    #    tag, changing Meera's once; and places Meera in a batch other than the one she asked for, Asha in hers.
+    with run.part("the teacher gives each student a tag and places both"):
         on(TEACHER)
+        come_back()
+        run.check("the teacher's Today tab counts the two waiting to be placed", "2 students waiting to be placed in a batch")
         tab("Students")
         time.sleep(2)
         run.check("teacher sees Meera's answers", "29 yrs · 155 cm · 50 kg · Eggetarian", scroll=True)
-        run.check("and the batch they point to: Beginner, for no pain and two easy poses", "Suggested: Beginner", scroll=True)
+        run.check("and the tag they point to: Beginner, for no pain and two easy poses", "Suggested tag: Beginner", scroll=True)
+        run.check("and the batch she asked for last", f"Asked for: {batch_name(NO_LINK)}", scroll=True)
         run.shot("07_teacher_students")
         run.check("teacher sees Asha's answers, with her pain", "Pain: Knee", scroll=True)
-        run.check("teacher sees the answers and the batch they point to: Pain management", "Suggested: Pain management",
-                  scroll=True)
+        run.check("the tag they point to: Pain management", "Suggested tag: Pain management", scroll=True)
+        run.check("and the batch she asked for", f"Asked for: {batch_name(ASHA_BATCH)}", scroll=True)
         run.shot("08_teacher_students_pain")
+        page = labels(whole_page=True)
+        level = [text for text in page if text.startswith("Suggested: ")]
+        run.verdict("both wait with no tag, and the answers point to a tag, no longer to a batch", "Waiting" in page and "No tag" in page
+                    and not level, f"{level}, of {page}")
+        p.tap_under("Meera (test)", "Give a tag")
+        run.check("Give a tag offers the studio's sequences by name", TAGS[ASHA_TAG], exact=True)
+        run.shot("08b_teacher_gives_tag")
+        p.tap_under("Meera (test)", TAGS["intermediate"])  # v1.1: unverified until run (a chip, and below a batch's row, tapped by its words under her name)
+        tag = wait_for(lambda: [u["tag"] for u in [student(token, "Meera (test)")] if u["tag"]])
+        run.verdict("one tap gives Meera a tag", tag == ["intermediate"], str(tag))
+        run.check("her card shows it, with since when", "since today", exact=True)
+        p.tap_under("Meera (test)", "Change tag")
+        p.tap_under("Meera (test)", TAGS[MEERA_TAG])
+        tag = wait_for(lambda: [u["tag"] for u in [student(token, "Meera (test)")] if u["tag"] != "intermediate"])
+        run.verdict("and Change tag gives her another: Beginner, the one her answers point to", tag == [MEERA_TAG], str(tag))
+        p.find("Change tag")  # saved, and the card as it was
         p.scroll_to_top()
-        p.tap_scrolling("Approve into Beginner", exact=True)  # what her answers point to is chosen already
+        p.tap_under("Meera (test)", batch_name(MEERA_BATCH))  # the batch she asked for is chosen already: another instead
+        run.shot("09a_teacher_places_elsewhere")
+        p.tap_under("Meera (test)", f"Approve into {batch_name(MEERA_BATCH)}")
         time.sleep(2)
         p.scroll_to_top()
-        p.tap_scrolling("Approve into Pain management", exact=True)
+        p.tap_under("Asha (test)", f"Approve into {batch_name(ASHA_BATCH)}")  # the batch she asked for, chosen already
         time.sleep(2)
-        placed = {u["name"]: (u["status"], u["batch"]) for u in p.call("GET", "/teacher/students", token)["students"]}
-        run.verdict("teacher approves each into the batch suggested", placed == {
-            "Meera (test)": ("approved", "beginner"), "Asha (test)": ("approved", "pain_management")}, str(placed))
+        p.scroll_to_top()
+        p.tap_under("Asha (test)", "Give a tag")  # a tag is the teacher's to give at any time, placed or not
+        p.tap_under("Asha (test)", TAGS[ASHA_TAG])
+        time.sleep(2)
+        placed = {u["name"]: (u["status"], u["batch"], u["preferred_batch"]) for u in p.call("GET", "/teacher/students", token)["students"]}
+        run.verdict("teacher places Meera in a batch other than the one she asked for, and Asha in hers; what each asked for is "
+                    "answered, and kept no longer", placed == {"Meera (test)": ("approved", MEERA_BATCH, None),
+                                                              "Asha (test)": ("approved", ASHA_BATCH, None)}, str(placed))
+        tags = {u["name"]: u["tag"] for u in p.call("GET", "/teacher/students", token)["students"]}
+        run.verdict("and each has the tag the teacher gave her", tags == {"Meera (test)": MEERA_TAG, "Asha (test)": ASHA_TAG}, str(tags))
+        run.check("a placed student's card shows her batch", f"{batch_name(MEERA_BATCH)} · since", scroll=True)
         p.scroll_to_top()
         run.shot("09_teacher_placed")
 
-    # 6. Meera's Today tab: the batch, the next class and its link; with no group link, no button for one.
+    # 6. Meera's Today tab: the batch with its days and time, the next class and its link, the sequence of her tag;
+    #    with no group link, no button for one. Her tag is on the Me tab.
     with run.part("Meera's Today tab"):
         on(STUDENT)
         come_back()
         run.check_gone("the placed student leaves the waiting card, after returning to the app", "Waiting for")
-        run.check("the placed student sees her batch", "Your batch: Beginner")
+        run.check("the placed student sees her batch, the one the teacher chose", f"Your batch: {batch_name(MEERA_BATCH)}")
+        run.check("with the days and time it meets, on this phone's clock", batch_times(MEERA_BATCH)[0], exact=True)  # v1.1: unverified until run
         today_tab(run, "Meera")
         run.shot("10_student_today")
         joins(run, "Join class opens the class's Meet link, in the browser as there is no Meet app")
         mine = p.call("GET", "/home?lang=en", api_login(MEERA))
         nxt, after, since = mine["sessions"][0], mine["after_class"], mine["user"]["batch_since"]
         run.verdict("her next class carries her batch's everyday link", (nxt["batch"]["key"], nxt["meet_link"]) == (
-            "beginner", "https://" + LINKS["beginner"]), f"{nxt['batch']['key']}: {nxt['meet_link']}")
+            MEERA_BATCH, "https://" + LINKS[MEERA_BATCH]), f"{nxt['batch']['key']}: {nxt['meet_link']}")
         early = after and not after["checked_in"] and after["starts_at"] < since
         run.verdict("she is not asked whether she was in a class held before she was placed", not early,
                     f"asked about {after['batch']['name']} at {clock(after['starts_at'])}, placed at {clock(since)}" if early else "")
+        run.verdict("the sequence the server gives her for that class is her tag's, not one of her batch", nxt["curriculum"] == MEERA_TAG,
+                    str(nxt["curriculum"]))
+        run.check("and the Today tab shows it under the class, by its name", f"SEQUENCE · {TAGS[MEERA_TAG].upper()}", scroll=True)
+        tab("Me")
+        run.check("her Me tab names the tag as the teacher's", f"Your tag from {T}".upper(), scroll=True)
+        run.check("shows it", TAGS[MEERA_TAG], exact=True)  # v1.1: unverified until run (that the Me tab has the tag once Today is read again, with no restart)
+        run.check("and says what it is for", "It sets the sequence you see for class.")
+        run.shot("10b_student_me_tag")
+        tab("Today")
+
+    # 6b. Her classes on her own phone: one weekly entry in the phone's calendar, fixed to India's time zone, taken out
+    #     again; and the reminder before class, which is the phone's own alarm, there only while a reminder is chosen.
+    with run.part("Meera's classes in the phone's calendar, and the reminder before class"):
+        p.scroll_to_top()
+        run.check("the Today tab has her class times, to keep on this phone", "YOUR CLASS TIMES", scroll=True)
+        add_to_calendar()
+        run.check("Add to my calendar puts her classes in the phone's calendar", "✓ In your calendar")
+        events = wait_for(p.calendar_events)  # v1.1: unverified until run (how the phone's calendar lists the entry)
+        entry = {key: value.strip() for key, value in events[0].items()} if events else {}
+        days = set(entry.get("rrule", "").removeprefix("FREQ=WEEKLY;BYDAY=").split(","))
+        run.verdict("as one entry that repeats weekly on her batch's days, fixed to India's time zone whatever the phone's",
+                    len(events) == 1 and entry.get("rrule", "").startswith("FREQ=WEEKLY;BYDAY=") and days == {d[:2].upper() for d in WEEK}
+                    and entry.get("eventTimezone") == "Asia/Kolkata" and entry.get("title", "").endswith(batch_name(MEERA_BATCH)), str(events))
+        run.shot("10c_student_in_calendar")
+        p.tap("Remove from calendar", exact=True)
+        run.check("Remove from calendar takes them out, and the card offers to add them again", "Add to my calendar")
+        left = wait_for(lambda: [] if p.calendar_events() else ["gone"])
+        run.verdict("and the phone's calendar holds the entry no longer", left == ["gone"], str(p.calendar_events()))
+        p.tap_under("REMIND ME BEFORE CLASS", "Off")
+        quiet = wait_for(lambda: [] if reminder_alarms() else ["none"], 10)  # v1.1: unverified until run (dumpsys alarm, read by reminder_alarms())
+        run.verdict("with the reminder off, the phone holds no alarm for one", quiet == ["none"], str(reminder_alarms()))
+        p.tap_under("REMIND ME BEFORE CLASS", "10 min")
+        with contextlib.suppress(TimeoutError):  # Android's own question, on a phone where it was not allowed beforehand
+            p.tap("Allow", exact=True, timeout=2)
+        alarms = wait_for(reminder_alarms, 10)
+        run.verdict("set to 10 minutes before class, it holds one: the next reminder", len(alarms) == 1, str(alarms))
+        run.shot("10d_student_reminder")
+        p.scroll_to_top()  # left at 10 minutes: the classes are hours ahead, so no reminder drops over a later screen
 
     # 7. A class group link that is not WhatsApp's: the student gets a button for it; cleared, the button goes.
     with run.part("the class group link"):
@@ -363,7 +499,9 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     #    link, has its batch's time moved 45 minutes later: it moves with it, keeping its id and its link, and the day
     #    gets no second class (a class moves only while it is more than an hour away, so one 80 minutes away or more is
     #    taken, the steps between reading it and the move taking a few).
-    #    Its curriculum's first dose becomes 2.5, which the sequence shows as written.
+    #    The first sequence's first dose becomes 2.5. A class's card shows no sequence while each student follows her
+    #    tag's, so the teacher chooses that sequence for the whole class: its card shows it, the dose as written; then
+    #    she gives the class back to each student's tag.
     with run.part("a batch's time moves in the Sheet"):
         on(TEACHER)
         sessions = p.call("GET", "/teacher/home?lang=en", token)["sessions"]
@@ -377,10 +515,11 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tap_under("Google Meet link", "Save")
         run.check("the teacher gives a coming class its own link", "Saved")
         batch, new_start = last["batch"]["key"], moment(last["starts_at"]) + timedelta(minutes=45)
+        first = last["curriculum"]  # with no sequence of its own, a class's is what a student with no tag follows: the first
         backend.stop()
         TIMES[batch] = f"{new_start:%H:%M}"
         edit_sheet(run.sheet, "batches", {"key": batch}, {"time": TIMES[batch]})
-        edit_sheet(run.sheet, "curriculum_items", {"curriculum": last["curriculum"], "position": 1}, {"dose": 2.5})
+        edit_sheet(run.sheet, "curriculum_items", {"curriculum": first, "position": 1}, {"dose": 2.5})
         backend.start()
         come_back()
         day = [(s["id"], s["starts_at"], s["meet_link"]) for s in p.call("GET", "/teacher/home?lang=en", token)["sessions"]
@@ -394,45 +533,65 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.launch()  # the app reads the curricula once a start
         if p.call("GET", "/teacher/home?lang=en", token)["sessions"][0]["id"] != moved:  # only the first card opens by itself
             p.tap_scrolling(f" · {clock(iso(new_start))}")
+
+        def own_sequence() -> str | None:
+            """The sequence the teacher has chosen for the moved class alone, as the server holds it: none while each
+            student follows her tag's."""
+            return next(s for s in p.call("GET", "/teacher/home?lang=en", token)["sessions"] if s["id"] == moved)["own_curriculum"]
+
+        p.find_scrolling("CURRICULUM")
+        p.tap_under("CURRICULUM", TAGS[first])  # v1.1: unverified until run (the chips under the open card's CURRICULUM)
+        chosen_one = wait_for(lambda: [own_sequence()] if own_sequence() else [])
+        run.verdict("the teacher chooses one sequence for the whole of a class", chosen_one == [first], str(chosen_one))
         run.verdict("a dose of 2.5 in the Sheet shows as written in the class's sequence", any(text.startswith("2.5 ") for text in
                     labels(whole_page=True)), "no '2.5 …' in the sequence")
         p.scroll_to_top()
         p.find_scrolling("2.5 ")
         run.shot("12b_teacher_decimal_dose")
+        p.scroll_to_top()
+        p.find_scrolling("CURRICULUM")
+        p.tap_under("CURRICULUM", "Each student's tag")
+        by_tag = wait_for(lambda: [] if own_sequence() else ["each student's tag"])
+        run.verdict("and gives the class back to each student's tag", by_tag == ["each student's tag"], str(own_sequence()))
+        run.check("its card saying so, in place of a sequence", "Each student sees the sequence of their own tag.", scroll=True)
 
     # 9. Meera did not check in to a class of her batch: asked whether she was in it, she says how it went.
     with run.part("Meera says how a class went, with no check-in"):
         on(STUDENT)
-        unchecked = p.add_class("beginner", -50)  # began 50 minutes ago; the after-class window is open
+        unchecked = p.add_class(MEERA_BATCH, -50)  # began 50 minutes ago; the after-class window is open
         asked = p.call("GET", "/home?lang=en", api_login(MEERA))["after_class"]
         run.verdict("a class of her batch that she did not check in to is the one she is asked about", (asked["id"], asked["checked_in"])
                     == (unchecked, False), f"{asked['id']}, checked in {asked['checked_in']}")
         come_back()
         run.check("a student who did not check in is asked 'Were you in class?'", "Were you in class?")
-        run.check("about that class, once the tab has read it again", f"Beginner · {day_word(asked['starts_at'])} · {clock(asked['starts_at'])}")
+        run.check("about that class, once the tab has read it again",
+                  f"{batch_name(MEERA_BATCH)} · {day_word(asked['starts_at'])} · {clock(asked['starts_at'])}")
         run.shot("12_student_were_you_in_class")
         p.tap(f"Tell {T}")
         run.check("and can say how it went", "How do you feel now?")
         p.tap("Good", exact=True)
-        p.tap_under("Sectional", "Steady")
+        p.tap_under("Sectional", "Steady")  # the first items of her tag's sequence, Beginner
         p.tap_under("Omkar", "At ease")
         p.tap_scrolling("Done", exact=True)
         run.check("her answers are kept", f"You told {T} how it went")
         run.shot("13_student_told_no_checkin")
         log_out("Me")
         log_in(ASHA)
-        run.check("Asha, placed, sees her batch", "Your batch: Pain management")
+        run.check("Asha, placed, sees her batch", f"Your batch: {batch_name(ASHA_BATCH)}")
         today_tab(run, "Asha")
         nxt = p.call("GET", "/home?lang=en", api_login(ASHA))["sessions"][0]
-        link = "https://" + (MOVED_LINK if nxt["id"] == moved else LINKS["pain_management"])
+        link = "https://" + (MOVED_LINK if nxt["id"] == moved else LINKS[ASHA_BATCH])
         run.verdict("her next class carries its link: its own, or else her batch's everyday one", (nxt["batch"]["key"], nxt["meet_link"])
-                    == ("pain_management", link), f"{nxt['batch']['key']}: {nxt['meet_link']}")
+                    == (ASHA_BATCH, link), f"{nxt['batch']['key']}: {nxt['meet_link']}")
         run.shot("14_student_a_today")
+        run.verdict("and the sequence the server gives her for it is her own tag's", nxt["curriculum"] == ASHA_TAG, str(nxt["curriculum"]))
+        run.check("which the Today tab shows under the class, by its name", f"SEQUENCE · {TAGS[ASHA_TAG].upper()}", scroll=True)
+        p.scroll_to_top()
 
     # 10. The teacher shares a class, its link pasted as a browser gives it: Share saves it, then opens the share sheet.
     with run.part("the teacher shares a class"):
         on(TEACHER)
-        staged = p.add_class("pain_management", -47)  # under way, 8 minutes left: both check-ins are open
+        staged = p.add_class(ASHA_BATCH, -47)  # under way, 8 minutes left: both check-ins are open
         come_back()
         p.scroll_to_top()
         first = p.call("GET", "/teacher/home?lang=en", token)["sessions"][0]
@@ -446,7 +605,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         time.sleep(2)
         run.verdict("Share opens Android's share sheet", p.resumed().startswith("com.android.intentresolver/"), p.resumed())
         run.check("the message carries the link, as the server keeps it", CLASS_LINK)
-        run.check("and names the batch", "Pain management")
+        run.check("and names the batch", batch_name(ASHA_BATCH))
         run.shot("15_teacher_share_sheet")
         p.back()  # dismissed, shared with no one
         run.verdict("the share sheet is dismissed, back in the app", p.resumed().endswith("/.MainActivity"), p.resumed())
@@ -520,6 +679,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
                     counted.get("mood_before")) == (1, None), str(counted))
         p.tap_scrolling("How each item went")
         run.check("the class review opens", "How the class went")
+        run.check("naming the sequence followed in the class: her tag's", TAGS[ASHA_TAG].upper(), exact=True)
         run.check("with her strain, her name and her note", "Felt strain or pain: Asha (test)")
         items = ("Vibhagiya", "Pavanamuktasana", "Setu Bandhasana", "Makarasana")
         top = next((item for text in labels() for item in items if item in text), None)
@@ -528,9 +688,10 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.shot("20_teacher_class_review")
         p.back()
         p.scroll_to_top()
-        p.find_scrolling("Beginner")
-        p.tap_under("Beginner", "How each item went")
+        p.find_scrolling(batch_name(MEERA_BATCH), exact=True)  # a class is named by its batch
+        p.tap_under(batch_name(MEERA_BATCH), "How each item went")
         run.check("the review of Meera's class counts her and what she said", "1 joined · 1 said how it went")
+        run.check("and names the sequence she followed there, her own tag's", TAGS[MEERA_TAG].upper(), exact=True)
         run.shot("21_teacher_review_no_checkin")
         p.back()
 
@@ -591,6 +752,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     # 15. A health note shared from the Me tab; the teacher sees it.
     with run.part("Asha shares a health note"):
         tab("Me")
+        p.find_scrolling("For example: my left knee")  # below her batch, her tag and her class times
         p.type_into("For example: my left knee", NOTE)
         p.hide_keyboard()
         p.tap("Save", exact=True)
@@ -617,15 +779,16 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     with run.part("the teacher moves Meera"):
         p.scroll_to_top()
         p.tap_under("Meera (test)", "Move to batch")
-        p.tap_under("Meera (test)", "Advanced")
+        p.tap_under("Meera (test)", batch_name(NO_LINK))
         p.type_under("Meera (test)", MOVE_NOTE)
         run.shot("29_teacher_move")
-        p.tap_under("Meera (test)", "Move to Advanced")
+        p.tap_under("Meera (test)", f"Move to {batch_name(NO_LINK)}")
         time.sleep(2)
         moved = next(u for u in p.call("GET", "/teacher/students", token)["students"] if u["name"] == "Meera (test)")
-        run.verdict("Meera is moved to Advanced", moved["batch"] == "advanced", str(moved["batch"]))
-        run.check("her card shows the new batch", "Advanced · since", scroll=True)
-        noted = [c for c in sheet_rows(run.sheet, "batch_changes") if c["student_id"] == moved["id"] and c["to"] == "advanced"]
+        run.verdict(f"Meera is moved to {batch_name(NO_LINK)}", moved["batch"] == NO_LINK, str(moved["batch"]))
+        run.verdict("her tag, which is not her batch's to change, stays as it was", moved["tag"] == MEERA_TAG, str(moved["tag"]))
+        run.check("her card shows the new batch", f"{batch_name(NO_LINK)} · since", scroll=True)
+        noted = [c for c in sheet_rows(run.sheet, "batch_changes") if c["student_id"] == moved["id"] and c["to"] == NO_LINK]
         run.verdict("the move and its note are kept in her batch history (the Sheet's batch_changes tab; the app has no "
                     "screen for it)", [c["note"] for c in noted] == [MOVE_NOTE], str(noted))
     with run.part("the teacher gives Meera a new password"):
@@ -648,7 +811,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     # 17. Meera: the old password fails and the new one works; her new batch, which has no link yet, and its class,
     #     which she checks in to from the faces on its card; then her own password, from the Me tab.
     with run.part("Meera signs in again, in a batch with no link yet"):
-        p.add_class("advanced", -10)  # under way; Advanced has no everyday link
+        p.add_class(NO_LINK, -10)  # under way; Batch 3 has no everyday link
         on(STUDENT)
         log_out("Me")
         log_in(MEERA)
@@ -660,8 +823,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tap("Log in", exact=True, last=True)
         time.sleep(3)
         run.check("the new password works", "Namaste, Meera")
-        run.check("she sees her new batch", "Your batch: Advanced")
-        run.check("and its class", "Advanced", exact=True)
+        run.check("she sees her new batch", f"Your batch: {batch_name(NO_LINK)}")
+        run.check("and its class", batch_name(NO_LINK), exact=True)
         run.check("a class with no link yet says so", "The class link will appear here before class.")
         run.check("and offers the check-in, the faces on its card", "How do you feel right now?")
         run.shot("32_student_no_link_checkin")
@@ -669,6 +832,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         nxt, after, meera = mine["sessions"][0], mine["after_class"] or {}, mine["user"]["id"]
         run.verdict("after the move, the class of her old batch from before it is still hers to say how it went",
                     after.get("id") == unchecked, f"after_class: {after.get('id')} {after.get('batch', {}).get('key')}")
+        run.verdict("in her new batch her sequence is still her tag's: a batch is days and a time, not a level",
+                    (nxt["batch"]["key"], nxt["curriculum"]) == (NO_LINK, MEERA_TAG), f"{nxt['batch']['key']}: {nxt['curriculum']}")
         backend.stop()  # the server out of reach as she checks in
         p.tap("Good", exact=True)
         run.check("with the server out of reach, she checks in from the faces, and the tab shows it done", "You checked in")
@@ -704,7 +869,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         time.sleep(3)
         run.check("and the new one works", "Namaste, Meera")
     with run.part("Meera says how a class went while the studio is out of reach"):
-        session = p.add_class("advanced", -50)  # under way, five minutes left: its after-class window is open
+        session = p.add_class(NO_LINK, -50)  # under way, five minutes left: its after-class window is open
         come_back()
         asked = p.call("GET", "/home?lang=en", api_login(MEERA, OWN_PASSWORD))["after_class"] or {}
         run.verdict("a class of her new batch is the one she is asked about", asked.get("id") == session, str(asked.get("id")))
@@ -729,7 +894,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("and the Today tab still says she told", f"You told {T} how it went", scroll=True)
 
     # 18. A new group code asks first; the invite opens the share sheet. The old code is turned away from a third
-    #     sign-up, whose pain areas are kept when the phone turns.
+    #     sign-up, which goes through though its answer is lost on the way. Waiting, she answers only part of what is
+    #     asked about herself: the pain areas are kept when the phone turns, and what she gave is sent.
     with run.part("the teacher makes a new group code"):
         on(TEACHER)
         tab("Today")
@@ -753,38 +919,41 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.shot("36_teacher_invite")
         p.back()
         run.verdict("the share sheet is dismissed, back in the app", p.resumed().endswith("/.MainActivity"), p.resumed())
-    with run.part("a third student signs up"):
+    with run.part("a third student signs up, and answers only part"):
         on(STUDENT)
         log_out("Me")
-        sign_up("Kavya (test)", KAVYA, old_code)
+        sign_up("Kavya (test)", KAVYA, old_code, batch=batch_name(MEERA_BATCH))
         run.check("the old group code is refused", "It comes from your teacher")
         run.shot("37_student_old_code")
+        p.scroll_to_top()
         retype(old_code, new_code, exact=True)
-        p.hide_keyboard()
         p.trouble("/auth/signup", drop=True)  # the server makes her account, and its answer is lost on the way back
+        form_end()
         p.tap("Create account", exact=True, last=True)
-        seen = watch_until(f"These answers go to {T}")
-        run.check("the new code works for a third sign-up, its answer lost on the way: the app finds the account made and "
-                  "asks about her", f"These answers go to {T}")
+        seen = watch_until("Waiting for")
+        run.check("the new code works for a third sign-up, its answer lost on the way: the app finds the account made, and "
+                  "she waits to be placed in the batch she asked for", f"You asked for {batch_name(MEERA_BATCH)}")
         taken = [text for text in seen if "already has an account" in text or "Couldn't reach" in text]
         run.verdict("with no word of the number having an account, or of the studio out of reach", not taken, str(taken))
         kavya = [u for u in p.call("GET", "/teacher/students", token)["students"] if u["name"] == "Kavya (test)"]
-        run.verdict("one account for her, waiting to be placed", [u["status"] for u in kavya] == ["pending"], str(kavya))
+        run.verdict("one account for her, waiting to be placed", [(u["status"], u["preferred_batch"]) for u in kavya]
+                    == [("pending", MEERA_BATCH)], str(kavya))
         logins = len([t for t in sheet_rows(run.sheet, "tokens") if kavya and t["user_id"] == kavya[0]["id"]])
         how = {1: "the server answered the repeated sign-up as it had the first", 2: "the repeat heard the number had an account, "
                "and the app logged in with it"}.get(logins, f"{logins} logins")
         run.verdict(f"how the app got her in: {how}", logins in (1, 2), f"{logins} login tokens")
-        run.shot("37b_student_lost_answer_intake")
-        for area in ("Neck", "Hip"):
-            p.tap_scrolling(area, exact=True)
+        run.shot("37b_student_lost_answer_waiting")
+        # Of all that is asked she answers three things: what she eats, where it hurts, and one pose.
+        p.tap(f"Tell {T} about yourself")
+        fill_intake("", "", "", "Vegan", ["Neck", "Hip"], "", [("Tadasana", "Steady")])
         turn(landscape=True)
         turn(landscape=False)
         p.scroll_to_top()
         lost = [area for area in ("Neck", "Hip") if not chosen("ANY PAIN OR CONDITION?", area)]
         run.verdict("turned to landscape and back, the pain areas chosen are kept", not lost, f"lost: {lost}")
         run.shot("38_student_intake_turned")
-        p.scroll_to_top()
-        p.tap("Back", exact=True)
+        p.tap_scrolling(f"Send to {T}", exact=True)
+        run.check("with no age, height or weight given, her answers are sent all the same", THANKS)
         run.check("and she waits to be placed", "Waiting for")
 
     # 19. Both sign out and in again; what they did is still there.
@@ -793,13 +962,29 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         log_out("Today")
         log_in(TEACHER_PHONE, teacher=True)
         run.check("teacher signed in again", "Your classes")
-        run.check("the new student waits for her", "1 student waiting for your approval")
-        run.check("the everyday links are still set", "https://" + LINKS["pain_management"], scroll=True)
+        run.check("the new student waits for her", "1 student waiting to be placed in a batch")
+        run.check("the everyday links are still set", "https://" + LINKS[ASHA_BATCH], scroll=True)
         tab("Students")
         time.sleep(2)
         for name in ("Kavya (test)", "Meera (test)", "Asha (test)"):
             run.check(f"{name.split()[0]} is still on the Students tab", name, scroll=True)
         run.check("and the note Asha shared", NOTE, scroll=True)
+        # Kavya answered only part of what is asked: what she eats, where it hurts, and one pose.
+        answers = student(token, "Kavya (test)")["intake"] or {}
+        numbers = [answers.get(key) for key in ("age", "height_cm", "weight_kg")]
+        poses = [(r["item"], r["reaction"]) for r in answers.get("ratings", []) if r["reaction"] or r["pain"]]
+        run.verdict("the server holds only what Kavya answered about herself: what she eats, where it hurts, one pose",
+                    not any(numbers) and (answers.get("food"), sorted(answers.get("pain", [])), poses)
+                    == ("vegan", ["hip", "neck"], [("tadasana", 3)]), str(answers))
+        run.check("on her card the teacher sees just that: what she eats, on a line with no age, height or weight", "Vegan",
+                  exact=True, scroll=True)
+        run.check("where it hurts", "Pain: Neck, Hip", scroll=True)
+        run.check("the tag her answers point to, for any pain: Pain management", f"Suggested tag: {TAGS[ASHA_TAG]}", scroll=True)
+        p.scroll_to_top()
+        p.tap_under("Kavya (test)", "See all")
+        said = wait_for(lambda: [text for text in labels() if text.startswith("Tadasana") and text.endswith(": Steady")], 6)
+        run.verdict("and, under See all, the one pose she said something about", len(said) == 1, str(labels()))  # v1.1: unverified until run
+        run.shot("38b_teacher_part_answers")
         tab("Insights")
         time.sleep(2)
         run.check("and the classes on the Insights tab", "1 joined")
@@ -819,7 +1004,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.trouble()
         run.verdict("logging in breathes ('Breathe in…', 'Signing in…') until the Today tab, and never says 'Couldn't reach the studio'",
                     "Breathe in…" in seen and "Signing in…" in seen and not any("Couldn't reach" in text for text in seen), str(seen))
-        run.check("Asha signed in again, in her batch", "Your batch: Pain management")
+        run.check("Asha signed in again, in her batch", f"Your batch: {batch_name(ASHA_BATCH)}")
         reopen_saved(run, backend)
         if debug:  # a release build lets no one at its files
             breathe_without_saved(run)
@@ -832,8 +1017,9 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("marked shared", f"✓ Shared with {T}", scroll=True)
         run.shot("40_student_signed_in_again")
 
-    # 20. Asha's Today tab in California, 13 and a half hours behind India: each class's time there with its India time
-    #     on a line of its own, and the day on the last moment to change what she said, when it is not today there.
+    # 20. Asha's Today tab in California, 13 and a half hours behind India: her batch's days and time there, with those
+    #     in India beside them; each class's time there with its India time on a line of its own; and the day on the
+    #     last moment to change what she said, when it is not today there.
     with run.part("Asha's Today tab in California"):
         p.adb("shell", "cmd", "alarm", "set-timezone", "America/Los_Angeles")
         try:
@@ -841,6 +1027,10 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
             tab("Today")
             after = p.call("GET", "/home?lang=en", api_login(ASHA))["after_class"]
             texts = labels(whole_page=True)
+            want = " · ".join(batch_times(ASHA_BATCH, CALIFORNIA))  # v1.1: unverified until run (the line as batch_times() words it)
+            line = next((below for text, below in zip(texts, texts[1:]) if text.startswith("Your batch: ")), "")
+            run.verdict(f"under her batch, its days and time in California, with India's beside them marked IST ({want!r})",
+                        line == want, line)
             ist = [text for text in texts if re.fullmatch(r"\d{1,2}:\d\d [AP]M IST", text)]
             run.verdict("the week ahead gives each class's India time on a line of its own", bool(ist), str(texts))
             if after and after.get("said"):  # what she said can be changed
@@ -878,7 +1068,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         time.sleep(4)
         run.check("and the student's", "Practice", exact=True)
 
-    # 22. The teacher gives the day's Pain management class a time of its own from the app, starting now and ten
+    # 22. The teacher gives the day's class of Asha's batch a time of its own from the app, starting now and ten
     #     minutes long, as she would to try check-in and after class without waiting for a class: a class still to come
     #     today, or one over for the day. Asha sees the new time at once, checks in with the studio out of reach (her
     #     card says it is not sent yet, until it goes), and says how it went at once, a ten-minute class opening after
@@ -895,18 +1085,18 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
 # ---- steps ----
 
 def class_moved_to_now(run: Run, backend: p.DevBackend, token: str, debug: bool) -> None:
-    """Part 22: the teacher gives the day's Pain management class a time of its own, starting now and ten minutes long;
+    """Part 22: the teacher gives the day's class of Asha's batch a time of its own, starting now and ten minutes long;
     Asha sees it, checks in with the server out of reach (her card saying it is not sent yet), and says how it went."""
     on(TEACHER)
     tab("Today")
     home = p.call("GET", "/teacher/home?lang=en", token)
     today = datetime.now(IST).date()
     target = next(s for s in home["sessions"] + home["earlier"]
-                  if s["batch"]["key"] == "pain_management" and moment(s["starts_at"]).date() == today)
+                  if s["batch"]["key"] == ASHA_BATCH and moment(s["starts_at"]).date() == today)
     was = f"{moment(target['starts_at']):%H:%M}"
     if target in home["earlier"]:
         run.check("a class over for the day is under 'Earlier today', to give a later time", "EARLIER TODAY", scroll=True)
-        p.tap_under(f"Pain management · {clock(target['starts_at'])}", "Change time")
+        p.tap_under(f"{batch_name(ASHA_BATCH)} · {clock(target['starts_at'])}", "Change time")
     else:
         header = f"{day_word(target['starts_at'])} · {clock(target['starts_at'])}"
         if target["id"] != home["sessions"][0]["id"]:  # only the first card opens by itself
@@ -1057,19 +1247,56 @@ def sign_up_form(teacher: bool = False) -> None:
     p.tap("Create account", exact=True)  # the switch above the form; the teacher's form opens on "Log in"
 
 
-def fill_sign_up(name: str, number: str, code: str, teacher: bool = False) -> None:
+def type_sign_up(name: str, number: str, code: str, teacher: bool = False) -> None:
+    """Types what the sign-up form asks for in its boxes."""
     p.type_into("Your name", name)
     p.type_into("Phone number", number)
     p.type_into("Password", PASSWORD)
     p.type_into("Teacher code" if teacher else "Group code", code)
     p.hide_keyboard()
+
+
+def form_end() -> None:
+    """Brings the end of the sign-up form into view, its button with it: with the batches to choose from, a student's
+    form is longer than the screen."""
+    p.hide_keyboard()
+    for _ in range(2):
+        p.scroll_down()
+
+
+def choose_batch(batch: str) -> None:
+    """Taps a batch's row under "Preferred batch" on a student's sign-up form, by the batch's name: the row is one
+    button, holding the name, the days and time, and a line about the batch."""
+    p.find_scrolling("PREFERRED BATCH")
+    p.tap_under("PREFERRED BATCH", batch)  # v1.1: unverified until run (the name as the row's own words, tapped inside the row)
+
+
+def create_account_button() -> ET.Element:
+    """The button under the sign-up form, to read whether it is on: the lowest thing on screen that says "Create
+    account", which the switch above the form says too."""
+    root = ET.fromstring(p.hierarchy())
+    parents = {child: node for node in root.iter() for child in node}
+    node = [n for n in root.iter() if p.label(n) == "Create account"][-1]
+    while node.get("clickable") != "true" and node in parents:
+        node = parents[node]
+    return node
+
+
+def create_account() -> None:
+    """Sends the sign-up form: the button under it, not the switch above it with the same words."""
+    form_end()
     p.tap("Create account", exact=True, last=True)
     time.sleep(3)
 
 
-def sign_up(name: str, number: str, code: str, teacher: bool = False) -> None:
+def sign_up(name: str, number: str, code: str, teacher: bool = False, batch: str = "") -> None:
+    """Signs up from the first screen. A student names the batch they would like (`batch`, its name on screen): the
+    form cannot be sent without one."""
     sign_up_form(teacher)
-    fill_sign_up(name, number, code, teacher)
+    type_sign_up(name, number, code, teacher)
+    if batch:
+        choose_batch(batch)
+    create_account()
 
 
 def log_in(number: str, password: str = PASSWORD, teacher: bool = False) -> None:
@@ -1100,7 +1327,7 @@ def reopen_saved(run: Run, backend: p.DevBackend) -> None:
     backend.stop()
     p.adb("shell", "am", "force-stop", p.PACKAGE)
     p.adb("shell", "am", "start", "-n", f"{p.PACKAGE}/.MainActivity")
-    run.check("reopened with the studio out of reach, the saved Today tab shows", "Your batch: Pain management")
+    run.check("reopened with the studio out of reach, the saved Today tab shows", f"Your batch: {batch_name(ASHA_BATCH)}")
     run.check("with a calm line saying since when", "Couldn't reach the studio. Showing what you saw at")
     run.verdict("and not the screen that only says it could not reach the studio", "Check the internet, then try again." not in labels(),
                 "the Unreachable screen")
@@ -1124,7 +1351,7 @@ def breathe_without_saved(run: Run) -> None:
     run.shot("40g_student_connecting_breath")
     run.check("after fifteen seconds, that the server is slow and the app still at it", "The studio's server is slow right now", timeout=20)
     run.shot("40h_student_connecting_slow")
-    run.check("then the Today tab", "Your batch: Pain management", timeout=30)
+    run.check("then the Today tab", f"Your batch: {batch_name(ASHA_BATCH)}", timeout=30)
     p.trouble()
 
 
@@ -1171,12 +1398,14 @@ def turn(landscape: bool) -> None:
 
 def fill_intake(age: str, height: str, weight: str, food: str, pain: list[str], pain_note: str,
                 poses: list[tuple[str, str]]) -> None:
-    """The answers about oneself, down to the button that sends them: the pain areas, and how each pose in `poses` went."""
-    p.type_into("Age", age)
-    p.type_into("Height (cm)", height)
-    p.type_into("Weight (kg)", weight)
+    """The answers about oneself, down to the button that sends them: the pain areas, and how each pose in `poses` went.
+    Each is the student's to give or not: one given here as empty is left unanswered."""
+    for box, answer in (("Age", age), ("Height (cm)", height), ("Weight (kg)", weight)):
+        if answer:
+            p.type_into(box, answer)
     p.hide_keyboard()
-    p.tap_scrolling(food, exact=True)
+    if food:
+        p.tap_scrolling(food, exact=True)
     for area in pain:
         p.tap_scrolling(area, exact=True)
     if pain_note:
@@ -1326,8 +1555,68 @@ def class_cards() -> list[str]:
 
 
 def link_box(batch: str) -> str:
-    """The label of a batch's everyday-link box on the teacher's Today tab: "Beginner · 07:00"."""
-    return f"{BATCHES[batch]['name']['en']} · {TIMES[batch]}"
+    """The label of a batch's everyday-link box on the teacher's Today tab, named with when the batch meets on the
+    phone's clock: "Batch 1 · Tue, Thu, Sat 7:00 AM"."""
+    return f"{batch_name(batch)} · {batch_times(batch)[0]}"
+
+
+def batch_name(batch: str) -> str:
+    """A batch's name on screen, in English: "Batch 1"."""
+    return BATCHES[batch]["name"]["en"]
+
+
+def batch_times(batch: str, zone: tzinfo = IST) -> list[str]:
+    """When a batch meets, in the app's words on a phone in `zone`, as batchTimeParts in the app's Components.kt puts
+    them: the day and time there of the next class of each of its days, from now on, the days that share a time named
+    together ("Mon, Tue, Wed, Thu, Fri, Sat, Sun 7:00 AM"; "Mon 5:30 PM; Wed, Fri 6:30 PM" in a week the clocks change
+    there); and, on a phone outside India, a second line, the same in India with "IST" after it. The days and the time
+    are those schedule() gave the batch in the Sheet: every day, at TIMES[batch]."""
+    hour, minute = map(int, TIMES[batch].split(":"))
+    now = datetime.now(IST)
+    starts = []
+    for day in WEEK:  # in the batch's own order of days
+        ahead = (WEEK.index(day) - now.weekday()) % 7
+        at = datetime.combine(now.date() + timedelta(days=ahead), datetime.min.time(), IST) + timedelta(hours=hour, minutes=minute)
+        starts.append(at if at > now else at + timedelta(days=7))
+
+    def words(where: tzinfo) -> str:
+        days_at: dict[str, list[str]] = {}
+        for at in starts:
+            there = at.astimezone(where)
+            days_at.setdefault(clock_at(there), []).append(f"{there:%a}")
+        return "; ".join(f"{', '.join(days)} {o_clock}" for o_clock, days in days_at.items())
+
+    abroad = any(at.astimezone(zone).utcoffset() != at.utcoffset() for at in starts)
+    return [words(zone)] + ([f"{words(IST)} IST"] if abroad else [])
+
+
+def student(token: str, name: str) -> dict:
+    """A student as the server gives them to the teacher's Students tab: their status, batch, the batch they asked for,
+    tag, and their answers about themselves."""
+    return next(u for u in p.call("GET", "/teacher/students", token)["students"] if u["name"] == name)
+
+
+def add_to_calendar() -> None:
+    """Taps "Add to my calendar" on the page, and answers what may come before the classes are in: Android's question,
+    on a phone where the app was not allowed its calendar beforehand, and which calendar, on a phone with several."""
+    y = p.center(p.find_scrolling("Add to my calendar", exact=True))[1]
+    if y > 1300:  # low on the screen, where the app's own message lies over the card for a few seconds: brought higher
+        p.adb("shell", "input", "swipe", "540", "1600", "540", str(1600 - (y - 1100)), "600")
+        time.sleep(0.8)
+    p.tap("Add to my calendar", exact=True)
+    with contextlib.suppress(TimeoutError):
+        p.tap("Allow", exact=True, timeout=2)
+    with contextlib.suppress(TimeoutError):
+        p.find("Which calendar?", timeout=2)
+        p.tap_xy(*p.center(p.under("Which calendar?", lambda n: n.get("clickable") == "true", "a calendar to choose")))
+
+
+def reminder_alarms() -> list[str]:
+    """The alarms the phone holds for the app's reminder before class, as `dumpsys alarm` lists one still to come, on a
+    line of its own: "tag=*walarm*:com.sattchittanand.yoga.CLASS_REMINDER". Android's source lists one taken away as
+    well, in its history of removals, but inside a line ("[tag=… reason=…"), which is why the whole line is matched."""
+    # v1.1: unverified until run (the line was seen for an alarm that is set; not what is left once one is taken away)
+    return re.findall(rf"^\s*tag=\*w?alarm\*:{re.escape(REMINDER)}\s*$", p.adb("shell", "dumpsys", "alarm"), re.MULTILINE)
 
 
 def day_word(stamp: str) -> str:
@@ -1433,9 +1722,14 @@ def summary(version: str, runs: list[Run], started: datetime) -> str:
         f"# Two-phone test: {version}", "",
         f"- **Server:** the dev backend at {SERVER} (the laptop as the emulators see it), on an empty Sheet for each build",
         f"- **Phones:** {TEACHER} (teacher), {STUDENT} (students), Android 16 emulators with 2 GB and no WhatsApp, so each "
-        "share button opens Android's share sheet",
-        f"- **Started:** {started:%Y-%m-%d %H:%M} India time. Any hour will do: each batch meets every day from two and a "
-        "half hours after the start, and the classes the steps need are made relative to now",
+        "share button opens Android's share sheet. On both the app is allowed notifications and the calendar beforehand "
+        "(pm grant), and the students' phone has a local calendar for \"Add to my calendar\" to write to",
+        f"- **Started:** {started:%Y-%m-%d %H:%M} India time. Any hour will do: each batch (Batch 1, 2, 3) meets every day "
+        "from two and a half hours after the start, and the classes the steps need are made relative to now",
+        f"- **Who is where:** Meera asks for {batch_name(ASHA_BATCH)}, then for {batch_name(NO_LINK)}, and is placed in "
+        f"{batch_name(MEERA_BATCH)}, with the tag {TAGS[MEERA_TAG]}; Asha asks for {batch_name(ASHA_BATCH)} and gets it, with "
+        f"the tag {TAGS[ASHA_TAG]}; {batch_name(NO_LINK)} has no everyday link, and Meera is moved there later; Kavya is "
+        "left waiting",
         "- **Not tested:** the Ask tab, as Gemma needs a phone with 6 GB. The Hindi pass is screenshots only "
         "(41_hindi_*, 42_hindi_*, and the new screens' *_hi and *_mr), read by eye", "",
     ]

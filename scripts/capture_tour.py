@@ -5,22 +5,29 @@ viz_v0.9/tours/ (gitignored; scripts/make_figures.py turns the best of it into t
 in docs/media/). It prints what the edges of a scrolling list cut through in any shot.
 
 Needs: `source scripts/env.sh`, the 6 GB emulator running (SCA_AVD=sca_phone_big scripts/run_emulator.sh) with
-Gemma downloaded in Ask, and nothing else on port 8000. The tour starts the dev backend on a fresh copy of the
-synthetic demo (data/tour.json), where Meera and Priya joined today's 8:00 Intermediate class and said how it went. Asha
-joins it in the tour and says how it went, so run the tour after that class and within 12 hours of it (9:00 to 20:55
-in India). It adds an Intermediate class under way, for the before-class check-in, and starts the app signed out with no
-chat or notes, so a second run shows the same screens.
+Gemma downloaded in Ask, and nothing else on the dev backend's port (8000, or PORT: the debug APK must be built for the
+same one, -PscaServer=http://10.0.2.2:<PORT>). The tour starts the dev backend on a fresh copy of the synthetic demo
+(data/tour.json), where Meera and Priya joined today's class of Batch 1 and said how it went. Asha joins it in the
+tour and says how it went, which she can from the end of a class until 12 hours after: from 8:00 to 19:55 in India
+that class is the batch's own, at 7:00; at another hour the demo gives it a time of its own, two hours or so before now
+(class_time()), so the tour runs at any hour from 1:00 in India. It adds
+a class of Batch 1 under way, for the before-class check-in, and starts the app signed out with no chat or notes, so a
+second run shows the same screens. The app is given its notifications and the calendar beforehand, so no system
+question covers a screen, and a local calendar is made on the emulator if it has none.
 
-The story, in the order it is shot, each screen holding what came before it: Asha joins her class and says how it went
-(01-06); Neha, waiting to be placed, tells the teacher about herself (21-23b); the teacher shares a class, places Neha
-in the batch her answers point to, moves Rohan, reads the class's review and writes to Asha about the strain she felt
-(24-34); Neha placed (27b); then Asha's practice with the teacher's word, a practice on her own with the stopwatch and
-her practice after it, Ask about her own asana (asked again in a fresh chat if the answer misreads her data) and asked to
-remember her wrists, Me with that note shared, and Hindi and Marathi (07-20).
+The story, in the order it is shot, each screen holding what came before it: the batches a new student chooses from
+(02b); Asha joins her class, says how it went and puts her classes in her calendar (01-06b); Neha, waiting to be
+placed in the batch she asked for, adds to what she told the teacher about herself (21-23b); the teacher shares a
+class, gives Neha the tag her answers point to and confirms her batch, changes Rohan's tag and moves him to another
+batch, reads the class's review and writes to Asha about the strain she felt (24-34); Neha placed (27b); then Asha's
+practice with the teacher's word, a practice on her own with the stopwatch and her practice after it, Ask about her own
+asana (asked again in a fresh chat if the answer misreads her data) and asked to remember her wrists, Me with her batch,
+her tag and that note shared, and Hindi and Marathi (07-20).
 
-Usage: python3 scripts/capture_tour.py v0.9.1
+Usage: python3 scripts/capture_tour.py v1.1
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -39,11 +46,15 @@ WAITING = ("9800000007", "demo123")  # Neha, who has told the teacher about hers
 TEACHER = ("9800000001", "demo123")
 
 
+INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
 def main(version: str) -> None:
+    os.environ["SCA_DEMO_CLASS_AT"] = class_time()  # scripts/seed_demo.mjs reads it
     with p.dev_backend(ROOT / "data" / "tour.json", demo=True):
         # Under way 5 minutes (the schedule drops a made-up class still to come): the check-in is open, the after-class
         # question not yet. Asha skips the mood, so it stays out of Insights.
-        p.add_class("intermediate", -5)
+        p.add_class("batch_1", -5)
         tour(version)
 
 
@@ -77,7 +88,10 @@ def tour(version: str) -> None:
         time.sleep(3)
 
     p.adb("install", "-r", str(APK))
+    p.allow_reminders_and_calendar()
+    p.test_calendar()
     p.adb("shell", "cmd", "alarm", "set-timezone", "Asia/Kolkata")
+    p.adb("shell", "cmd", "statusbar", "collapse")  # a notification shade left open would cover the app
     p.demo_mode()
     p.launch(fresh=True)
 
@@ -86,13 +100,16 @@ def tour(version: str) -> None:
     shot("01_welcome")
     p.tap("I'm a student")
     shot("02_signup")
+    p.find_scrolling("Batch 3")
+    shot("02b_signup_batches")  # a new student chooses a batch by its days and time; the teacher confirms it
+    p.scroll_to_top()
     log_in(*STUDENT)
     shot("03_today")
     p.tap("Join class")
     shot("04_checkin_before")
     p.tap("Skip", exact=True)
     time.sleep(3)
-    p.join_class(STUDENT[0], todays_class(), 2)  # she joined the 8:00 class; the film tells it as this one
+    p.join_class(STUDENT[0], todays_class(), 2)  # she joined today's earlier class; the film tells it as this one
     p.launch()  # back from the Meet link in the browser, the class over
     p.tap_scrolling(f"Tell {p.TEACHER_NAME}")
     time.sleep(1.5)
@@ -109,14 +126,23 @@ def tour(version: str) -> None:
     p.tap_scrolling("Done", exact=True)
     time.sleep(2)
     shot("06_after_sent")
+    p.tap_scrolling("Add to my calendar")  # her batch's classes as one repeating entry, fixed to India's time
+    time.sleep(2)
+    bring("YOUR CLASS TIMES", 420)
+    shot("06b_class_times")  # "In your calendar", and the reminder before each class
+    entries = p.calendar_events()
+    print(f"06b_class_times: the phone's calendar holds {entries}")
     video.stop()
     log_out("Me")
 
-    # ---- Neha, waiting to be placed, tells the teacher about herself ----
+    # ---- Neha, waiting to be placed in the batch she asked for, adds to what she told the teacher about herself ----
     p.tap("I'm a student")
     log_in(*WAITING)
-    shot("21_waiting")
-    p.tap(f"Tell {p.TEACHER_NAME} about yourself")
+    shot("21_waiting")  # the batch she asked for, with when it meets
+    try:
+        p.tap(f"what you told {p.TEACHER_NAME}", timeout=6)  # "Change or add to …": the demo has her answers already
+    except TimeoutError:
+        p.tap(f"Tell {p.TEACHER_NAME} about yourself")
     time.sleep(2)
     shot("22_intake")  # her answers, as she gave them
     p.adb("shell", "input", "swipe", "540", "1700", "540", "500", "600")
@@ -124,11 +150,11 @@ def tour(version: str) -> None:
     shot("23_intake_poses")
     p.tap_scrolling(f"Send to {p.TEACHER_NAME}", exact=True)
     time.sleep(1.3)
-    shot("23b_intake_thanks")  # "Thank you. The teacher will place you soon."
+    shot("23b_intake_thanks")  # "Thank you. The teacher can see your answers now."
     time.sleep(3)
     log_out("Me")
 
-    # ---- the teacher: Today, Neha placed, Rohan moved, the class's review, then feedback for Asha ----
+    # ---- the teacher: Today, Neha tagged and placed, Rohan's tag and batch changed, the class's review, feedback for Asha ----
     video = p.Recording(viz.tours(version) / f"teacher_tour_{version}.mp4")
     p.tap("I'm the teacher")
     log_in(*TEACHER)
@@ -138,32 +164,40 @@ def tour(version: str) -> None:
     shot("25_teacher_share")  # the message names the batch
     p.back()
     time.sleep(1)
-    p.find_scrolling("https://meet.google.com/def-ghij-klm")  # the last batch's everyday link
-    bring("https://meet.google.com/def-ghij-klm", 1950)  # the four links in frame, the group code below them out of it
+    p.find_scrolling("https://meet.google.com/cde-fghi-jkl")  # the last batch's everyday link
+    bring("https://meet.google.com/cde-fghi-jkl", 1750)  # the three links in frame, the group code below them out of it
     shot("26_teacher_batches")
     p.tap("Students", exact=True)
     time.sleep(2)
     p.frame("Neha Rao", "New password")  # her whole card, below the shared notes
-    shot("27_students_waiting")  # the waiting student's answers and the batch they point to
+    shot("27_students_waiting")  # the batch she asked for, her answers and the tag they point to
     p.tap("See all", exact=True)
     time.sleep(1)
     shot("28_students_intake")
+    p.tap_under("Neha Rao", "Give a tag")
+    p.tap_under("Neha Rao", "Pain management")  # the tag her answers point to; she will see its sequence
+    time.sleep(2.5)
     p.type_into("A note for the review (optional)", "Knee pain on stairs; start with the gentle sequence")
     p.hide_keyboard()
+    p.frame("Neha Rao", "New password")
+    shot("28b_tag_given")  # tagged, the batch she asked for chosen already
     p.tap_scrolling("Approve into")
     time.sleep(2)
     p.frame(None, "How each item has gone")  # the shared notes, then the first student's whole card
-    shot("29_students_placed")  # each with a batch and since when
+    shot("29_students_placed")  # each with a batch and since when, and a tag
+    p.tap_under("Rohan Desai", "Change tag")
+    p.tap_under("Rohan Desai", "Intermediate")  # he has moved up: from now he sees the Intermediate sequence
+    time.sleep(2.5)
     p.tap_under("Rohan Desai", "Move to batch")
-    p.tap_under("Rohan Desai", "Intermediate")
-    p.type_under("Rohan Desai", "Steady now; ready for longer holds")
+    p.tap_under("Rohan Desai", "Batch 2")
+    p.type_under("Rohan Desai", "Mid-mornings from this week; his shifts changed")
     p.frame("Rohan Desai", "How each item has gone")
     shot("30_move_batch")
-    p.tap_under("Rohan Desai", "Move to Intermediate")
+    p.tap_under("Rohan Desai", "Move to Batch 2")
     time.sleep(2)
     p.scroll_to_top()
     p.frame("Rohan Desai", "How each item has gone")
-    shot("30b_rohan_moved")  # "Intermediate · since" today
+    shot("30b_rohan_moved")  # "Batch 2 · since" today, tagged Intermediate since today
     p.tap("Insights", exact=True)
     time.sleep(2)
     shot("33_insights")
@@ -191,7 +225,7 @@ def tour(version: str) -> None:
     # ---- Neha, placed ----
     p.tap("I'm a student")
     log_in(*WAITING)
-    shot("27b_neha_today")  # her batch now, after the teacher placed her
+    shot("27b_neha_today")  # her batch now, after the teacher placed her, with the sequence of her tag
     log_out("Me")
 
     # ---- Asha: her practice, with the teacher's word on Surya Namaskar ----
@@ -269,7 +303,9 @@ def tour(version: str) -> None:
     time.sleep(1)
     shot("15_ask_remember")
     p.tap("Me", exact=True)
-    p.find("plank")  # under "My health notes", in the words Gemma saved it in
+    time.sleep(1.5)
+    shot("16a_me_batch_tag")  # her batch, her tag from the teacher, and her class times
+    p.find_scrolling("plank")  # under "My health notes", in the words Gemma saved it in
     time.sleep(1)
     shot("16_me")
     p.tap(f"Share with {p.TEACHER_NAME}")
@@ -284,6 +320,8 @@ def tour(version: str) -> None:
     p.tap("आज", exact=True)
     time.sleep(1.5)
     shot("18_today_hindi")
+    p.find_scrolling("कैलेंडर में है")  # "आपके कैलेंडर में है": the class-times card, in Hindi
+    shot("18b_class_times_hindi")
     p.tap("पूछें", exact=True)
     p.tap(CLEAR_HI, exact=True)  # the English conversation stays on the phone; cleared, the Hindi suggestions show
     p.tap("कैसा चल रहा है")  # the Hindi suggestion about her own asana
@@ -303,10 +341,25 @@ def tour(version: str) -> None:
     print(f"saved to {viz.screens(version)}")
 
 
+def class_time() -> str:
+    """When today's class of Batch 1 began, in India ("07:00"), the one Asha says how it went: the batch's own time
+    while that class can still be answered (from its end until 12 hours after it), else the half hour two hours or so
+    before now."""
+    now = datetime.now(INDIA)
+    usual = now.replace(hour=7, minute=0, second=0, microsecond=0)
+    if usual + timedelta(minutes=60) <= now <= usual + timedelta(hours=12, minutes=50):
+        return "07:00"
+    start = now - timedelta(hours=2)
+    start = max(start.replace(minute=30 if start.minute >= 30 else 0, second=0, microsecond=0), now.replace(hour=0, minute=0, second=0, microsecond=0))
+    if now - start < timedelta(hours=1):
+        raise SystemExit("the tour needs a class that is over, earlier today in India: run it from 1:00 in India on")
+    return f"{start:%H:%M}"
+
+
 def todays_class() -> str:
-    """The start of today's 8:00 class in India, in UTC, as the dev backend takes it."""
-    india = timezone(timedelta(hours=5, minutes=30))
-    return datetime.now(india).replace(hour=8, minute=0, second=0, microsecond=0).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """The start of today's class of Batch 1 in India (class_time()), in UTC, as the dev backend takes it."""
+    hour, minute = map(int, os.environ["SCA_DEMO_CLASS_AT"].split(":"))
+    return datetime.now(INDIA).replace(hour=hour, minute=minute, second=0, microsecond=0).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def bring(text: str, y: int) -> None:
