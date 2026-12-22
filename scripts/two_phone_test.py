@@ -47,10 +47,10 @@ local calendar when it has none (an emulator has none until a Google account sig
 (98000001xx).
 
 Usage:
-  python3 scripts/two_phone_test.py v1.1 PILOT1
-  python3 scripts/two_phone_test.py v1.1 PILOT1 --release android/app/build/outputs/apk/release/app-release.apk
-  python3 scripts/two_phone_test.py v1.1 PILOT1 --release-only --release <the same APK>
-  PORT=8001 python3 scripts/two_phone_test.py v1.1 PILOT1    (port 8000 taken; the APK built for 10.0.2.2:8001)
+  python3 scripts/two_phone_test.py v1.1-two-phones PILOT1
+  python3 scripts/two_phone_test.py v1.1-two-phones PILOT1 --release android/app/build/outputs/apk/release/app-release.apk
+  python3 scripts/two_phone_test.py v1.1-two-phones PILOT1 --release-only --release <the same APK>
+  PORT=8001 python3 scripts/two_phone_test.py v1.1-two-phones PILOT1    (port 8000 taken; the APK built for 10.0.2.2:8001)
 The release APK for the emulator: in android/, ./gradlew assembleRelease -PscaServer=http://10.0.2.2:<PORT>
 -Pabi=x86_64 -Psigning=<the properties file of any key, as scripts/build_app.sh writes one>.
 """
