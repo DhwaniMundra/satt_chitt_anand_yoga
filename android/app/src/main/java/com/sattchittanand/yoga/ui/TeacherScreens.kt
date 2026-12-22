@@ -244,17 +244,25 @@ private fun ChangeTime(vm: AppViewModel, s: ClassSession, close: () -> Unit) {
     )
 }
 
-/** The class's curriculum, one tap to change, and its sequence. */
+/** The class's sequence, one tap to change. From a server that knows tags ([ClassSession.byTag]) the first choice is
+ *  "Each student's tag": every student then sees and rates the sequence of their own tag, and the card says which one
+ *  a student with no tag sees (the class's [ClassSession.curriculum], as the server gives it). Any other choice is one
+ *  sequence for the whole class, shown under the choices. */
 @Composable
 private fun Plan(vm: AppViewModel, s: ClassSession) {
     val curricula = vm.curricula ?: return
     Label(stringResource(R.string.curriculum))
-    val keys = curricula.curricula.map { it.key }
-    val saving = keys.indexOfFirst { vm.saving("curriculum:${s.id}:$it") }.takeIf { it >= 0 }
-    Choices(curricula.curricula.map { it.name }, keys.indexOf(s.curriculum).takeIf { it >= 0 }, enabled = saving == null, perRow = 2, saving = saving) { i ->
-        if (s.curriculum != keys[i]) vm.setCurriculum(s.id, keys[i])
+    val byTag = listOfNotNull(stringResource(R.string.each_students_tag).takeIf { s.byTag })
+    val keys: List<String?> = byTag.map { null } + curricula.curricula.map { it.key }
+    val chosen = if (s.byTag) s.ownCurriculum else s.curriculum
+    val saving = keys.indexOfFirst { vm.saving("curriculum:${s.id}:${it.orEmpty()}") }.takeIf { it >= 0 }
+    Choices(byTag + curricula.curricula.map { it.name }, keys.indexOf(chosen).takeIf { it >= 0 }, enabled = saving == null, perRow = 2, saving = saving) { i ->
+        if (chosen != keys[i]) vm.setCurriculum(s.id, keys[i])
     }
-    curricula.find(s.curriculum)?.let { plan ->
+    if (s.byTag && chosen == null) {
+        Text(stringResource(R.string.by_tag_help, curricula.find(s.curriculum)?.name ?: curricula.curricula.firstOrNull()?.name.orEmpty()),
+            style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+    } else curricula.find(chosen)?.let { plan ->
         Text(plan.about, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         Sequence(plan, curricula, vm.prefs.lang, collapsed = 3)
     }
@@ -288,7 +296,9 @@ private fun GroupCard(vm: AppViewModel) {
         Text(stringResource(R.string.standing_link_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         home.batches.forEach { b ->
             val key = b.info.key
-            LinkField(shown(key), { edit(key, it) }, b.info.name + (b.info.time?.let { " · $it" } ?: ""), "meet.google.com/abc-defg-hij", refused[key])
+            // Named with when the batch meets, on this phone's clock.
+            LinkField(shown(key), { edit(key, it) }, b.info.name + (batchTimeLines(b.info).firstOrNull()?.let { " · $it" } ?: ""),
+                "meet.google.com/abc-defg-hij", refused[key])
         }
         LinkField(shown(group), { edit(group, it) }, stringResource(R.string.group_link), null, refused[group])
         val savingLinks = vm.saving("links")
@@ -378,7 +388,9 @@ fun StudentsScreen(vm: AppViewModel) {
         vm.students.forEach { (student, joined, intake) ->
             var placing by rememberSaveable(student.id) { mutableStateOf(false) }
             val batch = vm.teacherHome?.batch(student.batch)
-            SectionCard(tint = if (student.status == "pending") Palette.saffronLight else Palette.paper) {
+            // Waiting to be placed: one who has just signed up, or one approved before the batches went by day and time.
+            val waiting = student.isWaiting
+            SectionCard(tint = if (waiting) Palette.saffronLight else Palette.paper) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(student.name, style = MaterialTheme.typography.titleMedium)
@@ -390,25 +402,31 @@ fun StudentsScreen(vm: AppViewModel) {
                     }
                     Pill(
                         stringResource(
-                            when (student.status) {
-                                "pending" -> R.string.waiting
-                                "approved" -> R.string.approved
+                            when {
+                                waiting || student.status == "pending" -> R.string.waiting
+                                student.status == "approved" -> R.string.approved
                                 else -> R.string.removed
                             },
                         ),
                     )
                 }
-                IntakeSummary(vm, intake, placed = student.batch != null)
+                if (student.status != "rejected") TagRow(vm, student, intake?.suggestedTag)
+                IntakeSummary(vm, intake)
                 if (student.batch == null) {
                     Label(stringResource(R.string.place_in_batch))
-                    BatchPicker(vm, student, preselect = intake?.suggestedBatch ?: "beginner", action = R.string.approve_into)
+                    // The batch the student asked for is chosen already: one tap confirms it, or another batch is picked.
+                    val asked = vm.teacherHome?.batch(student.preferredBatch)
+                    if (asked != null) Text(stringResource(R.string.asked_for, asked.info.name), style = MaterialTheme.typography.labelLarge, color = Palette.moss)
+                    BatchPicker(vm, student, preselect = asked?.info?.key, action = if (student.status == "approved") R.string.place_in else R.string.approve_into)
                 } else if (placing) {
                     BatchPicker(vm, student, preselect = student.batch, action = R.string.move_to) { placing = false }
                 }
                 val status = vm.saving("status:${student.id}")
                 val password = vm.saving("password:${student.id}")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (student.status == "approved" && !placing) OutlinedButton(onClick = { placing = true }) { Text(stringResource(R.string.move_batch)) }
+                    if (student.status == "approved" && student.batch != null && !placing) {
+                        OutlinedButton(onClick = { placing = true }) { Text(stringResource(R.string.move_batch)) }
+                    }
                     if (student.status == "rejected" && student.batch != null) {
                         Button(onClick = { if (!status) vm.setStudentStatus(student.id, "approved") }) { SavingLabel(stringResource(R.string.take_back), status) }
                     }
@@ -470,26 +488,73 @@ fun StudentsScreen(vm: AppViewModel) {
     }
 }
 
-/** A student's answers about themselves, for the teacher: a summary line, pain, the batch they point to while the
- *  student waits to be [placed], and the rest ("See all"): meals, the pain note, each self-assessment asana. */
+/** A student's tag, the level the teacher notes for them: one of the studio's sequences, by its own name, or none. The
+ *  teacher gives it and changes it at any time, whatever the student's batch, and the student sees it on their Me tab;
+ *  it sets the sequence the student sees and rates. While a student has none, the tag their answers about themselves
+ *  point to ([suggested], from the server) is named, for the teacher to give or not. */
 @Composable
-private fun IntakeSummary(vm: AppViewModel, intake: Intake?, placed: Boolean) {
-    if (intake == null) return Text(stringResource(R.string.intake_none), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+private fun TagRow(vm: AppViewModel, student: User, suggested: String?) {
+    val curricula = vm.curricula ?: return // the tags' names are the studio's own
+    var open by rememberSaveable(student.id) { mutableStateOf(false) }
+    val saving = vm.saving("tag:${student.id}")
+    val current = curricula.find(student.tag)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Label(stringResource(R.string.tag))
+            if (current != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Pill(current.name, Palette.saffronLight, Palette.saffron)
+                    student.tagSince?.let {
+                        Text(stringResource(R.string.since, dayLabel(it, midSentence = true)), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+                    }
+                }
+            } else {
+                Text(stringResource(R.string.no_tag), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+            }
+        }
+        TextButton(onClick = { if (!saving) open = !open }) {
+            SavingLabel(stringResource(if (current == null) R.string.give_tag else R.string.change_tag), saving)
+        }
+    }
+    if (current == null) curricula.find(suggested)?.let {
+        Text(stringResource(R.string.suggested_tag, it.name), style = MaterialTheme.typography.labelLarge, color = Palette.moss)
+    }
+    if (open) {
+        val keys: List<String?> = curricula.curricula.map { it.key } + null
+        Choices(curricula.curricula.map { it.name } + stringResource(R.string.no_tag), keys.indexOf(current?.key), perRow = 2) { i ->
+            open = false
+            if (keys[i] != student.tag) vm.setTag(student.id, keys[i])
+        }
+    }
+}
+
+/** A student's answers about themselves, for the teacher. Every answer is the student's to give or not, so only those
+ *  given show: a line of age, height, weight and food, then pain, and the rest under "See all" (meals, the pain note,
+ *  each self-assessment asana said something about). */
+@Composable
+private fun IntakeSummary(vm: AppViewModel, intake: Intake?) {
+    if (intake == null) return NoAnswers()
     var all by rememberSaveable(intake) { mutableStateOf(false) }
-    val food = FOODS.firstOrNull { it.first == intake.food }?.let { stringResource(it.second) } ?: intake.food
-    Text(stringResource(R.string.intake_line, intake.age, intake.heightCm, intake.weightKg, food), style = MaterialTheme.typography.bodyMedium)
+    val facts = listOfNotNull(
+        intake.age?.let { stringResource(R.string.intake_age, it) },
+        intake.heightCm?.let { stringResource(R.string.intake_height, it) },
+        intake.weightKg?.let { stringResource(R.string.intake_weight, it) },
+        intake.food?.let { food -> FOODS.firstOrNull { it.first == food }?.let { stringResource(it.second) } ?: food },
+    )
+    val rated = intake.ratings.filter { it.said }
+    val more = intake.meals != null || intake.painNote != null || rated.isNotEmpty()
+    if (facts.isEmpty() && intake.pain.isEmpty() && !more) return NoAnswers()
+    if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
     if (intake.pain.isNotEmpty()) {
         val areas = intake.pain.map { area -> PAIN_AREAS.firstOrNull { it.first == area }?.let { stringResource(it.second) } ?: area }
         Text(stringResource(R.string.intake_pain, areas.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
     }
-    if (!placed) vm.teacherHome?.batch(intake.suggestedBatch)?.let {
-        Text(stringResource(R.string.intake_suggests, it.info.name), style = MaterialTheme.typography.labelLarge, color = Palette.moss)
-    }
+    if (!more) return
     TextButton(onClick = { all = !all }) { Text(stringResource(if (all) R.string.show_less else R.string.see_all)) }
     if (all) {
         intake.meals?.let { Text(stringResource(R.string.intake_meals, it), style = MaterialTheme.typography.bodyMedium) }
         intake.painNote?.let { Text("“$it”", style = MaterialTheme.typography.bodyMedium) }
-        intake.ratings.forEach { r ->
+        rated.forEach { r ->
             val title = vm.curricula?.library?.get(r.item)?.title(vm.prefs.lang) ?: r.item
             val said = listOfNotNull(r.reaction?.let { stringResource(REACTIONS[it - 1]) }, stringResource(R.string.pain_flag).takeIf { r.pain })
             Text("$title: ${said.joinToString(" · ")}", style = MaterialTheme.typography.bodyMedium, color = if (r.pain) Palette.danger else Palette.ink)
@@ -497,15 +562,20 @@ private fun IntakeSummary(vm: AppViewModel, intake: Intake?, placed: Boolean) {
     }
 }
 
-/** Choosing a student's batch, with a note for the review history: the batches two to a row, the note, and [action]
- *  ("Approve into …", "Move to …"), named with the batch chosen. [done] once it is saved: until then the picker and the
- *  note stay, so a move that fails can be sent again. */
+@Composable
+private fun NoAnswers() {
+    Text(stringResource(R.string.intake_none), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+}
+
+/** Choosing a student's batch, with a note for the review history: the batches one under another, each with when it
+ *  meets, the note, and [action] ("Approve into …", "Place in …", "Move to …"), named with the batch chosen. [done]
+ *  once it is saved: until then the picker and the note stay, so a move that fails can be sent again. */
 @Composable
 private fun BatchPicker(vm: AppViewModel, student: User, preselect: String?, action: Int, done: () -> Unit = {}) {
     val batches = vm.teacherHome?.batches ?: return
-    var chosen by rememberSaveable(student.id) { mutableStateOf(preselect) }
+    var chosen by rememberSaveable(student.id, preselect) { mutableStateOf(preselect) } // a student who asks for another batch meanwhile: that one
     var note by rememberSaveable(student.id) { mutableStateOf("") }
-    Choices(batches.map { it.info.name }, batches.indexOfFirst { it.info.key == chosen }.takeIf { it >= 0 }, perRow = 2) { chosen = batches[it].info.key }
+    BatchChoices(batches.map { it.info }, chosen) { chosen = it }
     LimitedField(note, { note = it }, Limits.BATCH_NOTE, placeholder = { Text(stringResource(R.string.batch_note)) }, minLines = 2, maxLines = 3)
     val name = batches.firstOrNull { it.info.key == chosen }?.info?.name
     val saving = vm.saving("place:${student.id}")
@@ -521,6 +591,12 @@ private fun StudentPractice(vm: AppViewModel, student: Student, back: () -> Unit
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BackHeader(student.user.name, back)
         Text("${formatPhone(student.user.phone)} · ${pluralStringResource(R.plurals.joined_count, student.joined, student.joined)}", color = Palette.muted)
+        vm.curricula?.find(student.user.tag)?.let { tag -> // the level noted for them, whose sequence they see
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Label(stringResource(R.string.tag))
+                Pill(tag.name, Palette.saffronLight, Palette.saffron)
+            }
+        }
         Label(stringResource(R.string.each_item))
         ItemList(vm, vm.items, teacherViewing = true, reload = { vm.loadItems(student.user.id) }, open = open)
     }

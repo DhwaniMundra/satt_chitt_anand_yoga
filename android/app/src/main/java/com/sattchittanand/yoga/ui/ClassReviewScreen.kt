@@ -22,7 +22,8 @@ import com.sattchittanand.yoga.ItemReview
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.SessionInsight
 
-/** How one class went, item by item: how many said each reaction, who felt strain or pain (first), and the notes. */
+/** How one class went, item by item: how many said each reaction, who felt strain or pain (first), and the notes. Under
+ *  its name, the sequences followed in it: one, or with each student on their tag's, every one of them. */
 @Composable
 fun ClassReviewScreen(vm: AppViewModel, session: SessionInsight, back: () -> Unit) {
     LaunchedEffect(session.id) { vm.loadReview(session.id) }
@@ -35,7 +36,9 @@ fun ClassReviewScreen(vm: AppViewModel, session: SessionInsight, back: () -> Uni
             Waiting(vm, { vm.loadReview(session.id) }, Modifier.fillMaxWidth())
             return@Column
         }
-        curricula.find(review.curriculum)?.let { Label(it.name) }
+        // Every sequence followed in the class, each student their tag's; from a server before v1.1, the class's one.
+        val followed = review.curricula.mapNotNull { curricula.find(it)?.name }.ifEmpty { listOfNotNull(curricula.find(review.curriculum)?.name) }
+        if (followed.isNotEmpty()) Label(followed.joinToString(" · "))
         Text(stringResource(R.string.review_counts, review.joined, review.answered), style = MaterialTheme.typography.bodyMedium)
         if (review.answered == 0) {
             Text(stringResource(R.string.review_empty), color = Palette.muted)

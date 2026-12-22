@@ -43,8 +43,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Reading [saved] at the start: the screen stays plain meanwhile, a moment, rather than breathe once and go. */
     var restoring by mutableStateOf(false); private set
 
-    /** For the first screen, before signing in. */
+    /** For the first screen, before signing in: the studio's words, and the batches a new student chooses from. */
     var studio by mutableStateOf<Studio?>(null); private set
+    /** The studio could not be read for the first screen: the sign-up form says so where the batches would be, with a
+     *  way to try again. */
+    var studioFailed by mutableStateOf(false); private set
+    /** The phone's calendars, for the student's batch as a repeating event there. */
+    private val calendar = ClassCalendar(app)
+    /** The event this app put in the phone's calendar, kept on the phone; a student's own only when it carries their id. */
+    private var calendarRecord by mutableStateOf(CalendarRecord.restore(prefs.calendarEvent))
+    /** Whether the signed-in student's classes are in the phone's calendar, put there by this app. */
+    val inCalendar get() = calendarRecord?.let { it.userId == (home?.user ?: user)?.id } == true
+    /** The phone has several calendars that could take the classes: the student is asked which. */
+    var calendarChoices by mutableStateOf<List<PhoneCalendar>?>(null)
+    /** How many minutes before a class the phone reminds of it; 0 for no reminder. */
+    var reminderLead by mutableIntStateOf(prefs.reminderLead); private set
     var user by mutableStateOf<User?>(null); private set
     var home by mutableStateOf<Home?>(null); private set
     var stats by mutableStateOf<Stats?>(null); private set
@@ -103,8 +116,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var notice by mutableStateOf<String?>(null)
     /** Signed in on this phone (a saved token), whether or not the studio could be reached yet. */
     var signedIn by mutableStateOf(prefs.token != null); private set
-    /** A new student: the intake opens before anything else. */
-    var askIntake by mutableStateOf(false)
     /** How many notes students have shared in all; the list holds the newest. */
     var sharedCount by mutableStateOf(0); private set
     /** When everything was last read from the server (elapsedRealtime), so coming back to the app soon after reads
@@ -155,7 +166,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         val token = prefs.token
         if (token == null) {
-            loadStudio()
+            readStudio()
         } else {
             restoring = true
             sendWaiting() // what this phone has yet to send goes at once, whatever the screens show
@@ -230,6 +241,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when (e.code) {
             "signed_out" -> signOutLocally()
             "other_batch" -> { error = e.code; refreshHome() } // moved to another batch since the Today tab was read
+            // The batch chosen has closed, or the tag is no longer among the sequences, since the screen was read: the
+            // choices are read again.
+            "no_batch" -> { error = e.code; if (signedIn) refresh() else readStudio() }
+            "no_tag" -> { error = e.code; curriculaRead = false; refresh() }
             else -> error = e.code
         }
     }
@@ -245,15 +260,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return reply
     }
 
-    /** The studio's words for the first screen, read without holding it up: the form works without them. If they cannot
-     *  be read, the first screen says why, as the first sign that the studio is out of reach. */
-    private fun loadStudio() {
+    /** The studio's words for the first screen, and the batches a new student chooses from, read without holding the
+     *  screen up. If they cannot be read, the first screen says why, as the first sign that the studio is out of reach,
+     *  and the sign-up form offers to try again ([studioFailed]). */
+    fun readStudio() {
+        studioFailed = false
         viewModelScope.launch {
             try {
                 studio = Studio.from(api.get("/studio?lang=${prefs.lang}"))
             } catch (e: ApiError) {
+                studioFailed = true
                 if (!busy && !signedIn) error = e.code
             } catch (_: JSONException) {
+                studioFailed = true
             }
         }
     }
@@ -285,6 +304,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (user?.id != account.id) openStore(account)
         stats = Stats.from(me.getJSONObject("stats"))
         user = account
+        if (account.status == "rejected") leaveClasses(account.id) // removed by the teacher: no classes to remind of or to keep in the calendar
         lists?.let {
             val read = it.await().getOrThrow()
             curricula = Curricula.from(read)
@@ -342,14 +362,131 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         else checkedIn.copy(afterSaid = Said(mood ?: checkedIn.afterSaid?.mood, items ?: checkedIn.afterSaid?.items.orEmpty()))
     }
 
-    /** The student's Today tab from the server, kept on the phone too. */
+    /** The student's Today tab from the server, kept on the phone too; the reminders and the calendar then follow it. */
     private suspend fun readHome() {
         val read = api.get("/home?lang=${prefs.lang}")
-        showDay(Home.from(read))
+        val day = Home.from(read)
+        showDay(day)
         keep(SavedScreens.DAY, read)
         readAt = System.currentTimeMillis()
         shownFrom = null
+        followDay(day)
     }
+
+    // ---------- the classes on the phone's own clock: the reminders and the calendar ----------
+
+    /** After each read of the student's day, the phone's own two follow it, silently. The reminders are worked out
+     *  again from the classes just read ([ReminderFacts]); none for a student in no batch. The calendar entry, if this
+     *  student has one and the app may still read the calendar, is forgotten when the student has deleted it there,
+     *  written again when the batch, its days, time, length or name have changed, and taken out when the student has
+     *  no batch (or the batch no weekly classes) any more. */
+    private fun followDay(day: Home) {
+        val app = getApplication<Application>()
+        prefs.reminderFacts = ReminderFacts.of(day, Instant.now())?.saved()
+        Reminders.schedule(app)
+        val record = calendarRecord?.takeIf { it.userId == day.user.id } ?: return
+        if (!calendar.allowed) return
+        val event = classEvent(day)
+        viewModelScope.launch {
+            val kept = withContext(Dispatchers.IO) {
+                when {
+                    !calendar.has(record.eventId) -> null
+                    event == null -> record.takeUnless { calendar.remove(it.eventId) }
+                    event.signature == record.signature -> record
+                    calendar.rewrite(record.eventId, event) -> record.copy(signature = event.signature)
+                    else -> record // not written this time: tried again after the next read
+                }
+            }
+            if (calendarRecord == record && kept != record) keepCalendar(kept) // unless a tap changed it meanwhile
+        }
+    }
+
+    /** A student the teacher removed has no classes: no reminder comes, and the calendar entry goes, if the app may
+     *  still take it out. */
+    private fun leaveClasses(userId: Int) {
+        prefs.reminderFacts = null
+        Reminders.schedule(getApplication())
+        val record = calendarRecord?.takeIf { it.userId == userId && calendar.allowed } ?: return
+        viewModelScope.launch {
+            if (withContext(Dispatchers.IO) { calendar.remove(record.eventId) } && calendarRecord == record) keepCalendar(null)
+        }
+    }
+
+    private fun keepCalendar(record: CalendarRecord?) {
+        calendarRecord = record
+        prefs.calendarEvent = record?.saved()
+    }
+
+    /** The student's batch as the calendar takes it, worded in the chosen language; null for a student in no batch, or
+     *  a batch with no days or no time. */
+    private fun classEvent(day: Home?): ClassEvent? {
+        val batch = day?.batch ?: return null
+        val words = getApplication<Application>().inAppLanguage()
+        val studio = day.studio.name.ifEmpty { words.getString(R.string.app_name) }
+        return ClassEvent.of(batch, day.sessions, studio, words.getString(R.string.calendar_note, words.getString(R.string.app_name)), Instant.now())
+    }
+
+    /** Whether the student's batch has weekly classes to put in a calendar. */
+    val canAddToCalendar get() = home?.batch?.let { weeklyRule(it) != null && it.start != null } == true
+
+    /** Whether the app may read and write the phone's calendar: asked for when the student taps to add the classes. */
+    val calendarAllowed get() = calendar.allowed
+
+    /** Puts the student's batch in the phone's calendar, as one event repeating on its days in India's time. Into the
+     *  Google account's own calendar when there is one such, or the only calendar that can take it; with several to
+     *  choose from, [calendarChoices] asks which. Nothing happens while the app may not write a calendar (the screen
+     *  asks first), and a phone with no calendar the app can write is told so. The event is always written by the app
+     *  itself: handed to a calendar app to save, it could lose India's time zone, and then drift by an hour when the
+     *  phone's clocks change. */
+    fun addToCalendar() {
+        if (classEvent(dayRead) == null || !calendar.allowed) return
+        val words = getApplication<Application>().inAppLanguage()
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) { calendar.calendars() }
+            val own = found.filter { it.primaryGoogle }
+            when {
+                found.isEmpty() -> notice = words.getString(R.string.calendar_none)
+                own.size == 1 -> addToCalendar(own.single().id)
+                found.size == 1 -> addToCalendar(found.single().id)
+                else -> calendarChoices = found
+            }
+        }
+    }
+
+    /** Enters the classes in the calendar chosen, and remembers the entry for this student. */
+    fun addToCalendar(calendarId: Long) {
+        calendarChoices = null
+        val day = dayRead ?: return
+        val event = classEvent(day) ?: return
+        val words = getApplication<Application>().inAppLanguage()
+        viewModelScope.launch {
+            val id = withContext(Dispatchers.IO) { calendar.add(calendarId, event) }
+            if (id != null) keepCalendar(CalendarRecord(day.user.id, calendarId, id, event.signature))
+            notice = words.getString(if (id != null) R.string.calendar_added else R.string.calendar_failed)
+        }
+    }
+
+    /** Takes the classes out of the phone's calendar again. When the app may no longer change the calendar, the entry
+     *  is forgotten and the student told to delete it there themselves. */
+    fun removeFromCalendar() {
+        val record = calendarRecord?.takeIf { inCalendar } ?: return
+        val words = getApplication<Application>().inAppLanguage()
+        viewModelScope.launch {
+            val removed = withContext(Dispatchers.IO) { calendar.allowed && calendar.remove(record.eventId) }
+            keepCalendar(null)
+            notice = words.getString(if (removed) R.string.calendar_removed else R.string.calendar_cannot_remove)
+        }
+    }
+
+    /** How long before class the phone reminds ([Reminders.LEADS]; 0 for not at all); the next reminder is set at once. */
+    fun remindBefore(minutes: Int) {
+        prefs.reminderLead = minutes
+        reminderLead = minutes
+        Reminders.schedule(getApplication())
+    }
+
+    /** Sets the next reminder again: the student has just allowed the app's notifications, or taken that back. */
+    fun remindAgain() = Reminders.schedule(getApplication())
 
     /** The student's Today tab read again in one call, quietly (no spinner, no error shown): while a class is near, or
      *  after the server said the student is now in another batch. */
@@ -368,7 +505,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun login(phone: String, password: String) = launchCall(signIn = true) { signIn(accounts.login(phone, password)) }
 
-    fun signup(name: String, phone: String, password: String, teacher: Boolean, code: String) {
+    /** Signs up. A student names the batch they would like ([batch], its key), which the teacher then confirms; the
+     *  teacher names none, nor does a student whose studio's server lists no batches to choose from. */
+    fun signup(name: String, phone: String, password: String, teacher: Boolean, code: String, batch: String?) {
         if (password.length < Limits.PASSWORD_MIN) {
             error = "short_password"
             return
@@ -376,18 +515,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         launchCall(signIn = true) {
             val body = JSONObject().put("name", name).put("phone", phone).put("password", password)
                 .put("role", if (teacher) "teacher" else "student").put("code", code).put("lang", prefs.lang)
+            if (!teacher && batch != null) body.put("preferred_batch", batch)
             // The same form sent again (after no answer came) keeps its request id.
             signIn(once("signup", body.toString().hashCode().toString()) { accounts.signup(body, it) })
         }
     }
 
-    /** Keeps the login, then reads what the first screen needs; a new student is asked about themselves first. */
+    /** Keeps the login, then reads what the first screen needs. */
     private suspend fun signIn(account: Accounts.SignedIn) {
         clearSaved() // another sign-in's screens
         prefs.token = account.token
         prefs.role = account.user.role
         signedIn = true
-        askIntake = account.newStudent
         refreshAll()
     }
 
@@ -419,15 +558,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         shownFrom = null
         prefs.token = null
         prefs.role = null
+        prefs.reminderFacts = null // no reminder of the classes of someone signed out; the calendar entry stays theirs
+        Reminders.schedule(getApplication())
+        calendarChoices = null
         signedIn = false
-        askIntake = false
         user = null; home = null; stats = null; teacherHome = null; insights = null; review = null
         practice = emptyList(); soloSessions = emptyList(); solo = null; students = emptyList(); notes = emptyList(); sharedNotes = emptyList()
         items = emptyList(); itemHistory = null; intake = null; intakeRead = false; pending = emptyList(); sendError = null; soloRead = emptyList()
         refusedPractice = emptyList()
         chat.clear()
         store = null // the chat and notes stay on the phone, under this account, for its next sign-in
-        loadStudio()
+        readStudio()
     }
 
     private fun openStore(account: User) {
@@ -445,7 +586,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         curricula = null // its names and cues are in the language
         curriculaRead = false
         if (user == null) {
-            loadStudio()
+            readStudio()
         } else {
             viewModelScope.launch { try { api.post("/me", JSONObject().put("lang", lang), newRequestId()) } catch (_: ApiError) { } }
             refresh()
@@ -455,7 +596,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A debug build's server address, from the first screen. */
     fun saveServer(address: String) {
         prefs.server = address
-        loadStudio()
+        readStudio()
+    }
+
+    /** A student waiting to be placed asks for a batch, or for another: the teacher sees it, and confirms it or places
+     *  them elsewhere. [done] runs once it is saved. */
+    fun askForBatch(batch: String, done: () -> Unit) = launchCall(saving = "prefer:$batch") {
+        val reply = once("prefer", batch) { api.post("/me", JSONObject().put("preferred_batch", batch), it) }
+        val account = User.from(reply.getJSONObject("user"))
+        user = account
+        showDay(dayRead?.copy(user = account))
+        done()
+        refreshBehind() // so what the phone keeps of the first screens has it too
     }
 
     /** Sends feedback to the studio; [sent] runs only once it is through, so a failed send keeps the text. */
@@ -737,7 +889,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         kept.add(line)
         asking = true
         viewModelScope.launch {
-            val answer = companion.answer(account, kept, line.text, prefs.lang, history, home?.batch?.name)
+            val answer = companion.answer(account, kept, line.text, prefs.lang, history, home?.batch?.name, curricula?.find(account.tag)?.name)
             kept.add(answer)
             chat.add(answer)
             notes = kept.notes() // a tool, or the "Remember that…" rule, may have saved one
@@ -867,8 +1019,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
-    /** Places a student in a batch: approving a new one, or moving one after a review, with the teacher's note. [done]
-     *  runs once it is saved, so a move that fails keeps the picker and the note. */
+    /** A student's tag, the level the teacher notes for them: a key of the curricula, whose sequence the student then
+     *  sees and rates, or null for none. The teacher's to give and to change at any time, to a student in a batch or
+     *  one still waiting. */
+    fun setTag(userId: Int, tag: String?) = launchCall(saving = "tag:$userId") {
+        once("tag:$userId", tag.orEmpty()) { api.put("/teacher/students/$userId/tag", JSONObject().put("tag", tag ?: JSONObject.NULL), it) }
+        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+    }
+
+    /** Places a student in a batch: confirming the one a new student asked for (or another), or moving one after a
+     *  review, with the teacher's note. [done] runs once it is saved, so a move that fails keeps the picker and the
+     *  note. */
     fun placeStudent(userId: Int, batch: String, note: String, done: () -> Unit) = launchCall(saving = "place:$userId") {
         val body = JSONObject().put("batch", batch).put("note", note.trim().ifEmpty { null } ?: JSONObject.NULL)
         once("move:$userId", "$batch:${note.trim()}") { api.put("/teacher/students/$userId/batch", body, it) }
@@ -890,8 +1051,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         show(once("reset:$userId", "") { api.post("/teacher/students/$userId/password", JSONObject(), it, retry = false) }.getString("password"))
     }
 
-    fun setCurriculum(sessionId: Int, curriculum: String) = launchCall(saving = "curriculum:$sessionId:$curriculum") {
-        api.put("/teacher/sessions/$sessionId/curriculum", JSONObject().put("curriculum", curriculum))
+    /** The sequence of one class: [curriculum] for the whole class, or null for each student to follow the sequence of
+     *  their own tag. */
+    fun setCurriculum(sessionId: Int, curriculum: String?) = launchCall(saving = "curriculum:$sessionId:${curriculum.orEmpty()}") {
+        api.put("/teacher/sessions/$sessionId/curriculum", JSONObject().put("curriculum", curriculum ?: JSONObject.NULL))
         readTeacherHome()
     }
 

@@ -87,7 +87,7 @@ fun TodayScreen(vm: AppViewModel) {
             }
         }
     }
-    if (aboutMe || vm.askIntake) return IntakeScreen(vm) { aboutMe = false; vm.askIntake = false }
+    if (aboutMe) return IntakeScreen(vm) { aboutMe = false }
     val after = home.afterClass
     if (afterClass && after != null) {
         BackHandler { afterClass = false }
@@ -98,7 +98,12 @@ fun TodayScreen(vm: AppViewModel) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Label(stringResource(R.string.brand_latin), Palette.saffron)
             Text(stringResource(R.string.greeting, home.user.name.substringBefore(' ')), style = MaterialTheme.typography.headlineSmall)
-            home.batch?.let { Text(stringResource(R.string.your_batch, it.name), style = MaterialTheme.typography.titleMedium, color = Palette.moss) }
+            home.batch?.let { batch -> // with when it meets, on this phone's clock and, abroad, in India too
+                Column {
+                    Text(stringResource(R.string.your_batch, batch.name), style = MaterialTheme.typography.titleMedium, color = Palette.moss)
+                    batchTimeLabel(batch)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+                }
+            }
 
             if (after != null && home.afterSaid == null) {
                 // One who did not check in may have joined from the class's message: asked whether they came.
@@ -118,7 +123,7 @@ fun TodayScreen(vm: AppViewModel) {
                     TextButton(onClick = { afterClass = true }) { Text(stringResource(R.string.change)) }
                 }
             }
-            if (!home.user.isApproved) PendingCard(vm) { aboutMe = true }
+            if (home.user.isWaiting) WaitingCard(vm) { aboutMe = true }
 
             SendError(vm)
             next?.let { NextClassCard(vm, it, now) }
@@ -131,6 +136,7 @@ fun TodayScreen(vm: AppViewModel) {
                     Text(stringResource(R.string.open_group))
                 }
             }
+            ClassTimesCard(vm) // the classes in the phone's calendar, and the reminder before each
 
             if (home.sessions.size > 1) {
                 Text(words.week, style = MaterialTheme.typography.titleLarge)
@@ -238,17 +244,39 @@ fun SendError(vm: AppViewModel) {
     }
 }
 
-/** For a student still waiting to be placed: Today and Practice say so, and offer the intake, or once it is sent, to
- *  change or add to it. */
+/** For a student the teacher has yet to place in a batch: Today and Practice say so. The card names the batch the
+ *  student asked for, with when it meets, and lets them ask for another until the teacher confirms; one who has asked
+ *  for none (their account is from before the batches went by day and time) is asked to choose. The answers about
+ *  themselves are offered too, and are theirs to give or not: nothing waits on them. */
 @Composable
-fun PendingCard(vm: AppViewModel, tellAbout: () -> Unit) {
+fun WaitingCard(vm: AppViewModel, tellAbout: () -> Unit) {
+    val user = vm.home?.user ?: vm.user ?: return
+    val batches = vm.home?.studio?.batches.orEmpty()
+    val asked = batches.firstOrNull { it.key == user.preferredBatch }
+    var changing by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.readIntakeQuietly() }
     SectionCard(tint = Palette.saffronLight) {
         Text(stringResource(R.string.pending_title, LocalTeacher.current), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.pending_body, LocalTeacher.current), style = MaterialTheme.typography.bodyMedium)
+        if (asked != null) {
+            Column {
+                Text(stringResource(R.string.waiting_asked, asked.name), style = MaterialTheme.typography.bodyLarge)
+                batchTimeLines(asked).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+            }
+            Text(stringResource(R.string.waiting_body, LocalTeacher.current), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text(stringResource(R.string.waiting_choose, LocalTeacher.current), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (batches.isNotEmpty() && (asked == null || changing)) {
+            val saving = batches.firstOrNull { vm.saving("prefer:${it.key}") }?.key
+            BatchChoices(batches, asked?.key, enabled = saving == null, saving = saving) { key ->
+                if (key == asked?.key) changing = false else vm.askForBatch(key) { changing = false }
+            }
+        } else if (batches.size > 1) {
+            TextButton(onClick = { changing = true }) { Text(stringResource(R.string.change_batch)) }
+        }
         // Once answered, the answers can be changed or added to.
         val words = if (vm.intake != null) R.string.change_about_you else R.string.tell_about_you
-        Button(onClick = tellAbout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(words, LocalTeacher.current)) }
+        OutlinedButton(onClick = tellAbout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(words, LocalTeacher.current)) }
     }
 }
 

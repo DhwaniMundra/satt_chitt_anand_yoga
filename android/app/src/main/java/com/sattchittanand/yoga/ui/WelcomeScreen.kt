@@ -87,6 +87,7 @@ fun WelcomeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
     var phone by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
+    var batch by rememberSaveable { mutableStateOf<String?>(null) } // the key of the batch a new student would like
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -169,6 +170,27 @@ fun WelcomeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
         }
+        // A new student names the batch they would like, by its days and time: the teacher then confirms it. The batches
+        // are the studio's, read with its words for this screen; one that has closed since is no longer a choice.
+        val batches = vm.studio?.batches.orEmpty()
+        val wanted = batch?.takeIf { key -> batches.any { it.key == key } }
+        val asksBatch = signup && !teacher
+        if (asksBatch && (batches.isNotEmpty() || vm.studio == null)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Label(stringResource(R.string.preferred_batch))
+                when {
+                    batches.isNotEmpty() -> {
+                        Text(stringResource(R.string.preferred_batch_help, LocalTeacher.current), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                        BatchChoices(batches, wanted, about = true) { batch = it }
+                    }
+                    vm.studioFailed -> {
+                        Text(stringResource(R.string.batches_not_loaded), style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(onClick = vm::readStudio) { Text(stringResource(R.string.try_again)) }
+                    }
+                    else -> Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                }
+            }
+        }
         vm.error?.let { code ->
             // A number from abroad typed without its country code reads as an Indian one.
             val abroad = code == "bad_login" && '+' !in phone && phone.count { it.isDigit() } == 10
@@ -179,9 +201,11 @@ fun WelcomeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
         Button( // signing in then breathes over this form ([App])
             onClick = {
                 keyboard?.hide()
-                if (signup) vm.signup(name, phone, password, teacher, code) else vm.login(phone, password)
+                if (signup) vm.signup(name, phone, password, teacher, code, wanted) else vm.login(phone, password)
             },
-            enabled = !vm.busy && phone.isNotBlank() && password.isNotBlank() && (!signup || name.isNotBlank() && code.isNotBlank()),
+            // A studio whose server lists no batches to choose from asks for none.
+            enabled = !vm.busy && phone.isNotBlank() && password.isNotBlank() && (!signup || name.isNotBlank() && code.isNotBlank()) &&
+                (!asksBatch || wanted != null || vm.studio != null && batches.isEmpty()),
             modifier = Modifier.fillMaxWidth().height(56.dp),
         ) { Text(stringResource(if (signup) R.string.signup else R.string.login)) }
     }

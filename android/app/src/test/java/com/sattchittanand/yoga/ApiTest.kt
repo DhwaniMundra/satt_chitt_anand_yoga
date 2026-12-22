@@ -47,6 +47,20 @@ class ApiTest {
     private fun neverSent() = ApiError("network", unsent = true)
     private fun googleError() = ApiError("server")
 
+    /** The envelope's `app`: this build's version code, so the server knows which app it answers (v1.1 is 7). */
+    @Test fun everyCallSaysWhichVersionOfTheAppSendsIt() {
+        val backend = Scripted(home, ok)
+        runBlocking {
+            api(backend).get("/home?lang=en")
+            api(backend).post("/me", JSONObject().put("preferred_batch", "batch_2"), "r1")
+        }
+        assertEquals(listOf(BuildConfig.VERSION_CODE, BuildConfig.VERSION_CODE), backend.sent.map { it.getInt("app") })
+        assertTrue("v1.1 or later", BuildConfig.VERSION_CODE >= 7)
+        val other = Scripted(ok)
+        runBlocking { Api({ null }, other, app = 12) { }.get("/health") }
+        assertEquals(12, other.sent.single().getInt("app"))
+    }
+
     @Test fun aReadIsTriedThreeTimesInAllWhenNoReplyComes() {
         val backend = Scripted(lost(), lost(), lost(), home)
         val e = failing { api(backend).get("/home?lang=en") }

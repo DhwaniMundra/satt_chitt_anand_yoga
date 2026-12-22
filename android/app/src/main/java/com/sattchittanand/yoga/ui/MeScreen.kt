@@ -42,6 +42,7 @@ import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.Note
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.User
 import com.sattchittanand.yoga.formatPhone
 
 @Composable
@@ -58,6 +59,9 @@ fun MeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
             Text(formatPhone(user.phone), color = Palette.muted)
             Pill(stringResource(R.string.role_student))
         }
+
+        BatchAndTag(vm, user)
+        ClassTimesCard(vm) // the classes in the phone's calendar, and the reminder before each
 
         OutlinedButton(onClick = { aboutMe = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.about_me, LocalTeacher.current)) }
 
@@ -78,6 +82,44 @@ fun MeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
         ChangePassword(vm)
         OutlinedButton(onClick = vm::logout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.logout)) }
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** The student's place in the studio, as the teacher has set it: the batch, with when it meets (or, while the teacher
+ *  has yet to place them, the batch they asked for), and the tag, the level the teacher has noted for them, with since
+ *  when. The tag's name is the studio's own, from its curricula; the student sees it and cannot change it. */
+@Composable
+private fun BatchAndTag(vm: AppViewModel, user: User) {
+    val teacher = LocalTeacher.current
+    val home = vm.home
+    SectionCard(tint = Palette.mossLight) {
+        val batch = home?.batch
+        if (batch != null) {
+            Column {
+                Text(stringResource(R.string.your_batch, batch.name), style = MaterialTheme.typography.titleMedium, color = Palette.moss)
+                batchTimeLines(batch).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+            }
+        } else if (user.isWaiting) {
+            Column {
+                Text(stringResource(R.string.pending_title, teacher), style = MaterialTheme.typography.titleMedium, color = Palette.moss)
+                home?.studio?.batch(user.preferredBatch)?.let { asked ->
+                    Text(stringResource(R.string.waiting_asked, asked.name), style = MaterialTheme.typography.bodyMedium)
+                    batchTimeLines(asked).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+                }
+            }
+        }
+        if (batch != null || user.isWaiting) HorizontalDivider(color = Palette.line)
+        Label(stringResource(R.string.your_tag, teacher))
+        val tag = user.tag
+        if (tag == null) {
+            Text(stringResource(R.string.tag_none_yet, teacher), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Pill(vm.curricula?.find(tag)?.name ?: tag, Palette.saffronLight, Palette.saffron)
+                user.tagSince?.let { Text(stringResource(R.string.since, dayLabel(it, midSentence = true)), style = MaterialTheme.typography.labelMedium, color = Palette.muted) }
+            }
+            Text(stringResource(R.string.tag_help, teacher), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        }
     }
 }
 

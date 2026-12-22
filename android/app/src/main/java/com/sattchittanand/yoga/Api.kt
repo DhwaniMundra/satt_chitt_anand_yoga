@@ -122,15 +122,17 @@ class HttpExchange(private val server: () -> String) : Exchange {
 
 /**
  * The backend's API. The backend is a Google Apps Script web app, which cannot read request headers or set a status,
- * so every call is one POST of an envelope {"method", "path", "token", "body"} (the path carries the query string),
- * and every answer is HTTP 200 with {"status", "body"}: `status` is the call's real status. A write may carry a request
- * id: the server answers a repeat of it as it did the first time.
+ * so every call is one POST of an envelope {"method", "path", "token", "body", "app"} (the path carries the query
+ * string; `app` is this build's version code, [app], so the server knows which app it answers), and every answer is
+ * HTTP 200 with {"status", "body"}: `status` is the call's real status. A write may carry a request id: the server
+ * answers a repeat of it as it did the first time.
  *
  * A failed call is tried again as [tryAgain] says, up to [TRIES] times in all, waiting a little longer each time. The
  * health check's answer, the one with "assistant" (no other answer has it), is what the redirect's target gives when
  * fetched a second time: for any other call, the outcome is "unknown".
  */
-class Api(private val token: () -> String?, private val exchange: Exchange, private val pause: suspend (Long) -> Unit = { delay(it) }) {
+class Api(private val token: () -> String?, private val exchange: Exchange, private val app: Int = BuildConfig.VERSION_CODE,
+    private val pause: suspend (Long) -> Unit = { delay(it) }) {
 
     suspend fun get(path: String) = call("GET", path, null, null, replays = false)
 
@@ -168,7 +170,7 @@ class Api(private val token: () -> String?, private val exchange: Exchange, priv
 
     private fun request(method: String, path: String, body: JSONObject?, requestId: String?, token: String?): JSONObject {
         val login = token ?: this.token() ?: ""
-        val envelope = JSONObject().put("method", method).put("path", path).put("token", login).put("body", body ?: JSONObject.NULL)
+        val envelope = JSONObject().put("method", method).put("path", path).put("token", login).put("body", body ?: JSONObject.NULL).put("app", app)
         if (requestId != null) envelope.put("request_id", requestId)
         val reply = exchange.send(envelope.toString())
         if (!reply.has("status")) throw ApiError("server") // JSON, but no reply of the studio's

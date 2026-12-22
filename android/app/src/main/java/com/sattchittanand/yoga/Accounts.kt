@@ -18,13 +18,14 @@ interface SignupMemory {
  */
 class Accounts(private val api: Api, private val memory: SignupMemory, private val now: () -> Long = System::currentTimeMillis) {
 
-    /** An account signed in to; [newStudent] for a student who has just signed up, to be asked about themselves. */
-    class SignedIn(val token: String, val user: User, val newStudent: Boolean)
+    /** An account signed in to. */
+    class SignedIn(val token: String, val user: User)
 
     suspend fun login(phone: String, password: String, requestId: String = newRequestId()): SignedIn =
-        signedIn(api.post("/auth/login", credentials(phone, password), requestId), newStudent = false)
+        signedIn(api.post("/auth/login", credentials(phone, password), requestId))
 
-    /** Signs up with [body]: name, phone, password, role, code and language. */
+    /** Signs up with [body]: name, phone, password, role, code and language, and for a student the batch they would
+     *  like. */
     suspend fun signup(body: JSONObject, requestId: String): SignedIn {
         val number = phoneKey(body.getString("phone"))
         var mayExist = false
@@ -40,7 +41,7 @@ class Accounts(private val api: Api, private val memory: SignupMemory, private v
             }
         }
         try {
-            return signedIn(api.post("/auth/signup", body, requestId, tries = tries), newStudent = true)
+            return signedIn(api.post("/auth/signup", body, requestId, tries = tries))
         } catch (e: ApiError) {
             if (e.code !in TAKEN || !mayExist) throw e
             val found = try {
@@ -51,17 +52,13 @@ class Accounts(private val api: Api, private val memory: SignupMemory, private v
                 throw e
             }
             memory.lostSignup = null
-            val user = User.from(found.getJSONObject("user"))
-            return SignedIn(found.getString("token"), user, newStudent = !user.isTeacher && !user.isApproved)
+            return signedIn(found)
         }
     }
 
     private fun credentials(phone: String, password: String) = JSONObject().put("phone", phone).put("password", password)
 
-    private fun signedIn(reply: JSONObject, newStudent: Boolean): SignedIn {
-        val user = User.from(reply.getJSONObject("user"))
-        return SignedIn(reply.getString("token"), user, newStudent && !user.isTeacher)
-    }
+    private fun signedIn(reply: JSONObject) = SignedIn(reply.getString("token"), User.from(reply.getJSONObject("user")))
 
     /** Whether a sign-up of [number] went out within [LOST_MS] and no answer to it came. */
     private fun lostBefore(number: String): Boolean {

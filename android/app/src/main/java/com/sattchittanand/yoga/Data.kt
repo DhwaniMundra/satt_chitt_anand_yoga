@@ -1,16 +1,20 @@
 package com.sattchittanand.yoga
 
 import android.content.Context
+import android.content.res.Configuration
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.text.Normalizer
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.util.Locale
 
 /** What the app keeps on the phone: the login token, the chosen language, the practice on one's own in progress, what
- *  waits for the server (the check-ins, and the outbox of what was said after class and the practice on one's own) and,
- *  in a debug build, the server address. */
+ *  waits for the server (the check-ins, and the outbox of what was said after class and the practice on one's own), the
+ *  classes in the phone's calendar and the reminders before them and, in a debug build, the server address. */
 class Prefs(context: Context) : SignupMemory, OutboxMemory {
     private val store = context.getSharedPreferences("sca", Context.MODE_PRIVATE)
 
@@ -51,11 +55,40 @@ class Prefs(context: Context) : SignupMemory, OutboxMemory {
         get() = store.getString("outbox", null)
         set(value) = store.edit().putString("outbox", value).apply()
 
+    /** The classes this app put in the phone's calendar, as [CalendarRecord.saved] writes it: kept through signing out,
+     *  for the same student's next sign-in. */
+    var calendarEvent: String?
+        get() = store.getString("calendar_event", null)
+        set(value) = store.edit().putString("calendar_event", value).apply()
+
+    /** How many minutes before a class the phone reminds of it; 0 for no reminder. */
+    var reminderLead: Int
+        get() = store.getInt("reminder_lead", Reminders.DEFAULT_LEAD)
+        set(value) = store.edit().putInt("reminder_lead", value).apply()
+
+    /** What the reminders are worked out from, as [ReminderFacts.saved] writes it: the signed-in student's classes, as
+     *  last read. */
+    var reminderFacts: String?
+        get() = store.getString("reminder_facts", null)
+        set(value) = store.edit().putString("reminder_facts", value).apply()
+
+    /** Whether the phone has been asked once to allow notifications: after that, only when reminders are switched on. */
+    var askedNotifications: Boolean
+        get() = store.getBoolean("asked_notifications", false)
+        set(value) = store.edit().putBoolean("asked_notifications", value).apply()
+
     companion object {
         /** Read before the activity exists, to pick the language its resources load in. */
         fun lang(context: Context): String =
             context.getSharedPreferences("sca", Context.MODE_PRIVATE).getString("lang", null) ?: "en"
     }
+}
+
+/** This context with the app's resources in the language chosen inside it (English, Hindi or Marathi), whatever the
+ *  phone's language: for the activity, and for what words things outside it (a reminder, the calendar entry). */
+fun Context.inAppLanguage(): Context {
+    val config = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(Prefs.lang(this@inAppLanguage))) }
+    return createConfigurationContext(config)
 }
 
 // ---------- models, parsed from the server's JSON ----------
@@ -79,21 +112,51 @@ fun <T> JSONArray.map(transform: (JSONObject) -> T): List<T> = (0 until length()
 fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
 private fun JSONObject.list(key: String): JSONArray = optJSONArray(key) ?: JSONArray()
 
-/** A user; a student's [batch] (a key) and since when, once the teacher has placed them. */
-data class User(val id: Int, val name: String, val phone: String, val role: String, val status: String, val batch: String?, val batchSince: Instant?) {
+/** A key or the like, null when it is null, missing or empty. */
+private fun JSONObject.key(key: String): String? = str(key)?.trim()?.ifEmpty { null }
+
+/** A moment, null when it is null, missing or not one. */
+private fun JSONObject.moment(key: String): Instant? = str(key)?.let { runCatching { Instant.parse(it) }.getOrNull() }
+
+/** A user. A student's [batch] (a key) and since when, once the teacher has placed them; until then, the batch they
+ *  asked for ([preferredBatch]), if any. [tag]: the level the teacher has noted for them (a key of the curricula),
+ *  which sets the sequence they see and rate, and since when. A server before v1.1 gives no tag and no batch asked
+ *  for. */
+data class User(val id: Int, val name: String, val phone: String, val role: String, val status: String, val batch: String?, val batchSince: Instant?,
+    val tag: String? = null, val tagSince: Instant? = null, val preferredBatch: String? = null) {
     val isTeacher get() = role == "teacher"
     val isApproved get() = status == "approved"
 
+    /** A student the teacher has yet to place in a batch: one who has just signed up, or one approved before the
+     *  batches changed, whose classes come once the teacher confirms a batch. */
+    val isWaiting get() = !isTeacher && status != "rejected" && batch == null
+
     companion object {
         fun from(o: JSONObject) = User(o.getInt("id"), o.text("name"), o.text("phone"), o.text("role"), o.text("status"),
-            o.str("batch"), o.str("batch_since")?.let(Instant::parse))
+            o.key("batch"), o.str("batch_since")?.let(Instant::parse), o.key("tag"), o.moment("tag_since"), o.key("preferred_batch"))
     }
 }
 
-/** A batch: its name and words in the chosen language, and its start in India ("07:00"). */
-data class BatchInfo(val key: String, val name: String, val about: String, val time: String?) {
+/** India's weekdays as the server names them in a batch's days. */
+val WEEKDAYS: Map<String, DayOfWeek> = DayOfWeek.entries.associateBy { it.name.take(3).lowercase() }
+
+/** A batch: its name and words in the chosen language, and when it meets every week, in India: its [days] ("tue",
+ *  "thu", "sat"), its start ([time], "07:00") and its classes' length ([minutes]). Any of the three may be missing: a
+ *  server before v1.1 gives no length, and a batch whose time the owner has yet to write has none. */
+data class BatchInfo(val key: String, val name: String, val about: String, val time: String?, val days: List<String> = emptyList(),
+    val minutes: Int? = null) {
+    /** Its weekdays in India, in the server's order. */
+    val weekdays: List<DayOfWeek> get() = days.mapNotNull { WEEKDAYS[it] }
+
+    /** Its start in India as a time of day; null with none, or with one that is no time. */
+    val start: LocalTime? get() = time?.let { runCatching { LocalTime.parse(it.trim().padStart(5, '0')) }.getOrNull() }
+
     companion object {
-        fun from(o: JSONObject) = BatchInfo(o.text("key"), o.text("name"), o.text("about"), o.str("time"))
+        fun from(o: JSONObject) = BatchInfo(
+            o.text("key"), o.text("name"), o.text("about"), o.key("time"),
+            o.list("days").let { a -> (0 until a.length()).map { a.optString(it).trim().lowercase().take(3) } }.filter { it in WEEKDAYS }.distinct(),
+            o.intOrNull("duration_min")?.takeIf { it > 0 },
+        )
     }
 }
 
@@ -107,10 +170,17 @@ data class ClassSession(
     val checkedIn: Boolean,
     val ownLink: Boolean,
     val joined: Int,
-    /** The key of the curriculum the class follows. */
+    /** The key of the curriculum the class follows: for a student, their own (by their tag, unless the class has one of
+     *  its own). */
     val curriculum: String?,
     /** For the teacher: the class has a time of its own, which the batch's no longer moves. */
     val timeSet: Boolean = false,
+    /** For the teacher, from a server that knows tags ([byTag]): the sequence chosen for this class alone; null while
+     *  each student follows the sequence of their own tag. */
+    val ownCurriculum: String? = null,
+    /** For the teacher: the server says whose sequence the class follows ([ownCurriculum]); one before v1.1 does not,
+     *  and every class then follows its [curriculum]. */
+    val byTag: Boolean = false,
 ) {
     val endsAt: Instant get() = startsAt.plusSeconds(minutes * 60L)
 
@@ -118,7 +188,7 @@ data class ClassSession(
         fun from(o: JSONObject) = ClassSession(
             o.getInt("id"), Instant.parse(o.getString("starts_at")), o.intOrNull("duration_min") ?: 55, BatchInfo.from(o.getJSONObject("batch")),
             o.str("meet_link"), o.optBoolean("has_link"), o.optBoolean("checked_in"), o.optBoolean("own_link"), o.optInt("joined"),
-            o.str("curriculum")?.ifEmpty { null }, o.optBoolean("time_set"),
+            o.str("curriculum")?.ifEmpty { null }, o.optBoolean("time_set"), o.key("own_curriculum"), o.has("own_curriculum"),
         )
     }
 }
@@ -291,8 +361,10 @@ data class Holds(val recent: Int, val longest: Int)
 
 data class ItemEntry(val at: Instant, val solo: Boolean, val heldSeconds: Int?, val reaction: Int?, val pain: Boolean, val note: String?)
 
-/** How a class went, item by item, for the teacher (GET /teacher/sessions/{id}/practice). */
-data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>) {
+/** How a class went, item by item, for the teacher (GET /teacher/sessions/{id}/practice). [curricula]: the keys of
+ *  every sequence followed in it, each student their tag's; none from a server before v1.1, which gives the one
+ *  [curriculum]. */
+data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>, val curricula: List<String> = emptyList()) {
     companion object {
         fun from(o: JSONObject) = ClassReview(
             o.str("curriculum"), o.getInt("joined"), o.getInt("answered"),
@@ -303,6 +375,7 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
                     i.list("notes").map { it.str("name") to it.text("text") },
                 )
             },
+            o.list("curricula").let { a -> (0 until a.length()).map { a.optString(it) } }.filter { it.isNotEmpty() },
         )
     }
 }
@@ -311,11 +384,17 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
  *  A name the reply leaves out is null; the screen then names a former student. */
 data class ItemReview(val item: String, val reactions: List<Int>, val pain: List<Pair<String?, String?>>, val notes: List<Pair<String?, String>>)
 
-data class Studio(val tagline: String, val teacherName: String, val teacherTitle: String, val teacherBio: String) {
+/** The studio in the chosen language (GET /studio, and within /home): its words, its teacher, its [name] and the
+ *  [batches] a student may ask for. A server before v1.1 gives no batches. */
+data class Studio(val tagline: String, val teacherName: String, val teacherTitle: String, val teacherBio: String, val name: String = "",
+    val batches: List<BatchInfo> = emptyList()) {
+    fun batch(key: String?) = batches.firstOrNull { it.key == key }
+
     companion object {
         fun from(o: JSONObject): Studio {
             val t = o.optJSONObject("teacher") ?: JSONObject()
-            return Studio(o.text("tagline"), t.text("name"), t.text("title"), t.text("bio"))
+            return Studio(o.text("tagline"), t.text("name"), t.text("title"), t.text("bio"), (o.opt("name") as? String).orEmpty(),
+                o.list("batches").map(BatchInfo::from).filter { it.key.isNotEmpty() })
         }
     }
 }
@@ -452,25 +531,38 @@ data class Student(val user: User, val joined: Int, val intake: Intake?) {
     }
 }
 
-/** A student's answers about themselves, for the teacher to place them in a batch ([suggestedBatch], from the server). */
-data class Intake(val age: Int, val heightCm: Int, val weightKg: Int, val food: String, val meals: String?, val pain: List<String>, val painNote: String?,
-    val ratings: List<IntakeRating>, val suggestedBatch: String?) {
-    fun json(): JSONObject = JSONObject().put("age", age).put("height_cm", heightCm).put("weight_kg", weightKg).put("food", food)
-        .put("meals", meals ?: JSONObject.NULL).put("pain", pain.joinToString(", ").ifEmpty { null } ?: JSONObject.NULL)
-        .put("pain_note", painNote ?: JSONObject.NULL)
-        .put("ratings", JSONArray(ratings.map { JSONObject().put("item", it.item).put("reaction", it.reaction ?: JSONObject.NULL).put("pain", if (it.pain) 1 else 0) }))
+/** A student's answers about themselves, for the teacher. Every one is optional, given whenever the student wishes:
+ *  null, or empty, is one not given. [suggestedTag]: the tag (a key of the curricula) the answers point to, from the
+ *  server, for the teacher to give or not. */
+data class Intake(val age: Int?, val heightCm: Int?, val weightKg: Int?, val food: String?, val meals: String?, val pain: List<String>, val painNote: String?,
+    val ratings: List<IntakeRating>, val suggestedTag: String? = null) {
+    /** What is sent: the answers given and no others (a send replaces the one before it, so one left out is one taken
+     *  back), and of the poses those something was said about. */
+    fun json(): JSONObject = JSONObject().apply {
+        age?.let { put("age", it) }
+        heightCm?.let { put("height_cm", it) }
+        weightKg?.let { put("weight_kg", it) }
+        food?.let { put("food", it) }
+        meals?.let { put("meals", it) }
+        if (pain.isNotEmpty()) put("pain", pain.joinToString(", "))
+        painNote?.let { put("pain_note", it) }
+        put("ratings", JSONArray(ratings.filter { it.said }
+            .map { JSONObject().put("item", it.item).put("reaction", it.reaction ?: JSONObject.NULL).put("pain", if (it.pain) 1 else 0) }))
+    }
 
     companion object {
         fun from(o: JSONObject) = Intake(
-            o.optInt("age"), o.optInt("height_cm"), o.optInt("weight_kg"), o.text("food"), o.str("meals"), o.list("pain").strings(),
-            o.str("pain_note"), o.list("ratings").map { IntakeRating(it.text("item"), it.intOrNull("reaction"), it.intOrNull("pain") == 1) },
-            o.str("suggested_batch"),
+            o.intOrNull("age"), o.intOrNull("height_cm"), o.intOrNull("weight_kg"), o.key("food"), o.key("meals"), o.list("pain").strings(),
+            o.key("pain_note"), o.list("ratings").map { IntakeRating(it.text("item"), it.intOrNull("reaction"), it.intOrNull("pain") == 1) },
+            o.key("suggested_tag"),
         )
     }
 }
 
 /** How one assessment asana went in the intake: 1 (not yet) to 4 (at ease), and strain or pain. */
-data class IntakeRating(val item: String, val reaction: Int?, val pain: Boolean)
+data class IntakeRating(val item: String, val reaction: Int?, val pain: Boolean) {
+    val said get() = reaction != null || pain
+}
 
 data class SessionInsight(val id: Int, val startsAt: Instant, val className: String, val joined: Int, val moodBefore: Double?, val moodAfter: Double?)
 data class Feedback(val name: String, val text: String)

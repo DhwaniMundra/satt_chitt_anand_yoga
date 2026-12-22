@@ -2,6 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The student's batch in the phone's own calendar, asked for when they tap "Add to my calendar": read to find a
+         calendar and to see that the entry is still there, write to enter, change and remove it. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- The reminder before class: shown as a notification, at the class's own moment (an exact alarm; from Android 13
+         the permission for apps that remind of events, before it the one every app is given), and set again after the
+         phone restarts. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- usesCleartextTraffic: true only for a build whose server address is plain HTTP, the dev backend on the laptop
          (debug builds, and a release built to try the shrunk app on the emulator); the release for phones speaks HTTPS
@@ -27,5 +38,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The reminder before class: its alarm, and the two events that drop the alarm, after which it is set again. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

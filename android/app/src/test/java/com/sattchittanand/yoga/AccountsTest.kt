@@ -20,6 +20,8 @@ class AccountsTest {
     private class Studio(private val replays: Boolean = false) : Exchange {
         val passwords = mutableMapOf<String, String>()
         val roles = mutableMapOf<String, String>()
+        /** The batch each student asked for when signing up, by number. */
+        val asked = mutableMapOf<String, String>()
         val next = mutableListOf<String>()
         val sent = mutableListOf<JSONObject>()
         private val kept = mutableMapOf<String, JSONObject>()
@@ -46,6 +48,7 @@ class AccountsTest {
                     else -> {
                         passwords[phone] = body.getString("password")
                         roles[phone] = body.getString("role")
+                        body.optString("preferred_batch").takeIf { it.isNotEmpty() }?.let { asked[phone] = it }
                         signedIn(phone)
                     }
                 }
@@ -61,7 +64,8 @@ class AccountsTest {
         private fun signedIn(phone: String): JSONObject {
             val teacher = roles[phone] == "teacher"
             val user = JSONObject().put("id", passwords.keys.indexOf(phone) + 1).put("name", "Test").put("phone", phone).put("role", roles[phone])
-                .put("status", if (teacher) "approved" else "pending")
+                .put("status", if (teacher) "approved" else "pending").put("batch", JSONObject.NULL)
+                .put("preferred_batch", asked[phone] ?: JSONObject.NULL)
             return JSONObject().put("status", 200).put("body", JSONObject().put("token", "token-$phone-${sent.size}").put("user", user))
         }
 
@@ -78,6 +82,7 @@ class AccountsTest {
 
     private fun form(phone: String = "98000 00104", password: String = "pilot123", role: String = "student") =
         JSONObject().put("name", "Kavya").put("phone", phone).put("password", password).put("role", role).put("code", "GRP1").put("lang", "en")
+            .apply { if (role == "student") put("preferred_batch", "batch_2") } // a student names the batch they would like
 
     private fun signup(studio: Studio, body: JSONObject = form(), id: String = "tap-1") = runBlocking { accounts(studio).signup(body, id) }
 
@@ -95,7 +100,8 @@ class AccountsTest {
         assertEquals("each try of the tap carries its request id", listOf("tap-1", "tap-1"), studio.sent.take(2).map { it.getString("request_id") })
         assertEquals("98000 00104", studio.sent.last().getJSONObject("body").getString("phone"))
         assertEquals("pilot123", studio.sent.last().getJSONObject("body").getString("password"))
-        assertTrue("so the intake opens", account.newStudent)
+        assertEquals("the account the login found carries the batch asked for", "batch_2", account.user.preferredBatch)
+        assertTrue("waiting for the teacher to confirm it", account.user.isWaiting)
         assertEquals(1, studio.passwords.size)
         assertNull(memory.lostSignup)
     }
@@ -105,7 +111,7 @@ class AccountsTest {
         val account = signup(studio)
         assertEquals(listOf("/auth/signup", "/auth/signup"), studio.paths())
         assertEquals("token-+919800000104-1", account.token)
-        assertTrue(account.newStudent)
+        assertEquals("batch_2", account.user.preferredBatch)
     }
 
     @Test fun aNumberThatHasAnAccountIsRefusedAsBeforeWhenNoSignUpWasLost() {
@@ -129,7 +135,7 @@ class AccountsTest {
         clock += 9 * 60_000L
         val account = signup(studio, id = "tap-2") // the app started again: a new Accounts, the same memory
         assertEquals(listOf("/auth/signup", "/auth/login"), studio.paths().drop(3))
-        assertTrue(account.newStudent)
+        assertEquals("batch_2", account.user.preferredBatch)
 
         val later = Studio().apply { next += listOf("lose", "down", "down") }
         memory.lostSignup = null
@@ -150,14 +156,15 @@ class AccountsTest {
         val account = signup(studio, form(phone = "9800000101", role = "teacher"))
         assertEquals(listOf("/auth/signup", "/auth/signup", "/auth/login"), studio.paths())
         assertTrue(account.user.isTeacher)
-        assertFalse(account.newStudent)
+        assertFalse("the teacher asks for no batch and waits for none", account.user.isWaiting)
+        assertNull(account.user.preferredBatch)
     }
 
     @Test fun aLoginIsTriedAgainWithItsRequestId() {
         val studio = Studio().apply { passwords["+919800000102"] = "pilot123"; roles["+919800000102"] = "student"; next += "lose" }
         val account = runBlocking { accounts(studio).login("9800000102", "pilot123", "login-1") }
         assertEquals(listOf("login-1", "login-1"), studio.sent.map { it.getString("request_id") })
-        assertFalse(account.newStudent)
+        assertEquals("student", account.user.role)
     }
 
     @Test fun numbersAreReadAsTheServerReadsThem() {

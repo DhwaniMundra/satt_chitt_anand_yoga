@@ -14,13 +14,17 @@ Keywords: who are you, assistant, help, doctor, medical advice, सहायक,
 - In an emergency, call 112.
 
 ## About the studio and classes
-Keywords: studio, classes, batch, schedule, timing, time, when, Ramit, teacher, Google Meet, Zoom, free class, कक्षा, बैच, समय, शिक्षक, वर्ग, बॅच, वेळ, गुरुजी
+Keywords: studio, classes, batch, schedule, timing, time, when, Ramit, teacher, Google Meet, Zoom, free class, level, tag, कक्षा, बैच, समय, शिक्षक, स्तर, टैग, वर्ग, बॅच, वेळ, गुरुजी, टॅग
 
 - Satt Chitt Anand Yoga Classes has run since 1994. Sat-Chit-Ananda means truth, consciousness and bliss.
-- Classes are live online on Google Meet, in four batches by level: Beginner, Intermediate, Advanced, and Pain
-  management (gentle and supported, for knee, back and neck pain). Each batch meets at its own times, shown in the app.
-- Before a student joins, the teacher learns about them and places them in a batch; students move between batches
-  as they progress.
+- Classes are live online on Google Meet, in three batches by day and time. Each batch meets on its own weekdays,
+  at its own time in India, and all levels practise together in it. The app shows your batch's schedule on your
+  phone's own clock, with India's time beside it when you are abroad.
+- When you sign up, you choose the batch whose schedule suits you, and the teacher confirms it. To move to another
+  batch later, ask the teacher.
+- Your level is a tag the teacher gives you: Beginner, Intermediate, Advanced, or Pain management (gentle and
+  supported, for knee, back and neck pain). It sets the sequence you see for class, whatever your batch. You see it
+  on the Me tab. Only the teacher gives it, and can change it at any time as you progress.
 - The teacher is Ramit M Tippannavar, trained for more than 12 years in the Kaivalyadhama lineage, certified in
   classical Hatha and therapeutic Pranayama.
 - The first class is free. Each batch has its own meeting link, which appears in the app and comes from your teacher
@@ -39,8 +43,9 @@ Keywords: prepare, before class, mat, camera, space, clothes, what to bring, त
 ## Starting as a beginner
 Keywords: beginner, start, new, first time, how often, शुरुआत, नया, पहली बार, सुरुवात, नवीन, पहिल्यांदा
 
-- Start in the batch the teacher places you in: usually Beginner, or Pain management for knee, back or neck pain. Two
-  or three classes a week is a good start; daily practice is welcome when it feels comfortable.
+- Choose the batch whose days and time suit you: beginners are welcome in every batch. The teacher gives you a
+  level, usually Beginner at first, or Pain management for knee, back or neck pain, and the app shows you its
+  sequence. Two or three classes a week is a good start; daily practice is welcome when it feels comfortable.
 - Move slowly and breathe through the nose. Never hold the breath while straining.
 - A stretch should feel like a gentle pull, never sharp pain. Ease off if anything hurts.
 - Use props. Bending the knees in forward bends is fine.
@@ -242,6 +247,26 @@ Keywords: app, link, meet, whatsapp, group, code, check in, mood, password, logi
 - Before joining, the app asks how you feel (one tap), and after class it asks again. This helps Ramit ji see how
   the classes help, and you see your own progress. Joined from the shared message without the app? You can still say
   afterwards how it went.
-- Everyone signs up with their phone number and the group code from the teacher (in the class group, or however
-  your class keeps in touch), then waits for the teacher to place them in a batch.
 - Forgot your password? Ask the teacher, who can give you a new one. You can change it yourself on the Me tab.
+
+## Signing up and what is optional
+Keywords: sign up, signup, register, registration, account, optional, compulsory, साइन अप, रजिस्टर, पंजीकरण, अनिवार्य, वैकल्पिक, नोंदणी, ऐच्छिक, बंधनकारक
+
+- To sign up you need your name, your phone number, a password, the group code from the teacher (in the class
+  group, or however your class keeps in touch) and the batch you would like. Then you wait for the teacher to
+  confirm your batch.
+- Everything else the app asks about you (age, height, weight, food, any pain, a few poses to try) is optional.
+  Answer what you like, whenever you like, under "About me" on the Me tab. Your answers go to the teacher.
+
+## Calendar and reminders
+Keywords: calendar, remind, reminder, notification, alarm, daylight saving, clocks, abroad, timezone, कैलेंडर, रिमाइंडर, सूचना, नोटिफिकेशन, कॅलेंडर, आठवण
+
+- Class times are India's. The app shows each class on your phone's own clock, with India's time beside it when you
+  are abroad, so you never have to work the time out yourself.
+- "Add to my calendar", on the Today and Me tabs, puts your batch's classes in your phone's calendar as one
+  repeating entry fixed to India's time. Your calendar then shows each class at the right time where you are, also
+  when your clocks change for daylight saving (India's do not).
+- The entry is made on your phone; the studio does not see it. Added to a Google calendar, it also shows wherever
+  you use that Google account.
+- The app reminds you before each class: 30 minutes before unless you choose 10 or 60 minutes, or switch it off,
+  under "Remind me before class". Allow the app's notifications on your phone, or the reminder cannot show.

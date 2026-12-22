@@ -54,8 +54,9 @@ private val RatingsSaver = listSaver<SnapshotStateList<IntakeRating>, List<Any>>
     restore = { saved -> saved.map { (item, reaction, pain) -> IntakeRating(item as String, (reaction as Int).takeIf { it > 0 }, pain as Boolean) }.toMutableStateList() },
 )
 
-/** The intake: a student's answers about themselves, for the teacher to place them in a batch. Filled after sign-up,
- *  changed later from the Me tab; it opens with the answers already given. */
+/** The intake: a student's answers about themselves, for the teacher. Every one is the student's to give or not, now
+ *  or later, from the waiting card or the Me tab: nothing waits on them. It opens with the answers already given, and
+ *  a send replaces them, so an answer cleared here is taken back. */
 @Composable
 fun IntakeScreen(vm: AppViewModel, close: () -> Unit) {
     BackHandler(onBack = close)
@@ -93,7 +94,9 @@ private fun IntakeForm(vm: AppViewModel, before: Intake?, close: () -> Unit) {
             NumberField(weight, { weight = it }, R.string.weight_kg, Limits.WEIGHT_KG, Modifier.weight(1f))
         }
         Label(stringResource(R.string.food_title))
-        Choices(FOODS.map { stringResource(it.second) }, FOODS.indexOfFirst { it.first == food }.takeIf { it >= 0 }, perRow = 2) { food = FOODS[it].first }
+        Choices(FOODS.map { stringResource(it.second) }, FOODS.indexOfFirst { it.first == food }.takeIf { it >= 0 }, perRow = 2) { i ->
+            food = FOODS[i].first.takeIf { it != food } // a second tap takes the answer back
+        }
         LimitedField(meals, { meals = it }, Limits.MEALS, placeholder = { Text(stringResource(R.string.meals_hint)) })
         Label(stringResource(R.string.pain_title))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,16 +120,19 @@ private fun IntakeForm(vm: AppViewModel, before: Intake?, close: () -> Unit) {
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.danger, selectedLabelColor = Color.White))
             }
         }
-        val inRange = listOf(age to Limits.AGE, height to Limits.HEIGHT_CM, weight to Limits.WEIGHT_KG).all { (typed, range) -> typed.toIntOrNull() in range }
-        val ready = inRange && food != null
+        // A number may be left empty; one typed is checked as the server checks it.
+        val inRange = listOf(age to Limits.AGE, height to Limits.HEIGHT_CM, weight to Limits.WEIGHT_KG).all { (typed, range) ->
+            typed.isEmpty() || typed.toIntOrNull() in range
+        }
+        val intake = Intake(age.toIntOrNull(), height.toIntOrNull(), weight.toIntOrNull(), food, meals.trim().ifEmpty { null }, pain.toList(),
+            painNote.trim().ifEmpty { null }, ratings.toList())
+        val given = intake.age != null || intake.heightCm != null || intake.weightKg != null || intake.food != null || intake.meals != null ||
+            intake.pain.isNotEmpty() || intake.painNote != null || intake.ratings.any { it.said }
+        // Something to send: an answer, or answers given before that are now all taken back.
+        val ready = inRange && (given || before != null)
         val saving = vm.saving("intake")
         Button(
-            onClick = {
-                if (saving) return@Button
-                val intake = Intake(age.toInt(), height.toInt(), weight.toInt(), food!!, meals.trim().ifEmpty { null }, pain.toList(),
-                    painNote.trim().ifEmpty { null }, ratings.toList(), null)
-                vm.saveIntake(intake, thanks, close)
-            },
+            onClick = { if (!saving) vm.saveIntake(intake, thanks, close) },
             enabled = ready, modifier = Modifier.fillMaxWidth(),
         ) { SavingLabel(stringResource(R.string.send_to, teacher), saving) }
     }

@@ -1,9 +1,12 @@
 package com.sattchittanand.yoga
 
+import com.sattchittanand.yoga.ui.batchStarts
+import com.sattchittanand.yoga.ui.batchTimeParts
 import com.sattchittanand.yoga.ui.daysFromToday
 import com.sattchittanand.yoga.ui.timeParts
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -21,6 +24,45 @@ class DatesTest {
         val sevenInIndia = Instant.parse("2026-11-23T01:30:00Z") // Monday 7:00 AM in India
         assertEquals("5:30 PM" to "7:00 AM IST", timeParts(sevenInIndia, california, clock))
         assertEquals("7:00 AM" to null, timeParts(sevenInIndia, india, clock))
+    }
+
+    // ---------- a batch's days and time: India's, shown where the student is ----------
+
+    private val day = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)
+    private val batch1 = BatchInfo("batch_1", "Batch 1", "", "07:00", listOf("tue", "thu", "sat"), 60)
+    private val batch3 = BatchInfo("batch_3", "Batch 3", "", "19:00", listOf("mon", "wed", "fri"), 60)
+
+    /** 7:00 AM on Tuesday in India is Monday evening in California: the days move with the time. */
+    @Test fun aBatchMeetsOnOtherDaysAndAtAnotherTimeAbroadWithIndiasBeside() {
+        val winter = Instant.parse("2026-12-21T06:00:00Z") // Monday 11:30 AM in India, Sunday 10 PM in California
+        assertEquals("Mon, Wed, Fri 5:30 PM" to "Tue, Thu, Sat 7:00 AM IST", batchTimeParts(batch1, winter, california, day, clock))
+        assertEquals("Mon, Wed, Fri 5:30 AM" to "Mon, Wed, Fri 7:00 PM IST", batchTimeParts(batch3, winter, california, day, clock))
+        assertEquals("in India, the one line", "Tue, Thu, Sat 7:00 AM" to null, batchTimeParts(batch1, winter, india, day, clock))
+    }
+
+    /** India keeps one time all year; California's clocks go forward in March. The class that was at 5:30 PM is at
+     *  6:30 PM, and the app says so without the student working it out: what went wrong before the app. */
+    @Test fun theSameClassIsAnHourLaterAbroadOnceTheClocksThereGoForward() {
+        val summer = Instant.parse("2027-06-14T06:00:00Z") // a Monday
+        assertEquals("Mon, Wed, Fri 6:30 PM" to "Tue, Thu, Sat 7:00 AM IST", batchTimeParts(batch1, summer, california, day, clock))
+        // In the week the clocks change (Sunday 14 March 2027), each day's next class has its own time: Saturday's class
+        // is before the change, Tuesday's and Thursday's after it.
+        val friday = Instant.parse("2027-03-12T06:30:00Z") // Friday noon in India
+        assertEquals("Mon, Wed 6:30 PM; Fri 5:30 PM" to "Tue, Thu, Sat 7:00 AM IST", batchTimeParts(batch1, friday, california, day, clock))
+    }
+
+    @Test fun eachDaysNextClassIsTheOneNotYetStarted() {
+        val tuesdayAfterItStarted = Instant.parse("2026-12-22T02:00:00Z") // Tuesday 7:30 AM in India: today's class has begun
+        assertEquals(listOf("2026-12-29T01:30:00Z", "2026-12-24T01:30:00Z", "2026-12-26T01:30:00Z").map(Instant::parse), batchStarts(batch1, tuesdayAfterItStarted))
+        val beforeIt = Instant.parse("2026-12-22T01:00:00Z") // 6:30 AM: today's is still to come
+        assertEquals(Instant.parse("2026-12-22T01:30:00Z"), batchStarts(batch1, beforeIt).first())
+    }
+
+    @Test fun aBatchWithNoDaysOrNoTimeHasNothingToShow() {
+        val now = Instant.parse("2026-12-21T06:00:00Z")
+        assertNull(batchTimeParts(batch1.copy(days = emptyList()), now, california, day, clock))
+        assertNull(batchTimeParts(batch1.copy(time = null), now, india, day, clock))
+        assertEquals(emptyList<Instant>(), batchStarts(batch1.copy(time = "soon"), now))
     }
 
     /** "You can change it until …": twelve hours after a class that ended at 7:55 AM in India. */

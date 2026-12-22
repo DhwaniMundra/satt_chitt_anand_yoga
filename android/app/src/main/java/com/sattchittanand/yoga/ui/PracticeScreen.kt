@@ -43,8 +43,8 @@ fun PracticeScreen(vm: AppViewModel) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     var aboutMe by rememberSaveable { mutableStateOf(false) }
     if (aboutMe) return IntakeScreen(vm) { aboutMe = false }
-    if (vm.user?.isApproved != true) { // nothing to show, nor to send, until the teacher places them
-        Column(Modifier.fillMaxSize().padding(20.dp)) { PendingCard(vm) { aboutMe = true } }
+    if (vm.user?.isApproved != true) { // a new student: nothing to show, nor to send, until the teacher places them
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) { WaitingCard(vm) { aboutMe = true } }
         return
     }
     vm.solo?.let {

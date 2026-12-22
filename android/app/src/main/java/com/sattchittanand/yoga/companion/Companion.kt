@@ -354,17 +354,23 @@ class Tools(
 /** The system message, with the coming classes and the matching notes handed over up front. */
 class PracticeCompanion(val notes: StudioNotes, private val studioName: String, private val teacher: String) {
 
-    /** The system message for [message]; [batch] is the name of the student's batch, once the teacher has placed them. */
-    fun system(firstName: String, message: String, lang: String, tools: Tools, batch: String? = null): String {
+    /** The system message for [message]. [batch] is the name of the student's batch, once the teacher has placed them
+     *  (a name like "Batch 2": the batches are by day and time). [level] is the name of the tag the teacher has given
+     *  them (Beginner, Pain management…), if any: the level the teacher has noted, which sets their sequence. */
+    fun system(firstName: String, message: String, lang: String, tools: Tools, batch: String? = null, level: String? = null): String {
         val base = SYSTEM.replace("{studio}", studioName).replace("{name}", firstName).replace("{teacher}", teacher)
             .replace("{language}", LANGUAGE_NAMES.getValue(lang)).replace("{script}", if (lang == "en") "" else DEVANAGARI_ONLY)
         val placed = batch?.let {
-            "\n\n$firstName practises in the $it batch, and only its classes are theirs. If they ask about another batch's class, " +
-                "say they are in the $it batch, give their next class, and say a move is $teacher's to decide: they can ask $teacher."
+            "\n\n$firstName's batch is \"$it\", and only its classes are theirs. If they ask about another batch's class, " +
+                "say their batch is \"$it\", give their next class, and say a move is $teacher's to decide: they can ask $teacher."
+        }.orEmpty()
+        val noted = level?.let {
+            "\n\n$teacher has noted $firstName's level as \"$it\". It sets the sequence $firstName sees for class, whatever their " +
+                "batch, and it is $teacher's to change: for another level, they can ask $teacher."
         }.orEmpty()
         val progress = preloadedProgress(message, tools)
         val schedule = preloadedSchedule(message, tools)
-        return base + placed + progress + schedule + preloadedNotes(message, lang, tools.used, schedule = schedule.isNotEmpty())
+        return base + placed + noted + progress + schedule + preloadedNotes(message, lang, tools.used, schedule = schedule.isNotEmpty())
     }
 
     /** How the asana a message about the student's own practice names has gone, as text for the system message (or

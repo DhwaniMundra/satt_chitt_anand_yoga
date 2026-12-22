@@ -214,11 +214,20 @@ class CompanionTest {
         assertFalse("a note to keep, not a question", "asana_progress" in keep.used)
     }
 
-    @Test fun theSystemMessageNamesTheStudentsBatch() {
-        val placed = companion.system("Asha", "Hello", "en", tools(), "Intermediate")
-        assertTrue("Asha practises in the Intermediate batch" in placed)
+    /** A batch is a time of day and a tag is a level: the system message says each as what it is, and neither for a
+     *  student who has none. */
+    @Test fun theSystemMessageNamesTheStudentsBatchAndTheLevelTheTeacherNoted() {
+        val placed = companion.system("Asha", "Hello", "en", tools(), "Batch 2", "Intermediate")
+        assertTrue("Asha's batch is \"Batch 2\", and only its classes are theirs." in placed)
         assertTrue("say a move is Teacher One's to decide: they can ask Teacher One." in placed)
-        assertFalse("batch;" in companion.system("Neha", "Hello", "en", tools()))
+        assertTrue("Teacher One has noted Asha's level as \"Intermediate\"." in placed)
+        assertTrue("whatever their batch, and it is Teacher One's to change: for another level, they can ask Teacher One." in placed)
+        val untagged = companion.system("Asha", "Hello", "en", tools(), "Batch 2")
+        assertTrue("Asha's batch is \"Batch 2\"" in untagged)
+        assertFalse("has noted" in untagged)
+        val waiting = companion.system("Neha", "Hello", "en", tools())
+        assertFalse("Neha's batch is" in waiting)
+        assertFalse("has noted" in waiting)
     }
 
     /** A class-only item never reaches Gemma as practice on one's own: the two lists stay apart, as the server sends them. */

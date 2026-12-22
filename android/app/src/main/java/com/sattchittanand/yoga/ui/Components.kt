@@ -50,6 +50,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.BatchInfo
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.codePointLength
 import com.sattchittanand.yoga.limitedTo
@@ -67,6 +69,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
 import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 /** The studio's name in Devanagari over its Latin spelling. */
@@ -194,6 +197,38 @@ fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRo
     }
 }
 
+/** The batches to choose from, one under another, at most one [selected] (by its key): each with when it meets, on
+ *  this phone's clock and, abroad, in India too ([batchTimeLines]), and with [about] its own words. However many the
+ *  studio has, whatever their names. [saving]: the one whose choice is on its way, shown by a small spinner. */
+@Composable
+fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean = true, about: Boolean = false, saving: String? = null,
+    onPick: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        batches.forEach { batch ->
+            val on = selected == batch.key
+            Surface(
+                onClick = { onPick(batch.key) },
+                enabled = enabled,
+                shape = MaterialTheme.shapes.small,
+                color = if (on) Palette.moss else Color.Transparent,
+                border = BorderStroke(1.dp, if (on) Palette.moss else Palette.line),
+                modifier = Modifier.fillMaxWidth().semantics { this.selected = on },
+            ) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(batch.name, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else Palette.ink)
+                        batchTimeLines(batch).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (on) Color.White else Palette.ink) }
+                        if (about && batch.about.isNotBlank()) {
+                            Text(batch.about, style = MaterialTheme.typography.bodySmall, color = if (on) Palette.mossLight else Palette.muted)
+                        }
+                    }
+                    if (saving == batch.key) CircularProgressIndicator(Modifier.size(16.dp), color = if (on) Color.White else Palette.moss, strokeWidth = 2.dp)
+                }
+            }
+        }
+    }
+}
+
 /** Stat tiles, (value, label): side by side; one under another with a large font, so the labels keep whole words. */
 @Composable
 fun StatTiles(vararg tiles: Pair<String, String>) {
@@ -307,6 +342,46 @@ fun timeLabel(at: Instant): String = timeParts(at, ZoneId.systemDefault(), dateF
 @Composable
 fun timeLines(at: Instant): List<String> = timeParts(at, ZoneId.systemDefault(), dateFormat("h:mm a")).toList().filterNotNull()
 
+/** The next class of each of a batch's days that has not started at [now], in the order of its days. A batch meets on
+ *  its days at its time in India, so each of these is a moment. None for a batch with no days or no time. */
+fun batchStarts(batch: BatchInfo, now: Instant): List<Instant> {
+    val start = batch.start ?: return emptyList()
+    val today = now.atZone(IST).toLocalDate()
+    return batch.weekdays.map { day ->
+        val date = today.with(TemporalAdjusters.nextOrSame(day))
+        val at = date.atTime(start).atZone(IST).toInstant()
+        if (at > now) at else date.plusWeeks(1).atTime(start).atZone(IST).toInstant()
+    }
+}
+
+/** When a batch meets, where the phone is ([zone]) and, when that is not India's time, in India too: ("Mon, Wed, Fri
+ *  5:30 PM", "Tue, Thu, Sat 7:00 AM IST") in California in winter, or ("Tue, Thu, Sat 7:00 AM", null) in India. India
+ *  keeps no daylight saving time, so in summer the same class is at 6:30 PM in California: the days and time are those
+ *  of each day's next class ([batchStarts]), and in the week the clocks change each day has its own ("Mon 5:30 PM; Wed,
+ *  Fri 6:30 PM"). [dayFormat] names a day ("EEE") and [timeFormat] a time of day. Null for a batch with no days or no
+ *  time. */
+fun batchTimeParts(batch: BatchInfo, now: Instant, zone: ZoneId, dayFormat: DateTimeFormatter, timeFormat: DateTimeFormatter): Pair<String, String?>? {
+    val starts = batchStarts(batch, now)
+    if (starts.isEmpty()) return null
+    fun words(where: ZoneId): String {
+        val daysAt = LinkedHashMap<String, MutableList<String>>() // the days that share a time, named together
+        starts.forEach { at -> at.atZone(where).let { daysAt.getOrPut(timeFormat.format(it)) { mutableListOf() }.add(dayFormat.format(it)) } }
+        return daysAt.entries.joinToString("; ") { (time, days) -> "${days.joinToString(", ")} $time" }
+    }
+    val abroad = starts.any { zone.rules.getOffset(it) != IST.rules.getOffset(it) }
+    return words(zone) to if (abroad) "${words(IST)} IST" else null
+}
+
+/** When a batch meets, on this phone's clock and, abroad, in India too, each on its own line; none when the batch has
+ *  no days or no time. */
+@Composable
+fun batchTimeLines(batch: BatchInfo): List<String> =
+    batchTimeParts(batch, Instant.now(), ZoneId.systemDefault(), dateFormat("EEE"), dateFormat("h:mm a"))?.toList()?.filterNotNull().orEmpty()
+
+/** The same on one line: "Mon, Wed, Fri 5:30 PM · Tue, Thu, Sat 7:00 AM IST"; null when there is nothing to say. */
+@Composable
+fun batchTimeLabel(batch: BatchInfo): String? = batchTimeLines(batch).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
 /** "6:25 AM" for a moment today on the student's own calendar, else with its day: "tomorrow 6:25 AM" in a sentence
  *  ([midSentence]), in India time too when the phone is elsewhere. */
 @Composable
@@ -392,6 +467,8 @@ fun errorText(code: String): String {
             "after_closed" -> R.string.err_after_closed
             "other_batch" -> R.string.err_other_batch
             "needs_batch" -> R.string.err_needs_batch
+            "no_batch" -> R.string.err_no_batch
+            "no_tag" -> R.string.err_no_tag
             "no_link" -> R.string.err_no_link
             "nothing_said" -> R.string.err_nothing_said
             "empty_note" -> R.string.err_empty_note

@@ -1,7 +1,6 @@
 package com.sattchittanand.yoga
 
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,10 +15,8 @@ class MainActivity : ComponentActivity() {
 
     /** Loads the app in the language chosen inside it (English, Hindi or Marathi), whatever the phone's language. */
     override fun attachBaseContext(newBase: Context) {
-        val locale = Locale.forLanguageTag(Prefs.lang(newBase))
-        Locale.setDefault(locale)
-        val config = Configuration(newBase.resources.configuration).apply { setLocale(locale) }
-        super.attachBaseContext(newBase.createConfigurationContext(config))
+        Locale.setDefault(Locale.forLanguageTag(Prefs.lang(newBase)))
+        super.attachBaseContext(newBase.inAppLanguage())
     }
 
     override fun onResume() {

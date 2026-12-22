@@ -35,6 +35,60 @@ class NotesTest {
         "नींद नहीं आती" to "Stress, anxiety and sleep",
     )
 
+    /** v1.1: the calendar and the reminders have a section of their own, and so has signing up; the batches and the
+     *  tags are the studio's. */
+    @Test fun questionsAboutTheCalendarRemindersSignUpBatchesAndTagsFindTheirSection() = check(
+        "How do I add my classes to my calendar?" to "Calendar and reminders",
+        "Can the app remind me before class?" to "Calendar and reminders",
+        "How do I get a reminder?" to "Calendar and reminders",
+        "Will daylight saving change my class?" to "Calendar and reminders",
+        "I live abroad. When is class for me?" to "Calendar and reminders",
+        "कैलेंडर में कक्षा कैसे जोड़ूँ?" to "Calendar and reminders",
+        "रिमाइंडर कैसे चालू करूँ?" to "Calendar and reminders",
+        "सूचनाएँ कैसे चालू करूँ?" to "Calendar and reminders",
+        "कॅलेंडरमध्ये वर्ग कसा जोडू?" to "Calendar and reminders",
+        "आठवण कशी सुरू करू?" to "Calendar and reminders",
+        "What do I need to sign up?" to "Signing up and what is optional",
+        "Is my age compulsory?" to "Signing up and what is optional",
+        "साइन अप कसे करायचे?" to "Signing up and what is optional",
+        "I forgot my password" to "Using the app",
+        "Which batch am I in?" to "About the studio and classes",
+        "Who decides my level?" to "About the studio and classes",
+        "मेरा टैग क्या है?" to "About the studio and classes",
+        "माझा टॅग कोणता?" to "About the studio and classes",
+    )
+
+    /** The new sections come up front only when a message names their topic: a note to keep ("याद रखें कि…" is how
+     *  Hindi saves one), a word like "necessary" or a question about the student's own weight brings none. */
+    @Test fun theNewSectionsAreNamedOnlyByTheirOwnWords() {
+        val named = { question: String -> NOTES.retriever.named(question)?.title }
+        assertEquals("Calendar and reminders", named("Will it show in my Google calendar?"))
+        assertEquals("Signing up and what is optional", named("Which answers are optional?"))
+        for (question in listOf("याद रखें कि मुझे सुबह अच्छा लगता है", "क्या रोज़ योग करना ज़रूरी है?", "Can I add another class?",
+            "Do I have to give my weight?", "What did you note about me?")) assertEquals(question, null, named(question))
+    }
+
+    /** The notes name no class time: a batch's days and time are the Sheet's, and the app shows them on the student's
+     *  own clock. Nor the level batches of before v1.1. */
+    @Test fun theNotesGiveNoClassTimesAndNoBatchesByLevel() {
+        for (notes in listOf("yoga_health.md", "yoga_health.mr.md").map { File(KNOWLEDGE, it).readText() }) {
+            assertFalse(Regex("\\b\\d{1,2}([:.]\\d{2})? ?(AM|PM|am|pm)\\b").containsMatchIn(notes))
+            assertFalse(Regex("\\b(0?7|10|19):[03]0\\b").containsMatchIn(notes))
+            assertFalse("four batches" in notes || "batches by level" in notes || "चार बॅच" in notes)
+        }
+        val about = NOTES.retriever.sections.first { it.title == "About the studio and classes" }
+        assertTrue("three batches by day and time" in about.text)
+        assertTrue("Only the teacher gives it, and can change it at any time" in about.text)
+        val calendar = NOTES.retriever.sections.first { it.title == "Calendar and reminders" }
+        for (said in listOf("Add to my calendar", "Remind me before class", "30 minutes before")) assertTrue(said, said in calendar.text)
+        val signUp = NOTES.retriever.sections.first { it.title == "Signing up and what is optional" }
+        for (said in listOf("is optional", "the batch you would like")) assertTrue(said, said in signUp.text)
+        val marathi = NOTES.translations.getValue("mr")
+        assertTrue("तीन बॅचमध्ये" in marathi.getValue("About the studio and classes"))
+        assertTrue("माझ्या कॅलेंडरमध्ये जोडा" in marathi.getValue("Calendar and reminders"))
+        assertTrue("ऐच्छिक" in marathi.getValue("Signing up and what is optional"))
+    }
+
     @Test fun suggestedQuestionsFindTheirSection() = check(*SUGGESTIONS.toTypedArray())
 
     /** The Ask screen's suggestions 2 and 4 are answered from the notes and must be among the questions tested above

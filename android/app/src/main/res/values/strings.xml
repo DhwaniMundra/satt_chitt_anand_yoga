@@ -61,7 +61,6 @@
     <string name="link_soon">The class link will appear here before class.</string>
     <string name="checked_in">You checked in ✓</string>
     <string name="pending_title">Waiting for %1$s</string>
-    <string name="pending_body">%1$s will place you in the batch that suits you, then you can join its classes.</string>
     <string name="your_batch">Your batch: %1$s</string>
     <string name="batch_since">%1$s · since %2$s</string>
     <string name="place_in_batch">Place in a batch</string>
@@ -71,7 +70,7 @@
     <string name="batch_note">A note for the review (optional)</string>
     <string name="take_back">Take back</string>
     <string name="intake_title">About you</string>
-    <string name="tell_about_you">Tell %1$s about yourself</string>
+    <string name="tell_about_you">Tell %1$s about yourself (optional)</string>
     <string name="change_about_you">Change or add to what you told %1$s</string>
     <string name="about_me">About me, for %1$s</string>
     <string name="age">Age</string>
@@ -93,12 +92,10 @@
     <string name="pain_note_hint">What hurts, and when (optional)</string>
     <string name="assessment_title">Try a few poses</string>
     <string name="assessment_help">Try each gently, near a wall or a chair. Stop at any pain, and skip any you cannot do.</string>
-    <string name="intake_consent">These answers go to %1$s, to place you in a batch that suits you.</string>
+    <string name="intake_consent">These answers go to %1$s. Each one is optional: give what you like, now or later.</string>
     <string name="send_to">Send to %1$s</string>
-    <string name="intake_thanks">Thank you. %1$s will place you soon.</string>
-    <string name="intake_line">%1$d yrs · %2$d cm · %3$d kg · %4$s</string>
+    <string name="intake_thanks">Thank you. %1$s can see your answers now.</string>
     <string name="intake_pain">Pain: %1$s</string>
-    <string name="intake_suggests">Suggested: %1$s</string>
     <string name="intake_none">No answers about themselves yet</string>
     <string name="intake_meals">Meals: %1$s</string>
     <string name="see_all">See all</string>
@@ -158,7 +155,7 @@
     <string name="mood_lift">Mood lift</string>
     <string name="mood_lift_help">How much better you feel after class, on average (−4 to +4).</string>
     <string name="memory_title">My health notes</string>
-    <string name="privacy">%1$s sees your name and number, your answers about yourself (age, height, weight, food, pain, and how the poses felt), and your practice: check-ins, moods, how each item went in class and on your own, your notes on them, and your feedback. The studio\'s Dashboard shows those answers only as counts. Your Gemma chat and health notes stay on this phone unless you share one.</string>
+    <string name="privacy">%1$s sees your name and number, the batch you asked for, the answers about yourself that you choose to give (age, height, weight, food, pain, and how the poses felt), and your practice: check-ins, moods, how each item went in class and on your own, your notes on them, and your feedback. The studio\'s Dashboard shows those answers only as counts. Your Gemma chat and health notes stay on this phone unless you share one. Class reminders and your calendar entry are made on this phone: nothing about them goes to the studio.</string>
     <string name="memory_empty">No notes yet. Write one below, such as an old injury %1$s should know about.</string>
     <string name="note_hint">For example: my left knee hurts in Vajrasana</string>
     <string name="forget_note">Forget</string>
@@ -340,8 +337,8 @@
         <item quantity="other">%d strokes</item>
     </plurals>
     <plurals name="students_waiting">
-        <item quantity="one">%d student waiting for your approval</item>
-        <item quantity="other">%d students waiting for your approval</item>
+        <item quantity="one">%d student waiting to be placed in a batch</item>
+        <item quantity="other">%d students waiting to be placed in a batch</item>
     </plurals>
     <plurals name="times_in_class">
         <item quantity="one">%d time in class</item>
@@ -391,4 +388,51 @@
     <string name="field_pain_note">The pain note</string>
     <string name="field_note">The note</string>
     <string name="field_text">The text</string>
+    <!-- v1.1: batches by day and time, tags, the classes in the calendar and the reminders -->
+    <string name="err_no_batch">That batch is not open any more. Please choose again.</string>
+    <string name="err_no_tag">That tag is no longer among the studio\'s sequences. Please choose again.</string>
+    <string name="preferred_batch">Preferred batch</string>
+    <string name="preferred_batch_help">Choose the days and time that suit you. %1$s confirms your batch.</string>
+    <string name="batches_not_loaded">The batches could not be loaded. Check your internet.</string>
+    <string name="waiting_asked">You asked for %1$s</string>
+    <string name="waiting_body">%1$s will confirm it, or place you in another batch. Then your classes show here.</string>
+    <string name="waiting_choose">Choose the batch you would like. %1$s will confirm it, and then your classes show here.</string>
+    <string name="change_batch">Ask for another batch</string>
+    <string name="asked_for">Asked for: %1$s</string>
+    <string name="place_in">Place in %1$s</string>
+    <string name="intake_age">%1$d yrs</string>
+    <string name="intake_height">%1$d cm</string>
+    <string name="intake_weight">%1$d kg</string>
+    <string name="tag">Tag</string>
+    <string name="give_tag">Give a tag</string>
+    <string name="change_tag">Change tag</string>
+    <string name="no_tag">No tag</string>
+    <string name="suggested_tag">Suggested tag: %1$s</string>
+    <string name="your_tag">Your tag from %1$s</string>
+    <string name="tag_none_yet">%1$s has not given you a tag yet.</string>
+    <string name="tag_help">It sets the sequence you see for class. %1$s can change it at any time.</string>
+    <string name="each_students_tag">Each student\'s tag</string>
+    <string name="by_tag_help">Each student sees the sequence of their own tag. A student with no tag sees %1$s.</string>
+    <string name="class_times_title">Your class times</string>
+    <string name="class_times_help">Classes run on India time. Your calendar and the reminder keep each class at the right time on this phone, also when the clocks change where you are.</string>
+    <string name="add_to_calendar">Add to my calendar</string>
+    <string name="in_calendar">In your calendar</string>
+    <string name="remove_from_calendar">Remove from calendar</string>
+    <string name="calendar_added">Your classes are in your calendar</string>
+    <string name="calendar_removed">Removed from your calendar</string>
+    <string name="calendar_failed">The calendar did not take the classes. Please try again.</string>
+    <string name="calendar_none">No calendar was found on this phone. Set one up in your calendar app, then try again.</string>
+    <string name="calendar_blocked">To add your classes, allow this app to use your calendar.</string>
+    <string name="calendar_which">Which calendar?</string>
+    <string name="calendar_note">Your class in the %1$s app. Join from the app\'s Today tab.</string>
+    <string name="calendar_cannot_remove">The app may no longer change your calendar. Please delete the classes there yourself.</string>
+    <string name="remind_before">Remind me before class</string>
+    <string name="reminder_off">Off</string>
+    <string name="reminders_blocked">Notifications from this app are off on this phone, so no reminder can show.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="reminder_channel">Class reminders</string>
+    <plurals name="reminder_starts_in">
+        <item quantity="one">%1$s starts in %2$d minute</item>
+        <item quantity="other">%1$s starts in %2$d minutes</item>
+    </plurals>
 </resources>

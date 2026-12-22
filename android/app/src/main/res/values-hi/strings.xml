@@ -56,7 +56,6 @@
     <string name="link_soon">कक्षा का लिंक कक्षा से पहले यहाँ दिखेगा।</string>
     <string name="checked_in">आपने चेक-इन कर लिया ✓</string>
     <string name="pending_title">%1$s की प्रतीक्षा</string>
-    <string name="pending_body">%1$s आपको आपके लिए सही बैच में रखेंगे, फिर आप उसकी कक्षाओं में जुड़ सकेंगे।</string>
     <string name="your_batch">आपका बैच: %1$s</string>
     <string name="batch_since">%1$s · %2$s से</string>
     <string name="place_in_batch">बैच चुनें</string>
@@ -66,7 +65,7 @@
     <string name="batch_note">समीक्षा के लिए नोट (वैकल्पिक)</string>
     <string name="take_back">वापस लें</string>
     <string name="intake_title">आपके बारे में</string>
-    <string name="tell_about_you">%1$s को अपने बारे में बताएँ</string>
+    <string name="tell_about_you">%1$s को अपने बारे में बताएँ (वैकल्पिक)</string>
     <string name="change_about_you">%1$s को जो बताया, उसे बदलें या उसमें जोड़ें</string>
     <string name="about_me">मेरे बारे में, %1$s के लिए</string>
     <string name="age">उम्र</string>
@@ -88,12 +87,10 @@
     <string name="pain_note_hint">क्या दर्द होता है, और कब (वैकल्पिक)</string>
     <string name="assessment_title">कुछ आसन आज़माएँ</string>
     <string name="assessment_help">हर आसन धीरे से, दीवार या कुर्सी के पास करें। दर्द हो तो रुकें, और जो न हो सके उसे छोड़ दें।</string>
-    <string name="intake_consent">ये जवाब %1$s के पास जाते हैं, ताकि वे आपको सही बैच में रख सकें।</string>
+    <string name="intake_consent">ये जवाब %1$s के पास जाते हैं। हर जवाब वैकल्पिक है: जो चाहें बताएँ, अभी या बाद में।</string>
     <string name="send_to">%1$s को भेजें</string>
-    <string name="intake_thanks">धन्यवाद। %1$s जल्द ही आपको बैच में रखेंगे।</string>
-    <string name="intake_line">%1$d वर्ष · %2$d से.मी. · %3$d कि.ग्रा. · %4$s</string>
+    <string name="intake_thanks">धन्यवाद। %1$s अब आपके जवाब देख सकते हैं।</string>
     <string name="intake_pain">दर्द: %1$s</string>
-    <string name="intake_suggests">सुझाव: %1$s</string>
     <string name="intake_none">अभी अपने बारे में कोई जवाब नहीं</string>
     <string name="intake_meals">खाना: %1$s</string>
     <string name="see_all">सब देखें</string>
@@ -150,7 +147,7 @@
     <string name="mood_lift">मूड में सुधार</string>
     <string name="mood_lift_help">कक्षा के बाद आप औसतन कितना बेहतर महसूस करते हैं (−4 से +4)।</string>
     <string name="memory_title">मेरे स्वास्थ्य नोट्स</string>
-    <string name="privacy">%1$s आपका नाम और नंबर, अपने बारे में आपके जवाब (उम्र, लंबाई, वज़न, खाना, दर्द, और आसन कैसे लगे), और आपका अभ्यास देखते हैं: चेक-इन, मूड, कक्षा में और स्वयं अभ्यास में हर आसन कैसा रहा और उस पर आपके नोट्स, और आपके सुझाव। आपकी Gemma चैट और स्वास्थ्य नोट्स इसी फ़ोन पर रहते हैं, जब तक आप कोई नोट साझा न करें। स्टूडियो के डैशबोर्ड पर ये जवाब सिर्फ़ गिनती में दिखते हैं।</string>
+    <string name="privacy">%1$s आपका नाम और नंबर, आपका माँगा हुआ बैच, अपने बारे में वे जवाब जो आप देना चाहें (उम्र, लंबाई, वज़न, खाना, दर्द, और आसन कैसे लगे), और आपका अभ्यास देखते हैं: चेक-इन, मूड, कक्षा में और स्वयं अभ्यास में हर आसन कैसा रहा और उस पर आपके नोट्स, और आपके सुझाव। आपकी Gemma चैट और स्वास्थ्य नोट्स इसी फ़ोन पर रहते हैं, जब तक आप कोई नोट साझा न करें। स्टूडियो के डैशबोर्ड पर ये जवाब सिर्फ़ गिनती में दिखते हैं। कक्षा के रिमाइंडर और आपके कैलेंडर की एंट्री इसी फ़ोन पर बनते हैं: इनके बारे में कुछ भी स्टूडियो को नहीं जाता।</string>
     <string name="memory_empty">अभी कोई नोट नहीं। नीचे लिखें, जैसे कोई पुरानी चोट जिसके बारे में %1$s को पता होना चाहिए।</string>
     <string name="note_hint">जैसे: वज्रासन में मेरे बाएँ घुटने में दर्द होता है</string>
     <string name="forget_note">भूल जाएँ</string>
@@ -331,8 +328,8 @@
         <item quantity="other">%d बार</item>
     </plurals>
     <plurals name="students_waiting">
-        <item quantity="one">%d विद्यार्थी आपकी मंज़ूरी का इंतज़ार कर रहा है</item>
-        <item quantity="other">%d विद्यार्थी आपकी मंज़ूरी का इंतज़ार कर रहे हैं</item>
+        <item quantity="one">%d विद्यार्थी बैच में रखे जाने का इंतज़ार कर रहा है</item>
+        <item quantity="other">%d विद्यार्थी बैच में रखे जाने का इंतज़ार कर रहे हैं</item>
     </plurals>
     <plurals name="times_in_class">
         <item quantity="one">कक्षा में %d बार</item>
@@ -382,4 +379,51 @@
     <string name="field_pain_note">दर्द का नोट</string>
     <string name="field_note">नोट</string>
     <string name="field_text">लिखा हुआ</string>
+    <!-- v1.1: batches by day and time, tags, the classes in the calendar and the reminders -->
+    <string name="err_no_batch">यह बैच अब खुला नहीं है। कृपया फिर से चुनें।</string>
+    <string name="err_no_tag">यह टैग अब स्टूडियो के क्रमों में नहीं है। कृपया फिर से चुनें।</string>
+    <string name="preferred_batch">पसंद का बैच</string>
+    <string name="preferred_batch_help">जो दिन और समय आपके लिए ठीक हों, वह बैच चुनें। आपका बैच %1$s पक्का करते हैं।</string>
+    <string name="batches_not_loaded">बैच लोड नहीं हो सके। इंटरनेट जाँचें।</string>
+    <string name="waiting_asked">आपने %1$s माँगा है</string>
+    <string name="waiting_body">%1$s इसे पक्का करेंगे, या आपको किसी दूसरे बैच में रखेंगे। फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
+    <string name="waiting_choose">जो बैच आप चाहते हैं, वह चुनें। %1$s उसे पक्का करेंगे, फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
+    <string name="change_batch">दूसरा बैच माँगें</string>
+    <string name="asked_for">माँगा: %1$s</string>
+    <string name="place_in">%1$s में रखें</string>
+    <string name="intake_age">%1$d वर्ष</string>
+    <string name="intake_height">%1$d से.मी.</string>
+    <string name="intake_weight">%1$d कि.ग्रा.</string>
+    <string name="tag">टैग</string>
+    <string name="give_tag">टैग दें</string>
+    <string name="change_tag">टैग बदलें</string>
+    <string name="no_tag">कोई टैग नहीं</string>
+    <string name="suggested_tag">सुझाया टैग: %1$s</string>
+    <string name="your_tag">%1$s का दिया आपका टैग</string>
+    <string name="tag_none_yet">%1$s ने अभी आपको कोई टैग नहीं दिया है।</string>
+    <string name="tag_help">इससे तय होता है कि कक्षा के लिए आपको कौन सा क्रम दिखेगा। %1$s इसे कभी भी बदल सकते हैं।</string>
+    <string name="each_students_tag">हर विद्यार्थी का टैग</string>
+    <string name="by_tag_help">हर विद्यार्थी को अपने टैग का क्रम दिखता है। जिसका कोई टैग नहीं, उसे %1$s दिखता है।</string>
+    <string name="class_times_title">आपकी कक्षाओं का समय</string>
+    <string name="class_times_help">कक्षाएँ भारत के समय से चलती हैं। आपका कैलेंडर और रिमाइंडर हर कक्षा को इस फ़ोन पर सही समय पर रखते हैं, आपके यहाँ घड़ियाँ बदलने पर भी।</string>
+    <string name="add_to_calendar">मेरे कैलेंडर में जोड़ें</string>
+    <string name="in_calendar">आपके कैलेंडर में है</string>
+    <string name="remove_from_calendar">कैलेंडर से हटाएँ</string>
+    <string name="calendar_added">आपकी कक्षाएँ आपके कैलेंडर में जुड़ गईं</string>
+    <string name="calendar_removed">आपके कैलेंडर से हटा दिया</string>
+    <string name="calendar_failed">कैलेंडर में कक्षाएँ नहीं जुड़ सकीं। कृपया फिर कोशिश करें।</string>
+    <string name="calendar_none">इस फ़ोन पर कोई कैलेंडर नहीं मिला। अपने कैलेंडर ऐप में एक कैलेंडर बनाएँ, फिर दोबारा कोशिश करें।</string>
+    <string name="calendar_blocked">कक्षाएँ जोड़ने के लिए इस ऐप को अपना कैलेंडर इस्तेमाल करने दें।</string>
+    <string name="calendar_which">कौन सा कैलेंडर?</string>
+    <string name="calendar_note">%1$s ऐप में आपकी कक्षा। ऐप के ‘आज’ टैब से जुड़ें।</string>
+    <string name="calendar_cannot_remove">ऐप अब आपका कैलेंडर नहीं बदल सकता। कृपया कक्षाएँ वहाँ खुद हटा दें।</string>
+    <string name="remind_before">कक्षा से पहले याद दिलाएँ</string>
+    <string name="reminder_off">बंद</string>
+    <string name="reminders_blocked">इस फ़ोन पर इस ऐप की सूचनाएँ बंद हैं, इसलिए कोई रिमाइंडर नहीं दिख सकता।</string>
+    <string name="allow_notifications">सूचनाएँ चालू करें</string>
+    <string name="reminder_channel">कक्षा के रिमाइंडर</string>
+    <plurals name="reminder_starts_in">
+        <item quantity="one">%1$s %2$d मिनट में शुरू होगा</item>
+        <item quantity="other">%1$s %2$d मिनट में शुरू होगा</item>
+    </plurals>
 </resources>

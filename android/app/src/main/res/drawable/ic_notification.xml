@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher's lotus (ic_lotus.xml) in one colour, filling the 24dp of a notification's small icon: the status bar
+     draws only its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="52"
+    android:viewportHeight="52">
+    <group android:translateX="-28" android:translateY="-27.5">
+        <path android:fillColor="#FFFFFF" android:pathData="M54,32 C62,41 64,53 54,66 C44,53 46,41 54,32 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,66 C44,63 37,55 35,45 C45,47 51,55 54,66 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,66 C64,63 71,55 73,45 C63,47 57,55 54,66 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,68 C43,68 34,63 30,55 C40,55 49,60 54,68 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,68 C65,68 74,63 78,55 C68,55 59,60 54,68 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M40,72 L68,72 L68,75 L40,75 Z" />
+    </group>
+</vector>

@@ -7,6 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalTime
 
 /** The server's JSON as the app reads it: a cell the owner left empty or wrote words in never stops a screen. */
 class DataTest {
@@ -97,6 +100,126 @@ class DataTest {
         assertEquals(listOf(1 to false), t.earlier.map { it.id to it.timeSet })
         val before = TeacherHome.from(json("""{"sessions": [], "batches": [], "settings": {}}"""))
         assertEquals("a server without them: none", emptyList<ClassSession>(), before.earlier)
+    }
+
+    // ---------- v1.1: batches by day and time, the batch asked for, tags, answers that are all optional ----------
+
+    private val batch2 = """{"key": "batch_2", "name": "Batch 2", "about": "Mid-morning in India.", "days": ["tue", "thu", "sat"], "time": "10:30", "duration_min": 60}"""
+
+    @Test fun aBatchMeetsOnItsDaysAtItsTimeInIndia() {
+        val b = BatchInfo.from(json(batch2))
+        assertEquals(listOf(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY), b.weekdays)
+        assertEquals(LocalTime.of(10, 30), b.start)
+        assertEquals(60, b.minutes)
+        // What the owner types in the Sheet is read kindly; what is no day is left out, and a day is counted once.
+        val typed = BatchInfo.from(json("""{"key": "b", "name": "B", "about": null, "days": ["Tue", " saturday ", "funday", "tue"], "time": "7:00", "duration_min": 0}"""))
+        assertEquals(listOf(DayOfWeek.TUESDAY, DayOfWeek.SATURDAY), typed.weekdays)
+        assertEquals(LocalTime.of(7, 0), typed.start)
+        assertNull("0 is no length", typed.minutes)
+        // A server before v1.1 gives no length; a batch whose days and time are yet to be written has none.
+        val old = BatchInfo.from(json("""{"key": "beginner", "name": "Beginner", "about": "x", "days": [], "time": null}"""))
+        assertEquals(emptyList<DayOfWeek>(), old.weekdays)
+        assertNull(old.start)
+        assertNull(old.minutes)
+        assertNull("words where the time goes", BatchInfo.from(json("""{"key": "b", "name": "B", "time": "soon"}""")).start)
+    }
+
+    private fun student(more: String) = """{"id": 7, "name": "Neha", "phone": "+919800000007", "role": "student", $more}"""
+
+    @Test fun aStudentCarriesTheirTagAndTheBatchTheyAskedFor() {
+        val neha = User.from(json(student(""""status": "pending", "batch": null, "batch_since": null, "tag": null, "tag_since": null, "preferred_batch": "batch_2"""")))
+        assertEquals("batch_2", neha.preferredBatch)
+        assertNull(neha.tag)
+        assertTrue("signed up, and waiting for the teacher to confirm the batch", neha.isWaiting)
+
+        val placed = User.from(json(student(""""status": "approved", "batch": "batch_1", "batch_since": "2026-12-01T04:00:00Z", "tag": "intermediate",
+            "tag_since": "2026-12-02T05:30:00Z", "preferred_batch": null""")))
+        assertEquals("intermediate" to Instant.parse("2026-12-02T05:30:00Z"), placed.tag to placed.tagSince)
+        assertNull("placing clears what was asked for", placed.preferredBatch)
+        assertFalse(placed.isWaiting)
+
+        // Approved before the batches went by day and time: in no batch yet, the old batch kept as the tag.
+        val before = User.from(json(student(""""status": "approved", "batch": null, "batch_since": null, "tag": "beginner", "tag_since": "some day", "preferred_batch": null""")))
+        assertTrue(before.isApproved && before.isWaiting)
+        assertEquals("beginner", before.tag)
+        assertNull("a moment that is none", before.tagSince)
+
+        val old = User.from(json(user)) // a server before v1.1 says none of the three
+        assertEquals(Triple(null, null, null), Triple(old.tag, old.tagSince, old.preferredBatch))
+        assertFalse("removed: waiting for no one", User.from(json(student(""""status": "rejected", "batch": null"""))).isWaiting)
+        assertFalse(User.from(json("""{"id": 1, "name": "Ramit", "phone": "", "role": "teacher", "status": "approved", "batch": null}""")).isWaiting)
+    }
+
+    @Test fun theStudioListsTheBatchesAStudentMayAskFor() {
+        val s = Studio.from(json("""{"name": "Satt Chitt Anand", "tagline": "Truth", "since": 1994, "teacher": {"name": "Ramit", "title": "Teacher", "bio": "Teaches"},
+            "batches": [$batch2, {"key": "", "name": "A row with no key"}]}"""))
+        assertEquals("Satt Chitt Anand", s.name)
+        assertEquals(listOf("batch_2"), s.batches.map { it.key })
+        assertEquals("Batch 2", s.batch("batch_2")?.name)
+        assertNull("a batch that has closed is no longer listed", s.batch("beginner"))
+        assertNull(s.batch(null))
+        val old = Studio.from(json(studio))
+        assertEquals("a server before v1.1: no name, no batches", "" to emptyList<BatchInfo>(), old.name to old.batches)
+    }
+
+    @Test fun aStudentNotYetPlacedHasNoClassesButTheBatchesToAskFor() {
+        val waiting = student(""""status": "pending", "batch": null, "preferred_batch": "batch_2"""")
+        val home = Home.from(json("""{"user": $waiting, "batch": null, "studio": {"name": "S", "tagline": "t", "teacher": {}, "batches": [$batch2]}, "sessions": [],
+            "after_class": null, "group_link": null}"""))
+        assertNull(home.batch)
+        assertTrue(home.user.isWaiting)
+        assertEquals("Batch 2", home.studio.batch(home.user.preferredBatch)?.name)
+        assertNull("no classes to be reminded of", ReminderFacts.of(home, Instant.parse("2026-12-21T06:00:00Z")))
+    }
+
+    @Test fun everyAnswerAboutOneselfIsOptional() {
+        val read = Intake.from(json("""{"age": null, "height_cm": null, "weight_kg": 58, "food": null, "meals": "", "pain": ["knee"], "pain_note": null,
+            "ratings": [{"item": "tadasana", "reaction": 3, "pain": 0}], "updated_at": "2026-12-01T04:00:00Z", "suggested_batch": "beginner",
+            "suggested_tag": "pain_management"}"""))
+        assertEquals(Intake(null, null, 58, null, null, listOf("knee"), null, listOf(IntakeRating("tadasana", 3, false)), "pain_management"), read)
+
+        // Sent: the answers given and no others, and of the poses those something was said about.
+        val sent = Intake(34, null, null, "vegetarian", null, listOf("knee", "back"), null,
+            listOf(IntakeRating("tadasana", null, false), IntakeRating("vajrasana", null, true), IntakeRating("setu_bandhasana", 2, false))).json()
+        assertEquals(setOf("age", "food", "pain", "ratings"), sent.keys().asSequence().toSet())
+        assertEquals(34 to "vegetarian", sent.getInt("age") to sent.getString("food"))
+        assertEquals("knee, back", sent.getString("pain"))
+        assertEquals(listOf("vajrasana", "setu_bandhasana"), sent.getJSONArray("ratings").map { it.getString("item") })
+
+        val nothing = Intake(null, null, null, null, null, emptyList(), null, listOf(IntakeRating("tadasana", null, false))).json()
+        assertEquals("answers taken back: a send with none", setOf("ratings"), nothing.keys().asSequence().toSet())
+        assertEquals(0, nothing.getJSONArray("ratings").length())
+    }
+
+    @Test fun aStudentOnTheTeachersListCarriesWhatTheyAskedForAndTheTagTheirAnswersPointTo() {
+        val s = Student.from(json(student(""""status": "pending", "batch": null, "tag": null, "preferred_batch": "batch_2", "joined": 0,
+            "intake": {"age": null, "pain": [], "ratings": [], "suggested_batch": null, "suggested_tag": "beginner"}""")))
+        assertEquals("batch_2", s.user.preferredBatch)
+        assertTrue(s.user.isWaiting)
+        assertEquals("beginner", s.intake?.suggestedTag)
+        assertNull(s.intake?.age)
+        assertNull("no answers yet", Student.from(json(student(""""status": "pending", "batch": null, "joined": 0, "intake": null"""))).intake)
+    }
+
+    @Test fun aClassFollowsEachStudentsTagUnlessTheTeacherChoseOneSequenceForIt() {
+        val t = TeacherHome.from(json("""{"sessions": [
+            ${session(1, ", \"curriculum\": \"beginner\", \"own_curriculum\": null")},
+            ${session(2, ", \"curriculum\": \"advanced\", \"own_curriculum\": \"advanced\"")},
+            ${session(3, ", \"curriculum\": \"beginner\"")}],
+            "batches": [${batch2.dropLast(1)}, "meet_link": "https://meet.google.com/abc-defg-hij"}], "settings": {}, "pending_students": 2}"""))
+        assertEquals("a server before v1.1 says nothing of whose sequence", listOf(true, true, false), t.sessions.map { it.byTag })
+        assertEquals(listOf(null, "advanced", null), t.sessions.map { it.ownCurriculum })
+        assertEquals("what a student with no tag sees, still a sequence", listOf("beginner", "advanced", "beginner"), t.sessions.map { it.curriculum })
+        assertEquals(2, t.pendingStudents)
+        assertEquals(LocalTime.of(10, 30), t.batch("batch_2")!!.info.start)
+        assertEquals("https://meet.google.com/abc-defg-hij", t.batch("batch_2")!!.meetLink)
+    }
+
+    @Test fun aClassReviewNamesEverySequenceFollowedInIt() {
+        val r = ClassReview.from(json("""{"curriculum": "beginner", "curricula": ["beginner", "pain_management", ""], "joined": 2, "answered": 0, "items": []}"""))
+        assertEquals(listOf("beginner", "pain_management"), r.curricula)
+        val old = ClassReview.from(json("""{"curriculum": "beginner", "joined": 0, "answered": 0, "items": []}"""))
+        assertEquals("a server before v1.1: the one", emptyList<String>() to "beginner", old.curricula to old.curriculum)
     }
 
     @Test fun aRefusedInputIsNamedByItsField() {
