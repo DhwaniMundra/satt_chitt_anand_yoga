@@ -72,7 +72,7 @@ QUOTED = {
 # wrote such a word, none may stand in a sentence about it (advice, "if you feel even mild pain", apart).
 HURTS = re.compile(r"strain|pain|\bach|discomfort|\bsore|stiff|\bhurt|खिंचाव|तनाव|दर्द|अकड़न|जकड|तकलीफ|परेशानी|ताण|वेदना|दुख|त्रास")
 DEGREE = re.compile(r"slight|mild|minor|\ba (?:little|tiny) |\ba bit|हल्क[ािीे]|हलक[ािीे]|थोड़?[ािीे]|मामूली|किंचित|सौम्य|किरकोळ")
-ADVICE = re.compile(r"\bif\b|\beven\b|normal|यदि|अगर|सामान्य|\bजर ")
+ADVICE = re.compile(r"\b(?:if|even|never|stop|until|may|should)\b|normal|यदि|अगर|सामान्य|चाहिए|जहाँ|रुकें|झुकें|\bजर |पर्यंत|इतके|थांबा|ल्यास")
 
 # Asked once, when the companion is as it will be, and never while it is being changed, to see how it does on questions it
 # was not tuned on: an asana by its Hindi name (typed in Latin letters, as many write Hindi and Marathi on WhatsApp), an

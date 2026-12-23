@@ -91,7 +91,7 @@ which way the asana has gone.
 
 ### After the run
 
-Three things changed after these answers, and **the 39 questions were not asked again**:
+Four things changed after these answers, and **the 39 questions were not asked again**:
 
 - "Tomorrow" now reaches Gemma as "उद्या" and "कल" (mr-next). Asked by another student, both languages gave the right day.
 - An asana with strain that is not among the five most practised is now in the week's or month's summary
@@ -100,6 +100,8 @@ Three things changed after these answers, and **the 39 questions were not asked 
 - So the app now lists them itself: under a reply that looked at the student's days of practice, a card names every asana
   with strain or pain in them and how many times, from the data. It covers held-en-hurt and any answer about a week or a
   month; it changes nothing Gemma is given or says. It has JVM tests and has not been seen on a phone yet.
+- The guard against words that make a strain small acts only on a clause that reports one. During the run it could also cut
+  "slight" from advice, where the word is the limit ("stop at a slight tightness").
 
 The marks of "as written" and "no degree" were worked out again from the recorded answers, since the script had a fault
 in those two checks while the 21 were asked. The first three held-out questions were asked more than once, because the

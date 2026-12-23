@@ -218,6 +218,17 @@ class CompanionTest {
         assertNull(noteToSave("Remember that my knee hurts", listOf("save_my_note"))) // Gemma saved it: not twice
     }
 
+    /** An everyday word is not taken for a pose: "easy" is not Sukhasana, nor care meditation. */
+    @Test fun anEverydayWordIsNotAPose() {
+        val named = tools(object : StudentData by Server(week) {
+            override fun library() = LIBRARY + ItemName("sukhasana", "सुखासन", "Sukhasana", "Easy pose", listOf("sukhasan", "easy seat"))
+        })
+        for (message in listOf("Was my class easy this week?", "मुझे किन बातों का ध्यान रखना चाहिए?", "मैं ध्यान से कैसे झुकूँ?", "मी कशाकडे ध्यान द्यावे?"))
+            assertNull(message, named.itemNamedIn(message))
+        for ((message, key) in listOf("How is my easy pose going?" to "sukhasana", "How is my sukhasana?" to "sukhasana", "मेरा ध्यान कैसा चल रहा है?" to "dhyana",
+            "How is my meditation going?" to "dhyana", "How is my bridge pose?" to "setu_bandhasana")) assertEquals(message, key, named.itemNamedIn(message))
+    }
+
     @Test fun aNameIsFoundHoweverItIsWritten() {
         for (asked in listOf("Vajrasana", "vajrasan", "vajra", "Vajrāsana", "वज्रासन", "वज्र आसन", "वज्रासनाबद्दल", "thunderbolt pose", "Thunderbolt", "VAJRASANA POSE")) {
             assertEquals(asked, "vajrasana", resolveItem(asked, LIBRARY))
@@ -405,23 +416,35 @@ class CompanionTest {
     /** The app asks only whether there was strain or pain, so a reply about it gives no degree the student did not. */
     @Test fun aStrainIsNotCalledSlight() {
         val wrote = listOf("How is my Surya Namaskar going?", "Wrists ached in the plank; rested after round three")
-        assertEquals(
-            listOf("You felt strain or pain once.", "The pose was slightly easier, with a strain once."),
-            listOf("You felt a little strain or pain once.", "The pose was slightly easier, with a mild strain once.").map { withoutDegree(it, wrote) })
         for ((said, left) in listOf(
+            "You felt a little strain or pain once." to "You felt strain or pain once.",
+            "The pose was slightly easier, and there was a mild strain once." to "The pose was slightly easier, and there was a strain once.",
+            "I can see that your wrists had a slight ache on Thursday." to "I can see that your wrists had an ache on Thursday.",
+            "It was slightly painful on Saturday; stop at a slight tightness." to "It was painful on Saturday; stop at a slight tightness.",
             "You did notice a slight ache in your wrists on Thursday." to "You did notice an ache in your wrists on Thursday.",
             "You mentioned a mild strain once. It felt steady." to "You mentioned a strain once. It felt steady.",
             "You mentioned feeling a bit of strain once on Saturday." to "You mentioned feeling strain once on Saturday.",
             "You felt a minor lower back pain." to "You felt a lower back pain.",
             "एक बार गुरुवार को प्लैंक के दौरान कलाई में हल्की सी अकड़न महसूस हुई थी।" to "एक बार गुरुवार को प्लैंक के दौरान कलाई में अकड़न महसूस हुई थी।",
             "एक बार आपको थोड़ा खिंचाव महसूस हुआ।" to "एक बार आपको खिंचाव महसूस हुआ।",
+            "अब तक आपको हल्का दर्द एक बार हुआ है, इसलिए वहीं रुकें जहाँ हल्का खिंचाव हो।" to "अब तक आपको दर्द एक बार हुआ है, इसलिए वहीं रुकें जहाँ हल्का खिंचाव हो।",
             "एक बार हल्का-सा दर्द और एक बार मामूली तनाव हुआ।" to "एक बार दर्द और एक बार तनाव हुआ।",
             "एक वेळा तुम्हाला थोडा ताण जाणवला होता." to "एक वेळा तुम्हाला ताण जाणवला होता.",
+            "पहिल्यांदा ते स्थिर होते, तर शेवटच्या वेळी हलका ताण जाणवला." to "पहिल्यांदा ते स्थिर होते, तर शेवटच्या वेळी ताण जाणवला.",
             "तुम्हाला किंचित वेदना आणि हलकासा त्रास जाणवला." to "तुम्हाला वेदना आणि त्रास जाणवला.",
         )) assertEquals(left, withoutDegree(said, wrote))
         for (kept in listOf("If you feel even mild pain, please stop.", "Your mood was a little low before class.", "Take a little rest and tell Teacher One of the pain.",
             "It was a bit steadier after the strain.", "कक्षा से पहले आपका मन थोड़ा खराब था।", "थोड़ा आराम करें; दर्द एक बार हुआ था।", "यदि हल्का दर्द हो, तो रुक जाएं।",
             "थोडा वेळ विश्रांती घ्या.", "जर थोडा त्रास झाला, तर थांबा.")) assertEquals(kept, withoutDegree(kept, wrote))
+        // In advice the degree is the limit: without it the advice is another, and less safe.
+        for (advice in listOf(
+            "Stop at a slight tightness, never at pain.", "Bend only as far as a mild strain, then come up.", "You may feel a slight tightness in the calves.",
+            "Hold until you have felt a mild strain.", "Come out at the first mild pain.", "Some mild soreness is normal.",
+            "You felt steady last time; go only to a slight tightness.",
+            "उतना ही झुकें जहाँ हल्का खिंचाव महसूस हो।", "हल्का दर्द हुआ तो रुक जाएं।", "हल्का खिंचाव होने तक झुकें।", "वहीं रुकें जहाँ हल्का दर्द हुआ था।",
+            "आपको हल्का खिंचाव महसूस हो सकता है।",
+            "हलका ताण जाणवेल इतकेच वाका.", "थोडा त्रास झाला तर थांबा.", "किंचित वेदना जाणवल्यास थांबा.", "हलका ताण जाणवेपर्यंत वाका.",
+        )) assertEquals(advice, withoutDegree(advice, wrote))
         val own = "You did notice a slight ache in your wrists."
         assertEquals("the student's own word", own, withoutDegree(own, listOf("Slight pain in the wrists")))
         val t = tools()

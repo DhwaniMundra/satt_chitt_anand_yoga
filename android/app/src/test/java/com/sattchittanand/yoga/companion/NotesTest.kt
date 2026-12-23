@@ -35,7 +35,7 @@ class NotesTest {
         "नींद नहीं आती" to "Stress, anxiety and sleep",
     )
 
-    /** v1.1: the calendar and the reminders have a section of their own, and so has signing up; the batches and the
+    /** The calendar and the reminders have a section of their own, and so has signing up; the batches and the
      *  tags are the studio's. */
     @Test fun questionsAboutTheCalendarRemindersSignUpBatchesAndTagsFindTheirSection() = check(
         "How do I add my classes to my calendar?" to "Calendar and reminders",
@@ -69,7 +69,7 @@ class NotesTest {
     }
 
     /** The notes name no class time: a batch's days and time are the Sheet's, and the app shows them on the student's
-     *  own clock. Nor the level batches of before v1.1. */
+     *  own clock. Nor any batch by level: the batches are times of the week. */
     @Test fun theNotesGiveNoClassTimesAndNoBatchesByLevel() {
         for (notes in listOf("yoga_health.md", "yoga_health.mr.md").map { File(KNOWLEDGE, it).readText() }) {
             assertFalse(Regex("\\b\\d{1,2}([:.]\\d{2})? ?(AM|PM|am|pm)\\b").containsMatchIn(notes))

@@ -4,8 +4,8 @@ reaction, note and practice is drawn at random around a few small stories. It is
 app, to show that use, since the real class's data stays with the studio. The same seed gives the same files on every
 run.
 
-20 people: the teacher and 19 students in the four batches of content/studio.json, at their days and times (no class
-on a day a batch does not meet). The items of each class are the batch's sequence in content/curriculum.json. The
+20 people: the teacher and 19 students in the four batches by level that the class had in those days
+(appsscript/test/level_batches.json), at their days and times (no class on a day a batch does not meet). The items of each class are the batch's sequence in content/curriculum.json. The
 scales are the app's: mood 1 Very low, 2 Low, 3 Okay, 4 Good, 5 Great; how an item went 1 Not yet, 2 With effort,
 3 Steady, 4 At ease; and the "Felt strain or pain" switch on an item.
 
@@ -130,9 +130,9 @@ def read(name: str) -> list[dict]:
 
 def make() -> None:
     rng = random.Random(SEED)
-    studio = json.loads((ROOT / "content" / "studio.json").read_text(encoding="utf-8"))
+    by_level = json.loads((ROOT / "appsscript" / "test" / "level_batches.json").read_text(encoding="utf-8"))
     curriculum = json.loads((ROOT / "content" / "curriculum.json").read_text(encoding="utf-8"))
-    batches = {b["key"]: b for b in studio["batches"]}
+    batches = {b["key"]: {**b, "days": b["days"].split(", ")} for b in by_level}
     plans = {c["key"]: [i["item"] for i in c["items"]] for c in curriculum["curricula"]}
     names = {i["key"]: i["name"] for i in curriculum["library"]}
     student = {s[0]: s for s in STUDENTS}

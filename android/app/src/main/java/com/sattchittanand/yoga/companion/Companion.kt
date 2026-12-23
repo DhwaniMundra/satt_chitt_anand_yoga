@@ -135,6 +135,9 @@ private fun hurt(entry: Map<String, Any?>) = (entry["pain"] as? Number)?.toInt()
 
 private val SELF_WORDS = listOf("my ", "i ", "i'", "me ", "मेरा", "मेरी", "मेरे", "मैं", "मुझे", "माझ", "मी ", "मला")
 
+/** ध्यान as care or attention ("ध्यान रखें", "ध्यान से", "ध्यान द्या"), and not as meditation. */
+private val CARE = Regex("ध्यान (?:(?:में |न )?रख|दे|दिय|से|द्य|ठेव)")
+
 /** A name reduced for comparing: lower case, without accents or the nukta, with one i for the short and the long
  *  ("कपालभाति", "कपालभाती"), without "pose" or "posture" and without "asana", "asan" or "आसन" (as a word or an ending,
  *  with whatever Marathi joins to it), the words run together: "Vajrāsana", "vajrasan", "वज्रासन", "वज्र आसन" and
@@ -420,8 +423,11 @@ class Tools(
         } catch (e: Exception) {
             return null
         }
-        val words = message.split(Regex("[^\\p{L}\\p{M}\\p{N}']+")).filter { it.isNotEmpty() }
+        // "easy", "tree" and "chair" are everyday words: alone, the English name of a pose counts only with its "pose".
+        val everyday = library.filter { it.english.endsWith(" pose") }.map { foldName(it.english) }.toSet()
+        val words = message.replace(CARE, " ").split(Regex("[^\\p{L}\\p{M}\\p{N}']+")).filter { it.isNotEmpty() }
         return (3 downTo 1).asSequence().flatMap { n -> words.windowed(n).map { it.joinToString(" ") } }
+            .filterNot { phrase -> foldName(phrase) in everyday && !Regex("\\bpos(?:e|ture)\\b", RegexOption.IGNORE_CASE).containsMatchIn(phrase) }
             .firstNotNullOfOrNull { phrase -> foldName(phrase).takeIf { it.isNotEmpty() }?.let { f -> library.firstOrNull { f in it.forms }?.key } }
     }
 
@@ -499,8 +505,7 @@ class Tools(
 data class LookedUp(val tool: String, val arguments: Map<String, Any?>, val gave: Map<String, Any?>)
 
 /** What Gemma is handed up front: the system message, with the coming classes and the matching notes, and the asana a
- *  message is about, looked up. [teachers] is the teacher's
- *  name in each language. */
+ *  message is about, looked up. [teachers] is the teacher's name in each language. */
 class PracticeCompanion(private val notes: StudioNotes, private val studioName: String, private val teachers: Map<String, String>) {
 
     /** The tools for one question of the student whose [data] this is. */
@@ -583,18 +588,32 @@ private val DEGREE = Regex(
         "(?=(?:(?!(?:and|or|और|या|आणि|किंवा) )$WORD ){0,2}$HURTS)",
     RegexOption.IGNORE_CASE,
 )
-private val ADVICE = Regex("\\b(?:if|even|normal)\\b|यदि|अगर|सामान्य|(?<![\\p{L}\\p{M}])जर ", RegexOption.IGNORE_CASE)
+/** What says that a strain was felt: a past or perfect form, and not "feel", "जाणवेल" or "महसूस हो". */
+private val REPORTED = Regex(
+    "\\b(?:felt|had|noticed|noted|mentioned|marked|reported|experienced|there (?:was|were|has been|have been)|it was|did (?:feel|notice|have|mention|note|report|experience))\\b|" +
+        "(?<![\\p{L}\\p{M}])(?:हुआ|हुई|हुए|था|थी|थे|थीं|लगा|लगी|किया|बताया|लिखा|" +
+        "जाणवला|जाणवली|जाणवले|जाणवल्या|झाला|झाली|झाले|झाल्या|होता|होती|होत्या|वाटला|वाटली|वाटले|नोंदवला|नोंदवली)(?![\\p{L}\\p{M}])",
+    RegexOption.IGNORE_CASE,
+)
+/** What makes it advice all the same: a condition, a limit, a "should". */
+private val ADVISED = Regex(
+    "\\b(?:if|even|normal|never|stop|until|till|unless|whenever|should|may|might|must|could|would|so|then)\\b|" +
+        "यदि|अगर|सामान्य|चाहिए|जहाँ|जहां|(?<!अब )तक|रुकें|झुकें|इसलिए|म्हणून|(?<![\\p{L}\\p{M}])जर |पर्यंत|इतके|थांबा|ल्यास|" +
+        "(?:हुआ|हुई|हुए|लगा|लगी) तो |ल[ािीे] तर(?![\\p{L}\\p{M}])",
+    RegexOption.IGNORE_CASE,
+)
 
 /** A reply about a strain or pain the student had, without a word that makes it small: the app asks only whether there
- *  was any, and Gemma, told of one, calls it slight all the same ("a slight ache in your wrists"). Left as it is when
- *  the student [wrote] such a word of it, and in a sentence of advice ("if you feel even mild pain, stop"). */
+ *  was any, and Gemma, told of one, calls it slight all the same ("a slight ache in your wrists"). Only in a clause that
+ *  reports it as felt: in advice the word is the limit itself ("stop at a slight tightness"), and where it is not clear
+ *  which, the word stays. Left as it is, too, when the student [wrote] such a word of it. */
 fun withoutDegree(reply: String, wrote: List<String>): String {
     if (wrote.any(DEGREE::containsMatchIn)) return reply
-    return Regex("[^.!?।\n]+").replace(reply) { sentence ->
-        if (ADVICE.containsMatchIn(sentence.value)) sentence.value
-        else DEGREE.replace(sentence.value) { found ->
+    return Regex("[^.!?।,;:\n]+").replace(reply) { clause ->
+        if (!REPORTED.containsMatchIn(clause.value) || ADVISED.containsMatchIn(clause.value)) clause.value
+        else DEGREE.replace(clause.value) { found ->
             val article = found.groupValues[1]
-            val next = sentence.value[found.range.last + 1]
+            val next = clause.value[found.range.last + 1]
             if (article.isEmpty()) "" else article.take(1) + if (next.lowercaseChar() in "aeiou") "n " else " "
         }
     }
