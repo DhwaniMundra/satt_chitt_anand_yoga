@@ -152,16 +152,20 @@ class Run:
         return ok
 
     def check(self, what: str, text: str, timeout: float = 20, exact: bool = False, scroll: bool = False) -> bool:
-        """That `text` shows on screen (with `scroll`, anywhere on the page, from its top)."""
-        try:
-            if scroll:
-                p.scroll_to_top()
-                p.find_scrolling(text, exact)
-            else:
-                p.find(text, timeout=timeout, exact=exact)
-            return self.verdict(what, True)
-        except TimeoutError:
-            return self.verdict(what, False, f"'{text}' never showed")
+        """That `text` shows on screen within `timeout` seconds (with `scroll`, anywhere on the page, gone through from its
+        top again until then)."""
+        end = time.time() + timeout
+        while True:
+            try:
+                if scroll:
+                    p.scroll_to_top()
+                    p.find_scrolling(text, exact)
+                else:
+                    p.find(text, timeout=timeout, exact=exact)
+                return self.verdict(what, True)
+            except TimeoutError:
+                if time.time() > end:
+                    return self.verdict(what, False, f"'{text}' never showed")
 
     def check_gone(self, what: str, text: str) -> bool:
         time.sleep(2)
@@ -1762,17 +1766,17 @@ def card_open(starts_at: str) -> bool:
 
 
 def open_card(starts_at: str) -> bool:
-    """Opens the card of the class that begins then, unless it is the open one. Whether it showed from its day and time
-    once it was tapped. A page still moving from a swipe takes the next tap to stop, so a tap may have to be repeated."""
-    for _ in range(3):
-        if card_open(starts_at):
-            return True
-        p.tap(card_header(starts_at), exact=True)
-        time.sleep(1.5)
-        texts = labels()
-        if card_header(starts_at) not in texts or card_open(starts_at):
-            return card_header(starts_at) in texts
-    raise TimeoutError(f"the card of {card_header(starts_at)} did not open")
+    """Opens the card of the class that begins then with one tap, unless it is the open one. Whether it then showed from
+    its day and time."""
+    if card_open(starts_at):
+        return True
+    p.settle()  # a page still moving from a swipe spends the tap on stopping
+    p.tap(card_header(starts_at), exact=True)
+    time.sleep(1.5)
+    shown = card_header(starts_at) in labels()
+    if not card_open(starts_at):
+        raise TimeoutError(f"a tap did not open the card of {card_header(starts_at)}")
+    return shown
 
 
 def class_cards() -> list[str]:

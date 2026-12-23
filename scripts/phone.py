@@ -261,6 +261,18 @@ def hide_keyboard() -> None:
         back()
 
 
+def settle(timeout: float = 8) -> None:
+    """Waits until the page is still: two pictures of the screen in a row alike. One that never is (a cursor, a
+    stopwatch, a line that says it is updating) is left at the timeout."""
+    end, last = time.time() + timeout, None
+    while time.time() < end:
+        now = adb("shell", "screencap | md5sum")
+        if now == last:
+            return
+        last = now
+        time.sleep(0.4)
+
+
 def scroll_down() -> None:
     adb("shell", "input", "swipe", "540", "1800", "540", "700", "400")
     time.sleep(0.8)
