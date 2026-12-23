@@ -8,7 +8,8 @@ extend. It costs nothing, needs no computer left running, and keeps the studio's
 - [`dist/appsscript.json`](dist/appsscript.json): the manifest (optional, see step 3).
 
 Contents: [Set up](#set-up-5-minutes) ·
-[Clearing test data or starting again](#clearing-test-data-or-starting-again) · [How it works](#how-it-works) · [The envelope](#the-envelope) ·
+[Clearing test data or starting again](#clearing-test-data-or-starting-again) ·
+[The class in numbers](#the-class-in-numbers) · [How it works](#how-it-works) · [The envelope](#the-envelope) ·
 [Routes](#routes) · [The Sheet](#the-sheet) · [The Dashboard](#the-dashboard) ·
 [Limits for a class of ten](#limits-for-a-class-of-ten) · [Security](#security) · [Tests](#tests) ·
 [Developing](#developing)
@@ -117,9 +118,9 @@ A Sheet made before v0.9 needs these steps once, after pasting the new `Code.gs`
 
 ## Clearing test data or starting again
 
-The Sheet has a menu of its own, **Satt Chitt Anand**, at the end of the menu bar (after Help). Each item first says
-what it will remove and what stays, and asks; nothing is removed until you say yes. It cannot be undone: a removed
-row is gone (File → Version history can only bring back the whole Sheet as it was at an earlier time).
+The Sheet has a menu of its own, **Satt Chitt Anand**, at the end of the menu bar (after Help). Each item that removes
+anything first says what goes and what stays, and asks; nothing is removed until you say yes. It cannot be undone: a
+removed row is gone (File → Version history can only bring back the whole Sheet as it was at an earlier time).
 
 - **Remove test people…** removes everyone whose name starts with TEST (in capitals or not), and every row of theirs
   in every tab: their sign-ins, intake answers, check-ins, what they said after class about each item, practice on
@@ -132,8 +133,8 @@ row is gone (File → Version history can only bring back the whole Sheet as it 
   set on the batches and classes (each batch's everyday Meet link, each class's own link and curriculum, and a time
   the teacher gave a class, which goes back to its batch's), so the studio is as it was right after `setup`. What stays: the batches (names, days, times), the curriculum (`library`,
   `curricula`, `curriculum_items`), the classes (`class_sessions`), the settings (teacher code, group code, group link,
-  app link) and the Dashboard. It asks twice: yes or no, then a box where you type RESET. Afterwards the teacher signs
-  up again with the same teacher code, and students with the same group code.
+  app link) and the Dashboard. The Numbers tab is emptied. It asks twice: yes or no, then a box where you type RESET.
+  Afterwards the teacher signs up again with the same teacher code, and students with the same group code.
 - **New group code…** makes a new group code, as the teacher can from the app. The old code stops working for
   sign-ups; no one is signed out.
 - **Move to the v1.1 batches…** is for a Sheet set up before v1.1, once: see [Update later](#update-later). On a
@@ -146,6 +147,30 @@ can sign up again at once. Ids are never given again: after a reset the teacher'
 The menu runs the code saved in the Apps Script editor, not the deployed web app: after pasting a new `Code.gs`,
 Save is enough for the menu, and no new deployment is needed. Then reload the Sheet so the menu appears. Its items
 need the Sheet open, so they cannot be run from the editor's Run menu.
+
+## The class in numbers
+
+**Satt Chitt Anand → The class in numbers** writes a tab named `Numbers`: one row for each week, from the first with a
+class or a practice in it to this one, and a total. It is written afresh each time, and nothing else in the Sheet
+changes. It holds counts only, with no name, id, phone number, note or health answer in it, so it can be shown or
+quoted. The teacher, anyone whose name starts with TEST, and anyone no longer in the `users` tab are left out.
+
+| Column | What it counts |
+|---|---|
+| Classes | classes at least one student came to: checked in before, or said after it how it went |
+| Students | different students who came to a class or practised on their own; the total counts each once, so it is not the sum of the weeks |
+| Attendances | students at each class, added up |
+| After-class answers | times a student said after a class how it went: their mood, one item or more, or both |
+| Items answered | times a student said something of an item (a reaction, strain or pain, or a note), after a class or on their own |
+| Strain or pain | of those, the ones marked "felt strain or pain" |
+| Strain or pain answered by the teacher | of those, the ones after which the teacher wrote to that student on that item in the app within 7 days |
+| Practices on their own | practices a student did on their own and saved |
+| Moves between batches | times the teacher moved a student from one batch to another; a first placement is not a move, nor is leaving a batch closed by the move to v1.1 |
+
+The same definitions stand under the headings in the tab. A week runs from Monday to Sunday in India, and what was said
+about a class or a practice counts in the week it was held. Strain said in the last 7 days may still get its answer, so
+that column can go up for the latest weeks. It works on a Sheet of v1.0, before the move to the batches of v1.1 and
+after it.
 
 ## How it works
 
@@ -301,7 +326,7 @@ curl -sL "$URL" -H 'Content-Type: text/plain' \
 | `POST /me/password` | signed in | yes | `{current_password, new_password}` (6 to 200) → `{ok}`: the current password is checked under the login's brake (5 wrong in 15 minutes, counted with the logins); this login stays signed in and every other is signed out; `bad_password`, `too_many_attempts` |
 | `GET /me/intake` | signed in | | `{intake}`: the student's own answers about themselves, or null before they fill them |
 | `PUT /me/intake` | student | yes | `{age?, height_cm?, weight_kg?, food?, meals?, pain?, pain_note?, ratings?: [{item, reaction, pain}]}` → `{intake}`: every answer optional (left out or null, it is kept empty and comes back null), filled whenever the student wishes; age 5 to 100, height 80 to 230 cm, weight 15 to 250 kg, meals and the pain note up to 600; a second send replaces the first, so the app sends what stands. `food` one of `vegetarian`, `eggetarian`, `non_vegetarian`, `vegan`; `pain` areas like `knee, back` from knee, back, neck, shoulder, hip, other (`bad_pain_area`); `ratings` for the assessment asanas of `content/studio.json` only (`unknown_item`); `students_only`. The intake comes back with `suggested_tag`, for the teacher to give or not: any pain, Pain management; four or more poses of the self-assessment steady or at ease, Intermediate; else Beginner, never Advanced; null when the student said nothing of pain or of the poses. `suggested_batch` is for the app of v1.0, which preselects it: the level batch of that name while the Sheet has one open, else the batch the student asked for, else the first open one |
-| `GET /me/practice?days=&lang=` | approved student, teacher | | the student's classes over the last `days` (1 to 90, default 7) with the sums done: `{period_days, classes_joined, average_mood_before, average_mood_after, by_class, classes, solo, items_in_class, items_on_own}`, moods from 1 (very low) to 5 (great), each class's `date` its India date (`2026-11-16`), `at` its start (ISO time, for the phone to name the day in its own time zone) and its `curriculum` (the sequence the student followed, null when the Sheet no longer says: above); `solo` lists the sessions on one's own, `[{id, date, at, minutes, items}]`, the item names in `lang`; `items_in_class` and `items_on_own` the five items practised most in the period in class and on one's own, kept apart, `[{asana, times, average_reaction, pain_times}]`, each average reaction from 1 (not yet) to 4 (at ease); `pending` |
+| `GET /me/practice?days=&lang=` | approved student, teacher | | the student's classes over the last `days` (1 to 90, default 7) with the sums done: `{period_days, classes_joined, average_mood_before, average_mood_after, by_class, classes, solo, items_in_class, items_on_own}`, moods from 1 (very low) to 5 (great), each class's `date` its India date (`2026-11-16`), `at` its start (ISO time, for the phone to name the day in its own time zone), its `curriculum` (the sequence the student followed, null when the Sheet no longer says: above) and `strain`, the names of the items the student flagged for strain or pain; `solo` lists the sessions on one's own, `[{id, date, at, minutes, items, strain}]`, the item names in `lang`; `items_in_class` and `items_on_own` the five items practised most in the period in class and on one's own, kept apart, `[{asana, times, average_reaction, pain_times}]`, each average reaction from 1 (not yet) to 4 (at ease); `pending` |
 | `POST /me/solo` | approved student | yes | practice on one's own: `{minutes, ended_at, entries: [{item, hold_s, reaction, pain, note}]}` → `{ok, id, saved}`. It ended at `ended_at` (ISO time, by the phone's clock; a send that waited for a connection keeps its day) when that is no more than 5 minutes ahead of the server's clock nor older than 3 days, else now, and began `minutes` before (up to 240). A send with a request id is written once however late it is sent again: the row keeps the id; `hold_s` is the stopwatch's seconds (a longer hold than 3600 is kept as 3600); a note is up to 1000; an item with nothing timed or said is not kept; `nothing_said` when none is left, `unknown_item` |
 | `GET /me/asanas` | approved student, teacher | | `{items: [{item, in_class, solo, last, reaction_trend, pain_times, teacher_said}]}`: each item the student practised, in class or on their own, or had feedback on: those with strain or pain first, then those with the teacher's feedback (the latest first), then the most practised; `teacher_said` is the date of the latest feedback |
 | `GET /me/asanas/{item}` | approved student, teacher | | one item's history, worked out in code: `{item, in_class, solo, first, last, reaction_trend: {early_average, recent_average, each}, holds: {recent_seconds, longest_seconds}, strain_or_pain: {times, last}, teacher_said: {date, text}, your_notes: [{date, text}], entries: [{date, at, kind, hold_s, reaction, pain, note}], feedback: [{date, at, text}]}`, `kind` being `class` or `solo`, `date` the India date and `at` the moment. The trend sets the first `each` reactions against the latest `each` (up to three), in class and on one's own together; `holds` are the stopwatch's, on one's own |
@@ -506,8 +531,8 @@ done
   their expiry, password resets and changes, the invite, the week of classes and their curricula (one per batch per
   day: a changed time moves them, keeping their links), a time typed in the batches tab (a time of day dated 1899, a
   number like 7.15), the batch at a class's time, two accounts for one number, a deleted student in a class review.
-- [`practice.test.mjs`](test/practice.test.mjs): `/me/practice` (the sums, the days clamp, languages, rounding as
-  Python's `round()`), `/me/shared` and `/teacher/shared`.
+- [`practice.test.mjs`](test/practice.test.mjs): `/me/practice` (the sums, the items with strain, the days clamp, languages,
+  rounding as Python's `round()`), `/me/shared` and `/teacher/shared`.
 - [`curriculum.test.mjs`](test/curriculum.test.mjs): the curriculum tabs seeded once, `/curricula` in each
   language, a dose typed as words or left empty, each class's curriculum and its default, the after-class practice
   send (its window, its checks, replacing), and the teacher's review of a class.
@@ -521,6 +546,10 @@ done
   kept as typed, hashed tokens and passwords, columns by name, ids, the lock (busy, always let go), a failure inside a
   route, growing tabs, a full tab losing its every row (a logout, a new password), the cache and its invalidation,
   the Dashboard's formulas.
+- [`numbers.test.mjs`](test/numbers.test.mjs): the Numbers tab: each column's count by week and in all, a class not yet
+  started, the week's Monday in India, who is left out, the 7 days for the teacher's answer to the second, an empty
+  Sheet, that nothing of anyone's reaches the tab and no other tab changes, a Sheet of v1.0 before and after its move,
+  and the reset emptying it.
 - [`reset.test.mjs`](test/reset.test.mjs): the Sheet's menu: which tabs hold a person's rows; removing the test
   people (theirs go, everyone else's rows stay as they were); a removed person's token refused at once, a write
   replayed with its request id bringing nothing back, a login that overlaps the removal; resetting the studio (what
@@ -549,7 +578,8 @@ done
   menu's dialog; the lock.
 - [`snapshot.test.mjs`](test/snapshot.test.mjs): a regression snapshot, 114 requests and their recorded answers
   ([`test/snapshot/`](test/snapshot/)), on a Sheet with the level batches of v1.0: the first 105 are v1.0's own, and
-  their answers are v1.0's with the fields of v1.1 added; every status and every body must match. After a deliberate change to the
+  their answers are v1.0's with the fields of v1.1 added; every status and every body must match. A field added since
+  the recording is named in the test (`ADDED`: `strain`) and left out of the comparison. After a deliberate change to the
   answers, `node appsscript/test/snapshot/record.mjs` records them again; read its diff before committing.
 
 **Stale reads.** The fakes can read the Sheet as we believe Apps Script does when two requests overlap, from the live
@@ -583,15 +613,15 @@ Then remove the test people from the Sheet's menu.
   each student's history per item, the teacher's feedback), `Intake.gs` (a student's answers about themselves and the
   batch they point to), `Setup.gs` (`setup()`, the
   curriculum seed and the Dashboard), `Reset.gs` (the Sheet's menu: removing the test people, resetting the studio, a
-  new group code), `Update.gs` (the move of a Sheet set up before v1.1 to its batches), `appsscript.json`.
+  new group code), `Numbers.gs` (the class in numbers), `Update.gs` (the move of a Sheet set up before v1.1 to its batches), `appsscript.json`.
 - `node appsscript/scripts/build.mjs` writes `dist/Code.gs` and `dist/appsscript.json`; `--check` fails if they are
   out of date (the tests check this too). Commit `dist/` with every change to `src/` or to `content/studio.json`
   and `content/curriculum.json`.
-- Only `setup`, `updateTo11`, `doGet`, `doPost`, `onEdit` and `onOpen` are public, with the four functions the Sheet's
-  menu calls (`removeTestPeople`, `resetStudio`, `newGroupCode`, `moveToNewBatches`); every other function ends in
+- Only `setup`, `updateTo11`, `doGet`, `doPost`, `onEdit` and `onOpen` are public, with the five functions the Sheet's
+  menu calls (`classInNumbers`, `removeTestPeople`, `resetStudio`, `newGroupCode`, `moveToNewBatches`); every other function ends in
   `_`, so the editor's Run menu lists just those (run `setup`, and `updateTo11` once; the others are for the web app,
   the triggers and the menu). The work of the menu's
-  items is in `removeTestPeople_(db)`, `resetStudio_(db)` and `newGroupCode_(db)`, which the tests call directly.
+  items is in `writeNumbers_(db)`, `removeTestPeople_(db)`, `resetStudio_(db)` and `newGroupCode_(db)`.
 - `loadBackend()` in [`test/fakes.mjs`](test/fakes.mjs) runs Code.gs locally, as a stand-in backend for app
   development: it returns `{ss, state, cache, props, context, evaluate, call, execution, meanwhile, twin, Date,
   clock}`, where `call(method, path, {query, token, body, requestId})` goes through the envelope as one execution,

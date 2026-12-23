@@ -3152,8 +3152,8 @@ function average1_(values) {
 }
 
 /** The student's classes over the last `days` days (1 to 90), with the sums done: classes joined, average mood
- * before and after (a class attended with no mood before counts in neither), and the same per class, class names in
- * `lang`. */
+ * before and after (a class attended with no mood before counts in neither), and the same per class; each class and
+ * each practice on one's own says in which items strain or pain was felt (`strain`). Names are in `lang`. */
 function practiceSummary_(ctx, user, days, lang) {
   const userId = user.id;
   days = Math.max(1, Math.min(days, 90));
@@ -3171,12 +3171,23 @@ function practiceSummary_(ctx, user, days, lang) {
       after: Object.prototype.hasOwnProperty.call(afterBySession, c.session_id) ? afterBySession[c.session_id] : null }))
     .filter((r) => r.session.starts_at >= from && r.session.starts_at <= ctx.now)
     .sort((a, b) => a.session.starts_at - b.session.starts_at);
+  const library = curriculum_(ctx).library;
+  const saidInClass = {};
+  const saidAlone = {};
+  ctx.db.t('practice').rows.forEach((p) => {
+    if (p.user_id !== userId) return;
+    const said = p.solo_id !== null ? saidAlone : saidInClass;
+    const id = p.solo_id !== null ? p.solo_id : p.session_id;
+    (said[id] || (said[id] = [])).push(p);
+  });
+  const titles = (said) => said.sort((a, b) => a.id - b.id).map((p) => itemTitle_(library[p.item], p.item, lang));
+  const strain = (said) => titles((said || []).filter((p) => p.pain === 1));
   const classes = [];
   const byClass = {};
   rows.forEach((r) => {
     const name = batchJson_(batches[r.session.batch], r.session.batch, lang).name;
     classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: sequenceThen_(ctx, user, r.session),
-      mood_before: r.before, mood_after: r.after });
+      mood_before: r.before, mood_after: r.after, strain: strain(saidInClass[r.session.id]) });
     const entry = byClass[name] || (byClass[name] = { times: 0, before: [], after: [] });
     entry.times += 1;
     if (r.before !== null) entry.before.push(r.before);
@@ -3187,17 +3198,12 @@ function practiceSummary_(ctx, user, days, lang) {
     const e = byClass[name];
     summary[name] = { times: e.times, average_mood_before: average1_(e.before), average_mood_after: average1_(e.after) };
   });
-  const library = curriculum_(ctx).library;
-  const itemsBySolo = {};
-  ctx.db.t('practice').rows.forEach((p) => {
-    if (p.user_id === userId && p.solo_id !== null) (itemsBySolo[p.solo_id] || (itemsBySolo[p.solo_id] = [])).push(p);
-  });
   const mySolo = ctx.db.t('solo_sessions').rows.filter((s) => s.user_id === userId);
   const solo = mySolo
     .filter((s) => s.started_at >= from && s.started_at <= ctx.now)
     .sort((a, b) => a.started_at - b.started_at)
     .map((s) => ({ id: s.id, date: istDate_(s.started_at), at: isoTime_(s.started_at), minutes: Math.round((s.ended_at - s.started_at) / 60000),
-      items: (itemsBySolo[s.id] || []).sort((a, b) => a.id - b.id).map((p) => itemTitle_(library[p.item], p.item, lang)) }));
+      items: titles(saidAlone[s.id] || []), strain: strain(saidAlone[s.id]) }));
   // The items practised most in the period, in class and on one's own apart, so neither is taken for the other: how
   // often, the average reaction, strain or pain.
   const soloById = {};
@@ -4494,13 +4500,17 @@ function arrangeTabs_(ss) {
   DATA_TABS_.forEach((name) => {
     const sheet = ss.getSheetByName(name);
     if (HIDDEN_TABS_.indexOf(name) >= 0) sheet.hideSheet();
-    if (sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).length === 0) {
-      sheet.protect().setDescription('Written by the app: Sheets asks before a hand edit').setWarningOnly(true);
-    }
+    warnOnEdit_(sheet);
   });
   ss.getSheets().forEach((sheet) => {
     if (!ours[sheet.getName()] && sheet.getLastRow() === 0 && sheet.getLastColumn() === 0) ss.deleteSheet(sheet); // the empty Sheet1
   });
+}
+
+/** Has Sheets ask "are you sure?" before a hand edit of a tab the app writes. */
+function warnOnEdit_(sheet) {
+  if (sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).length > 0) return;
+  sheet.protect().setDescription('Written by the app: Sheets asks before a hand edit').setWarningOnly(true);
 }
 
 /** Column letters of a tab by header name, as the tab is now. */
@@ -4615,8 +4625,8 @@ function writeDashboard_(ss) {
 }
 
 // ---------- Reset: the Sheet's own menu, to clear test people or start the studio again ----------
-// onOpen adds a "Satt Chitt Anand" menu to the Sheet. Each item says first what it removes and what stays, and asks;
-// then it deletes rows under the script lock, as the app's writes do, and makes the app forget what it cached, so a
+// onOpen adds a "Satt Chitt Anand" menu to the Sheet. Each item that removes says first what goes and what stays, and
+// asks; then it deletes rows under the script lock, as the app's writes do, and makes the app forget what it cached, so a
 // removed person's phone is signed out at its next request, and the numbers it kept for them (phoneHeld_), so they can
 // sign up again at once. Ids are never given again (newIds_): after a reset the next person's id follows the last one
 // given, not 1. Rows are deleted whole, so every tab keeps its header and
@@ -4640,6 +4650,8 @@ const ROW_WORDS_ = {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Satt Chitt Anand')
+    .addItem('The class in numbers', 'classInNumbers')
+    .addSeparator()
     .addItem('Remove test people…', 'removeTestPeople')
     .addItem('Reset the studio…', 'resetStudio')
     .addSeparator()
@@ -4756,11 +4768,15 @@ function removeTestPeople_(db) {
   return removePeople_(db, (u) => isTestName_(u.name));
 }
 
-/** Everyone, the teacher too, and every row of the person tabs, and what the teacher set on the batches and classes
- * (clearTeacherSettings_); the counts, with `cleared`, the batch and class rows put back. The batches, the curriculum,
+/** Everyone, the teacher too, and every row of the person tabs, what the teacher set on the batches and classes
+ * (clearTeacherSettings_) and the Numbers tab, which counted them; the counts, with `cleared`, the batch and class rows put back. The batches, the curriculum,
  * the classes, the settings and the Dashboard stay, as setup() left them, so the teacher code works again. */
 function resetStudio_(db) {
-  return menuLock_(db, () => Object.assign(removeLocked_(db, () => true, true), { cleared: clearTeacherSettings_(db) }));
+  return menuLock_(db, () => {
+    const done = Object.assign(removeLocked_(db, () => true, true), { cleared: clearTeacherSettings_(db) });
+    clearNumbers_(db);
+    return done;
+  });
 }
 
 /** A new group code, as the teacher can make from the app; the code. */
@@ -4823,7 +4839,7 @@ function resetStudio() {
     (plan.teacher ? ', the teacher among them' : '') + ') and every row they made (' + count_(plan.total, 'row', 'rows') + ')' +
     (plan.total ? ': ' + rowsText_(plan) : '') + '. Every phone is signed out.\n\n' +
     'The Meet links the teacher set go too, each batch\'s and each class\'s own, and the curriculum and the time chosen ' +
-    'for a class, so each class follows its batch again, as setup left them.\n\n' +
+    'for a class, so each class follows its batch again, as setup left them. The Numbers tab is emptied.\n\n' +
     'What stays: the batches (their names, days and times), the curriculum (library, curricula, curriculum_items), the ' +
     'classes (class_sessions), the settings (the teacher code, the group code, the group link and the app link) and the ' +
     'Dashboard. Afterwards the teacher signs up again with the same teacher code, and students with the same group ' +
@@ -4852,6 +4868,143 @@ function newGroupCode() {
   const code = newGroupCode_(new Db_());
   ui.alert(title, 'The new group code is ' + code + '. The teacher sees it in the app, and the invite shared from the app carries it.',
     ui.ButtonSet.OK);
+}
+
+// ---------- Numbers: the class in numbers, written by the owner from the Sheet's menu ----------
+// The menu's "The class in numbers" writes the Numbers tab afresh: one row for each week, from the first with a class
+// or a practice in it to this one, and a total. The tab holds counts only: no name, id, phone number, note or health
+// answer. Each column's definition stands under its heading, so a number quoted from it can be quoted with what it
+// counts. The other tabs are only read, without the lock, so no student waits for it.
+
+const NUMBERS_TAB_ = 'Numbers';
+const REPLY_WITHIN_MS_ = 7 * DAY_MS_;
+const NUMBERS_ABOUT_ = 'Counts only. Left out: the teacher, anyone whose name starts with TEST, and anyone no longer in the users tab. ' +
+  'A week runs from Monday to Sunday in India, and what was said about a class or a practice counts in the week it was held.';
+// The columns after the week's Monday: [what numbers_ counts, the heading, the definition under it].
+const NUMBERS_ = [
+  ['classes', 'Classes', 'Classes at least one student came to: checked in before, or said after it how it went.'],
+  ['students', 'Students', 'Different students who came to a class or practised on their own. The total counts each student once, so it is not ' +
+    'the sum of the weeks.'],
+  ['attendances', 'Attendances', 'Students at each class, added up: five students at one class are 5.'],
+  ['answers', 'After-class answers', 'Times a student said after a class how it went: their mood, one item or more, or both.'],
+  ['items', 'Items answered', 'Times a student said something of an item (a reaction, strain or pain, or a note), after a class or a practice ' +
+    'on their own. An item only timed is not counted.'],
+  ['strain', 'Strain or pain', 'Of the items answered, those marked "felt strain or pain".'],
+  ['replies', 'Strain or pain answered by the teacher', 'Of those, the ones after which the teacher wrote to that student on that item in ' +
+    'the app within 7 days. What the teacher said in class or elsewhere is not known here.'],
+  ['alone', 'Practices on their own', 'Practices a student did on their own and saved in the app.'],
+  ['moves', 'Moves between batches', 'Times the teacher moved a student from one batch to another. A first placement is not a move.'],
+];
+
+/** The counts of NUMBERS_ as the Sheet is at `now`: {weeks: [{monday, counts}], total: counts}, `counts` by column.
+ * Each column counts different things (a class, a student, a student at a class, a row of a tab), so each is kept as
+ * the set of those seen, by week and in all. */
+function numbers_(db, now) {
+  const students = {};
+  db.t('users').rows.forEach((u) => {
+    if (u.role === 'student' && !isTestName_(u.name)) students[u.id] = true;
+  });
+  const theirs = (tab, col) => db.t(tab).rows.filter((r) => students[r[col]] === true);
+  const byWeek = {};
+  const inAll = {};
+  const count = (column, at, what) => {
+    const monday = mondayOf_(at);
+    [byWeek[monday] || (byWeek[monday] = {}), inAll].forEach((seen) => (seen[column] || (seen[column] = new Set())).add(what));
+  };
+
+  const heldAt = {}; // a class's start, once it has started
+  db.t('class_sessions').rows.forEach((s) => {
+    if (s.starts_at !== null && s.starts_at <= now) heldAt[s.id] = s.starts_at;
+  });
+  const who = (r) => r.user_id + ' at ' + r.session_id;
+  theirs('checkins', 'user_id').filter((c) => heldAt[c.session_id]).forEach((c) => {
+    const at = heldAt[c.session_id];
+    if (c.phase === 'before') {
+      count('classes', at, c.session_id);
+      count('students', at, c.user_id);
+      count('attendances', at, who(c));
+    } else {
+      count('answers', at, who(c));
+    }
+  });
+  const aloneAt = {};
+  theirs('solo_sessions', 'user_id').filter((s) => s.started_at !== null).forEach((s) => {
+    aloneAt[s.id] = s.started_at;
+    count('students', s.started_at, s.user_id);
+    count('alone', s.started_at, s._row);
+  });
+  const written = {}; // when the teacher wrote to a student on an item
+  theirs('asana_feedback', 'student_id').forEach((f) => {
+    const key = f.student_id + ' on ' + f.item;
+    (written[key] || (written[key] = [])).push(f.created_at);
+  });
+  theirs('practice', 'user_id').forEach((p) => {
+    const at = p.solo_id !== null ? aloneAt[p.solo_id] : heldAt[p.session_id];
+    if (!at || (p.reaction === null && p.pain !== 1 && p.note === null)) return;
+    if (p.solo_id === null) count('answers', at, who(p));
+    count('items', at, p._row);
+    if (p.pain !== 1) return;
+    count('strain', at, p._row);
+    const replied = (written[p.user_id + ' on ' + p.item] || []).some((t) => t > p.created_at && t - p.created_at <= REPLY_WITHIN_MS_);
+    if (replied) count('replies', at, p._row);
+  });
+  theirs('batch_changes', 'student_id').filter((c) => c.from && c.to && c.from !== c.to && c.created_at !== null)
+    .forEach((c) => count('moves', c.created_at, c._row));
+
+  const counts = (seen) => {
+    const out = {};
+    NUMBERS_.forEach(([column]) => {
+      out[column] = seen[column] ? seen[column].size : 0;
+    });
+    return out;
+  };
+  const weeks = [];
+  const mondays = Object.keys(byWeek).map(Number);
+  if (mondays.length) {
+    for (let monday = Math.min.apply(null, mondays); monday <= mondayOf_(now); monday += 7 * DAY_MS_) {
+      weeks.push({ monday: monday, counts: counts(byWeek[monday] || {}) });
+    }
+  }
+  return { weeks: weeks, total: counts(inAll) };
+}
+
+/** Writes the Numbers tab, over what it held: when it was counted and what is left out, the headings, their
+ * definitions, a row per week and the total. The tab. */
+function writeNumbers_(db) {
+  const now = Date.now();
+  const found = numbers_(db, now);
+  const ss = db.ss();
+  const sheet = ss.getSheetByName(NUMBERS_TAB_) || ss.insertSheet(NUMBERS_TAB_);
+  sheet.clear();
+  const row = (first, counts) => [first].concat(NUMBERS_.map(([column]) => counts[column]));
+  const lines = [['Week'].concat(NUMBERS_.map(([, heading]) => heading)), ['The Monday it begins on.'].concat(NUMBERS_.map(([, , definition]) => definition))]
+    .concat(found.weeks.map((w) => row(new Date(w.monday), w.counts)), [row('Total', found.total)]);
+  const width = lines[0].length;
+  const last = lines.length + 2;
+  if (last > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), last - sheet.getMaxRows());
+  sheet.getRange('A1').setValue('The class in numbers, counted on ' + istDate_(now) + ' at ' + istClock_(now) + ', India time').setFontWeight('bold');
+  sheet.getRange('A2').setValue(NUMBERS_ABOUT_);
+  sheet.getRange(3, 1, lines.length, width).setValues(lines);
+  sheet.getRange(3, 1, 1, width).setFontWeight('bold').setWrap(true);
+  sheet.getRange(4, 1, 1, width).setWrap(true).setVerticalAlignment('top');
+  if (found.weeks.length) sheet.getRange(5, 1, found.weeks.length, 1).setNumberFormat(DATE_FORMAT_);
+  sheet.getRange(last, 1, 1, width).setFontWeight('bold');
+  sheet.setColumnWidths(1, width, 150);
+  sheet.setFrozenRows(4);
+  warnOnEdit_(sheet);
+  return sheet;
+}
+
+/** Empties the Numbers tab, if there is one. */
+function clearNumbers_(db) {
+  const sheet = db.ss().getSheetByName(NUMBERS_TAB_);
+  if (sheet) sheet.clear();
+}
+
+/** The menu's "The class in numbers": writes the Numbers tab and shows it. */
+function classInNumbers() {
+  const sheet = writeNumbers_(new Db_());
+  SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(sheet);
 }
 
 // ---------- Update: a Sheet set up before v1.1 moves to the batches of v1.1 ----------

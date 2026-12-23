@@ -1,6 +1,6 @@
 // ---------- Reset: the Sheet's own menu, to clear test people or start the studio again ----------
-// onOpen adds a "Satt Chitt Anand" menu to the Sheet. Each item says first what it removes and what stays, and asks;
-// then it deletes rows under the script lock, as the app's writes do, and makes the app forget what it cached, so a
+// onOpen adds a "Satt Chitt Anand" menu to the Sheet. Each item that removes says first what goes and what stays, and
+// asks; then it deletes rows under the script lock, as the app's writes do, and makes the app forget what it cached, so a
 // removed person's phone is signed out at its next request, and the numbers it kept for them (phoneHeld_), so they can
 // sign up again at once. Ids are never given again (newIds_): after a reset the next person's id follows the last one
 // given, not 1. Rows are deleted whole, so every tab keeps its header and
@@ -24,6 +24,8 @@ const ROW_WORDS_ = {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Satt Chitt Anand')
+    .addItem('The class in numbers', 'classInNumbers')
+    .addSeparator()
     .addItem('Remove test people…', 'removeTestPeople')
     .addItem('Reset the studio…', 'resetStudio')
     .addSeparator()
@@ -140,11 +142,15 @@ function removeTestPeople_(db) {
   return removePeople_(db, (u) => isTestName_(u.name));
 }
 
-/** Everyone, the teacher too, and every row of the person tabs, and what the teacher set on the batches and classes
- * (clearTeacherSettings_); the counts, with `cleared`, the batch and class rows put back. The batches, the curriculum,
+/** Everyone, the teacher too, and every row of the person tabs, what the teacher set on the batches and classes
+ * (clearTeacherSettings_) and the Numbers tab, which counted them; the counts, with `cleared`, the batch and class rows put back. The batches, the curriculum,
  * the classes, the settings and the Dashboard stay, as setup() left them, so the teacher code works again. */
 function resetStudio_(db) {
-  return menuLock_(db, () => Object.assign(removeLocked_(db, () => true, true), { cleared: clearTeacherSettings_(db) }));
+  return menuLock_(db, () => {
+    const done = Object.assign(removeLocked_(db, () => true, true), { cleared: clearTeacherSettings_(db) });
+    clearNumbers_(db);
+    return done;
+  });
 }
 
 /** A new group code, as the teacher can make from the app; the code. */
@@ -207,7 +213,7 @@ function resetStudio() {
     (plan.teacher ? ', the teacher among them' : '') + ') and every row they made (' + count_(plan.total, 'row', 'rows') + ')' +
     (plan.total ? ': ' + rowsText_(plan) : '') + '. Every phone is signed out.\n\n' +
     'The Meet links the teacher set go too, each batch\'s and each class\'s own, and the curriculum and the time chosen ' +
-    'for a class, so each class follows its batch again, as setup left them.\n\n' +
+    'for a class, so each class follows its batch again, as setup left them. The Numbers tab is emptied.\n\n' +
     'What stays: the batches (their names, days and times), the curriculum (library, curricula, curriculum_items), the ' +
     'classes (class_sessions), the settings (the teacher code, the group code, the group link and the app link) and the ' +
     'Dashboard. Afterwards the teacher signs up again with the same teacher code, and students with the same group ' +

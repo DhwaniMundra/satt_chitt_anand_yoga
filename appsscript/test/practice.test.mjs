@@ -1,7 +1,7 @@
 // The routes for Gemma on the phone: the student's practice summary, and notes shared with the teacher.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attend, freshBackend, signup, teacherAndCode } from './helpers.mjs';
+import { addRow, attend, DAY, freshBackend, signup, teacherAndCode } from './helpers.mjs';
 
 function classmates(b) {
   const { t, code } = teacherAndCode(b);
@@ -30,6 +30,28 @@ test('the practice summary does the sums for one student', () => {
   assert.deepEqual(week.classes.map((c) => [c.class, c.mood_before, c.mood_after]), [['Beginner', 3, 5], ['Intermediate', 2, null], ['Beginner', 3, 4]]);
   assert.match(week.classes[0].date, /^\d{4}-\d\d-\d\d$/); // the India date, ISO
   assert.deepEqual(week.classes.map((c) => c.curriculum), ['beginner', 'intermediate', 'beginner'], 'each class with its curriculum, for repeating it alone');
+});
+
+test('each class and each practice on one\'s own says in which items strain or pain was felt, in the language asked', () => {
+  const b = freshBackend();
+  const { one, two } = classmates(b);
+  const first = attend(b, one.user.id, 'beginner', 3, 3, 4);
+  const second = attend(b, one.user.id, 'beginner', 1, 3, 4);
+  attend(b, two.user.id, 'beginner', 1, 3, 4);
+  addRow(b, 'solo_sessions', { id: 5, user_id: one.user.id, started_at: b.clock() - 2 * DAY, ended_at: b.clock() - 2 * DAY + 600000 });
+  let id = 1;
+  const said = (who, where, item, pain) => addRow(b, 'practice', { id: id++, user_id: who.user.id, item, reaction: 2, pain, created_at: b.clock(), ...where });
+  said(one, { session_id: first }, 'vajrasana', 1);
+  said(one, { session_id: first }, 'tadasana', 0);
+  said(one, { session_id: first }, 'bhujangasana', 1);
+  said(one, { session_id: second }, 'vajrasana', 0);
+  said(two, { session_id: second }, 'tadasana', 1); // someone else's, in the same class
+  said(one, { solo_id: 5 }, 'tadasana', 0);
+  said(one, { solo_id: 5 }, 'vajrasana', 1);
+  const practice = (lang) => b.call('GET', '/me/practice', { token: one.token, query: { days: 90, lang } }).body;
+  assert.deepEqual(practice('en').classes.map((c) => c.strain), [['Vajrasana', 'Bhujangasana'], []]);
+  assert.deepEqual(practice('en').solo.map((s) => [s.items, s.strain]), [[['Tadasana', 'Vajrasana'], ['Vajrasana']]]);
+  assert.deepEqual([practice('mr').classes[0].strain, practice('hi').solo[0].strain], [['वज्रासन', 'भुजंगासन'], ['वज्रासन']]);
 });
 
 test('the practice route is the summary for the signed-in student only', () => {
