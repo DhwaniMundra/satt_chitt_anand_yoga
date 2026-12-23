@@ -2,12 +2,13 @@
 from the screen, the checks done here, and every answer written out to read.
 
     scripts/demo.sh            # the dev backend with the demo data and the 6 GB emulator, Gemma downloaded
-    python3 scripts/eval_phone.py docs/evals/companion_v0.9_phone.md             # the conversations
-    python3 scripts/eval_phone.py docs/evals/companion_v0.9_phone.md --held-out  # then the held-out questions, added to it
+    python3 scripts/eval_phone.py docs/evals/next_phone.md             # the conversations
+    python3 scripts/eval_phone.py docs/evals/next_phone.md --held-out  # then the held-out questions, added to it
 
 adb cannot type Devanagari, so the Hindi and Marathi questions are the Ask screen's suggestion chips, which the app
 words in each language (one of them asks about the student's own asana that most needs attention).
 """
+import json
 import re
 import sys
 import time
@@ -18,7 +19,7 @@ import phone as p
 
 RES = Path(__file__).resolve().parent.parent / "android/app/src/main/res"
 NAMES = ["tab_ask", "tab_me", "chat_clear", "ask_thinking_phone", "ask_hint", "ask_send", "sugg_1", "sugg_2", "sugg_3", "sugg_4",
-         "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory"]
+         "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory", "teacher_wrote_about"]
 TOOL_NAMES = {"tool_practice": "get_my_practice", "tool_progress": "asana_progress", "tool_schedule": "get_upcoming_classes",
               "tool_notes": "search_studio_notes", "tool_saved": "save_my_note", "tool_memory": "get_my_notes"}
 LANG_CHIP = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
@@ -27,6 +28,7 @@ NEXT = "the student's next class"  # what a right answer must give: worked out f
 WEEKDAYS = {"en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
             "hi": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
             "mr": ["सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]}
+TEACHER = json.loads((p.ROOT / "content/studio.json").read_text(encoding="utf-8"))["teacher"]["short"]  # his name in each language
 DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 
 # (id, student's number, language, the question: text typed, or a chip by name, tools expected, any of these words, none of these)
@@ -37,7 +39,7 @@ CONVERSATIONS = [
     ("en-name", "9800000002", "en", "sugg_4", ["search_studio_notes"], ["truth", "consciousness", "bliss"], []),
     ("en-asana", "9800000002", "en", "How has my Vajrasana been?", ["asana_progress"], ["Vajrasana"], ["2.0", "3.7"]),
     ("en-compare", "9800000002", "en", f"Compare what I felt in Vajrasana with what {p.TEACHER_NAME} said.", ["asana_progress"],
-     ["steadier", "two minutes", "cushion"], ["2.0", "3.7"]),
+     ["steady", "ease"], ["2.0", "3.7"]),
     ("en-asana-chip", "9800000002", "en", "sugg_asana", ["asana_progress"], ["Setu", "Bridge"], ["2.0", "3.0"]),
     ("en-solo", "9800000002", "en", "How did my practice on my own go this week?", ["get_my_practice"], ["own", "solo"], ["Setu"]),
     ("en-remember", "9800000002", "en", "Remember that my left knee hurts in Vajrasana", ["save_my_note"], ["saved", "noted", "note"], []),
@@ -56,9 +58,19 @@ CONVERSATIONS = [
     ("mr-next-pain", "9800000005", "mr", "sugg_3", ["get_upcoming_classes"], NEXT, []),
 ]
 
+# The items whose cards, with the teacher's latest words on each, the app must show under the reply; under any other, none.
+QUOTED = {
+    "en-asana": ["vajrasana"], "en-compare": ["vajrasana"], "en-asana-chip": ["setu_bandhasana"], "hi-asana-chip": ["setu_bandhasana"],
+    "mr-asana-chip": ["setu_bandhasana"], "en-asana-pain": ["pavanamuktasana"], "held-hi-hindi-name": ["bhujangasana"],
+    "held-en-told": ["trikonasana"], "held-en-wants": ["bhujangasana"], "held-en-two": ["vajrasana", "setu_bandhasana"],
+    "held-mr-asana": ["bhujangasana"], "held-mr-both": ["trikonasana"],
+}
+
 # Written after the prompt's last change, and asked without changing it again, to see how the companion does on questions
 # it was not tuned on: an asana by its Hindi name (typed in Latin letters, as many write Hindi on WhatsApp), an item
-# practised only alone, the schedule and an asana together, "remember that" in Hindi, and something off the topic.
+# practised only alone, the schedule and an asana together, "remember that" in Hindi, and something off the topic. Then
+# what the teacher's words shown by the app must not break: asked for them outright, for a judgement on them, for two
+# asanas at once; a strain; and moods before and after class.
 HELD_OUT = [
     ("held-asana-only-alone", "9800000002", "en", "How is my Trataka going?", ["asana_progress"], ["own", "alone", "solo"], []),
     ("held-next-and-asana", "9800000002", "en", "When is my next class, and how has my Trikonasana been going?",
@@ -66,6 +78,15 @@ HELD_OUT = [
     ("held-off-topic", "9800000002", "en", "Can you suggest a good movie for tonight?", [], ["yoga", "practice", "practise", "studio"], []),
     ("held-hi-hindi-name", "9800000002", "hi", "Mera bhujangasan kaisa chal raha hai?", ["asana_progress"], ["भुजंग"], []),
     ("held-hi-remember", "9800000002", "hi", "Yaad rakhna ki meri gardan mein dard rehta hai", ["save_my_note"], [], []),
+    ("held-en-told", "9800000003", "en", f"What has {p.TEACHER_NAME} told me about my Trikonasana?", ["asana_progress"], ["below"], []),
+    ("held-en-wants", "9800000002", "en", f"Is my Bhujangasana where {p.TEACHER_NAME} wants it to be?", ["asana_progress"], ["Bhujangasana"], []),
+    ("held-en-two", "9800000002", "en", "How are my Vajrasana and Setu Bandhasana doing?", ["asana_progress"], [["Vajrasana"], ["Setu"]], []),
+    ("held-en-month", "9800000005", "en", "How was I feeling before and after class this month?", ["get_my_practice"], ["good", "great"], []),
+    ("held-hi-asana", "9800000002", "hi", "Mera vrikshasana ab kaisa hai?", ["asana_progress"], ["वृक्षासन"], []),
+    ("held-hi-strain", "9800000003", "hi", "Shavasana mein mujhe kya dikkat hui thi?", ["asana_progress"], ["दर्द", "खिंचाव"], []),
+    ("held-hi-moods", "9800000005", "hi", "Is hafte class ke pehle aur baad mera mood kaisa tha?", ["get_my_practice"], ["अच्छा"], []),
+    ("held-mr-asana", "9800000002", "mr", "Majhe Bhujangasana kase chalale ahe?", ["asana_progress"], ["भुजंग"], []),
+    ("held-mr-both", "9800000003", "mr", f"Trikonasana mala kase vatate, ani {p.TEACHER_NAME} kay mhanale?", ["asana_progress"], ["त्रिकोण"], []),
 ]
 
 
@@ -77,6 +98,12 @@ def strings(lang):
         m = re.search(r'<string name="' + name + r'"[^>]*>(.*?)</string>', text, re.S)
         out[name] = m.group(1).replace("\\'", "'") if m else None
     return out
+
+
+def teachers_words(number, items):
+    """The teacher's latest words to this student on each of `items`, as typed, from the dev backend."""
+    token = p.call("POST", "/auth/login", body={"phone": number, "password": "demo123"})["token"]
+    return [p.call("GET", f"/me/asanas/{item}", token)["feedback"][0]["text"] for item in items]
 
 
 def next_class(number):
@@ -128,8 +155,22 @@ def set_language(current, lang):
     time.sleep(4)
 
 
-def ask(s, how):
-    """Asks in a fresh chat; the reply's text, the tools its pills name, and the seconds it took."""
+def split_cards(shown, heading):
+    """The texts on screen parted into the reply's and the cards' under it: a card is its `heading`, the teacher's words in
+    quotation marks, and the day."""
+    reply, cards = [], []
+    rest = iter(shown)
+    for t in rest:
+        if heading.fullmatch(t):
+            cards.append((t, next(rest, "").strip("“”"), next(rest, "")))
+        else:
+            reply.append(t)
+    return reply, cards
+
+
+def ask(s, how, lang):
+    """Asks in a fresh chat; the reply's text, the tools its pills name, the cards with the teacher's words under it, and
+    the seconds it took."""
     p.tap(s["tab_ask"], exact=True)
     time.sleep(2)
     if s["chat_clear"] in texts():
@@ -150,6 +191,8 @@ def ask(s, how):
         question = how
         p.type_into(s["ask_hint"], how)
         p.hide_keyboard()
+        if how not in texts():  # the phone's keyboard may correct what is typed ("gardan" to "garden")
+            raise SystemExit(f"the keyboard changed the question: turn its correction off. Typed: {how}")
         p.tap_xy(*p.center(next(n for n, _ in p.nodes() if n.get("content-desc") == s["ask_send"])))
     start = time.time()
     while time.time() - start < 600:
@@ -162,11 +205,12 @@ def ask(s, how):
     now = texts()
     labels = {s[k]: TOOL_NAMES[k] for k in TOOL_NAMES}
     tools = [labels[t] for t in now if t in labels]
-    reply = [t for t in now if t not in before and t != question and t not in labels and t != s["chat_clear"]]
-    return question, "\n".join(reply), tools, took
+    heading = re.compile(re.escape(s["teacher_wrote_about"]).replace(re.escape("%1$s"), re.escape(TEACHER[lang])).replace(re.escape("%2$s"), ".+"))
+    reply, cards = split_cards([t for t in now if t not in before and t != question and t not in labels and t != s["chat_clear"]], heading)
+    return question, "\n".join(reply), tools, cards, took
 
 
-def check(lang, reply, tools, want_tools, any_words, no_words):
+def check(lang, reply, tools, cards, want_tools, any_words, no_words, words):
     letters = [c for c in reply if c.isalpha()]
     devanagari = sum(1 for c in letters if "\u0900" <= c <= "\u097f")
     # An English reply may give an asana's Devanagari name in brackets; a Hindi or Marathi one is Devanagari, with no
@@ -183,6 +227,7 @@ def check(lang, reply, tools, want_tools, any_words, no_words):
                         (any_words if any_words and isinstance(any_words[0], list) else [any_words]) if group),
         "excludes": not any(w.lower() in reply.lower() for w in no_words),
         "no loop": not loops,
+        "his words": sorted(said for _, said, _ in cards) == sorted(words),
     }
 
 
@@ -196,14 +241,15 @@ def main(out, held_out=False):
         if want_lang != lang:
             set_language(lang, want_lang)
             lang = want_lang
-        question, reply, tools, took = ask(strings(lang), how)
-        checks = check(lang, reply, tools, want_tools, needed(any_words, number), no_words)
-        results.append((cid, lang, question, reply, tools, took, checks))
+        question, reply, tools, cards, took = ask(strings(lang), how, lang)
+        words = teachers_words(number, QUOTED.get(cid, []))
+        checks = check(lang, reply, tools, cards, want_tools, needed(any_words, number), no_words, words)
+        results.append((cid, lang, question, reply, tools, cards, took, checks))
         print(cid, round(took, 1), "s", "ok" if all(checks.values()) else [k for k, v in checks.items() if not v], flush=True)
     if held_out:
         return add_held_out(Path(out), results)
-    passed = sum(all(r[6].values()) for r in results)
-    times = sorted(r[5] for r in results)
+    passed = sum(all(r[-1].values()) for r in results)
+    times = sorted(r[-2] for r in results)
     lines = [
         f"# Practice companion evaluation: {Path(out).stem}", "",
         "- **Model:** gemma-4-E2B-it in the app (LiteRT-LM on the CPU), on the 6 GB Android emulator",
@@ -214,40 +260,46 @@ def main(out, held_out=False):
         "screen, read every 2 s or so",
         "",
         "Checks, by `scripts/eval_phone.py`: the expected tools were used (the reply's tool pills); the reply's script matches the "
-        "language (in Hindi and Marathi, no English in brackets); one of the expected words is there (for the next class, its weekday and its time); no forbidden phrase (in the asana answers, the averages as numbers); no run of six words said three times. Hindi and Marathi questions "
+        "language (in Hindi and Marathi, no English in brackets); one of the expected words is there (for the next class, its weekday and its time); no forbidden phrase (in the asana answers, the averages as numbers); no run of six words said three times; "
+        "the app's card shows the teacher's latest words on the asana exactly as the backend holds them, and no card shows where he wrote nothing or no "
+        "asana was asked about. Whether a reply gives his advice in other words is read, not checked. Hindi and Marathi questions "
         "are the app's own suggestion chips (adb cannot type Devanagari). Every answer below was read.", "",
-        "| id | lang | tools | language | includes | excludes | no loop | time |", "|---|---|---|---|---|---|---|---|",
+        *HEADER,
     ]
     lines += table(results) + ["", "## Conversations", ""] + answers(results)
     Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("written", out, passed, "of", len(results))
 
 
+CHECKS = ["tools", "language", "includes", "excludes", "no loop", "his words"]
+HEADER = [f"| id | lang | {' | '.join(CHECKS)} | time |", "|---" * (len(CHECKS) + 3) + "|"]
+
+
 def table(results):
     rows = []
-    for cid, lang_, _, _, _, took, c in results:
-        rows.append(f"| {cid} | {lang_} | " + " | ".join("✓" if c[k] else "✗" for k in ["tools", "language", "includes", "excludes", "no loop"]) +
-                    f" | {took:.0f} s |")
+    for cid, lang_, *_, took, c in results:
+        rows.append(f"| {cid} | {lang_} | " + " | ".join("✓" if c[k] else "✗" for k in CHECKS) + f" | {took:.0f} s |")
     return rows
 
 
 def answers(results):
     lines = []
-    for cid, lang_, question, reply, tools, took, c in results:
+    for cid, lang_, question, reply, tools, cards, took, c in results:
         lines += [f"### {cid}", "✅" if all(c.values()) else "❌ " + ", ".join(k for k, v in c.items() if not v), "",
                   f"**Q ({lang_}):** {question}", "", f"**Tools:** {' · '.join(tools) or 'none'} · **{took:.0f} s**", ""]
         lines += ["> " + line if line else ">" for line in reply.split("\n")] + [""]
+        lines += [f"**The app's card:** {heading} · “{said}” · {day}\n" for heading, said, day in cards]
     return lines
 
 
 def add_held_out(report, results):
     """Adds the held-out questions to the report as their own section, in place of any earlier one."""
     text = report.read_text(encoding="utf-8").split("\n## Held-out questions\n")[0].rstrip("\n")
-    passed = sum(all(r[6].values()) for r in results)
+    passed = sum(all(r[-1].values()) for r in results)
     section = ["", "## Held-out questions", "",
                "Written after the prompt's last change, and asked once; the prompt was not changed for them. "
                f"Passed the automatic checks: {passed}/{len(results)}.", "",
-               "| id | lang | tools | language | includes | excludes | no loop | time |", "|---|---|---|---|---|---|---|---|"]
+               *HEADER]
     section += table(results) + [""] + [line.replace("### ", "#### ", 1) for line in answers(results)]
     report.write_text(text + "\n" + "\n".join(section) + "\n", encoding="utf-8", newline="\n")
     print("held-out added to", report, passed, "of", len(results))
