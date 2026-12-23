@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -98,8 +98,9 @@ fun MonthCard(vm: AppViewModel) {
             shown.weeks.forEach { week ->
                 Row {
                     week.forEach { date ->
-                        if (date == null) Spacer(Modifier.weight(1f))
-                        else Day(date, shown.days[date], today, opened == date, Modifier.weight(1f)) { opened = date.takeIf { opened != date } }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            if (date != null) Day(date, shown.days[date], today, opened == date) { opened = date.takeIf { opened != date } }
+                        }
                     }
                 }
             }
@@ -128,7 +129,7 @@ private fun MonthLine(vm: AppViewModel, m: PracticeMonth) {
 /** One day of the grid: its number, over its marks when something was [done], in an outline when it is [today]. A day
  *  with something done can be tapped. It is spoken whole: "Tuesday 8 December. Class. Strain or pain". */
 @Composable
-private fun Day(date: LocalDate, done: PracticeDay?, today: LocalDate, open: Boolean, modifier: Modifier, tap: () -> Unit) {
+private fun Day(date: LocalDate, done: PracticeDay?, today: LocalDate, open: Boolean, tap: () -> Unit) {
     val came = done?.classes.orEmpty().isNotEmpty()
     val alone = done?.alone.orEmpty().isNotEmpty()
     val strain = done?.strain == true
@@ -139,7 +140,7 @@ private fun Day(date: LocalDate, done: PracticeDay?, today: LocalDate, open: Boo
     val behind = if (open) Palette.mossLight else Palette.paper
     val size = with(LocalDensity.current) { minOf(15.sp.toDp(), 18.dp).toSp() } // no larger than the class's disc holds
     Box(
-        modifier.height(48.dp).clip(MaterialTheme.shapes.small).background(behind)
+        Modifier.widthIn(max = 48.dp).fillMaxWidth().height(48.dp).clip(MaterialTheme.shapes.small).background(behind)
             .then(if (date == today) Modifier.border(1.5.dp, Palette.muted, MaterialTheme.shapes.small) else Modifier)
             .then(if (done != null) Modifier.clickable(role = Role.Button, onClick = tap) else Modifier)
             .semantics(mergeDescendants = true) {
@@ -180,7 +181,7 @@ private fun DayDone(date: LocalDate, done: PracticeDay) {
             Strain(it.strain)
         }
         done.alone.forEach {
-            SoloDay(it, timeLabel(it.at), lines = Int.MAX_VALUE)
+            SoloDay(it, dateFormat("h:mm a").format(it.at.atZone(ZoneId.systemDefault())), lines = Int.MAX_VALUE)
             Strain(it.strain)
         }
         HorizontalDivider(color = Palette.line)
@@ -207,7 +208,7 @@ private fun Legend() {
 @Composable
 private fun Meaning(words: Int, mark: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        mark()
+        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { mark() }
         Text(stringResource(words), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
     }
 }
