@@ -511,8 +511,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         sessions = p.call("GET", "/teacher/home?lang=en", token)["sessions"]
         last = [s for s in sessions if moment(s["starts_at"]) > datetime.now(IST) + timedelta(minutes=80)][-1]
         p.scroll_to_top()
-        if last["id"] != sessions[0]["id"]:  # the first card is the open one
-            p.tap_scrolling(f" · {clock(last['starts_at'])}")
+        shown = open_card(last["starts_at"])
+        run.verdict("a card tapped open shows from its day and time, though the one open above it closes", shown, "its top is out of view")
         p.find_scrolling("Google Meet link")
         p.type_into("Google Meet link", MOVED_LINK)
         p.hide_keyboard()
@@ -539,8 +539,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.shot("12a_teacher_class_moved")
         moved = last["id"]
         p.launch()  # the app reads the curricula once a start
-        if p.call("GET", "/teacher/home?lang=en", token)["sessions"][0]["id"] != moved:  # only the first card opens by itself
-            p.tap_scrolling(f" · {clock(iso(new_start))}")
+        open_card(iso(new_start))
 
         def own_sequence() -> str | None:
             """The sequence the teacher has chosen for the moved class alone, as the server holds it: none while each
@@ -599,13 +598,12 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     # 10. The teacher shares a class, its link pasted as a browser gives it: Share saves it, then opens the share sheet.
     with run.part("the teacher shares a class"):
         on(TEACHER)
+        evening = p.call("GET", "/teacher/home?lang=en", token)["sessions"][-1]["starts_at"]
+        open_card(evening)
         staged = p.add_class(ASHA_BATCH, -47)  # under way, 8 minutes left: both check-ins are open
         come_back()
-        p.scroll_to_top()
-        first = p.call("GET", "/teacher/home?lang=en", token)["sessions"][0]
-        if first["id"] != staged:  # a class that began earlier is still on, and its card is the open one
-            starts = next(s for s in p.call("GET", "/teacher/home?lang=en", token)["sessions"] if s["id"] == staged)["starts_at"]
-            p.tap_scrolling(f"{day_word(starts)} · {clock(starts)}", exact=True)
+        run.verdict("the card he had opened is still open once a sooner class has come into the day", card_open(evening), str(labels()))
+        open_card(next(s for s in p.call("GET", "/teacher/home?lang=en", token)["sessions"] if s["id"] == staged)["starts_at"])
         p.find_scrolling("Google Meet link")
         p.type_into("Google Meet link", PASTED_LINK)
         p.hide_keyboard()
@@ -942,7 +940,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         time.sleep(2)
         new_code = p.call("GET", "/teacher/home?lang=en", token)["settings"]["group_code"]
         run.verdict("confirmed, a new group code is made", new_code != old_code, f"{old_code} -> {new_code}")
-        run.check("and shown", new_code, exact=True)
+        run.check("and shown", new_code, exact=True, scroll=True)  # a class may have ended meanwhile, and the next one's card be open above
         p.tap_scrolling("Invite students", exact=True)
         time.sleep(2)
         run.verdict("the invite opens Android's share sheet", p.resumed().startswith("com.android.intentresolver/"), p.resumed())
@@ -1141,8 +1139,7 @@ def class_changed_live(run: Run, token: str) -> None:
         if this in home["earlier"]:
             p.tap_under(f"{batch_name(ASHA_BATCH)} · {clock(this['starts_at'])}", button)
             return
-        if home["sessions"][0]["id"] != live:  # only the first card opens by itself
-            p.tap_scrolling(f"{day_word(this['starts_at'])} · {clock(this['starts_at'])}", exact=True)
+        open_card(this["starts_at"])
         p.tap_scrolling(button, exact=True)
 
     def add(pose: str, search: str) -> None:
@@ -1215,7 +1212,7 @@ def class_changed_live(run: Run, token: str) -> None:
 
     on(TEACHER)
     on_the_card("Change this class's sequence")
-    for pose, search in (("Tadasana", "tada"), ("Trikonasana", "triko")):  # each at the end
+    for pose, search in (("Vrikshasana", "vriksha"), ("Trikonasana", "triko")):  # each at the end
         p.tap_scrolling("Add a pose", exact=True)
         add(pose, search)
         p.tap_scrolling(pose)  # the pose added is open: closed, "Add a pose" is there again
@@ -1227,9 +1224,9 @@ def class_changed_live(run: Run, token: str) -> None:
     run.shot("25h_student_poses_added")
     p.tap(f"Tell {T}")
     run.verdict("opened again, her earlier answers are filled in", chosen(added, "At ease"), f"{added} is not at ease")
-    p.tap_under("Tadasana", "Steady")
+    p.tap_under("Vrikshasana", "Steady")
     p.tap_scrolling("Done", exact=True)
-    want = sorted([*want, ("tadasana", 3, 0)])
+    want = sorted([*want, ("vrikshasana", 3, 0)])
     wait_for(lambda: [1] if hers() == want else [])
     run.verdict("she says how one of them went, and nothing said before is lost", hers() == want, str(hers()))
     run.check_gone("and her card no longer asks", "added 2 poses")
@@ -1239,7 +1236,7 @@ def class_changed_live(run: Run, token: str) -> None:
     time.sleep(2)
     p.tap_scrolling("How each item went")
     run.check("his review follows the class's own list", "THIS CLASS'S SEQUENCE", exact=True)
-    top = next((text for text in labels() if any(name in text for name in ("Vibhagiya", strained, added, "Tadasana"))), None)
+    top = next((text for text in labels() if any(name in text for name in ("Vibhagiya", strained, added, "Vrikshasana"))), None)
     run.verdict("led by the strain on the pose he had taken out", strained in str(top), f"first item: {top}")
     run.check("with her name and her note", f"Felt strain or pain: Asha (test) · “{note}”")
     run.shot("25i_teacher_review_changed_class")
@@ -1307,11 +1304,8 @@ def class_moved_to_now(run: Run, backend: p.DevBackend, token: str, debug: bool)
         run.check("a class over for the day is under 'Earlier today', to give a later time", "EARLIER TODAY", scroll=True)
         p.tap_under(f"{batch_name(ASHA_BATCH)} · {clock(target['starts_at'])}", "Change time")
     else:
-        header = f"{day_word(target['starts_at'])} · {clock(target['starts_at'])}"
-        if target["id"] != home["sessions"][0]["id"]:  # only the first card opens by itself
-            p.tap_scrolling(header)
-            p.scroll_to_top()  # the card that was open closes above it, and the page moves
-        p.tap_under(header, "Change time")
+        open_card(target["starts_at"])
+        p.tap_under(card_header(target["starts_at"]), "Change time")
     run.check("Change time asks for the start in India and the length", "Starts at (India time, 24-hour)")
     start = datetime.now(IST).replace(second=0, microsecond=0)
     retype(was, f"{start:%H:%M}", exact=True)
@@ -1744,6 +1738,41 @@ def sheet_rows(sheet: Path, tab_name: str) -> list[dict]:
     """A tab of the dev backend's Sheet, as it is saved: one dict per row, by the header."""
     data = next(s for s in json.loads(sheet.read_text(encoding="utf-8"))["sheets"] if s["name"] == tab_name)["data"]
     return [dict(zip(data[0], row)) for row in data[1:] if any(cell != "" for cell in row)]
+
+
+def card_header(starts_at: str) -> str:
+    """The first line of a class's card on the teacher's Today tab: "Today · 7:00 AM"."""
+    return f"{day_word(starts_at)} · {clock(starts_at)}"
+
+
+def card_open(starts_at: str) -> bool:
+    """Whether the card of the class that begins then is open: its length and Change time under its day and time, before
+    the next card's. The page is moved so that they show."""
+    header = card_header(starts_at)
+    if header not in labels():
+        p.scroll_to_top()
+    y = p.center(p.find_scrolling(header, exact=True))[1]
+    if y > 900:
+        p.adb("shell", "input", "swipe", "540", str(y), "540", "600", "900")  # slowly, so that the page stops with the finger
+        time.sleep(1)
+    texts = labels()
+    under = texts[texts.index(header) + 1:]
+    following = next((i for i, text in enumerate(under) if re.search(r" · \d{1,2}:\d\d [AP]M$", text)), len(under))
+    return "Change time" in under[:following]
+
+
+def open_card(starts_at: str) -> bool:
+    """Opens the card of the class that begins then, unless it is the open one. Whether it showed from its day and time
+    once it was tapped. A page still moving from a swipe takes the next tap to stop, so a tap may have to be repeated."""
+    for _ in range(3):
+        if card_open(starts_at):
+            return True
+        p.tap(card_header(starts_at), exact=True)
+        time.sleep(1.5)
+        texts = labels()
+        if card_header(starts_at) not in texts or card_open(starts_at):
+            return card_header(starts_at) in texts
+    raise TimeoutError(f"the card of {card_header(starts_at)} did not open")
 
 
 def class_cards() -> list[str]:
