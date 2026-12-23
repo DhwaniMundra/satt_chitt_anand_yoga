@@ -154,8 +154,8 @@ need the Sheet open, so they cannot be run from the editor's Run menu.
 
 **Satt Chitt Anand → The class in numbers** writes a tab named `Numbers`: one row for each week, from the first with a
 class or a practice in it to this one, and a total. It is written afresh each time, and nothing else in the Sheet
-changes. It holds counts only, with no name, id, phone number, note or health answer in it, so it can be shown or
-quoted. The teacher, anyone whose name starts with TEST, and anyone no longer in the `users` tab are left out.
+changes. It holds counts only, with no name, id, phone number, note or health answer in it; what may be quoted of it is
+below. The teacher, anyone whose name starts with TEST, and anyone no longer in the `users` tab are left out.
 
 | Column | What it counts |
 |---|---|

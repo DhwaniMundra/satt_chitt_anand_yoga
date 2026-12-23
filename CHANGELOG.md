@@ -27,6 +27,9 @@ From the class's use of v1.0. The studio's Sheet is updated before the app
 
 **Fixed**
 - Gemma called a strain "slight" when the student had not, and praised progress on an asana that had become harder.
+- The keyboard no longer opens by itself, over the tabs, on coming back to the app from another one.
+- With one account on two phones, answering on one could erase what the other had sent. An answer the form never showed is
+  now kept.
 
 ## [1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) · 21 November 2026
 
