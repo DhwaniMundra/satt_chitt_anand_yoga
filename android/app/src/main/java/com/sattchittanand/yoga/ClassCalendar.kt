@@ -46,6 +46,11 @@ fun firstClass(batch: BatchInfo, now: Instant): Instant? {
     return (0L..6L).map { today.plusDays(it) }.first { it.dayOfWeek in days }.atTime(start).atZone(IST).toInstant()
 }
 
+/** Whether a student has no weekly classes any more: in no batch, or in one that is closed, which the server gives with
+ *  no days. A batch whose time cannot be read for now (the owner is retyping it), or that the server does not find and
+ *  so gives with no length either, still has them. */
+fun classesOver(batch: BatchInfo?): Boolean = batch == null || (batch.weekdays.isEmpty() && batch.minutes != null)
+
 /** A class's length in minutes, for the calendar and the reminders: the batch's; from a server that gives none, the
  *  next class's; else an hour. */
 fun classMinutes(batch: BatchInfo, sessions: List<ClassSession>): Int = batch.minutes ?: sessions.firstOrNull()?.minutes ?: 60

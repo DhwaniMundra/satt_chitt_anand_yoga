@@ -401,7 +401,7 @@
     <string name="field_pain_note">दर्द का नोट</string>
     <string name="field_note">नोट</string>
     <string name="field_text">लिखा हुआ</string>
-    <!-- v1.1: batches by day and time, tags, the classes in the calendar and the reminders -->
+    <!-- batches by day and time, tags, the classes in the calendar and the reminders -->
     <string name="err_no_batch">यह बैच अब खुला नहीं है। कृपया फिर से चुनें।</string>
     <string name="err_no_tag">यह टैग अब स्टूडियो के क्रमों में नहीं है। कृपया फिर से चुनें।</string>
     <string name="preferred_batch">पसंद का बैच</string>

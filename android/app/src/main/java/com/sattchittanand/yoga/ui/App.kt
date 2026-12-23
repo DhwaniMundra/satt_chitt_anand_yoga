@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -45,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -73,9 +77,15 @@ private val TEACHER_TABS = listOf(
     Tab("insights", R.string.tab_insights, Icons.Filled.Insights),
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun App(vm: AppViewModel, onLanguage: (String) -> Unit) {
     val user = vm.user
+    // The cursor leaves its field as the keyboard closes. Android opens the keyboard again for a field with the cursor
+    // when the app comes back to the front, over the tabs and whatever the person came back for.
+    val focus = LocalFocusManager.current
+    val typing = WindowInsets.isImeVisible
+    LaunchedEffect(typing) { if (!typing) focus.clearFocus() }
     CompositionLocalProvider(LocalTeacher provides vm.words().teacher) {
         when {
             user != null -> if (user.status == "rejected") Closed(vm) else Main(vm, user.isTeacher, onLanguage)

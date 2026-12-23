@@ -122,8 +122,8 @@ private fun JSONObject.moment(key: String): Instant? = str(key)?.let { runCatchi
 
 /** A user. A student's [batch] (a key) and since when, once the teacher has placed them; until then, the batch they
  *  asked for ([preferredBatch]), if any. [tag]: the level the teacher has noted for them (a key of the curricula),
- *  which sets the sequence they see and rate, and since when. A server before v1.1 gives no tag and no batch asked
- *  for. */
+ *  which sets the sequence they see and rate, and since when. A server that knows no tags gives none, and no batch
+ *  asked for. */
 data class User(val id: Int, val name: String, val phone: String, val role: String, val status: String, val batch: String?, val batchSince: Instant?,
     val tag: String? = null, val tagSince: Instant? = null, val preferredBatch: String? = null) {
     val isTeacher get() = role == "teacher"
@@ -144,7 +144,7 @@ val WEEKDAYS: Map<String, DayOfWeek> = DayOfWeek.entries.associateBy { it.name.t
 
 /** A batch: its name and words in the chosen language, and when it meets every week, in India: its [days] ("tue",
  *  "thu", "sat"), its start ([time], "07:00") and its classes' length ([minutes]). Any of the three may be missing: a
- *  server before v1.1 gives no length, and a batch whose time the owner has yet to write has none. */
+ *  closed batch has no days, one whose time the owner is retyping no time, one the server does not find none of them. */
 data class BatchInfo(val key: String, val name: String, val about: String, val time: String?, val days: List<String> = emptyList(),
     val minutes: Int? = null) {
     /** Its weekdays in India, in the server's order. */
@@ -180,8 +180,8 @@ data class ClassSession(
     /** For the teacher, from a server that knows tags ([byTag]): the sequence chosen for this class alone; null while
      *  each student follows the sequence of their own tag. */
     val ownCurriculum: String? = null,
-    /** For the teacher: the server says whose sequence the class follows ([ownCurriculum]); one before v1.1 does not,
-     *  and every class then follows its [curriculum]. */
+    /** For the teacher: the server says whose sequence the class follows ([ownCurriculum]). From one that knows no tags,
+     *  every class follows its [curriculum]. */
     val byTag: Boolean = false,
     /** The class's own list of poses, once the teacher has changed the format it came from ([curriculum]) for this class:
      *  everyone's in it, whatever their tag. Null for a class that follows its format. For the teacher, [ownCurriculum]
@@ -372,7 +372,7 @@ data class Holds(val recent: Int, val longest: Int)
 data class ItemEntry(val at: Instant, val solo: Boolean, val heldSeconds: Int?, val reaction: Int?, val pain: Boolean, val note: String?)
 
 /** How a class went, item by item, for the teacher (GET /teacher/sessions/{id}/practice). [curricula]: the keys of
- *  every sequence followed in it, each student their tag's; none from a server before v1.1, which gives the one
+ *  every sequence followed in it, each student their tag's; none from a server that knows no tags, which gives the one
  *  [curriculum]. [ownSequence]: the class has a list of its own, and the items come in its order. */
 data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>, val curricula: List<String> = emptyList(),
     val ownSequence: Boolean = false) {
@@ -396,7 +396,7 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
 data class ItemReview(val item: String, val reactions: List<Int>, val pain: List<Pair<String?, String?>>, val notes: List<Pair<String?, String>>)
 
 /** The studio in the chosen language (GET /studio, and within /home): its words, its teacher, its [name] and the
- *  [batches] a student may ask for. A server before v1.1 gives no batches. */
+ *  [batches] a student may ask for, none from a server that does not offer them. */
 data class Studio(val tagline: String, val teacherName: String, val teacherTitle: String, val teacherBio: String, val name: String = "",
     val batches: List<BatchInfo> = emptyList()) {
     fun batch(key: String?) = batches.firstOrNull { it.key == key }
@@ -475,6 +475,8 @@ data class Home(val user: User, val batch: BatchInfo?, val studio: Studio, val s
 
 /** What a student said after a class: the mood, if given, and each item's answer. */
 data class Said(val mood: Int?, val items: List<ItemFeedback>) {
+    fun json(): JSONObject = JSONObject().put("mood", mood ?: JSONObject.NULL).put("items", JSONArray(items.map { it.json() }))
+
     companion object {
         fun from(o: JSONObject) = Said(o.intOrNull("mood"), o.list("items").map(ItemFeedback::from))
     }

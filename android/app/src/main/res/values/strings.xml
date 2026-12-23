@@ -410,7 +410,7 @@
     <string name="field_pain_note">The pain note</string>
     <string name="field_note">The note</string>
     <string name="field_text">The text</string>
-    <!-- v1.1: batches by day and time, tags, the classes in the calendar and the reminders -->
+    <!-- batches by day and time, tags, the classes in the calendar and the reminders -->
     <string name="err_no_batch">That batch is not open any more. Please choose again.</string>
     <string name="err_no_tag">That tag is no longer among the studio\'s sequences. Please choose again.</string>
     <string name="preferred_batch">Preferred batch</string>

@@ -49,7 +49,8 @@ private val AnswersSaver = Saver<ClassAnswers, String>(save = { it.saved() }, re
  *
  *  The teacher may change the class meanwhile. The day is read again as this opens, and with Refresh; a change then
  *  follows at once while nothing has been said, or when asked for, and otherwise waits at the foot of the screen, so
- *  nothing moves under a finger. What was said stays with its item ([ClassAnswers]). */
+ *  nothing moves under a finger. What was said stays with its item ([ClassAnswers]). When the day brings an answer the
+ *  form was not filled with (from the student's other phone, say), the form takes it in, under what was said here. */
 @Composable
 fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, close: () -> Unit) {
     val curricula = vm.curricula
@@ -59,6 +60,12 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
     var asked by rememberSaveable { mutableStateOf(false) } // Refresh was tapped, and the day is being read
     val changed = now != null && answers.differsFrom(now)
     LaunchedEffect(session.id) { vm.refreshHome() }
+    LaunchedEffect(before) {
+        if (before != null && before != answers.before) {
+            if (mood == answers.before?.mood) mood = before.mood
+            answers = answers.over(before)
+        }
+    }
     LaunchedEffect(now, vm.refreshing) {
         if (now != null && answers.differsFrom(now) && (asked || answers.poses.isEmpty() || answers.toSend.isEmpty())) answers = answers.following(now)
         if (!vm.refreshing) asked = false
@@ -95,7 +102,7 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Button(onClick = { vm.sendAfterClass(session.id, mood, answers, before != null, close) },
+                Button(onClick = { vm.sendAfterClass(session.id, mood, answers, close) },
                     modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.done)) }
             }
         }
@@ -114,6 +121,7 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
 @Composable
 private fun ItemCard(title: String, f: ItemFeedback, change: (ItemFeedback) -> Unit) {
     var noting by rememberSaveable(f.item) { mutableStateOf(f.note.isNotEmpty()) } // open when changing a note said before
+    LaunchedEffect(f.note.isNotEmpty()) { if (f.note.isNotEmpty()) noting = true } // and when one comes with the day
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
