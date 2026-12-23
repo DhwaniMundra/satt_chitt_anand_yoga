@@ -772,6 +772,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     # 14b. The teacher changes a class while it runs, and again after it: Asha refreshes with half her answers given.
     with run.part("the teacher changes a class while it runs"):
         class_changed_live(run, token)
+    on(STUDENT)
+    away(False)
 
     # 15. A health note shared from the Me tab; the teacher sees it.
     with run.part("Asha shares a health note"):
@@ -1111,8 +1113,9 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
 def class_changed_live(run: Run, token: str) -> None:
     """Part 14b: a class of Asha's batch in its last minutes. She has said how two poses went, one with strain, when the
     teacher takes that one out and adds another. She refreshes: her answers stay, the new pose is blank, and the one
-    taken out is kept at the end. Sent, its strain reaches his review. He adds two more, which her card says; then the
-    class goes back to each student's tag."""
+    taken out is kept at the end. Sent, its strain reaches his review. He adds two more, which her card says. He takes out
+    another while her strain on it waits on her phone, which is offline: back online it reaches him. Then the class goes
+    back to each student's tag."""
     kept, strained, added = "Sectional", "Pavanamuktasana", "Vajrasana"  # her tag's first two, and one it does not have
     note = "Right knee caught as I drew it in"
     gone = "NO LONGER IN THIS CLASS"
@@ -1237,12 +1240,52 @@ def class_changed_live(run: Run, token: str) -> None:
     run.shot("25i_teacher_review_changed_class")
     p.back()
     tab("Today")
+
+    on(STUDENT)
+    away(True)  # she adds a strain with her phone offline, and he takes that pose out before it is sent
+    p.tap("Change", exact=True)
+    p.tap_under(added, "Felt strain or pain")
+    p.tap_scrolling("Done", exact=True)
+    run.check("offline, what she changes is kept on her phone", "Not sent yet: it will go when you're online.", timeout=60, scroll=True)
+    on(TEACHER)
+    on_the_card("Change this class's sequence")
+    p.tap_scrolling(added)
+    p.tap("Take this pose out", exact=True)
+    p.tap("Save", exact=True, last=True)
+    run.check("he takes that pose out meanwhile", "Saved")
+    on(STUDENT)
+    waiting = hers()
+    away(False)
+    come_back()
+    before, want = want, sorted([*(w for w in want if w[0] != "vajrasana"), ("vajrasana", 4, 1)])
+    wait_for(lambda: [1] if hers() == want else [])
+    run.verdict("online again, it lands, the strain on the pose since taken out with it", (waiting, hers()) == (before, want), f"{waiting}, then {hers()}")
+    run.check_gone("and the line goes", "Not sent yet")
+    p.tap("Change", exact=True)
+    p.find_scrolling(gone)
+    lost = [f"{pose}: strain" for pose in (strained, added) if not chosen(pose, "Felt strain or pain")]
+    run.verdict("both poses he took out are at the end of her list, each with its strain", not lost, f"lost: {lost}")
+    run.shot("25j_student_unsent_then_changed")
+    p.back()
+
+    on(TEACHER)
     on_the_card("Back to the set format")
     run.check("Back to the set format asks first, naming what the class followed before", "Back to Each student's tag?")
     p.tap("Back to the set format", exact=True, last=True)
     back = wait_for(lambda: ["back"] if class_now()["sequence"] is None else [])
     run.verdict("and puts the class back on it", back == ["back"] and class_now()["own_curriculum"] is None, str(class_now()["own_curriculum"]))
     run.verdict("her answers as they were", hers() == want, str(hers()))
+
+
+def away(gone: bool) -> None:
+    """Takes this phone offline (airplane mode) or back online, and waits until it is."""
+    p.adb("shell", "cmd", "connectivity", "airplane-mode", "enable" if gone else "disable")
+    for _ in range(30):
+        reached = subprocess.run(["adb", "shell", "ping", "-c", "1", "-W", "1", "10.0.2.2"], capture_output=True).returncode == 0
+        if reached != gone:
+            return
+        time.sleep(1)
+    raise RuntimeError(f"the phone did not go {'offline' if gone else 'online'}")
 
 
 def class_moved_to_now(run: Run, backend: p.DevBackend, token: str, debug: bool) -> None:
