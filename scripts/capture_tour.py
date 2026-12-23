@@ -306,6 +306,7 @@ def tour(version: str) -> None:
         if not wrong or attempt == 3:
             break
         p.tap("Clear", exact=True)
+    p.find(f"{p.TEACHER_NAME} wrote about Surya Namaskar")  # the app's own card under the answer, his words as he typed them
     shot("14_ask_asana")
     p.type_into("Type your question", "Please remember that my wrists ache after planks.")
     shot("14a_ask_typing")  # the box stays above the keyboard
@@ -408,12 +409,12 @@ def settled_answer() -> str:
 
 def misreadings(answer: str) -> list[str]:
     """Where an answer about Asha's Surya Namaskar parts from her data: at ease twice, then steady, then today with
-    effort and a strain in the wrists, and the teacher's word on it. Leaving one out is wrong, and so are words for the
-    strain that the data does not hold, and counts that do not add up. Empty when nothing is found; read it as well."""
+    effort and a strain in the wrists. Leaving one out is wrong, and so are words for the strain that the data does not
+    hold, and counts that do not add up. Empty when nothing is found; read it as well."""
     text = answer.lower()
     wrong = [f"leaves out {what}" for what, words in (
-        ("at ease", ("at ease",)), ("steady", ("steady",)), ("with effort", ("effort",)), ("the wrists", ("wrist",)),
-        ("the teacher's word", ("knuckle", "fingers", "knees down"))) if not any(w in text for w in words)]
+        ("at ease", ("at ease",)), ("steady", ("steady",)), ("with effort", ("effort",)), ("the wrists", ("wrist",)))
+        if not any(w in text for w in words)]
     wrong += [f"says '{w}'" for w in ("slight", "mild", "minor", "a little", "a bit", "small", "severe", "always") if w in text]
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         if re.search(r"\b(two|twice|both|three|all)\b(?:(?!ease)[^.;]){0,40}\bsteady\b|\bsteady\b[^.;]{0,20}\b(twice|two times|both)\b",

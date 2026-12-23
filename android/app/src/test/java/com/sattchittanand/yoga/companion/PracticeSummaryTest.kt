@@ -29,7 +29,7 @@ class PracticeSummaryTest {
     }
 
     @Test fun theItemsWithStrainOnEachDayStayOutOfWhatGemmaReads() {
-        fun read(strain: Boolean) = Tools(Server(summary(strain)), StudioNotes("", ""), "en").getMyPractice(7).toString()
+        fun read(strain: Boolean) = Tools(Server(summary(strain)), StudioNotes("", ""), "en", "Teacher One").getMyPractice(7).toString()
         assertEquals(read(strain = false), read(strain = true))
         assertFalse("strain=" in read(strain = true))
     }

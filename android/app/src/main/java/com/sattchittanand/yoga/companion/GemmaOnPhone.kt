@@ -17,6 +17,7 @@ import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.NoRepeatNgramConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.SuppressTokensConfig
+import com.google.ai.edge.litertlm.ToolCall
 import com.google.ai.edge.litertlm.ToolSet
 import com.google.ai.edge.litertlm.tool
 import com.sattchittanand.yoga.BuildConfig
@@ -294,14 +295,16 @@ class GemmaOnPhone private constructor(private val context: Context) {
 
     /**
      * One reply in a conversation that starts with [preface] (earlier messages: from the student?, text) and may call
-     * [tools], which the runtime runs for Gemma until it has its answer. Greedy decoding.
+     * [tools], which the runtime runs for Gemma until it has its answer. With [answered], the conversation already holds
+     * [message] and Gemma's call to that tool, and goes on from what it gave. Greedy decoding.
      */
-    suspend fun reply(system: String, preface: List<Pair<Boolean, String>>, message: String, tools: List<ToolSet>, banForeign: Boolean): String =
+    suspend fun reply(system: String, preface: List<Pair<Boolean, String>>, message: String, answered: LookedUp?, tools: List<ToolSet>, banForeign: Boolean): String =
         withContext(thread) {
             val e = engine ?: error("Gemma is not loaded")
             val config = ConversationConfig(
                 systemInstruction = Contents.of(system),
-                initialMessages = preface.map { (student, text) -> if (student) Message.user(text) else Message.model(text) },
+                initialMessages = preface.map { (student, text) -> if (student) Message.user(text) else Message.model(text) } +
+                    answered?.let { listOf(Message.user(message), Message.model(Contents.of(""), listOf(ToolCall(it.tool, it.arguments)), emptyMap())) }.orEmpty(),
                 tools = tools.map { tool(it) },
                 samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 1.0),
                 automaticToolCalling = true,
@@ -309,7 +312,7 @@ class GemmaOnPhone private constructor(private val context: Context) {
             )
             e.createConversation(config).use { conversation ->
                 val answer = conversation.sendMessage(
-                    message,
+                    answered?.let { Message.tool(Contents.of(Content.ToolResponse(it.tool, it.gave))) } ?: Message.user(message),
                     noRepeatNgramConfig = NoRepeatNgramConfig(8, CHAT_NGRAM_WINDOW),
                     suppressTokensConfig = if (banForeign) SuppressTokensConfig(foreignTokens()) else null,
                 )
