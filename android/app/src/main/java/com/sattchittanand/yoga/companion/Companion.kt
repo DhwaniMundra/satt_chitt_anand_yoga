@@ -203,6 +203,20 @@ private fun strainWords(times: Int, day: String?, lang: String) = when {
     else -> "तुम्हाला ताण किंवा वेदना $times वेळा जाणवली, मागच्या वेळी $day रोजी."
 }
 
+/** Which way an item has gone, in words: the latest reactions' average against the first ones' (half a step on the scale
+ *  or more is a change), and whether the last time brought strain or pain. Without it Gemma opens "progressing well!"
+ *  over a pose that has become harder. Null when there is nothing to compare and no strain. */
+private fun direction(early: Double?, recent: Double?, hurtLastTime: Boolean, lang: String): String? {
+    val (easier, same, harder, strain) = when (lang) {
+        "hi" -> listOf("शुरू के मुकाबले अब आसान", "शुरू जैसा ही", "शुरू के मुकाबले अब मुश्किल", "पिछली बार खिंचाव या दर्द के साथ")
+        "mr" -> listOf("सुरुवातीपेक्षा आता सोपे", "सुरुवातीसारखेच", "सुरुवातीपेक्षा आता अवघड", "मागच्या वेळी ताण किंवा वेदना")
+        else -> listOf("easier lately than at first", "about the same as at first", "harder lately than at first", "with strain or pain the last time")
+    }
+    val change = if (early == null || recent == null) null else recent - early
+    return listOfNotNull(change?.let { if (it >= 0.5) easier else if (it <= -0.5) harder else same }, strain.takeIf { hurtLastTime })
+        .joinToString(", ").ifEmpty { null }
+}
+
 /** What Gemma is to say of what was written about an item: where it is, in a sentence to copy. */
 private fun wordsBelow(quote: Quote, teacher: String, lang: String) = when (lang) {
     "hi" -> if (quote.fromStudent) "आपके शब्द नीचे हैं।" else "$teacher के शब्द नीचे हैं।"
@@ -222,6 +236,7 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
     @Suppress("UNCHECKED_CAST")
     fun list(key: String) = (p[key] as? List<Map<String, Any?>>).orEmpty()
     fun day(at: Any?, indiaDate: Any?) = dayWords(at, indiaDate, zone, now)
+    val trend = map("reaction_trend")
     val entries = list("entries")
     val notes = entries.filter { !(it["note"] as? String).isNullOrEmpty() && !hurt(it) }.take(5).reversed().map { linkedMapOf("date" to day(it["at"], it["date"]), "text" to it["note"]) }
     val strain = map("strain_or_pain")?.let {
@@ -230,11 +245,13 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
     }
     return linkedMapOf(
         "asana" to if (lang == "en") item.full else item.sanskrit, // in Hindi and Marathi, no English name to copy
+        "how_it_has_gone" to direction((trend?.get("early_average") as? Number)?.toDouble(), (trend?.get("recent_average") as? Number)?.toDouble(),
+            entries.firstOrNull()?.let(::hurt) ?: false, lang),
         "times_in_class" to p["in_class"],
         "times_on_own" to p["solo"],
         "first" to day(entries.lastOrNull()?.get("at"), p["first"]),
         "last" to day(entries.firstOrNull()?.get("at"), p["last"]),
-        "student_said_it_felt" to map("reaction_trend")?.let {
+        "student_said_it_felt" to trend?.let {
             val each = (it["each"] as Number).toInt().let { n -> if (n == 1) "time" else "$n times" }
             linkedMapOf("first $each" to (it["early_average"] as? Number)?.let { n -> reactionWords(n, lang) },
                 "last $each" to (it["recent_average"] as? Number)?.let { n -> reactionWords(n, lang) })

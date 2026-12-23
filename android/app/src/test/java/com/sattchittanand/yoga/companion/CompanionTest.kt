@@ -302,6 +302,20 @@ class CompanionTest {
         assertEquals("स्थिर आणि सहज यांच्या मध्ये", reactionWords(3.7, "mr"))
     }
 
+    /** An answer opens on which way the asana has gone, so that way is worked out here, not left to Gemma. */
+    @Test fun whichWayAnAsanaHasGoneIsSaidInWords() {
+        fun gone(early: Double?, recent: Double, hurt: List<Int>, lang: String = "en") = progressSummary(LIBRARY.first(), mapOf("in_class" to 4, "solo" to 0,
+            "reaction_trend" to early?.let { mapOf("each" to 2, "early_average" to it, "recent_average" to recent) },
+            "entries" to hurt.map { mapOf("at" to "2026-11-17T01:30:00Z", "pain" to it) }), lang, "Teacher One")["how_it_has_gone"]
+        assertEquals("harder lately than at first, with strain or pain the last time", gone(4.0, 2.5, listOf(1, 0)))
+        assertEquals("a strain earlier on is not the last time", "easier lately than at first", gone(2.0, 3.7, listOf(0, 1)))
+        assertEquals("one answer in three is no change", "about the same as at first", gone(2.3, 2.0, listOf(0)))
+        assertEquals("शुरू के मुकाबले अब मुश्किल, पिछली बार खिंचाव या दर्द के साथ", gone(4.0, 2.5, listOf(1), "hi"))
+        assertEquals("सुरुवातीपेक्षा आता अवघड, मागच्या वेळी ताण किंवा वेदना", gone(4.0, 2.5, listOf(1), "mr"))
+        assertEquals("with strain or pain the last time", gone(null, 0.0, listOf(1)))
+        assertNull(gone(null, 0.0, listOf(0)))
+    }
+
     @Test fun aMessageAboutOnesOwnAsanaGetsItsProgressUpFront() {
         for ((message, lang) in listOf("How has my Vajrasana been?" to "en", "मेरा वज्रासन कैसा चल रहा है?" to "hi", "मुझे वज्रासन कैसा लगा?" to "hi",
             "माझे वज्रासन कसे चालले आहे?" to "mr", "माझ्या वज्रासनाबद्दल काय लिहिले आहे?" to "mr")) {
