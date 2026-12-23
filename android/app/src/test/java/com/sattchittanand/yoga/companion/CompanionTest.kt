@@ -351,6 +351,27 @@ class CompanionTest {
         assertEquals("८:०० वाजता (भारतीय वेळ)", withoutGlosses("८:०० वाजता (भारतीय वेळ)")) // Devanagari in brackets stays
     }
 
+    /** The app asks only whether there was strain or pain, so a reply about it gives no degree the student did not. */
+    @Test fun aStrainIsNotCalledSlight() {
+        val wrote = listOf("How is my Surya Namaskar going?", "Wrists ached in the plank; rested after round three")
+        for ((said, left) in listOf(
+            "You did notice a slight ache in your wrists on Thursday." to "You did notice an ache in your wrists on Thursday.",
+            "You mentioned a mild strain once. It felt steady." to "You mentioned a strain once. It felt steady.",
+            "You mentioned feeling a bit of strain once on Saturday." to "You mentioned feeling strain once on Saturday.",
+            "You felt a minor lower back pain." to "You felt a lower back pain.",
+            "एक बार गुरुवार को प्लैंक के दौरान कलाई में हल्की सी अकड़न महसूस हुई थी।" to "एक बार गुरुवार को प्लैंक के दौरान कलाई में अकड़न महसूस हुई थी।",
+            "एक बार आपको थोड़ा खिंचाव महसूस हुआ।" to "एक बार आपको खिंचाव महसूस हुआ।",
+            "एक वेळा तुम्हाला थोडा ताण जाणवला होता." to "एक वेळा तुम्हाला ताण जाणवला होता.",
+        )) assertEquals(left, withoutDegree(said, wrote))
+        for (kept in listOf("If you feel even mild pain, please stop.", "Your mood was a little low before class.", "कक्षा से पहले आपका मन थोड़ा खराब था।",
+            "यदि हल्का दर्द हो, तो रुक जाएं।")) assertEquals(kept, withoutDegree(kept, wrote))
+        val own = "You did notice a slight ache in your wrists."
+        assertEquals("the student's own word", own, withoutDegree(own, listOf("Slight pain in the wrists")))
+        val t = tools()
+        t.asanaProgress("vajrasana")
+        assertEquals(listOf("Cushion helped"), t.notesRead)
+    }
+
     /** The server for a student in California: moments in UTC beside the dates in India, as it gives them. */
     private class Abroad : StudentData {
         override fun practice(days: Int, lang: String): Map<String, Any?> = linkedMapOf("period_days" to days, "classes_joined" to 1,

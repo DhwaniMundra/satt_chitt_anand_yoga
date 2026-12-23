@@ -13,6 +13,7 @@ import com.sattchittanand.yoga.companion.URGENT_REPLY
 import com.sattchittanand.yoga.companion.UpcomingClass
 import com.sattchittanand.yoga.companion.isUrgent
 import com.sattchittanand.yoga.companion.noteToSave
+import com.sattchittanand.yoga.companion.withoutDegree
 import com.sattchittanand.yoga.companion.withoutGlosses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +52,8 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
             }
             val earlier = history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }
             val reply = gemma.reply(system, earlier, message, answered, tools.toolSets(), banForeign = lang == "mr")
-            val text = if (lang == "en") reply else withoutGlosses(reply)
+            val wrote = history.filter { it.fromStudent }.map { it.text } + message + tools.notesRead
+            val text = withoutDegree(if (lang == "en") reply else withoutGlosses(reply), wrote)
             check(text.isNotBlank()) { "empty reply" }
             noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
             ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList())

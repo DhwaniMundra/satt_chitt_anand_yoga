@@ -282,6 +282,9 @@ class Tools(
     /** What the teacher wrote about each item looked up, for the app to show under the reply. */
     val quotes = mutableListOf<TeacherQuote>()
 
+    /** The student's own notes among what the tools gave. */
+    val notesRead = mutableListOf<String>()
+
     fun getMyPractice(days: Int): Map<String, Any?> {
         used += "get_my_practice"
         return try {
@@ -327,6 +330,8 @@ class Tools(
                 ?: return mapOf("error" to "Nothing called \"$asana\" is in the studio's list. The closest: ${closestItems(asana, library).joinToString(", ")}.")
             val progress = data.itemProgress(key)
             teacherQuote(key, progress)?.let { if (it !in quotes) quotes += it }
+            @Suppress("UNCHECKED_CAST")
+            (progress["your_notes"] as? List<Map<String, Any?>>)?.mapTo(notesRead) { it["text"].toString() }
             progressSummary(library.first { it.key == key }, progress, lang, teacher, zone, now())
         } catch (e: Exception) {
             mapOf("error" to UNREACHABLE)
@@ -369,6 +374,7 @@ class Tools(
 
     fun getMyNotes(): Map<String, Any?> {
         used += "get_my_notes"
+        data.notes().mapTo(notesRead) { it.text }
         return mapOf("notes" to data.notes().map { mapOf("note" to it.text, "saved" to it.savedAt.atZone(zone).toLocalDate().toString()) })
     }
 
@@ -494,6 +500,29 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
 /** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
  *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. */
 fun withoutGlosses(reply: String): String = reply.replace(Regex("[ \\t]*\\([A-Za-z][A-Za-z ,'/-]*\\)"), "")
+
+private const val HURTS = "(?:strain|pain|ache|aching|discomfort|soreness|stiffness|tightness|खिंचाव|तनाव|दर्द|अकड़न|जकड़न|तकलीफ|ताण|वेदना|दुख|त्रास)"
+private val DEGREE = Regex(
+    "(?:\\ba (?:little |tiny )?bit of |\\ba little |(\\ban? )?\\b(?:slight|mild|minor|small|severe|sharp) |" +
+        "(?:हल्क|हलक|थोड़|थोड|मामूल)[ािीे](?:[ -]?[सश][ािीे])? |किंचित |किरकोळ )(?=(?:[\\p{L}\\p{M}]+ ){0,2}$HURTS)",
+    RegexOption.IGNORE_CASE,
+)
+private val IN_GENERAL = Regex("\\b(?:if|may|might|can|should|normal)\\b|यदि|अगर|जर |सकत|शकत|सामान्य", RegexOption.IGNORE_CASE)
+
+/** A reply without a degree for a strain or pain the student had: the app asks only whether there was any, and Gemma,
+ *  told of one, still calls it slight ("a slight ache in your wrists"). Left as it is when the student gave a degree
+ *  in what they [wrote], and in a sentence of advice ("if you feel even mild pain, stop"). */
+fun withoutDegree(reply: String, wrote: List<String>): String {
+    if (wrote.any { DEGREE.containsMatchIn(it) }) return reply
+    return Regex("[^.!?।\\n]+[.!?।\\n]*").replace(reply) { sentence ->
+        if (IN_GENERAL.containsMatchIn(sentence.value)) sentence.value
+        else DEGREE.replace(sentence.value) { found ->
+            val article = found.groupValues[1]
+            val next = sentence.value[found.range.last + 1]
+            if (article.isEmpty()) "" else article.take(1) + if (next.lowercaseChar() in "aeiou") "n " else " "
+        }
+    }
+}
 
 /**
  * The note to save when [message] starts with the words the app teaches ("Remember that…") and Gemma did not call
