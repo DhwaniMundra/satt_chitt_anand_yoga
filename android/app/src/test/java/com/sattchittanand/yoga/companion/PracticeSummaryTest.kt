@@ -32,10 +32,13 @@ class PracticeSummaryTest {
     @Test fun everyStrainInTheDaysIsCounted() {
         fun tools(strain: Boolean) = Tools(Server(summary(strain)), StudioNotes("", ""), "en", "Teacher One")
         val some = tools(strain = true)
-        assertEquals(mapOf("Vajrasana" to "2 times", "Setu Bandhasana" to "1 time"), some.getMyPractice(7)["strain or pain"])
+        val week = some.getMyPractice(7)
+        fun strains(key: String) = (week[key] as List<*>).associate { (it as Map<*, *>)["asana"] to it["strain or pain"] }
+        assertEquals(mapOf("Vajrasana" to "1 time", "Setu Bandhasana" to "1 time"), strains("items_in_class"))
+        assertEquals("on one's own, apart from class", mapOf("Vajrasana" to "1 time"), strains("items_on_own"))
         assertTrue(some.strainSeen)
         val none = tools(strain = false)
-        assertFalse("strain or pain" in none.getMyPractice(7))
+        assertFalse("strain or pain" in none.getMyPractice(7).toString())
         assertFalse(none.strainSeen)
     }
 }

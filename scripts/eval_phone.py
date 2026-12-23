@@ -204,6 +204,8 @@ def type_question(hint, question):
         p.hide_keyboard()
     finally:
         p.adb("shell", "pm", "enable", package)
+        while KEYBOARD not in p.adb("shell", "ime", "list", "-s", "-a"):  # Android takes a moment to see it again
+            time.sleep(0.5)
         p.adb("shell", "ime", "enable", KEYBOARD)
         p.adb("shell", "ime", "set", KEYBOARD)
     if question not in texts():

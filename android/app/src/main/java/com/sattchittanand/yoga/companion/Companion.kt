@@ -332,31 +332,34 @@ class Tools(
     /** The summary as Gemma reads it: every date written out ("Monday 16 November") on the student's own calendar, from
      *  each class's or session's moment, and every mood and average reaction in words, so it has no weekday or time zone
      *  to work out and no scale to read. Each class is one line with its own moods, and the averages say they are over
-     *  all of them. The items practised in class and on one's own stay apart, as the server gives them: the most practised
-     *  few, so the strains are counted from the days themselves, and none is left out. */
+     *  all of them. The items practised in class and on one's own stay apart, as the server gives them, the most practised
+     *  few; one with strain or pain that it leaves out is added from the days, so that no strain goes unsaid. */
     @Suppress("UNCHECKED_CAST")
     private fun readable(summary: Map<String, Any?>): Map<String, Any?> {
         fun list(key: String) = (summary[key] as? List<Map<String, Any?>>).orEmpty()
         fun day(m: Map<String, Any?>) = dayWords(m["at"], m["date"], zone, now())
         fun felt(before: Any?, after: Any?) = listOfNotNull((before as? Number)?.let { "mood before class ${moodWords(it, lang)}" }, (after as? Number)?.let { "mood after class ${moodWords(it, lang)}" })
             .joinToString(", ").ifEmpty { "not said" }
-        fun items(key: String) = list(key).map { i ->
-            strainSeen = strainSeen || ((i["pain_times"] as? Number)?.toInt() ?: 0) > 0
-            linkedMapOf("asana" to i["asana"], "times" to i["times"], "student_said_it_felt" to (i["average_reaction"] as? Number)?.let { n -> reactionWords(n, lang) },
-                STRAIN.getValue(lang) to (i["pain_times"] as? Number)?.takeIf { it.toInt() > 0 }?.let(::times)).filterValues { it != null }
+        fun items(key: String, days: List<Map<String, Any?>>): List<Map<String, Any?>> {
+            val practised = list(key).map { i ->
+                linkedMapOf("asana" to i["asana"], "times" to i["times"], "student_said_it_felt" to (i["average_reaction"] as? Number)?.let { n -> reactionWords(n, lang) },
+                    STRAIN.getValue(lang) to (i["pain_times"] as? Number)?.takeIf { it.toInt() > 0 }?.let(::times)).filterValues { it != null }
+            }
+            val strained = days.flatMap { (it["strain"] as? List<*>).orEmpty() }.groupingBy { it }.eachCount() - practised.map { it["asana"] }.toSet()
+            return practised + strained.map { (asana, n) -> mapOf("asana" to asana, STRAIN.getValue(lang) to times(n)) }
         }
         val classes = list("classes")
-        val strains = (classes + list("solo")).flatMap { (it["strain"] as? List<*>).orEmpty() }.groupingBy { it.toString() }.eachCount()
-        strainSeen = strainSeen || strains.isNotEmpty()
+        val inClass = items("items_in_class", classes)
+        val alone = items("items_on_own", list("solo"))
+        strainSeen = strainSeen || (inClass + alone).any { STRAIN.getValue(lang) in it }
         return linkedMapOf(
             "period_days" to summary["period_days"],
             "classes_joined" to summary["classes_joined"],
             "student_felt_in_each_class" to classes.map { "${day(it)}: ${felt(it["mood_before"], it["mood_after"])}" },
             "average_over_all_${classes.size}_classes" to felt(summary["average_mood_before"], summary["average_mood_after"]).takeIf { classes.size > 1 },
-            STRAIN.getValue(lang) to strains.mapValues { times(it.value) }.ifEmpty { null },
             "practice_on_their_own" to list("solo").map { linkedMapOf("date" to day(it), "minutes" to it["minutes"], "items" to it["items"]) },
-            "items_in_class" to items("items_in_class"),
-            "items_on_own" to items("items_on_own"),
+            "items_in_class" to inClass,
+            "items_on_own" to alone,
         ).filterValues { it != null }
     }
 
