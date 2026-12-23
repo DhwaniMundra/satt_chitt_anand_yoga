@@ -28,6 +28,8 @@ From the class's use of v1.0. The studio's Sheet is updated before the app
 **Fixed**
 - Gemma called a strain "slight" when the student had not, and praised progress on an asana that had become harder.
 - The keyboard no longer opens by itself, over the tabs, on coming back to the app from another one.
+- A class the teacher opens shows from its top, with its day and time, and stays open while the list is read again.
+- After pulling the Today tab to refresh and flicking it, the next tap could do nothing.
 - With one account on two phones, answering on one could erase what the other had sent. An answer the form never showed is
   now kept.
 
