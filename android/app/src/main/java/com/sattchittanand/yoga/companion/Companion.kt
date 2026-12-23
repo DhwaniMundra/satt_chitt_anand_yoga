@@ -15,8 +15,8 @@ import java.util.Locale
  * The practice companion's conversation: the system message, the six tools and the "Remember that…" rule. Tools
  * return summaries worked out in code, so Gemma never adds up rows; the notes section a message names, for a message
  * about classes the coming classes, and for a message about one's own asana that asana's progress are handed to Gemma
- * up front, so it answers from them even when it does not call a tool. Plain Kotlin (the tools use LiteRT-LM's annotations only), so the JVM unit tests run it with a
- * stand-in for the server.
+ * up front, so it answers from them even when it does not call a tool. Plain Kotlin (the tools use LiteRT-LM's
+ * annotations only), so the JVM unit tests run it with a stand-in for the server.
  */
 
 const val HISTORY_TURNS = 6 // earlier messages replayed as context; lasting facts belong in saved notes
@@ -110,12 +110,12 @@ fun teacherQuote(item: String, p: Map<String, Any?>): TeacherQuote? =
 
 private val SELF_WORDS = listOf("my ", "i ", "i'", "me ", "मेरा", "मेरी", "मेरे", "मैं", "मुझे", "माझ", "मी ", "मला")
 
-/** A name reduced for comparing: lower case, without accents or the nukta, without "pose" or "posture" and without
- *  "asana", "asan" or "आसन" (as a word or an ending, with whatever Marathi joins to it), the words run together:
- *  "Vajrāsana", "vajrasan", "वज्रासन", "वज्र आसन" and "वज्रासनाबद्दल" (about Vajrasana) all become one form, as do
- *  "Thunderbolt pose" and "thunderbolt". */
+/** A name reduced for comparing: lower case, without accents or the nukta, with one i for the short and the long
+ *  ("कपालभाति", "कपालभाती"), without "pose" or "posture" and without "asana", "asan" or "आसन" (as a word or an ending,
+ *  with whatever Marathi joins to it), the words run together: "Vajrāsana", "vajrasan", "वज्रासन", "वज्र आसन" and
+ *  "वज्रासनाबद्दल" (about Vajrasana) all become one form, as do "Thunderbolt pose" and "thunderbolt". */
 fun foldName(text: String): String {
-    val plain = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+    val plain = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ी', 'ि')
     return plain.split(Regex("[^\\p{L}\\p{M}\\p{N}]+"))
         .filter { it.isNotEmpty() && it != "pose" && it != "posture" }
         .joinToString("") { word -> word.removeSuffix("asana").removeSuffix("asan").replace(Regex("[ाआ]सन.*"), "") }
@@ -137,7 +137,8 @@ fun closestItems(asked: String, library: List<ItemName>, n: Int = 3): List<Strin
 }
 
 private val IST: ZoneId = ZoneId.of("Asia/Kolkata")
-private val DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
+private fun dates(lang: String) = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.forLanguageTag(lang))
+private val DATE = dates("en")
 private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 
 /** The words the student tapped, as the app shows them in each language (reaction_1 to 4 and mood_1 to 5 in
@@ -173,18 +174,30 @@ private fun inWords(a: Double, words: List<String>, lang: String): String {
 
 /** A day as Gemma reads it, with its weekday, on the student's own calendar ([zone]): from the moment [at] (ISO) when
  *  the server gives one; else from the date in India it gives ([indiaDate]), named as India's when the student is
- *  elsewhere. */
-fun dayWords(at: Any?, indiaDate: Any?, zone: ZoneId, now: Instant): String? = when {
-    at is String -> DATE.format(Instant.parse(at).atZone(zone))
-    indiaDate is String -> DATE.format(LocalDate.parse(indiaDate)).let { if (zone.rules.getOffset(now) == IST.rules.getOffset(now)) it else "$it (India's date)" }
+ *  elsewhere. The names of the day and the month are in [lang]. */
+fun dayWords(at: Any?, indiaDate: Any?, zone: ZoneId, now: Instant, lang: String = "en"): String? = when {
+    at is String -> dates(lang).format(Instant.parse(at).atZone(zone))
+    indiaDate is String -> dates(lang).format(LocalDate.parse(indiaDate)).let { if (zone.rules.getOffset(now) == IST.rules.getOffset(now)) it else "$it (India's date)" }
     else -> null
 }
 
-/** Strain or pain in the app's words, for each language, so Gemma neither translates it nor calls it slight: the app asks
- *  only whether there was any. */
+/** Strain or pain in the app's words, for each language: the app asks only whether there was any. */
 private val STRAIN = mapOf("en" to "strain or pain", "hi" to "खिंचाव या दर्द", "mr" to "ताण किंवा वेदना")
 
-/** What Gemma may say of the teacher's words on an item: that they are there, in a sentence to copy. */
+/** The strain or pain in one item as Gemma reads it, felt [times] times and last on [day]. In Marathi a whole sentence,
+ *  to copy: from the count alone Gemma leaves the strain out of a Marathi reply. */
+private fun strainWords(times: Int, day: String?, lang: String) = when {
+    lang != "mr" -> when (times) {
+        0 -> "never"
+        1 -> "1 time, on $day"
+        else -> "$times times, last on $day"
+    }
+    times == 0 -> "तुम्हाला ताण किंवा वेदना जाणवली नाही."
+    times == 1 -> "तुम्हाला ताण किंवा वेदना एकदा जाणवली, $day रोजी."
+    else -> "तुम्हाला ताण किंवा वेदना $times वेळा जाणवली, मागच्या वेळी $day रोजी."
+}
+
+/** What Gemma is to say of the teacher's words on an item: where they are, in a sentence to copy. */
 private fun wordsBelow(teacher: String, lang: String) = when (lang) {
     "hi" -> "$teacher के शब्द नीचे हैं।"
     "mr" -> "$teacher यांचे शब्द खाली आहेत."
@@ -205,9 +218,9 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
     val entries = list("entries")
     val notes = if (entries.isEmpty()) list("your_notes").map { linkedMapOf("date" to day(null, it["date"]), "text" to it["text"]) }
     else entries.filter { !(it["note"] as? String).isNullOrEmpty() }.take(5).reversed().map { linkedMapOf("date" to day(it["at"], it["date"]), "text" to it["note"]) }
-    val strain = map("strain_or_pain")?.takeIf { (it["times"] as Number).toInt() > 0 }?.let {
+    val strain = map("strain_or_pain")?.let {
         val latest = entries.firstOrNull { e -> (e["pain"] as? Number)?.toInt() == 1 }
-        "${times(it["times"])}, ${if ((it["times"] as Number).toInt() == 1) "on" else "last on"} ${day(latest?.get("at"), it["last"])}"
+        strainWords((it["times"] as Number).toInt(), dayWords(latest?.get("at"), it["last"], zone, now, if (lang == "mr") lang else "en"), lang)
     }
     return linkedMapOf(
         "asana" to if (lang == "en") item.full else item.sanskrit, // in Hindi and Marathi, no English name to copy
@@ -221,7 +234,7 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
                 "last $each" to (it["recent_average"] as? Number)?.let { n -> reactionWords(n, lang) })
         },
         "holds" to map("holds"),
-        STRAIN.getValue(lang) to (strain ?: "never"),
+        STRAIN.getValue(lang) to strain,
         "student_wrote" to notes.ifEmpty { null },
         "say_of_the_teachers_words" to teacherQuote(item.key, p)?.let { wordsBelow(teacher, lang) },
     ).filterValues { it != null }
@@ -408,7 +421,11 @@ class Tools(
 
 // ---------- the conversation handed to Gemma ----------
 
-/** The system message, with the coming classes and the matching notes handed over up front. [teachers] is the teacher's
+/** A tool call made for Gemma before it is asked: which, with what, and what it gave. */
+data class LookedUp(val tool: String, val arguments: Map<String, Any?>, val gave: Map<String, Any?>)
+
+/** What Gemma is handed up front: the system message, with the coming classes and the matching notes, and the asana a
+ *  message is about, looked up. [teachers] is the teacher's
  *  name in each language. */
 class PracticeCompanion(private val notes: StudioNotes, private val studioName: String, private val teachers: Map<String, String>) {
 
@@ -430,21 +447,27 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
             "\n\n$teacher has noted $firstName's level as \"$it\". It sets the sequence $firstName sees for class, whatever their " +
                 "batch, and it is $teacher's to change: for another level, they can ask $teacher."
         }.orEmpty()
-        val progress = preloadedProgress(message, tools)
+        val progress = (if (lang == "mr") null else lookUpAsana(message, tools))?.gave?.let { gone ->
+            "\n\nHow ${gone["asana"]} has gone for this student (asana_progress). Answer from it:\n" + gone.entries.joinToString("\n") { (k, v) -> "- $k: $v" }
+        }.orEmpty()
         val schedule = preloadedSchedule(message, tools)
         return base + placed + noted + progress + schedule + preloadedNotes(message, lang, tools.used, schedule = schedule.isNotEmpty())
     }
 
-    /** How the asana a message about the student's own practice names has gone, as text for the system message (or
-     *  ""). Recorded as a use of asana_progress. */
-    fun preloadedProgress(message: String, tools: Tools): String {
-        if (REMEMBER.containsMatchIn(message)) return "" // something to keep, not a question about the asana
-        val key = tools.itemNamedIn(message) ?: return ""
+    /** The look at the asana a message about the student's own practice names, made before Gemma is asked, or null.
+     *  Recorded as a use of asana_progress. */
+    fun lookUpAsana(message: String, tools: Tools): LookedUp? {
+        if (REMEMBER.containsMatchIn(message)) return null // something to keep, not a question about the asana
+        val key = tools.itemNamedIn(message) ?: return null
         val progress = tools.asanaProgress(key)
-        if ("error" in progress) return "".also { tools.used.removeAt(tools.used.lastIndex) }
-        val lines = progress.entries.joinToString("\n") { (k, v) -> "- $k: $v" }
-        return "\n\nHow ${progress["asana"]} has gone for this student (asana_progress). Answer from it:\n$lines"
+        if ("error" in progress) return null.also { tools.used.removeAt(tools.used.lastIndex) }
+        return LookedUp("asana_progress", mapOf("asana" to progress["asana"]), progress)
     }
+
+    /** That look as Gemma's own call, already answered, for a message in Marathi: given it in the system message, Gemma
+     *  often says in Marathi that it will look, and stops there. In English and Hindi it answers better from the system
+     *  message, which then has it ([system]), and this is null. */
+    fun answeredCall(message: String, lang: String, tools: Tools): LookedUp? = if (lang == "mr") lookUpAsana(message, tools) else null
 
     /** The coming classes as text for the system message when [message] is about the schedule (or ""). Recorded as a
      *  use of get_upcoming_classes, since the student sees it the same way. */

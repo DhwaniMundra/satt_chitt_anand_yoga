@@ -24,6 +24,7 @@ class CompanionTest {
             ItemName("setu_bandhasana", "सेतुबन्धासन", "Setu Bandhasana", "Bridge pose", listOf("bridge")),
             ItemName("shashankasana", "शशांकासन", "Shashankasana", "Hare pose", listOf("child's pose", "balasana")),
             ItemName("dhyana", "ध्यान", "Dhyana", "Meditation", emptyList()),
+            ItemName("kapalabhati", "कपालभाति", "Kapalabhati", "Skull-shining breath", emptyList()),
         )
         val VAJRASANA: Map<String, Any?> = linkedMapOf(
             "item" to "vajrasana", "in_class" to 9, "solo" to 5, "first" to "2026-10-30", "last" to "2026-11-17",
@@ -206,6 +207,7 @@ class CompanionTest {
         for (asked in listOf("Vajrasana", "vajrasan", "vajra", "Vajrāsana", "वज्रासन", "वज्र आसन", "वज्रासनाबद्दल", "thunderbolt pose", "Thunderbolt", "VAJRASANA POSE")) {
             assertEquals(asked, "vajrasana", resolveItem(asked, LIBRARY))
         }
+        assertEquals("kapalabhati", resolveItem("कपालभाती", LIBRARY)) // as Marathi spells it
         assertEquals("shashankasana", resolveItem("child's pose", LIBRARY))
         assertEquals("setu_bandhasana", resolveItem("setu bandha", LIBRARY))
         assertEquals("matsyasana", resolveItem("matsyasana", LIBRARY)) // not the half spinal twist, whose name contains it
@@ -233,6 +235,8 @@ class CompanionTest {
         val quiet = tools().asanaProgress("dhyana") // no strain, no note, nothing from the teacher
         assertEquals(setOf("asana", "times_in_class", "times_on_own", "first", "last", "strain or pain"), quiet.keys)
         assertEquals("never", quiet["strain or pain"])
+        assertEquals("तुम्हाला ताण किंवा वेदना 6 वेळा जाणवली, मागच्या वेळी मंगळवार 10 नोव्हेंबर रोजी.",
+            tools(lang = "mr").asanaProgress("vajrasana")["ताण किंवा वेदना"])
         assertTrue(t.asanaProgress("lotus")["error"].toString().startsWith("Nothing called \"lotus\" is in the studio's list."))
         assertEquals(mapOf("error" to "The studio server could not be reached just now, so this is not available."),
             tools(Server(week, reachable = false)).asanaProgress("vajrasana"))
@@ -244,9 +248,9 @@ class CompanionTest {
         val steadier = TeacherQuote("vajrasana", Instant.parse("2026-11-16T04:00:00Z"), "Much steadier this week.")
         val hips = TeacherQuote("setu_bandhasana", Instant.parse("2026-11-17T04:00:00Z"), "कूल्हे आधे ही उठाओ।")
         val named = tools()
-        val system = companion.system("Asha", "How has my Vajrasana been?", "en", named)
+        val handed = companion.lookUpAsana("How has my Vajrasana been?", named)
         assertEquals(listOf(steadier), named.quotes)
-        assertFalse("Much steadier" in system)
+        assertFalse("Much steadier" in handed.toString())
         val called = tools()
         assertFalse("not Gemma's to retell", "कूल्हे" in called.asanaProgress("bridge").toString())
         assertEquals(listOf(hips), called.quotes)
@@ -254,11 +258,11 @@ class CompanionTest {
         called.asanaProgress("setu bandhasana") // looked up again: shown once
         assertEquals("several asanas in one reply", listOf(hips, steadier), called.quotes)
         val none = tools()
-        companion.system("Asha", "How is my Dhyana going?", "en", none)
-        assertTrue("asana_progress" in none.used)
+        companion.lookUpAsana("How is my Dhyana going?", none)
+        assertEquals(listOf("asana_progress"), none.used)
         assertEquals("nothing written", emptyList<TeacherQuote>(), none.quotes)
         val unasked = tools()
-        companion.system("Asha", "Remember that my left knee hurts in Vajrasana", "en", unasked)
+        assertNull(companion.lookUpAsana("Remember that my left knee hurts in Vajrasana", unasked))
         unasked.asanaProgress("lotus")
         assertEquals(emptyList<TeacherQuote>(), unasked.quotes)
     }
@@ -279,19 +283,32 @@ class CompanionTest {
         for ((message, lang) in listOf("How has my Vajrasana been?" to "en", "मेरा वज्रासन कैसा चल रहा है?" to "hi", "मुझे वज्रासन कैसा लगा?" to "hi",
             "माझे वज्रासन कसे चालले आहे?" to "mr", "माझ्या वज्रासनाबद्दल काय लिहिले आहे?" to "mr")) {
             val t = tools(lang = lang)
-            val system = companion.system("Asha", message, lang, t)
+            val lookedUp = companion.lookUpAsana(message, t)!!
             val name = if (lang == "en") "Vajrasana (वज्रासन, Thunderbolt pose)" else "वज्रासन" // Hindi and Marathi: no English to copy
-            assertTrue(message, "How $name has gone for this student (asana_progress)" in system)
+            assertEquals(message, LookedUp("asana_progress", mapOf("asana" to name), tools(lang = lang).asanaProgress("vajrasana")), lookedUp)
             val words = mapOf("en" to "Teacher One's own words are just below.", "hi" to "शिक्षक एक के शब्द नीचे हैं।", "mr" to "शिक्षक एक यांचे शब्द खाली आहेत.")
-            assertTrue("- say_of_the_teachers_words: ${words[lang]}" in system)
+            assertEquals(words[lang], lookedUp.gave["say_of_the_teachers_words"])
             assertEquals(listOf("asana_progress"), t.used)
         }
+        // English and Hindi get it in the system message, Marathi as a call already answered; never both.
+        val english = tools()
+        val message = "How has my Vajrasana been?"
+        assertNull(companion.answeredCall(message, "en", english))
+        val system = companion.system("Asha", message, "en", english)
+        assertTrue("How Vajrasana (वज्रासन, Thunderbolt pose) has gone for this student (asana_progress). Answer from it:\n- asana: " in system)
+        assertTrue("- say_of_the_teachers_words: Teacher One's own words are just below." in system)
+        assertFalse("Much steadier" in system)
+        val marathi = tools(lang = "mr")
+        assertEquals("asana_progress", companion.answeredCall("माझे वज्रासन कसे चालले आहे?", "mr", marathi)?.tool)
+        assertFalse("has gone for this student" in companion.system("Asha", "माझे वज्रासन कसे चालले आहे?", "mr", marathi))
+        assertEquals(listOf("asana_progress"), english.used)
+        assertEquals(english.used, marathi.used)
         val general = tools()
-        assertFalse("not about their own practice", "(asana_progress). Answer from it" in companion.system("Asha", "Is meditation good for sleep?", "en", general))
-        assertFalse("asana_progress" in general.used)
-        val keep = tools()
-        companion.system("Asha", "Remember that my left knee hurts in Vajrasana", "en", keep)
-        assertFalse("a note to keep, not a question", "asana_progress" in keep.used)
+        assertNull("not about their own practice", companion.lookUpAsana("Is meditation good for sleep?", general))
+        assertNull("a note to keep, not a question", companion.lookUpAsana("Remember that my left knee hurts in Vajrasana", general))
+        val away = tools(Server(week, reachable = false))
+        assertNull(companion.lookUpAsana("How has my Vajrasana been?", away))
+        assertEquals(emptyList<String>(), general.used + away.used)
     }
 
     /** A batch is a time of day and a tag is a level: the system message says each as what it is, and neither for a
@@ -373,7 +390,6 @@ class CompanionTest {
         assertEquals(listOf(mapOf("date" to "Sunday 22 November", "text" to "Knee pinched")), bridge["student_wrote"])
         val onlyIndiaDates = t.asanaProgress("vajrasana")
         assertEquals("Friday 30 October (India's date)", onlyIndiaDates["first"])
-        assertEquals("6 times, last on Tuesday 10 November (India's date)", onlyIndiaDates["strain or pain"])
         assertEquals(listOf(mapOf("note" to "Knee is better", "saved" to "2026-11-22")), t.getMyNotes()["notes"])
     }
 

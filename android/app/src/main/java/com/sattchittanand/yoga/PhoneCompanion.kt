@@ -46,9 +46,11 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
         return try {
             val tools = companion.tools(Data(api, store), lang)
             val firstName = user.name.trim().split(Regex("\\s+")).first()
-            val system = withContext(Dispatchers.IO) { companion.system(firstName, message, lang, tools, batch, level) }
+            val (answered, system) = withContext(Dispatchers.IO) {
+                companion.answeredCall(message, lang, tools) to companion.system(firstName, message, lang, tools, batch, level)
+            }
             val earlier = history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }
-            val reply = gemma.reply(system, earlier, message, tools.toolSets(), banForeign = lang == "mr")
+            val reply = gemma.reply(system, earlier, message, answered, tools.toolSets(), banForeign = lang == "mr")
             val text = if (lang == "en") reply else withoutGlosses(reply)
             check(text.isNotBlank()) { "empty reply" }
             noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
