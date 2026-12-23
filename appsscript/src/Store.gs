@@ -25,8 +25,11 @@ const TABLES_ = {
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
   // "teacher" once the teacher gave the class a time of its own, which the batch's time then no longer moves.
+  // `sequence`, once the teacher changed that curriculum for this class, is the class's own list of poses
+  // (ownSequence_), everyone's in it, and `curriculum` the one it came from.
   class_sessions: [['id', 'int'], ['batch', 'text'], ['starts_at', 'time'], ['duration_min', 'int'], ['meet_link', 'text?'],
-    ['curriculum', 'text?'], ['updated_at', 'time'], ['time_set_by', 'text?', LATER_]],
+    ['curriculum', 'text?'], ['updated_at', 'time'], ['time_set_by', 'text?', LATER_],
+    ['sequence', 'text?', LATER_]],
   // `class` and `class_date` copy the class's batch name and India date, for the owner's queries; the app uses session_id.
   checkins: [['user_id', 'int'], ['session_id', 'int'], ['phase', 'text'], ['mood', 'int'], ['created_at', 'time'],
     ['class', 'text'], ['class_date', 'date']],

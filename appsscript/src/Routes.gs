@@ -220,6 +220,7 @@ function home_(ctx) {
     const s = sessionJson_(r, lang, member, batches);
     s.checked_in = Boolean(joined[r.id]);
     s.curriculum = plan[r.id];
+    s.sequence = ownSequence_(ctx, r, lang);
     return s;
   });
   // The class to say how it went: the latest whose after-class window is open, with what was said about it so far
@@ -232,6 +233,7 @@ function home_(ctx) {
     if (!open) return null;
     const out = sessionJson_(open, lang, false, batches);
     out.curriculum = plan[open.id];
+    out.sequence = ownSequence_(ctx, open, lang);
     out.checked_in = Boolean(joined[open.id]);
     const mood = checkins.filter((c) => c.session_id === open.id && c.phase === 'after').map((c) => c.mood)[0];
     out.said = !answered[open.id] ? null : {
@@ -386,13 +388,15 @@ function setTime_(ctx) {
 
 /** A class as the teacher's day shows it: with whether it has its own link, how many checked in, the sequence the
  * teacher chose for it (`own_curriculum`; null while each student follows their tag), `curriculum` as apps before v1.1
- * read it (that one, else the one a student with no tag gets), and whether the teacher gave it a time of its own. */
+ * read it (that one, else the one a student with no tag gets), the class's own list once the teacher changed that one
+ * (`sequence`), and whether the teacher gave it a time of its own. */
 function teacherSession_(ctx, row, lang, batches, joined, plan) {
   const s = sessionJson_(row, lang, true, batches);
   s.own_link = row.meet_link !== null && row.meet_link !== '';
   s.joined = joined ? joined[row.id] || 0 : ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before').length;
   s.curriculum = (plan || sessionCurricula_(ctx))[row.id];
   s.own_curriculum = ownCurriculum_(ctx, row);
+  s.sequence = ownSequence_(ctx, row, lang);
   s.time_set = Boolean(row.time_set_by);
   return s;
 }

@@ -1,9 +1,10 @@
 // ---------- Practice: the curriculum, each class's plan, how each item went, and each student's history ----------
 // The curriculum lives in three tabs (library, curricula, curriculum_items), so the owner can change it in the Sheet.
 // The teacher gives each student a tag, their level (a key of the curricula tab), and the student follows its sequence
-// in whichever class they come to; for one class the teacher may choose one sequence for everyone. Students react to
-// its items after class, one tap each, and practise on their own with a stopwatch; the teacher reads each student's
-// history per item and can write feedback on an item, which the student sees with it.
+// in whichever class they come to; for one class the teacher may choose one sequence for everyone, and change it into a
+// list of that class's own, also while the class runs. Students react to its items after class, one tap each, and
+// practise on their own with a stopwatch; the teacher reads each student's history per item and can write feedback on
+// an item, which the student sees with it.
 
 const MAX_HOLD_S_ = 3600; // the app's stopwatch stops at an hour
 
@@ -76,7 +77,7 @@ function ownCurriculum_(ctx, row) {
 function curricula_(ctx) {
   currentUser_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
-  const local = (row, col) => (query.lang === 'en' ? row[col] : row[col + '_' + query.lang]) || row[col];
+  const local = (row, col) => localText_(row, col, query.lang);
   const c = curriculum_(ctx);
   return {
     library: Object.keys(c.library).map((key) => {
@@ -86,22 +87,86 @@ function curricula_(ctx) {
     }),
     curricula: c.curricula.map((r) => ({
       key: r.key, name: local(r, 'name'), level: r.level, about: local(r, 'about'),
-      items: (c.items[r.key] || []).map((i) => {
-        const item = { item: i.item, dose: Math.floor(i.dose || 0), unit: i.unit, cue: local(i, 'cue') };
-        if (i.dose !== null && !Number.isInteger(i.dose)) item.dose_label = String(i.dose); // "2.5"
-        return item;
-      }),
+      items: (c.items[r.key] || []).map((i) => planItem_(i, query.lang)),
     })),
   };
 }
 
-/** One sequence for everyone in one class, whatever their tags; null puts the class back to each student's tag. */
+/** A column of a curriculum tab in `lang`, in English where the tab has no other. */
+function localText_(row, col, lang) {
+  return (lang === 'en' ? row[col] : row[col + '_' + lang]) || row[col];
+}
+
+/** An item of a sequence for the app, from its row of curriculum_items. */
+function planItem_(i, lang) {
+  const item = { item: i.item, dose: Math.floor(i.dose || 0), unit: i.unit, cue: localText_(i, 'cue', lang) };
+  if (i.dose !== null && !Number.isInteger(i.dose)) item.dose_label = String(i.dose); // "2.5"
+  return item;
+}
+
+/** A class's own list, from the `sequence` cell of its row: the poses in order, commas or new lines between them, each
+ * by its key in the library or any of its names, and how much: "vajrasana 5 breaths, Shavasana 5 minutes". The teacher
+ * writes it from the app (setSequence_) and the owner may correct it in the Sheet. A pose with no number has its usual
+ * amount, and every pose its usual cue, as the class's curriculum gives them, else the first that has the pose. An entry
+ * that names nothing in the library is passed over. Null for a class that has no list, or nothing left of it: it then
+ * follows its curriculum. */
+function ownSequence_(ctx, row, lang) {
+  if (!row.sequence) return null;
+  const c = curriculum_(ctx);
+  // Capitals, accents and the dot under a Devanagari letter aside: "Vajrāsana", "ताड़ासन" for "ताडासन".
+  const fold = (name) => String(name).normalize('NFD').replace(/[\u0300-\u036f\u093c]/g, '').toLowerCase().replace(/[\s_]+/g, ' ').trim();
+  const byName = Object.create(null); // names alone: no word an owner types finds anything else in it
+  Object.keys(c.library).forEach((key) => {
+    const r = c.library[key];
+    r.aliases.split(',').concat([r.english, r.sanskrit, r.name]).map(fold).filter((n) => n).forEach((n) => {
+      byName[n] = key;
+    });
+  });
+  Object.keys(c.library).forEach((key) => {
+    byName[fold(key)] = key; // a key means its own pose, whatever another is also called
+  });
+  const lists = [row.curriculum].concat(c.curricula.map((r) => r.key)).map((key) => c.items[key] || []);
+  const usual = (item) => lists.reduce((all, list) => all.concat(list), []).filter((i) => i.item === item)[0] ||
+    { item: item, dose: null, unit: '', cue: '' };
+  const items = latinDigits_(row.sequence).split(/[,;\r\n]/).map((entry) => {
+    const m = /^([\s\S]*?)[\s:–-]*(?:\s(\d+(?:\.\d+)?)\s*([\s\S]*))?$/.exec(entry.trim());
+    const item = byName[fold(m[1])];
+    if (!item) return null;
+    return Object.assign({}, usual(item), m[2] ? { dose: Number(m[2]), unit: m[3] || usual(item).unit } : {});
+  }).filter((i) => i);
+  return items.length ? items.map((i) => planItem_(i, lang)) : null;
+}
+
+/** The class's own list, for everyone in it whatever their tags: a curriculum the teacher started from, changed for this
+ * class alone, before it, while it runs or after it, until its after-class answers close. The answers already given stay
+ * as they are, those on a pose taken out too. The class as the teacher's day shows it. */
+function setSequence_(ctx) {
+  teacher_(ctx);
+  const { path, query, body } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_, body: BODY_.sequence });
+  const row = sessionRow_(ctx, path.session_id);
+  if (ctx.now > afterCloses_(row)) throw new HttpError_(400, 'sequence_closed');
+  if (curriculumKeys_(ctx).indexOf(body.curriculum) < 0) throw new HttpError_(400, 'no_curriculum');
+  if (!body.items.length) throw new HttpError_(400, 'empty_sequence');
+  const library = library_(ctx);
+  const entries = body.items.map((i) => {
+    if (!library[i.item]) throw new HttpError_(400, 'unknown_item');
+    const dose = countOf_(i.dose);
+    return dose === null ? i.item : [i.item, dose, i.unit.replace(/[,;\s]+/g, ' ').trim()].join(' ').trim();
+  });
+  ctx.db.t('class_sessions').update(row, { curriculum: body.curriculum, sequence: entries.join(', '), updated_at: ctx.now });
+  return teacherSession_(ctx, row, query.lang, batches_(ctx));
+}
+
+/** One sequence for everyone in one class, whatever their tags; null puts the class back to each student's tag. Either
+ * takes the place of a list of the class's own. */
 function setCurriculum_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.curriculum });
   const row = sessionRow_(ctx, path.session_id);
   if (body.curriculum !== null && curriculumKeys_(ctx).indexOf(body.curriculum) < 0) throw new HttpError_(400, 'no_curriculum');
-  ctx.db.t('class_sessions').update(row, { curriculum: body.curriculum, updated_at: ctx.now });
+  const changes = { curriculum: body.curriculum, updated_at: ctx.now };
+  if (row.sequence) changes.sequence = null;
+  ctx.db.t('class_sessions').update(row, changes);
   return { ok: true, curriculum: body.curriculum };
 }
 
@@ -216,10 +281,11 @@ function mondayOf_(ms) {
 
 /** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
  * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
- * deleted is named "A former student", in `lang`. Its items are those of the sequences it covers (`curricula`): the
- * class's own, when the teacher chose one; else those of the students who came (checked in, or said how it went), each
- * by their tag as it is now, in the curricula tab's order; then any other item someone answered. `curriculum` is the
- * first of them, as apps before v1.1 read it. */
+ * deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
+ * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those of the
+ * students who came (checked in, or said how it went), each by their tag as it is now, in the curricula tab's order;
+ * then any other item someone answered, such as a pose taken out of the class after they did. `curriculum` is the first
+ * of them, as apps before v1.1 read it. */
 function classReview_(ctx) {
   teacher_(ctx);
   const { path, query } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_ });
@@ -249,9 +315,10 @@ function classReview_(ctx) {
   const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);
   if (!covered.length && plan) covered.push(plan);
   const sequences = curriculum_(ctx).items;
+  const own = ownSequence_(ctx, row, query.lang);
   const order = [];
-  covered.forEach((key) => {
-    (sequences[key] || []).forEach((i) => {
+  (own ? [own] : covered.map((key) => sequences[key] || [])).forEach((list) => {
+    list.forEach((i) => {
       if (order.indexOf(i.item) < 0) order.push(i.item);
     });
   });
@@ -276,6 +343,7 @@ function classReview_(ctx) {
     starts_at: isoTime_(row.starts_at),
     curriculum: covered.length ? covered[0] : plan,
     curricula: covered,
+    own_sequence: own !== null,
     joined: came.length,
     answered: Object.keys(answered).length,
     items: items.filter((i) => i.pain.length).concat(items.filter((i) => !i.pain.length)),

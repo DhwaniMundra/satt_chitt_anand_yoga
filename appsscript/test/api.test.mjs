@@ -563,7 +563,7 @@ test('the teacher home: the next day\'s classes, every batch\'s, with links and 
   const home = b.call('GET', '/teacher/home', { token: t.token, query: { lang: 'mr' } }).body;
   assert.deepEqual(home.sessions.map((x) => x.batch.key), ['beginner', 'intermediate', 'advanced', 'pain_management']); // Wednesday
   assert.deepEqual(Object.keys(home.sessions[0]), ['id', 'starts_at', 'duration_min', 'batch', 'meet_link', 'has_link', 'own_link', 'joined', 'curriculum',
-    'own_curriculum', 'time_set']);
+    'own_curriculum', 'sequence', 'time_set']);
   assert.deepEqual(Object.keys(home.sessions[0].batch), ['key', 'name', 'about', 'days', 'time', 'duration_min']);
   assert.deepEqual(home.sessions.map((x) => x.curriculum), ['beginner', 'intermediate', 'advanced', 'pain_management']);
   assert.deepEqual(home.settings, { group_link: null, group_code: code });

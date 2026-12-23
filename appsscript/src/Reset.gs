@@ -109,7 +109,7 @@ function removeLocked_(db, pick, everything) {
 }
 
 /** Under the lock: what the teacher set on the batches and the classes put back as setup() leaves it: each batch's
- * everyday Meet link emptied, and each class's own link and curriculum, and a time the teacher gave a class back to its
+ * everyday Meet link emptied, and each class's own link, curriculum and sequence, and a time the teacher gave a class back to its
  * batch's on the class's date, so a class follows its batch again. The batches' names, days and times, the curriculum
  * tabs and the settings stay. The rows changed. */
 function clearTeacherSettings_(db) {
@@ -121,8 +121,9 @@ function clearTeacherSettings_(db) {
   });
   const batches = batches_({ db: db });
   const classes = db.t('class_sessions');
-  classes.rows.filter((r) => r.meet_link || r.curriculum || r.time_set_by).forEach((r) => {
+  classes.rows.filter((r) => r.meet_link || r.curriculum || r.sequence || r.time_set_by).forEach((r) => {
     const changes = { meet_link: null, curriculum: null };
+    if (r.sequence) changes.sequence = null;
     const batch = batches[r.batch];
     if (r.time_set_by) {
       changes.time_set_by = null;

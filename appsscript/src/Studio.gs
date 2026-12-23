@@ -306,7 +306,12 @@ function ensureWeek_(ctx) {
 /** Whether a class's after-class window is open at [now]: from 10 minutes before its end to 12 hours after it. */
 function afterOpen_(session, now) {
   const end = session.starts_at + session.duration_min * 60000;
-  return end - 10 * 60000 <= now && now <= end + 12 * 3600000;
+  return end - 10 * 60000 <= now && now <= afterCloses_(session);
+}
+
+/** The last moment to say how a class went, or for the teacher to change what was in it. */
+function afterCloses_(session) {
+  return session.starts_at + session.duration_min * 60000 + 12 * 3600000;
 }
 
 /** Sessions that have not ended yet, soonest first: [batch]'s, or every batch's. */
@@ -409,7 +414,8 @@ function average1_(values) {
 
 /** The student's classes over the last `days` days (1 to 90), with the sums done: classes joined, average mood
  * before and after (a class attended with no mood before counts in neither), and the same per class; each class and
- * each practice on one's own says in which items strain or pain was felt (`strain`). Names are in `lang`. */
+ * each practice on one's own says in which items strain or pain was felt (`strain`), and a class with a list of its own
+ * the keys on it (`sequence`), to repeat it alone. Names are in `lang`. */
 function practiceSummary_(ctx, user, days, lang) {
   const userId = user.id;
   days = Math.max(1, Math.min(days, 90));
@@ -443,7 +449,8 @@ function practiceSummary_(ctx, user, days, lang) {
   rows.forEach((r) => {
     const name = batchJson_(batches[r.session.batch], r.session.batch, lang).name;
     classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: sequenceThen_(ctx, user, r.session),
-      mood_before: r.before, mood_after: r.after, strain: strain(saidInClass[r.session.id]) });
+      mood_before: r.before, mood_after: r.after, strain: strain(saidInClass[r.session.id]),
+      sequence: (ownSequence_(ctx, r.session, lang) || []).map((i) => i.item) });
     const entry = byClass[name] || (byClass[name] = { times: 0, before: [], after: [] });
     entry.times += 1;
     if (r.before !== null) entry.before.push(r.before);

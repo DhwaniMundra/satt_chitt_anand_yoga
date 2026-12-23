@@ -11,8 +11,9 @@ import { answers, HERE } from './snapshot/run.mjs';
 
 const recorded = JSON.parse(readFileSync(join(HERE, 'recorded.json'), 'utf8'));
 
-/** Fields the answers have gained since they were recorded: `strain`, in each class and practice of /me/practice. */
-const ADDED = ['strain'];
+/** Fields the answers have gained since they were recorded: `strain`, in each class and practice of /me/practice;
+ * `sequence`, a class's own list; and `own_sequence`, whether a class review follows one. */
+const ADDED = ['strain', 'sequence', 'own_sequence'];
 
 function normalize(value, skip) {
   if (Array.isArray(value)) return value.map((v) => normalize(v, skip));

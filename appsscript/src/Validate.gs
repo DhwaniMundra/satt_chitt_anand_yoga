@@ -60,6 +60,16 @@ const BODY_ = {
   shared: { text: F_.str({ required: true, min: 1, max: 1000 }) },
   // A class's own sequence, for everyone in it; null puts the class back to each student's tag.
   curriculum: { curriculum: F_.str({ required: true, nullable: true, min: 1, max: 40 }) },
+  // A class's own list of poses, in order, and the curriculum it came from. `dose` is a number as text ("2.5"), null for
+  // the pose's usual one.
+  sequence: {
+    curriculum: F_.str({ required: true, min: 1, max: 40 }),
+    items: F_.list({
+      item: F_.str({ required: true, min: 1, max: 40 }),
+      dose: F_.str({ nullable: true, def: null, max: 8 }),
+      unit: F_.str({ def: '', max: 40 }),
+    }, { required: true, max: 40 }),
+  },
   // A student's tag, a key of the curricula; null removes it.
   tag: { tag: F_.str({ required: true, nullable: true, min: 1, max: 40 }) },
   // A class's own start in India ("18:30"), on its own date, and its length: 10 minutes (after class opens as it
