@@ -255,6 +255,7 @@
     <string name="repeat_sequence">Or a whole sequence</string>
     <string name="choose_items">Or choose items</string>
     <string name="search_library">Search by name</string>
+    <string name="search_none">No other pose by that name. One already in the list is not shown here.</string>
     <string name="type_asana">Asanas</string>
     <string name="type_pranayama">Pranayama</string>
     <string name="type_meditation">Meditation</string>

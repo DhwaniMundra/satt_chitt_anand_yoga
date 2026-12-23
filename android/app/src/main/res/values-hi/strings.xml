@@ -246,6 +246,7 @@
     <string name="repeat_sequence">या पूरा क्रम</string>
     <string name="choose_items">या आसन चुनें</string>
     <string name="search_library">नाम से खोजें</string>
+    <string name="search_none">इस नाम का कोई और आसन नहीं मिला। जो सूची में पहले से है, वह यहाँ नहीं दिखता।</string>
     <string name="type_asana">आसन</string>
     <string name="type_pranayama">प्राणायाम</string>
     <string name="type_meditation">ध्यान</string>

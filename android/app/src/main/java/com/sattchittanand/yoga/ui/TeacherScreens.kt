@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,15 +36,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +60,8 @@ import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.Intake
 import com.sattchittanand.yoga.Limits
+import com.sattchittanand.yoga.OpenCard
+import com.sattchittanand.yoga.pickedOr
 import com.sattchittanand.yoga.latinDigits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.User
@@ -60,14 +70,16 @@ import com.sattchittanand.yoga.formatPhone
 import java.util.Locale
 import kotlin.math.roundToInt
 
+private val CardSaver = Saver<OpenCard, String>(save = { it.saved() }, restore = { OpenCard.restore(it) })
+
 @OptIn(ExperimentalMaterial3Api::class)
 /** The teacher's day: the next day's classes, one per batch, each with its curriculum and its Meet link to share; each
  *  batch's everyday link and the group settings; the language and signing out. */
 @Composable
 fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStudents: () -> Unit) {
     val home = vm.teacherHome ?: return Waiting(vm, vm::refresh)
-    // The soonest class is open by default, and again whenever a sooner one appears.
-    var expanded by rememberSaveable(home.sessions.firstOrNull()?.id) { mutableStateOf(home.sessions.firstOrNull()?.id ?: -1) }
+    var card by rememberSaveable(stateSaver = CardSaver) { mutableStateOf(OpenCard()) }
+    val cards = rememberSaveableStateHolder() // what is typed in a card is still there after its sequence was changed
     // A class's own list being changed, from which format; asked first when each student follows their own tag.
     var changing by rememberSaveable { mutableStateOf<Pair<Int, String>?>(null) }
     var starting by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -90,7 +102,11 @@ fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStude
                 }
             }
             home.sessions.forEach { s ->
-                SessionCard(vm, s, expanded == s.id, home.batch(s.batch.key)?.meetLink, { change(s) }) { expanded = if (expanded == s.id) -1 else s.id }
+                key(s.id) { // a class that appears above moves the cards, not what is in them
+                    cards.SaveableStateProvider(s.id) {
+                        SessionCard(vm, s, card.of(home.sessions) == s.id, home.batch(s.batch.key)?.meetLink, { change(s) }) { card = card.tapped(s.id, home.sessions) }
+                    }
+                }
             }
             if (home.earlier.isNotEmpty()) Earlier(vm, home.earlier, change)
             GroupCard(vm)
@@ -113,7 +129,18 @@ private fun SessionCard(vm: AppViewModel, s: ClassSession, open: Boolean, batchL
     val changed = edit?.isNotBlank() == true
     val saved = stringResource(R.string.saved)
     val save = { share: ((String) -> Unit)? -> vm.saveLink(s.id, link.trim(), saved, { edit = null }, share) }
-    SectionCard(Modifier.clickable(onClick = toggle), tint = if (open) Palette.paper else Palette.cream) {
+    // Tapped open below the open card, this one moves up as that one closes, so its day and time are brought back into view.
+    val top = remember { BringIntoViewRequester() }
+    val rows = with(LocalDensity.current) { Rect(0f, -12.dp.toPx(), 1f, 90.dp.toPx()) }
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(open) {
+        if (open && tapped) {
+            withFrameNanos {} // once the cards are laid out
+            top.bringIntoView(rows)
+        }
+        if (!open) tapped = false
+    }
+    SectionCard(Modifier.bringIntoViewRequester(top).clickable { tapped = true; toggle() }, tint = if (open) Palette.paper else Palette.cream) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("${dayLabel(s.startsAt)} · ${timeLabel(s.startsAt)}", style = MaterialTheme.typography.labelLarge, color = Palette.muted)
@@ -407,57 +434,59 @@ fun StudentsScreen(vm: AppViewModel) {
             if (vm.busy || vm.error != null) Waiting(vm, { vm.loadStudents() }, Modifier.fillMaxWidth()) else Text(stringResource(R.string.no_students), color = Palette.muted)
         }
         vm.students.forEach { (student, joined, intake) ->
-            var placing by rememberSaveable(student.id) { mutableStateOf(false) }
-            val batch = vm.teacherHome?.batch(student.batch)
-            // Waiting to be placed: one who has just signed up, or one approved before the batches went by day and time.
-            val waiting = student.isWaiting
-            SectionCard(tint = if (waiting) Palette.saffronLight else Palette.paper) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(student.name, style = MaterialTheme.typography.titleMedium)
-                        Text("${formatPhone(student.phone)} · ${pluralStringResource(R.plurals.joined_count, joined, joined)}", style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-                        if (batch != null && student.batchSince != null) {
-                            Text(stringResource(R.string.batch_since, batch.info.name, dayLabel(student.batchSince)), style = MaterialTheme.typography.bodyMedium,
-                                color = Palette.moss)
+            key(student.id) { // the list is put in order again as students sign up and are placed: what is typed stays with its student
+                var placing by rememberSaveable(student.id) { mutableStateOf(false) }
+                val batch = vm.teacherHome?.batch(student.batch)
+                // Waiting to be placed: one who has just signed up, or one approved before the batches went by day and time.
+                val waiting = student.isWaiting
+                SectionCard(tint = if (waiting) Palette.saffronLight else Palette.paper) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(student.name, style = MaterialTheme.typography.titleMedium)
+                            Text("${formatPhone(student.phone)} · ${pluralStringResource(R.plurals.joined_count, joined, joined)}", style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                            if (batch != null && student.batchSince != null) {
+                                Text(stringResource(R.string.batch_since, batch.info.name, dayLabel(student.batchSince)), style = MaterialTheme.typography.bodyMedium,
+                                    color = Palette.moss)
+                            }
                         }
+                        Pill(
+                            stringResource(
+                                when {
+                                    waiting || student.status == "pending" -> R.string.waiting
+                                    student.status == "approved" -> R.string.approved
+                                    else -> R.string.removed
+                                },
+                            ),
+                        )
                     }
-                    Pill(
-                        stringResource(
-                            when {
-                                waiting || student.status == "pending" -> R.string.waiting
-                                student.status == "approved" -> R.string.approved
-                                else -> R.string.removed
-                            },
-                        ),
-                    )
-                }
-                if (student.status != "rejected") TagRow(vm, student, intake?.suggestedTag)
-                IntakeSummary(vm, intake)
-                if (student.batch == null) {
-                    Label(stringResource(R.string.place_in_batch))
-                    // The batch the student asked for is chosen already: one tap confirms it, or another batch is picked.
-                    val asked = vm.teacherHome?.batch(student.preferredBatch)
-                    if (asked != null) Text(stringResource(R.string.asked_for, asked.info.name), style = MaterialTheme.typography.labelLarge, color = Palette.moss)
-                    BatchPicker(vm, student, preselect = asked?.info?.key, action = if (student.status == "approved") R.string.place_in else R.string.approve_into)
-                } else if (placing) {
-                    BatchPicker(vm, student, preselect = student.batch, action = R.string.move_to) { placing = false }
-                }
-                val status = vm.saving("status:${student.id}")
-                val password = vm.saving("password:${student.id}")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (student.status == "approved" && student.batch != null && !placing) {
-                        OutlinedButton(onClick = { placing = true }) { Text(stringResource(R.string.move_batch)) }
+                    if (student.status != "rejected") TagRow(vm, student, intake?.suggestedTag)
+                    IntakeSummary(vm, intake)
+                    if (student.batch == null) {
+                        Label(stringResource(R.string.place_in_batch))
+                        // The batch the student asked for is chosen already: one tap confirms it, or another batch is picked.
+                        val asked = vm.teacherHome?.batch(student.preferredBatch)
+                        if (asked != null) Text(stringResource(R.string.asked_for, asked.info.name), style = MaterialTheme.typography.labelLarge, color = Palette.moss)
+                        BatchPicker(vm, student, preselect = asked?.info?.key, action = if (student.status == "approved") R.string.place_in else R.string.approve_into)
+                    } else if (placing) {
+                        BatchPicker(vm, student, preselect = student.batch, action = R.string.move_to) { placing = false }
                     }
-                    if (student.status == "rejected" && student.batch != null) {
-                        Button(onClick = { if (!status) vm.setStudentStatus(student.id, "approved") }) { SavingLabel(stringResource(R.string.take_back), status) }
+                    val status = vm.saving("status:${student.id}")
+                    val password = vm.saving("password:${student.id}")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (student.status == "approved" && student.batch != null && !placing) {
+                            OutlinedButton(onClick = { placing = true }) { Text(stringResource(R.string.move_batch)) }
+                        }
+                        if (student.status == "rejected" && student.batch != null) {
+                            Button(onClick = { if (!status) vm.setStudentStatus(student.id, "approved") }) { SavingLabel(stringResource(R.string.take_back), status) }
+                        }
+                        if (student.status != "rejected") {
+                            OutlinedButton(onClick = { if (!status) askingRemove = student.id }) { SavingLabel(stringResource(R.string.remove), status) }
+                        }
+                        TextButton(onClick = { if (!password) askingPassword = student.id }) { SavingLabel(stringResource(R.string.new_password), password) }
                     }
-                    if (student.status != "rejected") {
-                        OutlinedButton(onClick = { if (!status) askingRemove = student.id }) { SavingLabel(stringResource(R.string.remove), status) }
+                    if (student.status == "approved") {
+                        TextButton(onClick = { openStudent = student.id }) { Text(stringResource(R.string.each_item) + " ›") }
                     }
-                    TextButton(onClick = { if (!password) askingPassword = student.id }) { SavingLabel(stringResource(R.string.new_password), password) }
-                }
-                if (student.status == "approved") {
-                    TextButton(onClick = { openStudent = student.id }) { Text(stringResource(R.string.each_item) + " ›") }
                 }
             }
         }
@@ -594,9 +623,10 @@ private fun NoAnswers() {
 @Composable
 private fun BatchPicker(vm: AppViewModel, student: User, preselect: String?, action: Int, done: () -> Unit = {}) {
     val batches = vm.teacherHome?.batches ?: return
-    var chosen by rememberSaveable(student.id, preselect) { mutableStateOf(preselect) } // a student who asks for another batch meanwhile: that one
+    var picked by rememberSaveable(student.id) { mutableStateOf<String?>(null) }
+    val chosen = pickedOr(picked, batches.map { it.info.key }, preselect)
     var note by rememberSaveable(student.id) { mutableStateOf("") }
-    BatchChoices(batches.map { it.info }, chosen) { chosen = it }
+    BatchChoices(batches.map { it.info }, chosen) { picked = it }
     LimitedField(note, { note = it }, Limits.BATCH_NOTE, placeholder = { Text(stringResource(R.string.batch_note)) }, minLines = 2, maxLines = 3)
     val name = batches.firstOrNull { it.info.key == chosen }?.info?.name
     val saving = vm.saving("place:${student.id}")

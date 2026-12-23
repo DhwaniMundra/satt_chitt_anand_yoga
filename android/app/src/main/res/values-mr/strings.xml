@@ -246,6 +246,7 @@
     <string name="repeat_sequence">किंवा पूर्ण क्रम</string>
     <string name="choose_items">किंवा आसने निवडा</string>
     <string name="search_library">नावाने शोधा</string>
+    <string name="search_none">या नावाचे दुसरे आसन सापडले नाही. जे यादीत आधीच आहे ते इथे दिसत नाही.</string>
     <string name="type_asana">आसने</string>
     <string name="type_pranayama">प्राणायाम</string>
     <string name="type_meditation">ध्यान</string>

@@ -97,6 +97,7 @@ fun LibrarySearch(curricula: Curricula, lang: String, without: List<String>, add
     OutlinedTextField(query, { query = it }, placeholder = { Text(stringResource(R.string.search_library)) }, singleLine = true,
         modifier = Modifier.fillMaxWidth())
     val found = curricula.library.values.filter { it.key !in without && it.matches(query) }
+    if (found.isEmpty()) Text(stringResource(R.string.search_none), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
     TYPES.forEach { (type, heading) ->
         val some = found.filter { it.type == type }
         if (some.isNotEmpty()) {
