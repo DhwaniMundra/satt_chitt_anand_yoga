@@ -57,6 +57,7 @@ import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.companion.GemmaState
 import com.sattchittanand.yoga.companion.Problem
 import com.sattchittanand.yoga.companion.Quote
+import com.sattchittanand.yoga.companion.Strain
 import com.sattchittanand.yoga.companion.Waiting
 import java.util.Locale
 
@@ -145,6 +146,7 @@ private fun ColumnScope.Chat(vm: AppViewModel, gemma: GemmaState) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChatBubble(line)
                 line.quotes.groupBy { it.item }.forEach { (item, quotes) -> ExchangeCard(quotes, vm.curricula?.library?.get(item)?.short(vm.prefs.lang)) }
+                if (line.strains.isNotEmpty()) StrainsCard(line.strains)
             }
         }
         if (vm.asking) {
@@ -266,19 +268,33 @@ private fun ChatBubble(line: ChatLine) {
  *  the student's note on their latest strain or pain, and the teacher's words. The app's own card, under Gemma's reply,
  *  read out as one. [asana] is the item's name, once the library is here. */
 @Composable
-private fun ExchangeCard(quotes: List<Quote>, asana: String?) {
+private fun ExchangeCard(quotes: List<Quote>, asana: String?) = DataCard {
+    if (asana != null) Text(asana, style = MaterialTheme.typography.titleMedium)
+    quotes.forEach { quote ->
+        Column {
+            val wrote = if (quote.fromStudent) stringResource(R.string.you_wrote) else stringResource(R.string.teacher_wrote, LocalTeacher.current)
+            Text("$wrote · ${dayLabel(quote.at)}", style = MaterialTheme.typography.labelMedium, color = if (quote.fromStudent) Palette.muted else Palette.moss)
+            Text("“${quote.text}”", style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** Every strain or pain in the days a reply looked at: "Setu Bandhasana (5 times), Vajrasana". */
+@Composable
+private fun StrainsCard(strains: List<Strain>) = DataCard {
+    Column {
+        Text(stringResource(R.string.strains_title), style = MaterialTheme.typography.labelMedium, color = Palette.danger)
+        Text(strains.map { if (it.times == 1) it.asana else stringResource(R.string.strain_times, it.asana, it.times) }.joinToString(", "),
+            style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** A card of the app's own under a reply, from the student's data; a screen reader reads it as one. */
+@Composable
+private fun DataCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(color = Palette.mossLight, border = BorderStroke(1.dp, Palette.line), shape = MaterialTheme.shapes.medium,
         modifier = Modifier.widthIn(max = 320.dp).semantics(mergeDescendants = true) {}) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (asana != null) Text(asana, style = MaterialTheme.typography.titleMedium)
-            quotes.forEach { quote ->
-                Column {
-                    val wrote = if (quote.fromStudent) stringResource(R.string.you_wrote) else stringResource(R.string.teacher_wrote, LocalTeacher.current)
-                    Text("$wrote · ${dayLabel(quote.at)}", style = MaterialTheme.typography.labelMedium, color = if (quote.fromStudent) Palette.muted else Palette.moss)
-                    Text("“${quote.text}”", style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 

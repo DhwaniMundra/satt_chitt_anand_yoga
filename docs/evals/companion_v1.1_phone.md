@@ -61,9 +61,10 @@ The earlier run (this file at commit `799d4a1`) had a smaller demo and other dat
 | The teacher's advice mangled, his name garbled (mr-asana-chip) | His words are shown as he typed them; his name is right in every reply |
 | A week's averages told as one class's moods (hi-week) | **Still fails, in another way:** told as all three classes', with no word that they are averages. The held-out Hindi question on moods fails too |
 
-**What it still does wrong,** beyond the marks: asked for a judgement on what the teacher wrote, it can only give the
-student's side, and does not always say that his words are below; five of the ten held-out questions typed in Hindi or
-Marathi with Latin letters fail; and of several strains it may name only some.
+**Known limits.** Questions typed in Hindi or Marathi with Latin letters fail most often: five of the ten held-out ones, and
+five of the six held-out failures. Asked for a judgement on what the teacher wrote, it can only give the student's side,
+and does not always say that his words are below. Of several strains Gemma may name only some; the app's own list, added
+[after the run](#after-the-run), names them all.
 
 ### What was tried
 
@@ -90,12 +91,15 @@ which way the asana has gone.
 
 ### After the run
 
-Two faults in the data Gemma is handed were mended after these answers, and **the 39 questions were not asked again**:
+Three things changed after these answers, and **the 39 questions were not asked again**:
 
 - "Tomorrow" now reaches Gemma as "उद्या" and "कल" (mr-next). Asked by another student, both languages gave the right day.
 - An asana with strain that is not among the five most practised is now in the week's or month's summary
   (held-en-hurt). Asked about her last 30 days, the same student was told of both. Another, with three such asanas, was told
   of two.
+- So the app now lists them itself: under a reply that looked at the student's days of practice, a card names every asana
+  with strain or pain in them and how many times, from the data. It covers held-en-hurt and any answer about a week or a
+  month; it changes nothing Gemma is given or says. It has JVM tests and has not been seen on a phone yet.
 
 The marks of "as written" and "no degree" were worked out again from the recorded answers, since the script had a fault
 in those two checks while the 21 were asked. The first three held-out questions were asked more than once, because the

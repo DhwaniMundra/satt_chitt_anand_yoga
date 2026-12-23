@@ -3,6 +3,7 @@ package com.sattchittanand.yoga
 import android.content.Context
 import android.content.res.Configuration
 import com.sattchittanand.yoga.companion.Quote
+import com.sattchittanand.yoga.companion.Strain
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -597,10 +598,11 @@ data class Insights(
 /**
  * One message in the chat with the practice companion, kept on this phone ([LocalStore]). A reply's `tools` are the
  * companion's tools it used, by name, each once, and its `quotes` what was written about the items it looked up,
- * shown under it as typed; an urgent reply stays marked after a restart.
+ * shown under it as typed, and its `strains` every strain or pain in the days it looked at; an urgent reply stays marked
+ * after a restart.
  */
 data class ChatLine(val text: String, val fromStudent: Boolean, val tools: List<String> = emptyList(), val urgent: Boolean = false,
-    val quotes: List<Quote> = emptyList())
+    val quotes: List<Quote> = emptyList(), val strains: List<Strain> = emptyList())
 
 /** One of the student's health notes, kept on this phone; [sharedId] once shared with the teacher. */
 data class Note(val id: Int, val text: String, val savedAt: Instant, val sharedId: Int? = null)

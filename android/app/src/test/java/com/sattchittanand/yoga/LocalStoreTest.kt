@@ -1,6 +1,7 @@
 package com.sattchittanand.yoga
 
 import com.sattchittanand.yoga.companion.Quote
+import com.sattchittanand.yoga.companion.Strain
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -14,7 +15,8 @@ class LocalStoreTest {
     @Test fun whatWasWrittenStaysWithTheReplyItWasShownUnder() {
         val exchange = listOf(Quote("ujjayi", Instant.parse("2026-12-19T01:30:00Z"), "Throat tight", fromStudent = true),
             Quote("ujjayi", Instant.parse("2026-12-21T04:00:00.123Z"), "साँस पर ज़ोर मत दो,\n\"आवाज़\" धीमी रखो।", fromStudent = false))
-        val reply = ChatLine("It has been steady.", fromStudent = false, tools = listOf("asana_progress"), quotes = exchange)
+        val reply = ChatLine("It has been steady.", fromStudent = false, tools = listOf("asana_progress", "get_my_practice"), quotes = exchange,
+            strains = listOf(Strain("सेतुबन्धासन", 5), Strain("Ujjayi", 1)))
         LocalStore(dir, 2).apply {
             add(ChatLine("How is my Ujjayi?", fromStudent = true))
             add(reply)
@@ -29,5 +31,6 @@ class LocalStoreTest {
         val chat = LocalStore(dir, 2).chat()
         assertEquals(listOf("How is my Ujjayi?", "Steady."), chat.map { it.text })
         assertEquals(emptyList<Quote>(), chat.last().quotes)
+        assertEquals(emptyList<Strain>(), chat.last().strains)
     }
 }

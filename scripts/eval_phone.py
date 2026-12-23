@@ -20,7 +20,7 @@ import phone as p
 KEYBOARD = "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"  # Gboard
 RES = Path(__file__).resolve().parent.parent / "android/app/src/main/res"
 NAMES = ["tab_ask", "tab_me", "chat_clear", "ask_thinking_phone", "ask_hint", "ask_send", "sugg_1", "sugg_2", "sugg_3", "sugg_4",
-         "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory", "teacher_wrote", "you_wrote"]
+         "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory", "teacher_wrote", "you_wrote", "strains_title"]
 TOOL_NAMES = {"tool_practice": "get_my_practice", "tool_progress": "asana_progress", "tool_schedule": "get_upcoming_classes",
               "tool_notes": "search_studio_notes", "tool_saved": "save_my_note", "tool_memory": "get_my_notes"}
 LANG_CHIP = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
@@ -213,8 +213,8 @@ def type_question(hint, question):
 
 
 def ask(s, how, lang):
-    """Asks in a fresh chat; the reply's text, the tools its pills name, the cards with what was written under it, and
-    the seconds it took."""
+    """Asks in a fresh chat; the reply's text, the tools its pills name, the cards with what was written under it, the
+    card's line of strains, and the seconds it took."""
     p.tap(s["tab_ask"], exact=True)
     time.sleep(2)
     if s["chat_clear"] in texts():
@@ -247,8 +247,11 @@ def ask(s, how, lang):
     labels = {s[k]: TOOL_NAMES[k] for k in TOOL_NAMES}
     tools = [labels[t] for t in now if t in labels]
     wrote = re.compile(f"(?:{re.escape(s['you_wrote'])}|{re.escape(s['teacher_wrote'].replace('%1$s', TEACHER[lang]))}) · ")
-    reply, cards = split_cards([t for t in now if t not in before and t != question and t not in labels and t != s["chat_clear"]], wrote)
-    return question, "\n".join(reply), tools, cards, took
+    shown = [t for t in now if t not in before and t != question and t not in labels and t != s["chat_clear"]]
+    strains = shown.index(s["strains_title"]) if s["strains_title"] in shown else len(shown)  # the last card, two lines
+    reply, cards = split_cards(shown[:strains], wrote)
+    strained = shown[strains + 1] if strains < len(shown) else ""
+    return question, "\n".join(reply), tools, cards, strained, took
 
 
 def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, wrote):
@@ -283,10 +286,10 @@ def main(out, held_out=False):
         if want_lang != lang:
             set_language(lang, want_lang)
             lang = want_lang
-        question, reply, tools, cards, took = ask(strings(lang), how, lang)
+        question, reply, tools, cards, strained, took = ask(strings(lang), how, lang)
         words = written(number, QUOTED.get(cid, []))
         checks = check(lang, question, reply, tools, cards, want_tools, needed(any_words, number), no_words, words)
-        results.append((cid, lang, question, reply, tools, cards, took, checks))
+        results.append((cid, lang, question, reply, tools, cards, strained, took, checks))
         print(cid, round(took, 1), "s", "ok" if all(checks.values()) else [k for k, v in checks.items() if not v], flush=True)
     if held_out:
         return add_held_out(Path(out), results)
@@ -327,11 +330,12 @@ def table(results):
 
 def answers(results):
     lines = []
-    for cid, lang_, question, reply, tools, cards, took, c in results:
+    for cid, lang_, question, reply, tools, cards, strained, took, c in results:
         lines += [f"### {cid}", "✅" if all(c.values()) else "❌ " + ", ".join(k for k, v in c.items() if not v), "",
                   f"**Q ({lang_}):** {question}", "", f"**Tools:** {' · '.join(tools) or 'none'} · **{took:.0f} s**", ""]
         lines += ["> " + line if line else ">" for line in reply.split("\n")] + [""]
         lines += [f"**The app's card, {asana}:** {who}: “{text}”\n" for asana, who, text in cards]
+        lines += [f"**The app's card, strain or pain in these days:** {strained}\n"] if strained else []
     return lines
 
 

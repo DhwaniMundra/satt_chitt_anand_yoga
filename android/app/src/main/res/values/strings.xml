@@ -243,6 +243,8 @@
     <string name="trend_line">At first: %1$s · lately: %2$s</string>
     <string name="teacher_wrote">%1$s wrote</string>
     <string name="you_wrote">You wrote</string>
+    <string name="strains_title">Strain or pain in these days</string>
+    <string name="strain_times">%1$s (%2$d times)</string>
     <string name="feedback_for">Write to %1$s about %2$s</string>
     <string name="feedback_sent">Sent</string>
     <string name="since">since %1$s</string>
