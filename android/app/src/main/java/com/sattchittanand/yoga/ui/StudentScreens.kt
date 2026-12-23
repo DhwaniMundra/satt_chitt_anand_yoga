@@ -97,8 +97,9 @@ fun TodayScreen(vm: AppViewModel) {
         AfterClassScreen(vm, after, home.afterSaid) { afterClass = false }
         return
     }
+    // No stretch at the page's ends: pulled down in quick succession it can stay stretched, and then takes the next tap.
     PullToRefreshBox(isRefreshing = vm.pulling, onRefresh = { vm.refresh(pulled = true) }, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), overscrollEffect = null).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Label(stringResource(R.string.brand_latin), Palette.saffron)
             Text(stringResource(R.string.greeting, home.user.name.substringBefore(' ')), style = MaterialTheme.typography.headlineSmall)
             home.batch?.let { batch -> // with when it meets, on this phone's clock and, abroad, in India too
