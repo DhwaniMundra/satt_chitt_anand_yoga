@@ -267,17 +267,22 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
 /** A count as Gemma reads it: "1 time", "3 times". */
 private fun times(n: Any?) = (n as Number).toInt().let { if (it == 1) "1 time" else "$it times" }
 
+/** Today and tomorrow in the app's words for each language (today_mid and tomorrow_mid in strings.xml): told "tomorrow",
+ *  Gemma has said "परवा", the day after it, in Marathi. */
+private val NEAR_DAYS = mapOf("en" to ("today" to "tomorrow"), "hi" to ("आज" to "कल"), "mr" to ("आज" to "उद्या"))
+
 /** The next classes, each with an unambiguous day on the student's own calendar ([zone], the phone's) and its time in
  *  India, and the student's own time too when they are elsewhere: "tomorrow, Friday 20 November", "8:00 AM India time".
  *  Gemma need not work out dates or time zones. */
-fun schedule(classes: List<UpcomingClass>, now: Instant, zone: ZoneId, limit: Int = 5): Map<String, Any?> {
+fun schedule(classes: List<UpcomingClass>, now: Instant, zone: ZoneId, lang: String, limit: Int = 5): Map<String, Any?> {
+    val (todayWord, tomorrowWord) = NEAR_DAYS.getValue(lang)
     val today = now.atZone(zone).toLocalDate()
     val listed = classes.take(limit).map { c ->
         val start = c.startsAt.atZone(zone)
         val date = DATE.format(start)
         val day = when (ChronoUnit.DAYS.between(today, start.toLocalDate())) {
-            0L -> "today, $date"
-            1L -> "tomorrow, $date"
+            0L -> "$todayWord, $date"
+            1L -> "$tomorrowWord, $date"
             else -> date
         }
         val india = TIME.format(c.startsAt.atZone(IST)) + " India time"
@@ -327,27 +332,34 @@ class Tools(
     /** The summary as Gemma reads it: every date written out ("Monday 16 November") on the student's own calendar, from
      *  each class's or session's moment, and every mood and average reaction in words, so it has no weekday or time zone
      *  to work out and no scale to read. Each class is one line with its own moods, and the averages say they are over
-     *  all of them. The items practised in class and on one's own stay apart, as the server gives them. */
+     *  all of them. The items practised in class and on one's own stay apart, as the server gives them, the most practised
+     *  few; one with strain or pain that it leaves out is added from the days, so that no strain goes unsaid. */
     @Suppress("UNCHECKED_CAST")
     private fun readable(summary: Map<String, Any?>): Map<String, Any?> {
         fun list(key: String) = (summary[key] as? List<Map<String, Any?>>).orEmpty()
         fun day(m: Map<String, Any?>) = dayWords(m["at"], m["date"], zone, now())
         fun felt(before: Any?, after: Any?) = listOfNotNull((before as? Number)?.let { "mood before class ${moodWords(it, lang)}" }, (after as? Number)?.let { "mood after class ${moodWords(it, lang)}" })
             .joinToString(", ").ifEmpty { "not said" }
-        fun items(key: String) = list(key).map { i ->
-            strainSeen = strainSeen || ((i["pain_times"] as? Number)?.toInt() ?: 0) > 0
-            linkedMapOf("asana" to i["asana"], "times" to i["times"], "student_said_it_felt" to (i["average_reaction"] as? Number)?.let { n -> reactionWords(n, lang) },
-                STRAIN.getValue(lang) to (i["pain_times"] as? Number)?.takeIf { it.toInt() > 0 }?.let(::times)).filterValues { it != null }
+        fun items(key: String, days: List<Map<String, Any?>>): List<Map<String, Any?>> {
+            val practised = list(key).map { i ->
+                linkedMapOf("asana" to i["asana"], "times" to i["times"], "student_said_it_felt" to (i["average_reaction"] as? Number)?.let { n -> reactionWords(n, lang) },
+                    STRAIN.getValue(lang) to (i["pain_times"] as? Number)?.takeIf { it.toInt() > 0 }?.let(::times)).filterValues { it != null }
+            }
+            val strained = days.flatMap { (it["strain"] as? List<*>).orEmpty() }.groupingBy { it }.eachCount() - practised.map { it["asana"] }.toSet()
+            return practised + strained.map { (asana, n) -> mapOf("asana" to asana, STRAIN.getValue(lang) to times(n)) }
         }
         val classes = list("classes")
+        val inClass = items("items_in_class", classes)
+        val alone = items("items_on_own", list("solo"))
+        strainSeen = strainSeen || (inClass + alone).any { STRAIN.getValue(lang) in it }
         return linkedMapOf(
             "period_days" to summary["period_days"],
             "classes_joined" to summary["classes_joined"],
             "student_felt_in_each_class" to classes.map { "${day(it)}: ${felt(it["mood_before"], it["mood_after"])}" },
             "average_over_all_${classes.size}_classes" to felt(summary["average_mood_before"], summary["average_mood_after"]).takeIf { classes.size > 1 },
             "practice_on_their_own" to list("solo").map { linkedMapOf("date" to day(it), "minutes" to it["minutes"], "items" to it["items"]) },
-            "items_in_class" to items("items_in_class"),
-            "items_on_own" to items("items_on_own"),
+            "items_in_class" to inClass,
+            "items_on_own" to alone,
         ).filterValues { it != null }
     }
 
@@ -389,7 +401,7 @@ class Tools(
     fun getUpcomingClasses(): Map<String, Any?> {
         used += "get_upcoming_classes"
         return try {
-            schedule(data.upcoming(lang), now(), zone)
+            schedule(data.upcoming(lang), now(), zone, lang)
         } catch (e: Exception) {
             mapOf("error" to UNREACHABLE)
         }

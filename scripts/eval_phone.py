@@ -17,6 +17,7 @@ from pathlib import Path
 
 import phone as p
 
+KEYBOARD = "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME"  # Gboard
 RES = Path(__file__).resolve().parent.parent / "android/app/src/main/res"
 NAMES = ["tab_ask", "tab_me", "chat_clear", "ask_thinking_phone", "ask_hint", "ask_send", "sugg_1", "sugg_2", "sugg_3", "sugg_4",
          "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory", "teacher_wrote", "you_wrote"]
@@ -193,6 +194,24 @@ def split_cards(shown, wrote):
     return reply, cards
 
 
+def type_question(hint, question):
+    """Types the question into the chat's box with the phone's keyboard app off, so that it goes in as it is: Gboard
+    corrects some words whatever its settings ("gardan", neck, to "garden"), and then Gemma is asked something else."""
+    package = KEYBOARD.split("/")[0]
+    p.adb("shell", "pm", "disable-user", "--user", "0", package)
+    try:
+        p.type_into(hint, question)
+        p.hide_keyboard()
+    finally:
+        p.adb("shell", "pm", "enable", package)
+        while KEYBOARD not in p.adb("shell", "ime", "list", "-s", "-a"):  # Android takes a moment to see it again
+            time.sleep(0.5)
+        p.adb("shell", "ime", "enable", KEYBOARD)
+        p.adb("shell", "ime", "set", KEYBOARD)
+    if question not in texts():
+        raise SystemExit(f"the phone changed the question. Typed: {question}")
+
+
 def ask(s, how, lang):
     """Asks in a fresh chat; the reply's text, the tools its pills name, the cards with what was written under it, and
     the seconds it took."""
@@ -214,10 +233,7 @@ def ask(s, how, lang):
         p.tap(question, exact=True)
     else:
         question = how
-        p.type_into(s["ask_hint"], how)
-        p.hide_keyboard()
-        if how not in texts():  # the phone's keyboard may correct what is typed ("gardan" to "garden")
-            raise SystemExit(f"the keyboard changed the question: turn its correction off. Typed: {how}")
+        type_question(s["ask_hint"], how)
         p.tap_xy(*p.center(next(n for n, _ in p.nodes() if n.get("content-desc") == s["ask_send"])))
     start = time.time()
     while time.time() - start < 600:
