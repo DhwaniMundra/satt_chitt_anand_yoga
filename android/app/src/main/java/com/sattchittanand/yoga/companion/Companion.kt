@@ -77,9 +77,10 @@ data class ItemName(val key: String, val sanskrit: String, val name: String, val
     val forms: List<String> by lazy { (listOf(key.replace('_', ' '), sanskrit, name, english) + aliases).map(::foldName).filter { it.isNotEmpty() } }
 }
 
-/** What the teacher wrote to the student about one [item] (its key in the library), as they typed it. The app shows it
- *  under a reply that looked the item up: it comes from the student's data, never from Gemma's words. */
-data class TeacherQuote(val item: String, val at: Instant, val text: String)
+/** What was written about one [item] (its key in the library), as typed: the student's note on a time with strain or
+ *  pain, or the teacher's feedback. The app shows it under a reply that looked the item up: it comes from the student's
+ *  data, never from Gemma's words. */
+data class Quote(val item: String, val at: Instant, val text: String, val fromStudent: Boolean)
 
 /** What the tools read and write. The practice summary and the classes come from the server, the notes from the phone. */
 interface StudentData {
@@ -100,11 +101,20 @@ interface StudentData {
     fun itemProgress(key: String): Map<String, Any?>
 }
 
-/** The teacher's latest words on [item], from its history as the server gives it ([p], the newest feedback first), or
- *  null when they have written none. */
+/** The latest exchange about [item], from its history as the server gives it ([p], the newest first), in the order it was
+ *  written: the student's note on their latest time with strain or pain, if they left one, and the teacher's latest
+ *  words. */
 @Suppress("UNCHECKED_CAST")
-fun teacherQuote(item: String, p: Map<String, Any?>): TeacherQuote? =
-    (p["feedback"] as? List<Map<String, Any?>>)?.firstOrNull()?.let { TeacherQuote(item, Instant.parse(it["at"] as String), it["text"] as String) }
+fun exchange(item: String, p: Map<String, Any?>): List<Quote> {
+    fun list(key: String) = (p[key] as? List<Map<String, Any?>>).orEmpty()
+    fun quote(row: Map<String, Any?>, text: Any?, fromStudent: Boolean) = (text as? String)?.ifEmpty { null }
+        ?.let { Quote(item, Instant.parse(row["at"] as String), it, fromStudent) }
+    return listOfNotNull(list("entries").firstOrNull(::hurt)?.let { quote(it, it["note"], fromStudent = true) },
+        list("feedback").firstOrNull()?.let { quote(it, it["text"], fromStudent = false) }).sortedBy { it.at }
+}
+
+/** Whether the student marked strain or pain on this time ([entry], as the server gives it). */
+private fun hurt(entry: Map<String, Any?>) = (entry["pain"] as? Number)?.toInt() == 1
 
 // ---------- finding the item a name means ----------
 
@@ -193,18 +203,19 @@ private fun strainWords(times: Int, day: String?, lang: String) = when {
     else -> "तुम्हाला ताण किंवा वेदना $times वेळा जाणवली, मागच्या वेळी $day रोजी."
 }
 
-/** What Gemma is to say of the teacher's words on an item: where they are, in a sentence to copy. */
-private fun wordsBelow(teacher: String, lang: String) = when (lang) {
-    "hi" -> "$teacher के शब्द नीचे हैं।"
-    "mr" -> "$teacher यांचे शब्द खाली आहेत."
-    else -> "$teacher's own words are just below."
+/** What Gemma is to say of what was written about an item: where it is, in a sentence to copy. */
+private fun wordsBelow(quote: Quote, teacher: String, lang: String) = when (lang) {
+    "hi" -> if (quote.fromStudent) "आपके शब्द नीचे हैं।" else "$teacher के शब्द नीचे हैं।"
+    "mr" -> if (quote.fromStudent) "तुमचे शब्द खाली आहेत." else "$teacher यांचे शब्द खाली आहेत."
+    else -> if (quote.fromStudent) "Your own words are just below." else "$teacher's own words are just below."
 }
 
 /** An item's progress as Gemma reads it ([Tools.asanaProgress]): the server's sums, the item named as fits [lang], each
  *  date with its weekday on the student's own calendar ([zone]) and each average reaction in words, so the model has
- *  nothing to work out. What it felt like and the notes are named as the student's own answers. Of the [teacher]'s
- *  feedback Gemma gets only that there is some ([wordsBelow]): the app shows the words ([TeacherQuote]). The days come
- *  from the entries' own moments, newest first as the server lists them, where it gives them. */
+ *  nothing to work out. What it felt like and the notes are named as the student's own answers. Of what the [teacher]
+ *  wrote, and of a note on a time with strain or pain, Gemma gets only that it is there ([wordsBelow]): the app shows the
+ *  words ([exchange]). The days come from the entries' own moments, newest first as the server lists them, where it
+ *  gives them. */
 fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher: String, zone: ZoneId = IST, now: Instant = Instant.now()): Map<String, Any?> {
     @Suppress("UNCHECKED_CAST")
     fun map(key: String) = p[key] as? Map<String, Any?>
@@ -212,10 +223,9 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
     fun list(key: String) = (p[key] as? List<Map<String, Any?>>).orEmpty()
     fun day(at: Any?, indiaDate: Any?) = dayWords(at, indiaDate, zone, now)
     val entries = list("entries")
-    val notes = if (entries.isEmpty()) list("your_notes").map { linkedMapOf("date" to day(null, it["date"]), "text" to it["text"]) }
-    else entries.filter { !(it["note"] as? String).isNullOrEmpty() }.take(5).reversed().map { linkedMapOf("date" to day(it["at"], it["date"]), "text" to it["note"]) }
+    val notes = entries.filter { !(it["note"] as? String).isNullOrEmpty() && !hurt(it) }.take(5).reversed().map { linkedMapOf("date" to day(it["at"], it["date"]), "text" to it["note"]) }
     val strain = map("strain_or_pain")?.let {
-        val latest = entries.firstOrNull { e -> (e["pain"] as? Number)?.toInt() == 1 }
+        val latest = entries.firstOrNull(::hurt)
         strainWords((it["times"] as Number).toInt(), dayWords(latest?.get("at"), it["last"], zone, now, if (lang == "mr") lang else "en"), lang)
     }
     return linkedMapOf(
@@ -232,8 +242,9 @@ fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher:
         "holds" to map("holds"),
         STRAIN.getValue(lang) to strain,
         "student_wrote" to notes.ifEmpty { null },
-        "say_of_the_teachers_words" to teacherQuote(item.key, p)?.let { wordsBelow(teacher, lang) },
-    ).filterValues { it != null }
+    ).filterValues { it != null } + exchange(item.key, p).associate {
+        (if (it.fromStudent) "say_of_the_students_words_on_the_strain" else "say_of_the_teachers_words") to wordsBelow(it, teacher, lang)
+    }
 }
 
 /** A count as Gemma reads it: "1 time", "3 times". */
@@ -279,10 +290,12 @@ class Tools(
 ) {
     val used = mutableListOf<String>()
 
-    /** What the teacher wrote about each item looked up, for the app to show under the reply. */
-    val quotes = mutableListOf<TeacherQuote>()
+    /** What was written about each item looked up, for the app to show under the reply. */
+    val quotes = mutableListOf<Quote>()
 
-    /** The student's own notes among what the tools gave. */
+    /** Whether what was looked up has strain or pain in it, and the student's notes on it, for [withoutDegree]. */
+    var strainSeen = false
+        private set
     val notesRead = mutableListOf<String>()
 
     fun getMyPractice(days: Int): Map<String, Any?> {
@@ -305,6 +318,7 @@ class Tools(
         fun felt(before: Any?, after: Any?) = listOfNotNull((before as? Number)?.let { "mood before class ${moodWords(it, lang)}" }, (after as? Number)?.let { "mood after class ${moodWords(it, lang)}" })
             .joinToString(", ").ifEmpty { "not said" }
         fun items(key: String) = list(key).map { i ->
+            strainSeen = strainSeen || ((i["pain_times"] as? Number)?.toInt() ?: 0) > 0
             linkedMapOf("asana" to i["asana"], "times" to i["times"], "student_said_it_felt" to (i["average_reaction"] as? Number)?.let { n -> reactionWords(n, lang) },
                 STRAIN.getValue(lang) to (i["pain_times"] as? Number)?.takeIf { it.toInt() > 0 }?.let(::times)).filterValues { it != null }
         }
@@ -329,9 +343,12 @@ class Tools(
             val key = resolveItem(asana, library)
                 ?: return mapOf("error" to "Nothing called \"$asana\" is in the studio's list. The closest: ${closestItems(asana, library).joinToString(", ")}.")
             val progress = data.itemProgress(key)
-            teacherQuote(key, progress)?.let { if (it !in quotes) quotes += it }
+            exchange(key, progress).filterTo(quotes) { it !in quotes }
             @Suppress("UNCHECKED_CAST")
-            (progress["your_notes"] as? List<Map<String, Any?>>)?.mapTo(notesRead) { it["text"].toString() }
+            for (entry in (progress["entries"] as? List<Map<String, Any?>>).orEmpty()) {
+                strainSeen = strainSeen || hurt(entry)
+                (entry["note"] as? String)?.let { notesRead += it }
+            }
             progressSummary(library.first { it.key == key }, progress, lang, teacher, zone, now())
         } catch (e: Exception) {
             mapOf("error" to UNREACHABLE)
@@ -374,7 +391,6 @@ class Tools(
 
     fun getMyNotes(): Map<String, Any?> {
         used += "get_my_notes"
-        data.notes().mapTo(notesRead) { it.text }
         return mapOf("notes" to data.notes().map { mapOf("note" to it.text, "saved" to it.savedAt.atZone(zone).toLocalDate().toString()) })
     }
 
@@ -501,21 +517,25 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
  *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. */
 fun withoutGlosses(reply: String): String = reply.replace(Regex("[ \\t]*\\([A-Za-z][A-Za-z ,'/-]*\\)"), "")
 
-private const val HURTS = "(?:strain|pain|ache|aching|discomfort|soreness|stiffness|tightness|खिंचाव|तनाव|दर्द|अकड़न|जकड़न|तकलीफ|ताण|वेदना|दुख|त्रास)"
+private const val WORD = "[\\p{L}\\p{M}]+"
+private const val HURTS = "(?:(?:strain|strained|pain|painful|ache|aches|aching|discomfort|sore|soreness|stiff|stiffness|tight|tightness|hurt|twinge)\\b|" +
+    "खिंचाव|तनाव|दर्द|अकड\u093Cन|जकड\u093Cन|तकलीफ|परेशानी|ताण|वेदना|दुख|त्रास|जकड)"
+/** A word that makes a strain small, with "a" or "an" before it apart, up to two words before the strain. */
 private val DEGREE = Regex(
-    "(?:\\ba (?:little |tiny )?bit of |\\ba little |(\\ban? )?\\b(?:slight|mild|minor|small|severe|sharp) |" +
-        "(?:हल्क|हलक|थोड़|थोड|मामूल)[ािीे](?:[ -]?[सश][ािीे])? |किंचित |किरकोळ )(?=(?:[\\p{L}\\p{M}]+ ){0,2}$HURTS)",
+    "(?:\\ba (?:little |tiny )?bit (?:of )?|\\ba little |\\b(an? )?(?:slight|slightly|mild|mildly|minor) |" +
+        "(?:(?:हल्क|हलक|थोड\u093C|थोड|मामूल)[ािीे](?:[ -]?[सश][ािीे])?|किंचित|सौम्य)[ -])" +
+        "(?=(?:(?!(?:and|or|और|या|आणि|किंवा) )$WORD ){0,2}$HURTS)",
     RegexOption.IGNORE_CASE,
 )
-private val IN_GENERAL = Regex("\\b(?:if|may|might|can|should|normal)\\b|यदि|अगर|जर |सकत|शकत|सामान्य", RegexOption.IGNORE_CASE)
+private val ADVICE = Regex("\\b(?:if|even|normal)\\b|यदि|अगर|सामान्य|(?<![\\p{L}\\p{M}])जर ", RegexOption.IGNORE_CASE)
 
-/** A reply without a degree for a strain or pain the student had: the app asks only whether there was any, and Gemma,
- *  told of one, still calls it slight ("a slight ache in your wrists"). Left as it is when the student gave a degree
- *  in what they [wrote], and in a sentence of advice ("if you feel even mild pain, stop"). */
+/** A reply about a strain or pain the student had, without a word that makes it small: the app asks only whether there
+ *  was any, and Gemma, told of one, calls it slight all the same ("a slight ache in your wrists"). Left as it is when
+ *  the student [wrote] such a word of it, and in a sentence of advice ("if you feel even mild pain, stop"). */
 fun withoutDegree(reply: String, wrote: List<String>): String {
-    if (wrote.any { DEGREE.containsMatchIn(it) }) return reply
-    return Regex("[^.!?।\\n]+[.!?।\\n]*").replace(reply) { sentence ->
-        if (IN_GENERAL.containsMatchIn(sentence.value)) sentence.value
+    if (wrote.any(DEGREE::containsMatchIn)) return reply
+    return Regex("[^.!?।\n]+").replace(reply) { sentence ->
+        if (ADVICE.containsMatchIn(sentence.value)) sentence.value
         else DEGREE.replace(sentence.value) { found ->
             val article = found.groupValues[1]
             val next = sentence.value[found.range.last + 1]

@@ -56,7 +56,7 @@ import com.sattchittanand.yoga.ChatLine
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.companion.GemmaState
 import com.sattchittanand.yoga.companion.Problem
-import com.sattchittanand.yoga.companion.TeacherQuote
+import com.sattchittanand.yoga.companion.Quote
 import com.sattchittanand.yoga.companion.Waiting
 import java.util.Locale
 
@@ -144,7 +144,7 @@ private fun ColumnScope.Chat(vm: AppViewModel, gemma: GemmaState) {
         items(vm.chat) { line ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChatBubble(line)
-                line.quotes.forEach { TeacherQuoteCard(it, vm.curricula?.library?.get(it.item)?.short(vm.prefs.lang)) }
+                line.quotes.groupBy { it.item }.forEach { (item, quotes) -> ExchangeCard(quotes, vm.curricula?.library?.get(item)?.short(vm.prefs.lang)) }
             }
         }
         if (vm.asking) {
@@ -262,19 +262,22 @@ private fun ChatBubble(line: ChatLine) {
     }
 }
 
-/** What the teacher wrote about an item the reply looked up, as they typed it, whatever the language: the app's own
- *  card, under Gemma's reply. Read out as one: who wrote about what, the words, the day. [asana] is the item's name, once
- *  the library is here. */
+/** What was written about an item the reply looked up, each as typed, whatever the language, in the order it was written:
+ *  the student's note on their latest strain or pain, and the teacher's words. The app's own card, under Gemma's reply,
+ *  read out as one. [asana] is the item's name, once the library is here. */
 @Composable
-private fun TeacherQuoteCard(quote: TeacherQuote, asana: String?) {
-    val teacher = LocalTeacher.current
+private fun ExchangeCard(quotes: List<Quote>, asana: String?) {
     Surface(color = Palette.mossLight, border = BorderStroke(1.dp, Palette.line), shape = MaterialTheme.shapes.medium,
         modifier = Modifier.widthIn(max = 320.dp).semantics(mergeDescendants = true) {}) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(if (asana == null) stringResource(R.string.teacher_wrote, teacher) else stringResource(R.string.teacher_wrote_about, teacher, asana),
-                style = MaterialTheme.typography.labelMedium, color = Palette.moss)
-            Text("“${quote.text}”", style = MaterialTheme.typography.bodyLarge)
-            Text(dayLabel(quote.at), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (asana != null) Text(asana, style = MaterialTheme.typography.titleMedium)
+            quotes.forEach { quote ->
+                Column {
+                    val wrote = if (quote.fromStudent) stringResource(R.string.you_wrote) else stringResource(R.string.teacher_wrote, LocalTeacher.current)
+                    Text("$wrote · ${dayLabel(quote.at)}", style = MaterialTheme.typography.labelMedium, color = if (quote.fromStudent) Palette.muted else Palette.moss)
+                    Text("“${quote.text}”", style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }
