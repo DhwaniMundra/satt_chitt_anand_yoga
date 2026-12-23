@@ -110,7 +110,7 @@ The record: [iteration log](docs/iterations/README.md) · [evaluations, every an
 
 | Version | Date | What is new |
 |---|---|---|
-| **[1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1)** | [DATE] | The teacher changes a class while teaching; My month; classes in the phone's calendar; batches as times, levels as tags; a shorter sign-up; people's own words under the AI's answers |
+| **[1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1)** | 23 December 2026 | The teacher changes a class while teaching; My month; classes in the phone's calendar; batches as times, levels as tags; a shorter sign-up; people's own words under the AI's answers |
 | [1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) | 21 November 2026 | The first version the class used: answers saved on the phone first, a breathing circle while connecting, one class moved to another time |
 | [0.9.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v0.9.1) | 20 November 2026 | Test release: works without WhatsApp, the streak counted in classes |
 | [0.9](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v0.9) | 19 November 2026 | First test release: batches, one tap for each asana, the teacher's feedback, Gemma on the phone |

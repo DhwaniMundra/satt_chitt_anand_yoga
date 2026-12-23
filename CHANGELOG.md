@@ -4,7 +4,7 @@ Every release of Satt Chitt Anand, newest first. Each version's download and ful
 [releases page](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases); the reasons behind the changes are in
 [`docs/decisions.md`](docs/decisions.md).
 
-## [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) · [DATE]
+## [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) · 23 December 2026
 
 From the class's use of v1.0. The studio's Sheet is updated before the app
 ([steps](appsscript/README.md#update-later)).
