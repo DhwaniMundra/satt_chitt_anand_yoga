@@ -126,6 +126,17 @@ class CompanionTest {
         assertTrue(system.contains("tell\n   Teacher One before class") && system.contains("7. Reply only in English."))
     }
 
+    /** A wrong day is a missed class, so "today" and "tomorrow" reach Gemma as the app says them in each language. */
+    @Test fun theNearDaysAreInTheStudentsLanguage() {
+        for ((lang, folder) in listOf("en" to "values", "hi" to "values-hi", "mr" to "values-mr")) {
+            val strings = File("src/main/res/$folder/strings.xml").readText()
+            fun shown(name: String) = Regex("<string name=\"$name\">(.*?)</string>").find(strings)!!.groupValues[1]
+            val classes = tools(lang = lang).getUpcomingClasses()
+            assertEquals(listOf("${shown("today_mid")}, Thursday 19 November", "${shown("tomorrow_mid")}, Friday 20 November", "Saturday 21 November"),
+                (classes["classes"] as List<*>).take(3).map { (it as Map<*, *>)["day"] })
+        }
+    }
+
     @Test fun otherMessagesGetNoSchedule() {
         val t = tools()
         val system = companion.system("Asha", "How was my practice this week?", "hi", t)
