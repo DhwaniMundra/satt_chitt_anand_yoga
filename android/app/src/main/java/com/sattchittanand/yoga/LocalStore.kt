@@ -1,6 +1,7 @@
 package com.sattchittanand.yoga
 
 import com.sattchittanand.yoga.companion.Quote
+import com.sattchittanand.yoga.companion.Strain
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -66,8 +67,10 @@ class LocalStore(dir: File, userId: Int) {
     private fun toJson(line: ChatLine) = JSONObject().put("text", line.text).put("student", line.fromStudent)
         .put("tools", JSONArray(line.tools)).put("urgent", line.urgent)
         .put("quotes", JSONArray(line.quotes.map { JSONObject().put("item", it.item).put("at", it.at.toString()).put("text", it.text).put("student", it.fromStudent) }))
+        .put("strains", JSONArray(line.strains.map { JSONObject().put("asana", it.asana).put("times", it.times) }))
 
     private fun fromJson(o: JSONObject) = ChatLine(o.getString("text"), o.getBoolean("student"), o.getJSONArray("tools").strings(), o.optBoolean("urgent"),
         // A chat may have been kept without them.
-        o.optJSONArray("quotes")?.map { Quote(it.getString("item"), Instant.parse(it.getString("at")), it.getString("text"), it.getBoolean("student")) }.orEmpty())
+        o.optJSONArray("quotes")?.map { Quote(it.getString("item"), Instant.parse(it.getString("at")), it.getString("text"), it.getBoolean("student")) }.orEmpty(),
+        o.optJSONArray("strains")?.map { Strain(it.getString("asana"), it.getInt("times")) }.orEmpty())
 }

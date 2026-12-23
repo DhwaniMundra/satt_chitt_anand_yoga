@@ -56,7 +56,7 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
             val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
             check(text.isNotBlank()) { "empty reply" }
             noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
-            ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList())
+            ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

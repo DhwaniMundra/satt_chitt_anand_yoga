@@ -234,6 +234,8 @@
     <string name="trend_line">सुरुवातीला: %1$s · अलीकडे: %2$s</string>
     <string name="teacher_wrote">%1$s यांनी लिहिले</string>
     <string name="you_wrote">तुम्ही लिहिले</string>
+    <string name="strains_title">या दिवसांत ताण किंवा वेदना</string>
+    <string name="strain_times">%1$s (%2$d वेळा)</string>
     <string name="feedback_for">%2$s बद्दल %1$s यांना लिहा</string>
     <string name="feedback_sent">पाठवले</string>
     <string name="since">%1$s पासून</string>

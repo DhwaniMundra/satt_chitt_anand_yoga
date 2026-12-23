@@ -82,6 +82,10 @@ data class ItemName(val key: String, val sanskrit: String, val name: String, val
  *  data, never from Gemma's words. */
 data class Quote(val item: String, val at: Instant, val text: String, val fromStudent: Boolean)
 
+/** An item with strain or pain in the days a reply looked at ([asana], its name in the student's language) and how many
+ *  times. The app lists every one under the reply, from the student's data: Gemma may name only some. */
+data class Strain(val asana: String, val times: Int)
+
 /** What the tools read and write. The practice summary and the classes come from the server, the notes from the phone. */
 interface StudentData {
     /** The server's practice summary (GET /me/practice), as maps and lists. Throws when the server cannot be reached. */
@@ -111,6 +115,17 @@ fun exchange(item: String, p: Map<String, Any?>): List<Quote> {
         ?.let { Quote(item, Instant.parse(row["at"] as String), it, fromStudent) }
     return listOfNotNull(list("entries").firstOrNull(::hurt)?.let { quote(it, it["note"], fromStudent = true) },
         list("feedback").firstOrNull()?.let { quote(it, it["text"], fromStudent = false) }).sortedBy { it.at }
+}
+
+/** Every item with strain or pain in the practice summary ([summary], as the server gives it), the most often first: from
+ *  each class and each practice on one's own, which name theirs, and from the few items the server sums up. */
+@Suppress("UNCHECKED_CAST")
+fun strainsIn(summary: Map<String, Any?>): List<Strain> {
+    fun list(key: String) = (summary[key] as? List<Map<String, Any?>>).orEmpty()
+    val byDay = (list("classes") + list("solo")).flatMap { (it["strain"] as? List<*>).orEmpty() }.groupingBy { it.toString() }.eachCount()
+    val byItem = (list("items_in_class") + list("items_on_own")).groupBy { it["asana"].toString() }
+        .mapValues { (_, rows) -> rows.sumOf { (it["pain_times"] as? Number)?.toInt() ?: 0 } }.filterValues { it > 0 }
+    return (byDay.keys + byItem.keys).map { Strain(it, maxOf(byDay[it] ?: 0, byItem[it] ?: 0)) }.sortedByDescending { it.times }
 }
 
 /** Whether the student marked strain or pain on this time ([entry], as the server gives it). */
@@ -315,6 +330,12 @@ class Tools(
     /** What was written about each item looked up, for the app to show under the reply. */
     val quotes = mutableListOf<Quote>()
 
+    /** Every strain or pain in the days looked at, the longest look if there were several, for the app to list under the
+     *  reply. */
+    var strains = emptyList<Strain>()
+        private set
+    private var daysSeen = 0
+
     /** Whether what was looked up has strain or pain in it, and the student's notes on it, for [withoutDegree]. */
     var strainSeen = false
         private set
@@ -323,7 +344,13 @@ class Tools(
     fun getMyPractice(days: Int): Map<String, Any?> {
         used += "get_my_practice"
         return try {
-            readable(data.practice(days.coerceIn(1, 90), lang))
+            val looked = days.coerceIn(1, 90)
+            val summary = data.practice(looked, lang)
+            if (looked >= daysSeen) {
+                daysSeen = looked
+                strains = strainsIn(summary)
+            }
+            readable(summary)
         } catch (e: Exception) {
             mapOf("error" to UNREACHABLE)
         }

@@ -278,6 +278,9 @@ class CompanionTest {
         called.asanaProgress("Vajrasana")
         called.asanaProgress("setu bandhasana") // looked up again: shown once
         assertEquals("several asanas in one reply", listOf(hips, pinched, steadier), called.quotes)
+        called.getMyPractice(7)
+        assertEquals("both cards under one reply", listOf(hips, pinched, steadier) to listOf(Strain("Setu Bandhasana", 1), Strain("Vajrasana", 1)),
+            called.quotes to called.strains)
         val none = tools()
         companion.lookUpAsana("How is my Dhyana going?", none)
         assertEquals(listOf("asana_progress"), none.used)

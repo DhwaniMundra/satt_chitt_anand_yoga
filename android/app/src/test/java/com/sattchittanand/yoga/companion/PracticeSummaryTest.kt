@@ -37,8 +37,31 @@ class PracticeSummaryTest {
         assertEquals(mapOf("Vajrasana" to "1 time", "Setu Bandhasana" to "1 time"), strains("items_in_class"))
         assertEquals("on one's own, apart from class", mapOf("Vajrasana" to "1 time"), strains("items_on_own"))
         assertTrue(some.strainSeen)
+        assertEquals("in class and on one's own together", listOf(Strain("Vajrasana", 2), Strain("Setu Bandhasana", 1)), some.strains)
         val none = tools(strain = false)
         assertFalse("strain or pain" in none.getMyPractice(7).toString())
         assertFalse(none.strainSeen)
+        assertEquals(emptyList<Strain>(), none.strains)
+    }
+
+    /** The app's own list is whole whatever Gemma says: three strained poses, one of them not among the server's few. */
+    @Test fun everyStrainedItemIsListedTheMostOftenFirst() {
+        val days = mapOf("classes" to listOf(mapOf("strain" to listOf("Trikonasana", "Setu Bandhasana")), mapOf("strain" to listOf("Setu Bandhasana")),
+            mapOf("strain" to emptyList<String>())), "solo" to listOf(mapOf("strain" to listOf("Vajrasana"))),
+            "items_in_class" to listOf(mapOf("asana" to "Trikonasana", "pain_times" to 1), mapOf("asana" to "Tadasana", "pain_times" to 0)),
+            "items_on_own" to listOf(mapOf("asana" to "Vajrasana", "pain_times" to 1)))
+        val all = listOf(Strain("Setu Bandhasana", 2), Strain("Trikonasana", 1), Strain("Vajrasana", 1))
+        assertEquals(all, strainsIn(days))
+        assertEquals("a server that names no days", listOf(Strain("Vajrasana", 3)),
+            strainsIn(mapOf("items_in_class" to listOf(mapOf("asana" to "Vajrasana", "pain_times" to 2)), "items_on_own" to listOf(mapOf("asana" to "Vajrasana", "pain_times" to 1)))))
+        // Looked at a week and then a month, in either order: the month's.
+        val server = object : StudentData by Server(days) {
+            override fun practice(days: Int, lang: String) = if (days < 30) emptyMap() else mapOf("classes" to listOf(mapOf("strain" to listOf("Vajrasana"))))
+        }
+        for (looks in listOf(listOf(7, 30), listOf(30, 7))) {
+            val tools = Tools(server, StudioNotes("", ""), "en", "Teacher One")
+            looks.forEach(tools::getMyPractice)
+            assertEquals(listOf(Strain("Vajrasana", 1)), tools.strains)
+        }
     }
 }
