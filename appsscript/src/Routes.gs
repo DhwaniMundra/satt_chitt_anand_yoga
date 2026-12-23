@@ -19,10 +19,10 @@ function studio_(ctx) {
 
 /** One teacher, with the teacher code, which then works no more; students with the group code, which the teacher
  * gives with the invite, and who then wait for the teacher to place them in a batch: the one they asked for
- * (`preferred_batch`, an open batch, else 400 no_batch; apps before v1.1 name none) or another. The code is checked first, under
- * its brake on guessing, then the slow password hash is done; the users tab is read only under the lock after it, so a
- * sign-up another request has just written cannot be missed, and a number already taken costs one hash. One number,
- * one account: the users tab says so, and the numbers kept in the script properties (phoneHeld_) say it again. */
+ * (`preferred_batch`, an open batch, else 400 no_batch; an app that does not ask names none) or another. The code is
+ * checked first, under its brake on guessing, then the slow password hash is done; the users tab is read only under the
+ * lock after it, so a sign-up another request has just written cannot be missed, and a number already taken costs one
+ * hash. One number, one account: the users tab says so, and the numbers kept in the script properties (phoneHeld_) say it again. */
 function signup_(ctx) {
   const { body } = ctx.check({ body: BODY_.signup });
   const phone = normalizePhone_(body.phone);
@@ -215,7 +215,7 @@ function home_(ctx) {
   ctx.db.t('practice').rows.forEach((p) => {
     if (p.user_id === user.id) answered[p.session_id] = true;
   });
-  const plan = sessionCurricula_(ctx, user); // each class's sequence for this student: by their tag, unless the class has its own
+  const plan = sessionCurricula_(ctx, user); // each class's sequence for this student
   const sessions = coming.map((r) => {
     const s = sessionJson_(r, lang, member, batches);
     s.checked_in = Boolean(joined[r.id]);
@@ -388,7 +388,7 @@ function setTime_(ctx) {
 
 /** A class as the teacher's day shows it: with whether it has its own link, how many checked in, the sequence the
  * teacher chose for it (`own_curriculum`; null while each student follows their tag), the class's own list once the
- * teacher made one (`sequence`), `curriculum` as apps before v1.1 read it (the one that list came from; else the one
+ * teacher made one (`sequence`), `curriculum` for an app that shows only one (the one that list came from; else the one
  * chosen; else the one a student with no tag gets), and whether the teacher gave it a time of its own. */
 function teacherSession_(ctx, row, lang, batches, joined, plan) {
   const s = sessionJson_(row, lang, true, batches);

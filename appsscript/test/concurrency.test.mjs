@@ -433,14 +433,14 @@ test('an intake save holds the lock for two reads and a few writes, and deletes 
 
 /** Asha, who checked in, and Bela, who did not, both of the class that ended a few minutes ago. */
 function classOfTwo(model) {
-  const { b, other, code } = studio(model);
+  const { b, t, other, code } = studio(model);
   const asha = signup(b, '9000000002', { code, name: 'Asha' });
   const bela = signup(b, '9000000003', { code, name: 'Bela' });
   const id = classStarted(b, 60);
   b.state.offsetMs -= 50 * MIN;
   assert.equal(b.call('POST', '/sessions/' + id + '/checkin', { token: asha.token, body: { phase: 'before', mood: 3 } }).status, 200);
   b.state.offsetMs += 50 * MIN;
-  return { b, other, asha, bela, id };
+  return { b, t, other, asha, bela, id };
 }
 
 /** Each student write a class sends at once: how a student sends it, and the rows it writes, [tab, column of whose]. */
@@ -507,7 +507,7 @@ for (const model of Object.keys(MODELS)) {
 }
 
 test('what a class sends together reads, under the lock, only the tabs it writes', () => {
-  const { b, asha, bela, id } = classOfTwo('believed');
+  const { b, t, asha, bela, id } = classOfTwo('believed');
   const under = (send) => {
     const before = { ...b.state.lockedCalls };
     assert.equal(send().status, 200);
@@ -518,4 +518,8 @@ test('what a class sends together reads, under the lock, only the tabs it writes
     ['a practice on one\'s own', asha, 2], ['a shared note', asha, 1], ['feedback', asha, 1]]) {
     assert.equal(under(() => BURSTS[route].send(b, s, id)).read, reads, route);
   }
+  // And the teacher changing the class they are answering: the classes alone.
+  const change = () => b.call('PUT', '/teacher/sessions/' + id + '/sequence', { token: t.token,
+    body: { curriculum: 'beginner', items: [{ item: 'tadasana', dose: '5', unit: 'breaths' }] } });
+  assert.equal(under(change).read, 1, 'a class\'s own sequence');
 });

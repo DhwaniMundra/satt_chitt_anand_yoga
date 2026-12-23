@@ -41,11 +41,12 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
 
     /** The reply to [message]; [history] holds the earlier messages, oldest first, [batch] names the student's batch
      *  and [level] the tag the teacher has given them, if any. Emergency signs get the fixed reply first, with no model.
-     *  Never throws: if Gemma fails, the reply says so. */
+     *  Never throws: if Gemma fails, the reply says so, with what was looked up by then under it. */
     suspend fun answer(user: User, store: LocalStore, message: String, lang: String, history: List<ChatLine>, batch: String?, level: String?): ChatLine {
         if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
+        val tools = companion.tools(Data(api, store), lang)
+        fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains)
         return try {
-            val tools = companion.tools(Data(api, store), lang)
             val firstName = user.name.trim().split(Regex("\\s+")).first()
             val (answered, system) = withContext(Dispatchers.IO) {
                 companion.answeredCall(message, lang, tools) to companion.system(firstName, message, lang, tools, batch, level)
@@ -56,12 +57,12 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
             val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
             check(text.isNotBlank()) { "empty reply" }
             noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
-            ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains)
+            line(text)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w("SCA-Companion", "Gemma could not answer", e)
-            ChatLine(NO_ANSWER.getValue(lang), fromStudent = false)
+            line(NO_ANSWER.getValue(lang))
         }
     }
 }

@@ -7,7 +7,8 @@
 const NUMBERS_TAB_ = 'Numbers';
 const REPLY_WITHIN_MS_ = 7 * DAY_MS_;
 const NUMBERS_ABOUT_ = 'Counts only. Left out: the teacher, anyone whose name starts with TEST, and anyone no longer in the users tab. ' +
-  'A week runs from Monday to Sunday in India, and what was said about a class or a practice counts in the week it was held.';
+  'A week runs from Monday to Sunday in India, and what was said about a class or a practice counts in the week it was held. ' +
+  'The total may be quoted, a single week not: when one student came in it, its numbers are that student\'s.';
 // The columns after the week's Monday: [what numbers_ counts, the heading, the definition under it].
 const NUMBERS_ = [
   ['classes', 'Classes', 'Classes at least one student came to: checked in before, or said after it how it went.'],

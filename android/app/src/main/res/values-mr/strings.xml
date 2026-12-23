@@ -401,7 +401,7 @@
     <string name="field_pain_note">वेदनेची नोंद</string>
     <string name="field_note">नोंद</string>
     <string name="field_text">मजकूर</string>
-    <!-- v1.1: batches by day and time, tags, the classes in the calendar and the reminders -->
+    <!-- batches by day and time, tags, the classes in the calendar and the reminders -->
     <string name="err_no_batch">ही बॅच आता खुली नाही. कृपया पुन्हा निवडा.</string>
     <string name="err_no_tag">हा टॅग आता स्टुडिओच्या क्रमांमध्ये नाही. कृपया पुन्हा निवडा.</string>
     <string name="preferred_batch">आवडीची बॅच</string>

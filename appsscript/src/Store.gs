@@ -17,10 +17,10 @@ const LATER_ = 'later';
 const TABLES_ = {
   // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
   // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
-  // curricula tab, whose sequence they then follow), and since when.
+  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_).
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
     ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
-    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_]],
+    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
@@ -48,7 +48,7 @@ const TABLES_ = {
   // The batches: seeded by setup() from content/studio.json while the tab is empty, then the owner's to edit. `days`
   // like "tue, thu, sat", `time` like "07:00" in India. A batch with no days is closed: it has no classes and takes no
   // students, and its row stays for the names of its past classes. `curriculum`, when given, is the sequence of its
-  // classes for a student with no tag (the level batches of before v1.1 each had one).
+  // classes for a student with no tag (a batch that is a level has one).
   batches: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['curriculum', 'text'], ['days', 'text'],
     ['time', 'clock'], ['duration_min', 'int'], ['meet_link', 'text?'], ['about', 'text'], ['about_hi', 'text'], ['about_mr', 'text']],
   // The curriculum: seeded by setup() from content/curriculum.json while the tabs are empty, then the owner's to edit.

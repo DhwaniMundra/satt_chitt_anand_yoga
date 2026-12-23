@@ -9,9 +9,10 @@ The chart in the [README](../../README.md#in-class) is drawn from them.
 - **Stand-ins, not the class:** a teacher and 19 students with stand-in first names: 6 in Beginner, 6 in Intermediate, 3 in Advanced
   and 4 in Pain management. Two live abroad: one in California, whose 8:00 AM class is 6:30 PM the evening before, and
   one in London, whose 5:30 PM class is at noon. No phone numbers.
-- **Classes** follow `content/studio.json`: Beginner, Intermediate and Advanced at 7:00, 8:00 and 9:00 AM India time,
-  Monday to Saturday; Pain management at 5:30 PM on Monday, Wednesday and Friday. No class on Sunday. Each class's
-  items are its batch's sequence in `content/curriculum.json`.
+- **Classes** follow the batches by level the class had in those days, with v1.0
+  ([`level_batches.json`](../../appsscript/test/level_batches.json)): Beginner, Intermediate and Advanced at 7:00, 8:00
+  and 9:00 AM India time, Monday to Saturday; Pain management at 5:30 PM on Monday, Wednesday and Friday. No class on
+  Sunday. Each class's items are its batch's sequence in `content/curriculum.json`.
 - **The app's scales:** mood 1 Very low, 2 Low, 3 Okay, 4 Good, 5 Great; how an item went 1 Not yet, 2 With effort,
   3 Steady, 4 At ease; `strain_or_pain` is 1 when the student turned on "Felt strain or pain".
 - **A few small stories** sit among the random rows: a knee in Ushtrasana and the teacher's advice, a back in

@@ -1583,8 +1583,8 @@ const CURRICULUM = {
 //   {"status": <the HTTP status of the answer: 200, 400, 401, ...>, "body": <the answer's JSON>}.
 // A write may carry a "request_id": the same id again (the app retrying after a timeout) gets the first answer back;
 // for sign-up and login, which carry no token, the same id with the same phone number.
-// From v1.1 the app adds "app", its version code (7 for v1.1); nothing reads it yet: it is there so that a later
-// backend can tell the apps apart.
+// The app also sends "app", its version code, which tells the backend one version of the app from another; no route
+// reads it, and an envelope without it is as good.
 // A GET with no envelope answers /health. appsscript/README.md describes the envelope and every route.
 
 const METHODS_ = ['GET', 'POST', 'PUT', 'DELETE'];
@@ -1712,7 +1712,7 @@ function routes_() {
     ['PUT', '/teacher/sessions/{session_id}', setLink_, LOCK_],
     ['GET', '/teacher/sessions/{session_id}/share', share_],
     ['PUT', '/teacher/sessions/{session_id}/curriculum', setCurriculum_, LOCK_],
-    ['PUT', '/teacher/sessions/{session_id}/sequence', setSequence_, LOCK_],
+    ['PUT', '/teacher/sessions/{session_id}/sequence', setSequence_],
     ['PUT', '/teacher/sessions/{session_id}/time', setTime_, LOCK_],
     ['GET', '/teacher/sessions/{session_id}/practice', classReview_],
     ['PUT', '/teacher/settings', updateSettings_, LOCK_],
@@ -1901,7 +1901,7 @@ const BODY_ = {
     role: F_.oneOf(['student', 'teacher'], { def: 'student' }),
     code: F_.str({ def: '' }),
     lang: F_.oneOf(LANGS_, { def: 'en' }),
-    // The batch a student asks for; the teacher confirms it or chooses another. Apps before v1.1 send none.
+    // The batch a student asks for; the teacher confirms it or chooses another. An app that does not ask sends none.
     preferred_batch: F_.str({ nullable: true, def: null, max: 40 }),
   },
   login: { phone: F_.str(REQUIRED_), password: F_.str(REQUIRED_) },
@@ -1960,6 +1960,8 @@ const BODY_ = {
       pain: F_.int({ def: 0, ge: 0, le: 1 }),
       note: F_.str({ nullable: true, def: null, max: 1000 }),
     }, { required: true, max: 60 }),
+    // The items whose earlier answers the form showed; null from an app that does not say.
+    seen: F_.list({ item: F_.str({ required: true, min: 1, max: 40 }) }, { nullable: true, def: null, max: 60 }),
   },
   solo: {
     minutes: F_.int({ required: true, ge: 0, le: 240 }),
@@ -2109,10 +2111,10 @@ const LATER_ = 'later';
 const TABLES_ = {
   // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
   // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
-  // curricula tab, whose sequence they then follow), and since when.
+  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_).
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
     ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
-    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_]],
+    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
@@ -2140,7 +2142,7 @@ const TABLES_ = {
   // The batches: seeded by setup() from content/studio.json while the tab is empty, then the owner's to edit. `days`
   // like "tue, thu, sat", `time` like "07:00" in India. A batch with no days is closed: it has no classes and takes no
   // students, and its row stays for the names of its past classes. `curriculum`, when given, is the sequence of its
-  // classes for a student with no tag (the level batches of before v1.1 each had one).
+  // classes for a student with no tag (a batch that is a level has one).
   batches: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['curriculum', 'text'], ['days', 'text'],
     ['time', 'clock'], ['duration_min', 'int'], ['meet_link', 'text?'], ['about', 'text'], ['about_hi', 'text'], ['about_mr', 'text']],
   // The curriculum: seeded by setup() from content/curriculum.json while the tabs are empty, then the owner's to edit.
@@ -2987,8 +2989,9 @@ function weekStarts_(now, batches) {
  * A class whose time or length no longer matches the batch's (the owner changed it) is moved in its row, keeping its
  * id, its own link and its curriculum, when nobody has checked in to it and both its old and its new start are more
  * than an hour away (out of its check-in window, perhaps after its message was shared); otherwise it stays as it is,
- * and the day gets no second class. A class the teacher gave a time of its own (setTime_) keeps it. A class is removed only on a day its batch no longer meets, under the same
- * conditions. A batch whose time is no time (being retyped, say) is left as it is.
+ * and the day gets no second class. A class the teacher gave a time of its own (setTime_) keeps it. A class is removed
+ * only on a day its batch does not meet, under the same conditions. A batch whose time is no time (being retyped, say)
+ * is left as it is.
  *
  * The classes and check-ins are read for this only under the lock, for the first time in the request: read before
  * it, they could come back under it without the classes another request had just added, which would be added again
@@ -3202,11 +3205,12 @@ function practiceSummary_(ctx, user, days, lang) {
   });
   const titles = (said) => said.sort((a, b) => a.id - b.id).map((p) => itemTitle_(library[p.item], p.item, lang));
   const strain = (said) => titles((said || []).filter((p) => p.pain === 1));
+  const then = sequencesThen_(ctx, user);
   const classes = [];
   const byClass = {};
   rows.forEach((r) => {
     const name = batchJson_(batches[r.session.batch], r.session.batch, lang).name;
-    classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: sequenceThen_(ctx, user, r.session),
+    classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: then(r.session),
       mood_before: r.before, mood_after: r.after, strain: strain(saidInClass[r.session.id]),
       sequence: (ownSequence_(ctx, r.session, lang) || []).map((i) => i.item) });
     const entry = byClass[name] || (byClass[name] = { times: 0, before: [], after: [] });
@@ -3363,19 +3367,22 @@ function curriculumKeys_(ctx) {
   return ctx.db.t('curricula').rows.filter((r) => r.key).map((r) => r.key);
 }
 
-/** Each session's curriculum by session id. For `student`: the one the class's own list came from, when it has a list
- * (listFrom_); else the class's own, when the teacher chose one for that class; else the one of the student's tag; else the batch's, when the batches tab gives it one (the level batches of before
- * v1.1); else the first in the curricula tab. Without a student, the class's as the teacher's day shows it: the same
- * with no tag. */
+/** Each class's curriculum by its id. For `student`, what they follow in it: in a class that has begun, the sequence of
+ * its start (sequencesThen_), so a tag given while it runs or after it changes nothing in what they are asked about it;
+ * in a class to come, the one its own list came from (listFrom_), else the class's own, when the teacher chose one for
+ * it, else the one of the student's tag, else the batch's, when the batches tab gives it one, else the first in the
+ * curricula tab. Without a student, the class's as the teacher's day shows it: the same with no tag. */
 function sessionCurricula_(ctx, student) {
   const keys = curriculumKeys_(ctx);
   const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
   const tag = student && known(student.tag) ? student.tag : null;
+  const then = student ? sequencesThen_(ctx, student) : () => null;
   const batches = batches_(ctx);
   const out = {};
   ctx.db.t('class_sessions').rows.forEach((r) => {
     const batch = batches[r.batch];
-    out[r.id] = listFrom_(r, keys) || (known(r.curriculum) && r.curriculum) || tag || (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
+    out[r.id] = (r.starts_at <= ctx.now && then(r)) || listFrom_(r, keys) || (known(r.curriculum) && r.curriculum) || tag ||
+      (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
   });
   return out;
 }
@@ -3388,20 +3395,38 @@ function listFrom_(row, keys) {
   return key && keys.indexOf(key) >= 0 ? key : null;
 }
 
-/** The sequence a student followed in a class already held, as far as the Sheet still says: the class's own; else the
- * student's tag, when it was theirs by then (the users tab keeps the latest tag and its date, not those before it);
- * else the batch's, when it has one; else the first, for a student who has never been tagged; else null, not known. */
-function sequenceThen_(ctx, student, session) {
+/** The sequence a student followed in a class that has begun, by the class's row, as far as the Sheet says: the class's
+ * own; else the one of the tag they had as it began (`tag` since `tag_since`, else tagsBefore_); else the batch's, when
+ * it has one; else the first, for a student who had no tag then; else null, not known: a tag dated after the class,
+ * with nothing kept of what came before it (one typed in the Sheet, say). */
+function sequencesThen_(ctx, student) {
   const keys = curriculumKeys_(ctx);
   const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
-  const from = listFrom_(session, keys);
-  if (from) return from;
-  if (known(session.curriculum)) return session.curriculum;
-  const tag = known(student.tag) ? student.tag : null;
-  if (tag && (student.tag_since === null || student.tag_since <= session.starts_at)) return tag;
-  const batch = batches_(ctx)[session.batch];
-  if (batch && known(batch.curriculum)) return batch.curriculum;
-  return tag ? null : keys[0] || null;
+  const batches = batches_(ctx);
+  const before = tagsBefore_(student);
+  return (session) => {
+    const chosen = listFrom_(session, keys) || (known(session.curriculum) && session.curriculum);
+    if (chosen) return chosen;
+    const earlier = before.filter((b) => b.until > session.starts_at)[0];
+    const later = !earlier && known(student.tag) && student.tag_since !== null && student.tag_since > session.starts_at;
+    const tag = earlier ? earlier.tag : later ? null : student.tag;
+    if (known(tag)) return tag;
+    const batch = batches[session.batch];
+    if (batch && known(batch.curriculum)) return batch.curriculum;
+    return later ? null : keys[0] || null;
+  };
+}
+
+const NO_TAG_ = 'none'; // in tags_before, a time with no tag
+
+/** The tags a student had before the one they have, the oldest first, each with the moment it ended: the `tags_before`
+ * cell as setTag_ writes it, "none until 2026-12-23T02:35:00Z, beginner until …". What cannot be read of it is passed
+ * over. */
+function tagsBefore_(student) {
+  return String(student.tags_before || '').split(',').map((entry) => {
+    const m = /^\s*(\S.*?)\s+until\s+(\S+)\s*$/.exec(entry);
+    return m && !isNaN(Date.parse(m[2])) ? { tag: m[1] === NO_TAG_ ? null : m[1], until: Date.parse(m[2]) } : null;
+  }).filter((b) => b).sort((a, b) => a.until - b.until);
 }
 
 /** The sequence the teacher chose for this one class, for everyone in it; null when each student follows their tag. */
@@ -3444,10 +3469,11 @@ function planItem_(i, lang) {
 
 /** A class's own list, from the `sequence` cell of its row: the poses in order, commas or new lines between them, each
  * by its key in the library or any of its names, and how much: "vajrasana 5 breaths, Shavasana 5 minutes". The teacher
- * writes it from the app (setSequence_) and the owner may correct it in the Sheet. A pose with no number has its usual
- * amount, and every pose its usual cue, as the curriculum the list came from gives them, else the first that has the
- * pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here. Null for a class that has no list, or nothing left of it: it then
- * follows its curriculum. */
+ * writes it from the app (setSequence_) and the owner may correct it in the Sheet. The longest name the library has
+ * wins, and of two numbers in a row the last is the amount ("Warrior 2 5 breaths" is 5 breaths). A pose with no amount
+ * has its usual one, and every pose its usual cue, as the curriculum the list came from gives them, else the first that
+ * has the pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here.
+ * Null for a class that has no list, or nothing left of it: it then follows its curriculum. */
 function ownSequence_(ctx, row, lang) {
   if (!row.sequence) return null;
   const c = curriculum_(ctx);
@@ -3467,23 +3493,26 @@ function ownSequence_(ctx, row, lang) {
   const lists = [listFrom_(row, keys) || row.curriculum].concat(keys).map((key) => c.items[key] || []);
   const usual = (item) => lists.reduce((all, list) => all.concat(list), []).filter((i) => i.item === item)[0] ||
     { item: item, dose: null, unit: '', cue: '' };
-  const items = latinDigits_(row.sequence).split(/[,;\r\n]/).map((entry) => {
-    const m = /^([\s\S]*?)[\s:–-]*(?:\s(\d+(?:\.\d+)?)\s*([\s\S]*))?$/.exec(entry.trim());
-    const item = byName[fold(m[1])];
-    if (!item) return null;
-    return Object.assign({}, usual(item), m[2] ? { dose: Number(m[2]), unit: m[3] || usual(item).unit } : {});
+  const items = latinDigits_(row.sequence).split(/[,;\r\n]/).map((typed) => {
+    const entry = typed.trim();
+    // The name ends with the entry or before a number in it: the longest one the library has.
+    const ends = [entry.length].concat(Array.from(entry.matchAll(/\s\d/g)).map((m) => m.index).reverse());
+    const named = ends.map((end) => ({ key: byName[fold(entry.slice(0, end).replace(/[\s:–-]+$/, ''))], rest: entry.slice(end) })).filter((n) => n.key)[0];
+    if (!named) return null;
+    const amount = /^(?:[\s\d.]*\s)?(\d+(?:\.\d+)?)\s*(\D[\s\S]*)?$/.exec(named.rest); // the last of the numbers after the name
+    const item = usual(named.key);
+    return amount ? Object.assign({}, item, { dose: Number(amount[1]), unit: amount[2] || item.unit }) : item;
   }).filter((i) => i);
   return items.length ? items.map((i) => planItem_(i, lang)) : null;
 }
 
 /** The class's own list, for everyone in it whatever their tags: a curriculum the teacher started from, changed for this
  * class alone, before it, while it runs or after it, until its after-class answers close. The answers already given stay
- * as they are, those on a pose taken out too. The class as the teacher's day shows it. */
+ * as they are, those on a pose taken out too. What the list is made of is read before the lock, as the class may be
+ * sending its answers; under it, only the tab it writes, read there for the first time. */
 function setSequence_(ctx) {
   teacher_(ctx);
-  const { path, query, body } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_, body: BODY_.sequence });
-  const row = sessionRow_(ctx, path.session_id);
-  if (ctx.now > afterCloses_(row)) throw new HttpError_(400, 'sequence_closed');
+  const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.sequence });
   if (curriculumKeys_(ctx).indexOf(body.curriculum) < 0) throw new HttpError_(400, 'no_curriculum');
   if (!body.items.length) throw new HttpError_(400, 'empty_sequence');
   const library = library_(ctx);
@@ -3492,8 +3521,13 @@ function setSequence_(ctx) {
     const dose = countOf_(i.dose);
     return dose === null ? i.item : [i.item, dose, i.unit.replace(/[,;\s]+/g, ' ').trim()].join(' ').trim();
   });
-  ctx.db.t('class_sessions').update(row, { sequence: ['from ' + body.curriculum].concat(entries).join(', '), updated_at: ctx.now });
-  return teacherSession_(ctx, row, query.lang, batches_(ctx));
+  const list = ['from ' + body.curriculum].concat(entries).join(', ');
+  return ctx.lock(() => {
+    const row = sessionRow_(ctx, path.session_id);
+    if (ctx.now > afterCloses_(row)) throw new HttpError_(400, 'sequence_closed');
+    ctx.db.t('class_sessions').update(row, { sequence: list, updated_at: ctx.now });
+    return { ok: true };
+  }, true);
 }
 
 /** One sequence for everyone in one class, whatever their tags; null puts the class back to each student's tag. Either
@@ -3510,24 +3544,33 @@ function setCurriculum_(ctx) {
 }
 
 /** The teacher's tag for a student, their level: a key of the curricula tab, whose sequence the student then follows
- * in class, or null to remove it. Kept with the moment it was given (`tag_since`); giving the same tag again keeps
- * that moment. */
+ * in class, or null to remove it. Kept with the moment it was given (`tag_since`), and the one it replaces with the
+ * moment that ended (`tags_before`), for the classes that began before; giving the same tag again changes nothing. */
 function setTag_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_USER_, body: BODY_.tag });
   const student = studentRow_(ctx, path.user_id);
   if (body.tag !== null && curriculumKeys_(ctx).indexOf(body.tag) < 0) throw new HttpError_(400, 'no_tag');
   if ((student.tag || null) !== body.tag) {
-    ctx.db.t('users').update(student, { tag: body.tag, tag_since: body.tag === null ? null : ctx.now });
+    const ended = (student.tag || NO_TAG_) + ' until ' + isoTime_(ctx.now);
+    ctx.db.t('users').update(student, { tag: body.tag, tag_since: body.tag === null ? null : ctx.now,
+      tags_before: student.tags_before ? student.tags_before + ', ' + ended : ended });
   }
   return { ok: true, student: userJson_(student) };
 }
 
 /** After class, how each item went for this student. Open while the "after" check-in is, to one who checked in or
  * whose class it is ([ownClasses_]); a second send replaces the first. Entries with no reaction, no pain and no note
- * are not kept. Who is asking, the class, whose class it is and the library are read before the lock, as a class sends
- * this all at once; under it, only the tabs it writes, read there for the first time: the check-ins (whether the
- * student checked in) and the practice entries. */
+ * are not kept.
+ *
+ * `seen` names the items whose earlier answers the student's form showed: one of those left out is taken back. An answer
+ * the form never showed (given on the student's other phone, say) stays; answered here as well, it keeps what was not
+ * said here, its strain above all. An app that sends no `seen` replaces them all. An answer keeps the moment it was
+ * first given (`created_at`), a strain the moment it was first marked.
+ *
+ * Who is asking, the class, whose class it is and the library are read before the lock, as a class sends this all at
+ * once; under it, only the tabs it writes, read there for the first time: the check-ins (whether the student checked
+ * in) and the practice entries. */
 function sessionPractice_(ctx) {
   const user = currentUser_(ctx);
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.practice });
@@ -3549,10 +3592,20 @@ function sessionPractice_(ctx) {
       checkins.insert([Object.assign({ user_id: user.id, session_id: row.id, phase: 'before', mood: null, created_at: ctx.now }, copy)]);
     }
     const table = ctx.db.t('practice');
-    table.remove(table.rows.filter((r) => r.user_id === user.id && r.session_id === row.id));
+    const earlier = table.rows.filter((r) => r.user_id === user.id && r.session_id === row.id);
+    const shown = (r) => body.seen === null || body.seen.some((s) => s.item === r.item);
+    const entries = said.map((e) => {
+      const before = earlier.filter((r) => r.item === e.item)[0];
+      const more = before && !shown(before) ? before : { reaction: null, pain: 0, note: null };
+      const pain = e.pain === 1 || more.pain === 1 ? 1 : 0;
+      const marked = pain === 1 && !(before && before.pain === 1); // a strain not marked until now
+      return { user_id: user.id, session_id: row.id, item: e.item, reaction: e.reaction === null ? more.reaction : e.reaction, pain: pain,
+        note: e.note || more.note, created_at: before && !marked ? before.created_at : ctx.now, item_name: library[e.item].name,
+        week: mondayOf_(row.starts_at) };
+    });
+    table.remove(earlier.filter((r) => shown(r) || said.some((e) => e.item === r.item)));
     let id = table.nextId();
-    table.insert(said.map((e) => ({ id: id++, user_id: user.id, session_id: row.id, item: e.item, reaction: e.reaction, pain: e.pain,
-      note: e.note, created_at: ctx.now, item_name: library[e.item].name, week: mondayOf_(row.starts_at) })));
+    table.insert(entries.map((e) => Object.assign({ id: id++ }, e)));
     return keepAnswer_(ctx.request, { ok: true, saved: said.length });
   }, true);
 }
@@ -3621,10 +3674,10 @@ function mondayOf_(ms) {
 /** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
  * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
  * deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
- * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those of the
- * students who came (checked in, or said how it went), each by their tag as it is now, in the curricula tab's order;
- * then any other item someone answered, such as a pose taken out of the class after they did. `curriculum` is the first
- * of them, as apps before v1.1 read it. */
+ * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
+ * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
+ * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app
+ * that shows only one. */
 function classReview_(ctx) {
   teacher_(ctx);
   const { path, query } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_ });
@@ -3647,9 +3700,8 @@ function classReview_(ctx) {
     entries.forEach((e) => {
       present[e.user_id] = true;
     });
-    const keys = curriculumKeys_(ctx);
     ctx.db.t('users').rows.filter((u) => present[u.id] === true).forEach((u) => {
-      theirs[u.tag && keys.indexOf(u.tag) >= 0 ? u.tag : plan] = true; // as sessionCurricula_ gives it for them
+      theirs[sessionCurricula_(ctx, u)[row.id]] = true;
     });
   }
   const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);
@@ -3849,9 +3901,8 @@ function suggestedTag_(ctx, pain, ratings) {
   return curriculumKeys_(ctx).indexOf(level) >= 0 ? level : null;
 }
 
-/** For the apps before v1.1, which preselect it when the teacher places a student: on a Sheet that still has the level
- * batches, the one the answers point to (levelOf_), as before; else the batch the student asked for; else the first
- * open one. */
+/** For an app that knows no tags, which preselects it when the teacher places a student: on a Sheet whose batches are
+ * levels, the one the answers point to (levelOf_); else the batch the student asked for; else the first open one. */
 function suggestedBatch_(ctx, user, pain, ratings) {
   const batches = batches_(ctx);
   const open = (key) => Boolean(key) && Boolean(batches[key]) && batches[key].open;
@@ -3919,10 +3970,10 @@ function studio_(ctx) {
 
 /** One teacher, with the teacher code, which then works no more; students with the group code, which the teacher
  * gives with the invite, and who then wait for the teacher to place them in a batch: the one they asked for
- * (`preferred_batch`, an open batch, else 400 no_batch; apps before v1.1 name none) or another. The code is checked first, under
- * its brake on guessing, then the slow password hash is done; the users tab is read only under the lock after it, so a
- * sign-up another request has just written cannot be missed, and a number already taken costs one hash. One number,
- * one account: the users tab says so, and the numbers kept in the script properties (phoneHeld_) say it again. */
+ * (`preferred_batch`, an open batch, else 400 no_batch; an app that does not ask names none) or another. The code is
+ * checked first, under its brake on guessing, then the slow password hash is done; the users tab is read only under the
+ * lock after it, so a sign-up another request has just written cannot be missed, and a number already taken costs one
+ * hash. One number, one account: the users tab says so, and the numbers kept in the script properties (phoneHeld_) say it again. */
 function signup_(ctx) {
   const { body } = ctx.check({ body: BODY_.signup });
   const phone = normalizePhone_(body.phone);
@@ -4115,7 +4166,7 @@ function home_(ctx) {
   ctx.db.t('practice').rows.forEach((p) => {
     if (p.user_id === user.id) answered[p.session_id] = true;
   });
-  const plan = sessionCurricula_(ctx, user); // each class's sequence for this student: by their tag, unless the class has its own
+  const plan = sessionCurricula_(ctx, user); // each class's sequence for this student
   const sessions = coming.map((r) => {
     const s = sessionJson_(r, lang, member, batches);
     s.checked_in = Boolean(joined[r.id]);
@@ -4288,7 +4339,7 @@ function setTime_(ctx) {
 
 /** A class as the teacher's day shows it: with whether it has its own link, how many checked in, the sequence the
  * teacher chose for it (`own_curriculum`; null while each student follows their tag), the class's own list once the
- * teacher made one (`sequence`), `curriculum` as apps before v1.1 read it (the one that list came from; else the one
+ * teacher made one (`sequence`), `curriculum` for an app that shows only one (the one that list came from; else the one
  * chosen; else the one a student with no tag gets), and whether the teacher gave it a time of its own. */
 function teacherSession_(ctx, row, lang, batches, joined, plan) {
   const s = sessionJson_(row, lang, true, batches);
@@ -4984,7 +5035,8 @@ function newGroupCode() {
 const NUMBERS_TAB_ = 'Numbers';
 const REPLY_WITHIN_MS_ = 7 * DAY_MS_;
 const NUMBERS_ABOUT_ = 'Counts only. Left out: the teacher, anyone whose name starts with TEST, and anyone no longer in the users tab. ' +
-  'A week runs from Monday to Sunday in India, and what was said about a class or a practice counts in the week it was held.';
+  'A week runs from Monday to Sunday in India, and what was said about a class or a practice counts in the week it was held. ' +
+  'The total may be quoted, a single week not: when one student came in it, its numbers are that student\'s.';
 // The columns after the week's Monday: [what numbers_ counts, the heading, the definition under it].
 const NUMBERS_ = [
   ['classes', 'Classes', 'Classes at least one student came to: checked in before, or said after it how it went.'],
@@ -5117,33 +5169,35 @@ function classInNumbers() {
 // curriculum. From v1.1 a batch is a time of the week that students of every level share, and a student's level is the
 // tag the teacher gives them. The code of v1.1 runs on an old Sheet as it is; updateTo11() moves the Sheet over, once,
 // at a quiet hour:
-//   - each student of a batch that content/studio.json no longer has takes that batch's curriculum as their tag,
-//     leaves the batch (logged in batch_changes, so the classes they had so far stay theirs) and waits for the teacher
-//     to place them in a new batch, from the app. They stay approved and signed in, with their practice;
-//   - that batch is closed: its days are emptied, so it has no more classes and takes no students, and its row stays,
-//     for the names and sequences of its past classes and for its Meet link;
+//   - each student of one of the four level batches (LEVEL_BATCHES_), closed by the owner already or not, takes its
+//     curriculum as their tag, leaves the batch (logged in batch_changes, so the classes they had so far stay theirs)
+//     and waits for the teacher to place them in a new batch, from the app. They stay approved and signed in, with
+//     their practice;
+//   - the level batches are closed: their days are emptied, so they have no more classes and take no students, and
+//     their rows stay, for the names and sequences of their past classes and for their Meet links. Any other batch, one
+//     the owner has added say, stays as it is, with its students;
 //   - the batches of content/studio.json it does not have yet are added.
 // The closed batches' classes still to come are removed as the app is next opened (ensureWeek_), but one that starts
 // within the hour or that someone has checked in to. Running it again changes nothing.
 
 const UPDATE_NOTE_ = 'v1.1: classes moved to batches by day and time';
+const LEVEL_BATCHES_ = ['beginner', 'intermediate', 'advanced', 'pain_management']; // v1.0's batches, by key
 
-/** What the update would do to the Sheet as it is: the batch rows to close, the batches of content/studio.json to add,
- * and the students in the batches to close. All empty once it has run, and on a Sheet set up with v1.1. */
+/** What the update would do to the Sheet as it is: the level batches to close, the batches of content/studio.json to
+ * add, and the students in a level batch, open or not. All empty once it has run, and on a Sheet set up with v1.1. */
 function updatePlan_(db) {
   const rows = db.t('batches').rows.filter((r) => r.key);
-  const wanted = STUDIO.batches.map((b) => b.key);
-  const closing = rows.filter((r) => wanted.indexOf(r.key) < 0 && batchDays_(r.days).length > 0);
+  const closing = rows.filter((r) => LEVEL_BATCHES_.indexOf(r.key) >= 0 && batchDays_(r.days).length > 0);
   const adding = STUDIO.batches.filter((b) => !rows.some((r) => r.key === b.key));
-  const students = db.t('users').rows.filter((u) => u.role === 'student' && u.batch && closing.some((r) => r.key === u.batch));
-  return { closing: closing, adding: adding, students: students };
+  const students = db.t('users').rows.filter((u) => u.role === 'student' && LEVEL_BATCHES_.indexOf(u.batch) >= 0);
+  return { closing: closing, adding: adding, students: students, nothing: !closing.length && !adding.length && !students.length };
 }
 
 /** Under the lock: the update. The columns v1.1 adds come first, with their formats. Each student's leaving is logged
- * before their row changes, so a run cut short can simply be run again. What it did: the names of the batches closed
- * and added, how many students left them (`students`), how many of those now wait to be placed (the approved ones:
- * one the teacher had removed stays removed) and how many took their batch as their tag (one the teacher had tagged
- * already keeps that tag). */
+ * before their row changes, so a run cut short can simply be run again. What it did: whether there was `nothing` to do,
+ * the names of the batches closed and added, how many students left a level batch (`students`; one the teacher had
+ * removed stays removed), how many took it as their tag (one the teacher had tagged already keeps that tag), and how
+ * many students in all now wait to be placed, new ones too, as the teacher's Today tab counts them. */
 function updateTo11_(db) {
   return menuLock_(db, () => {
     const ss = db.ss();
@@ -5158,9 +5212,10 @@ function updateTo11_(db) {
     log.insert(plan.students.map((u) => ({ id: id++, student_id: u.id, from: u.batch, to: '', note: UPDATE_NOTE_, created_at: now })));
     const users = db.t('users');
     let tagged = 0;
+    const rows = db.t('batches').rows;
     plan.students.forEach((u) => {
-      const batch = plan.closing.filter((r) => r.key === u.batch)[0];
-      const level = [batch.curriculum, batch.key].filter((key) => sequences.indexOf(key) >= 0)[0];
+      const batch = rows.filter((r) => r.key === u.batch)[0];
+      const level = [batch && batch.curriculum, u.batch].filter((key) => sequences.indexOf(key) >= 0)[0];
       const changes = { batch: null, batch_since: null };
       if (!u.tag && level) {
         changes.tag = level;
@@ -5174,8 +5229,8 @@ function updateTo11_(db) {
     batches.insert(plan.adding.map(batchRow_));
     SpreadsheetApp.flush();
     plainTextTimes_(ss);
-    return { closed: plan.closing.map((r) => r.name || r.key), added: plan.adding.map((b) => b.name.en), students: plan.students.length,
-      waiting: plan.students.filter(toPlace_).length, tagged: tagged };
+    return { nothing: plan.nothing, closed: plan.closing.map((r) => r.name || r.key), added: plan.adding.map((b) => b.name.en),
+      students: plan.students.length, waiting: users.rows.filter(toPlace_).length, tagged: tagged };
   });
 }
 
@@ -5185,7 +5240,7 @@ function andList_(names) {
 }
 
 function updateText_(done) {
-  if (!done.closed.length && !done.added.length) return 'Nothing to do: this Sheet already has the batches of v1.1.';
+  if (done.nothing) return 'Nothing to do: this Sheet already has the batches of v1.1.';
   return 'Done.' + (done.closed.length ? ' Closed: ' + andList_(done.closed) + '.' : '') +
     (done.added.length ? ' Added: ' + andList_(done.added) + '.' : '') + ' ' +
     count_(done.waiting, 'student waits', 'students wait') + ' to be placed in a batch' +
@@ -5206,13 +5261,13 @@ function moveToNewBatches() {
   const title = 'Move to the v1.1 batches';
   const db = new Db_();
   const plan = updatePlan_(db);
-  if (!plan.closing.length && !plan.adding.length) {
-    ui.alert(title, updateText_({ closed: [], added: [] }), ui.ButtonSet.OK);
+  if (plan.nothing) {
+    ui.alert(title, updateText_(plan), ui.ButtonSet.OK);
     return;
   }
-  const text = (plan.closing.length ? 'This closes ' + andList_(plan.closing.map((r) => r.name || r.key)) + ', which v1.1 no longer has' : 'No batch is closed') +
+  const text = (plan.closing.length ? 'This closes ' + andList_(plan.closing.map((r) => r.name || r.key)) + ', which v1.1 does not have' : 'No batch is closed') +
     (plan.adding.length ? ', and adds ' + andList_(plan.adding.map((b) => b.name.en)) : '') + '.\n\n' +
-    (plan.students.length ? count_(plan.students.length, 'student is', 'students are') + ' in the batches to close. Each keeps their level ' +
+    (plan.students.length ? count_(plan.students.length, 'student is', 'students are') + ' in the batches of v1.0. Each keeps their level ' +
       'as a tag, stays signed in with all their practice, and waits for the teacher to place them in a new batch from the app; until ' +
       'then, they see no classes.\n\n' : '') +
     'A closed batch keeps its row, with its days emptied, for the names of its past classes and its Meet link. Its classes still to ' +

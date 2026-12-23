@@ -2,7 +2,7 @@
 // Numbers tab holds counts and nothing of anyone's.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addRow, DAY, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
+import { addRow, classStarted, DAY, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const HOUR = 60 * MIN;
 const COLUMNS = ['classes', 'students', 'attendances', 'answers', 'items', 'strain', 'replies', 'alone', 'moves'];
@@ -125,12 +125,28 @@ test('strain is answered when the teacher wrote to that student on that item, af
   assert.equal(felt((s, said) => [1, 2].forEach((d) => s.wrote(s.ids.asha, 'vajrasana', said + d * DAY))), 1, 'written on twice, answered once');
 });
 
+test('a strain already answered stays answered when the student sends her answers again', () => {
+  const s = studio();
+  const { b, ids } = s;
+  const session = classStarted(b, 60);
+  const asha = { token: b.call('POST', '/auth/login', { body: { phone: '9000000002', password: 'secret1' } }).body.token };
+  const send = (entries) => assert.equal(b.call('POST', '/sessions/' + session + '/practice', { token: asha.token, body: { entries } }).status, 200);
+  const strain = { item: 'vajrasana', reaction: 2, pain: 1 };
+  send([strain, { item: 'tadasana', reaction: 3 }]);
+  b.state.offsetMs += HOUR;
+  s.wrote(ids.asha, 'vajrasana', b.clock());
+  s.wrote(ids.asha, 'tadasana', b.clock());
+  b.state.offsetMs += HOUR;
+  send([{ ...strain, note: 'Left knee' }, { item: 'tadasana', reaction: 3, pain: 1 }]);
+  assert.deepEqual([total(b, 'strain'), total(b, 'replies')], [2, 1], 'the strain marked only now is not answered by what was written before it');
+});
+
 test('an empty Sheet gets the headings, the definitions and a total of zeros', () => {
   const b = freshBackend({ now: WEDNESDAY_6AM });
   const { head, weeks, total: all } = numbers(b);
   assert.deepEqual([weeks, all], [[], ZEROS]);
   assert.equal(head[0][0], 'The class in numbers, counted on 2026-11-18 at 6:00 AM, India time');
-  assert.match(head[1][0], /^Counts only\. Left out: the teacher, anyone whose name starts with TEST/);
+  assert.match(head[1][0], /^Counts only\. Left out: the teacher, anyone whose name starts with TEST.*The total may be quoted, a single week not: /);
   assert.equal(head[2].filter((heading) => heading !== '').length, COLUMNS.length + 1);
   assert.ok(head[3].every((definition) => /\.$/.test(definition)), 'each heading has its definition under it');
 });

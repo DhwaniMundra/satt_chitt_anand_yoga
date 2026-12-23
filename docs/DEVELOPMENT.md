@@ -48,7 +48,7 @@ the live backend: [`appsscript/README.md`](../appsscript/README.md).
 
 To publish one, on the machine that holds that key:
 ```bash
-scripts/release.sh             # builds the signed APK and checks its key against the last release's; publishes nothing
+scripts/release.sh             # builds the signed APK and checks its version, its server and its key; publishes nothing
 scripts/release.sh --publish   # then tags v<version> and publishes the GitHub release, with docs/releases/v<version>.md as its notes
 ```
 It stops where the key is missing, never making a new one: an app signed with another key cannot update the one on
