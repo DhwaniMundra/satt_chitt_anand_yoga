@@ -236,7 +236,7 @@ SHEETS = (("v0.1", "v0.1, first tour: the findings are in docs/iterations/v0.1.m
           ("v0.4-two-phones", "v0.4: two phones, one server (teacher and students, in order)"),
           ("v0.5", "v0.5: Ask becomes a practice companion that knows the student's own classes"),
           ("v0.9", "v0.9: a practice tracker; the final tour, on synthetic demo data"),
-          ("v1.1", "v1.1: batches by day and time, a tag for each student, the class in the calendar; synthetic demo data"))
+          ("v1.1", "v1.1: batches by day and time, tags, a class's own sequence, the calendar, My month; synthetic demo data"))
 
 
 def main() -> None:

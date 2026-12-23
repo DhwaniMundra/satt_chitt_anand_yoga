@@ -99,7 +99,8 @@ Four things changed after these answers, and **the 39 questions were not asked a
   of two.
 - So the app now lists them itself: under a reply that looked at the student's days of practice, a card names every asana
   with strain or pain in them and how many times, from the data. It covers held-en-hurt and any answer about a week or a
-  month; it changes nothing Gemma is given or says. It has JVM tests and has not been seen on a phone yet.
+  month; it changes nothing Gemma is given or says. It has JVM tests, and was seen on the 6 GB emulator in the tour:
+  under "How was my practice this week?" it listed the week's two.
 - The guard against words that make a strain small acts only on a clause that reports one. During the run it could also cut
   "slight" from advice, where the word is the limit ("stop at a slight tightness").
 
