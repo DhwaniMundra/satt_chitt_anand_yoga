@@ -233,14 +233,14 @@ def ask(s, how, lang):
     return question, "\n".join(reply), tools, cards, took
 
 
-def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, words):
+def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, wrote):
     letters = [c for c in reply if c.isalpha()]
     devanagari = sum(1 for c in letters if "\u0900" <= c <= "\u097f")
     # An English reply may give an asana's Devanagari name in brackets; a Hindi or Marathi one is Devanagari, with no
     # English gloss in brackets.
     script = devanagari >= 0.6 * len(letters) and not re.search(r"\([A-Za-z]", reply) if lang != "en" else devanagari <= 0.1 * len(letters)
-    words = reply.lower().split()
-    runs = [" ".join(words[i:i + 6]) for i in range(len(words) - 5)]
+    spoken = reply.lower().split()
+    runs = [" ".join(spoken[i:i + 6]) for i in range(len(spoken) - 5)]
     loops = any(runs.count(r) >= 3 for r in set(runs))
     return {
         "tools": all(t in tools for t in want_tools),
@@ -250,8 +250,8 @@ def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, 
                         (any_words if any_words and isinstance(any_words[0], list) else [any_words]) if group),
         "excludes": not any(w.lower() in reply.lower() for w in no_words),
         "no loop": not loops,
-        "as written": [text for *_, text in cards] == words,
-        "no degree": not plays_down(reply, " ".join([question] + words)),
+        "as written": [text for *_, text in cards] == wrote,
+        "no degree": not plays_down(reply, " ".join([question] + wrote)),
     }
 
 
