@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from './fakes.mjs';
-import { classStarted, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
+import { awayFromClass, classStarted, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const CONTENT = JSON.parse(readFileSync(join(ROOT, '..', 'content', 'curriculum.json'), 'utf8'));
 const TEACHER = JSON.parse(readFileSync(join(ROOT, '..', 'content', 'studio.json'), 'utf8')).teacher.short; // per language
@@ -112,7 +112,7 @@ test('after class, a student says how each item went; a second send replaces the
 });
 
 test('an answer from her other phone that this one never showed is kept, its strain above all; one it showed can be taken back', () => {
-  const b = freshBackend();
+  const b = freshBackend({ now: awayFromClass(7) }); // Beginner meets at 7:00
   const { t, code } = teacherAndCode(b);
   const s = signup(b, '9000000002', { code, name: 'Asha' });
   const id = classStarted(b, 60);

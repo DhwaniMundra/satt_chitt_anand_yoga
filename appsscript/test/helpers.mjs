@@ -124,6 +124,13 @@ function nextId(b, tab) {
   return rows.reduce((top, r) => Math.max(top, Number(r[0])), 0) + 1;
 }
 
+/** The moment the tests run at, or four hours later when the day's class at `hour` (India) is near: for a test that adds a
+ * class of its own to that batch and asks which one the student is asked about. A batch never has two at a time. */
+export function awayFromClass(hour) {
+  const now = ((NOW + 5.5 * 60 * MIN) % DAY) / (60 * MIN);
+  return now > hour - 1 && now < hour + 3 ? NOW + 4 * 60 * MIN : NOW;
+}
+
 /** A 55-minute class that started `minutesAgo` minutes ago; its id. */
 export function classStarted(b, minutesAgo, batch = 'beginner') {
   const id = nextId(b, 'class_sessions');

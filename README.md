@@ -26,7 +26,7 @@ goes unsaid, and nothing is remembered from week to week. The app keeps that rec
 <p>
   <img src="docs/media/screens/today.png" width="24%" alt="A student's Today tab">
   <img src="docs/media/screens/after_class.png" width="24%" alt="After class: how each item went">
-  <img src="docs/media/screens/item_history.png" width="24%" alt="One asana's history, with the teacher's feedback">
+  <img src="docs/media/screens/month.png" width="24%" alt="My month: classes, practice on one's own, and strain or pain">
   <img src="docs/media/screens/ask.png" width="24%" alt="The Ask tab: Gemma on the phone">
 </p>
 
@@ -43,7 +43,7 @@ goes unsaid, and nothing is remembered from week to week. The app keeps that rec
   Bandhasana going?" What they and the teacher wrote is shown under the answer, as they typed it.
 
 <p>
-  <img src="docs/media/screens/students.png" width="24%" alt="The Students tab: a new student's answers">
+  <img src="docs/media/screens/class_sequence.png" width="24%" alt="The teacher changes a class's poses">
   <img src="docs/media/screens/feedback.png" width="24%" alt="The teacher's feedback on an asana">
   <img src="docs/media/screens/review.png" width="24%" alt="A class's review, strain or pain first">
   <img src="docs/media/screens/insights.png" width="24%" alt="The Insights tab: mood before and after">

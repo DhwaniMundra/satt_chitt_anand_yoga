@@ -1,7 +1,7 @@
 // The API end to end through the envelope, route by route: sign-up and login, links, check-ins, the teacher's routes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attend, classStarted, DAY, freshBackend, MIN, setSetting, setting, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
+import { attend, awayFromClass, classStarted, DAY, freshBackend, MIN, setSetting, setting, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 test('the teacher needs the teacher code, in any case', () => {
   const b = freshBackend();
@@ -685,7 +685,7 @@ test('the first view that makes a day\'s classes shows each with its curriculum'
 });
 
 test('after class, one who joined from the class\'s message, with no check-in, can still say how it went: that records coming', () => {
-  const b = freshBackend();
+  const b = freshBackend({ now: awayFromClass(7) }); // Beginner meets at 7:00
   const { t, code } = teacherAndCode(b);
   const s = signup(b, '9000000002', { code });
   const mate = signup(b, '9000000003', { code });
@@ -928,7 +928,7 @@ test('a class is a student\'s when they were in its batch while it ran, by the a
 });
 
 test('a student placed during her first class can check in to it and say how it went', () => {
-  const b = freshBackend();
+  const b = freshBackend({ now: awayFromClass(7) }); // Beginner meets at 7:00
   const { t, code } = teacherAndCode(b);
   const r = b.call('POST', '/auth/signup', { body: { name: 'N', phone: '9000000004', password: 'secret1', code } }).body;
   const first = classStarted(b, 30, 'beginner'); // under way
