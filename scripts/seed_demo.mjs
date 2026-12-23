@@ -5,14 +5,21 @@
 //
 // Logins (password demo123): teacher 9800000001; students 9800000002 to 9800000008, each in a batch but 9800000007
 // (Neha), who asked for Batch 2 and waits for the teacher to place her.
-// People sign up through the API, as in the app; the two weeks of past classes, check-ins and practice on one's own,
-// which the API cannot date in the past, are written straight into the Sheet's tabs.
+// People sign up through the API, as in the app; the past classes, check-ins and practice on one's own, which the API
+// cannot date in the past, are written straight into the Sheet's tabs.
 import { existsSync, readFileSync } from 'node:fs';
 import { addRow, DAY, MIN } from '../appsscript/test/helpers.mjs';
 import { open } from './dev_backend.mjs';
 
 const PASSWORD = 'demo123';
-const SPAN = 20; // days of classes before today, since the students were placed
+const SPAN = 20; // days of classes before today, each batch's, with what the students said of each item
+// Before those, back to here: the morning classes Asha and Meera came to, with their moods alone, so that Asha's calendar
+// holds the month before this one whole, whatever the day the demo is made.
+const EARLIER = 62;
+// The ones of those Asha missed, though the class was held, counted back from the latest (0): a class now and then, and
+// a week away. And the one in which her hamstrings hurt.
+const ASHA_MISSED = [1, 6, 7, 8, 12];
+const ASHA_HAMSTRINGS = 4;
 // Numbers 9800000002 on, in this order; Neha (9800000007) waits to be placed, in the batch she asked for.
 const STUDENTS = ['Asha Kulkarni', 'Meera Iyer', 'Rohan Desai', 'Kavita Joshi', 'Sunil Patil', 'Neha Rao', 'Priya Menon'];
 // Each student's intake, by index in STUDENTS: [age, cm, kg, food, meals, pain areas, pain note, self-assessment as
@@ -34,8 +41,8 @@ const ASSESSMENT = ['tadasana', 'vrikshasana', 'trikonasana', 'vajrasana', 'bhuj
 // every level: Asha, Meera and Priya come in the early morning, Kavita mid-morning, Sunil in the evening, and Rohan
 // moved from the morning to the evening.
 const PLACEMENTS = [
-  [0, 20, 'batch_1', 'Mornings, before work.'],
-  [1, 20, 'batch_1', null],
+  [0, 62, 'batch_1', 'Mornings, before work.'],
+  [1, 62, 'batch_1', null],
   [2, 20, 'batch_1', null],
   [3, 20, 'batch_2', 'Mid-morning: her knees are stiff early in the day.'],
   [4, 20, 'batch_3', null],
@@ -48,7 +55,7 @@ const PLACEMENTS = [
 // oldest first). Asha moved up to Intermediate after a review, on the evening of c3: three classes of its sequence
 // since, before today's. The users tab keeps the latest tag and its date.
 const TAGS = [
-  [0, [['beginner', 20], ['intermediate', 'c3']]],
+  [0, [['beginner', 62], ['intermediate', 'c3']]],
   [1, [['intermediate', 20]]],
   [2, [['beginner', 20]]],
   [3, [['pain_management', 20]]],
@@ -117,6 +124,13 @@ const SOLO = [
   [0, 6, 18, [['vajrasana', 80, 3], ['bhujangasana', 30, 3], ['trikonasana', 30, 2]]],
   [0, 4, 25, [['vajrasana', 100, 3, 0, 'Cushion, no pain'], ['bhujangasana', 30, 3], ['trikonasana', 30, 3], ['vrikshasana', 40, 2],
     ['trataka', 180, 2, 0, 'Candle at arm\'s length; eyes watered']]], // trataka only ever on her own
+  [0, 59, 10, [['nadi_shodhana', 180, 2], ['makarasana', 120, 3]]],
+  [0, 50, 12, [['nadi_shodhana', 180, 2], ['makarasana', 120, 3]]],
+  [0, 45, 15, [['nadi_shodhana', 240, 2], ['makarasana', 180, 3]]],
+  [0, 36, 12, [['nadi_shodhana', 240, 3], ['shavasana', 300, 4]]],
+  [0, 31, 15, [['nadi_shodhana', 240, 3], ['shavasana', 300, 4]]],
+  [0, 27, 14, [['padahastasana', 20, 1, 1, 'Pulled behind the knees; stopped'], ['makarasana', 180, 4]]],
+  [0, 23, 15, [['nadi_shodhana', 300, 3], ['shavasana', 300, 4]]],
   [0, 2, 22, [['vajrasana', 120, 4, 0, 'Two minutes, no pain'], ['bhujangasana', 40, 4], ['trikonasana', 40, 3], ['vrikshasana', 45, 3],
     ['trataka', 240, 3]]],
   [1, 8, 30, [['trikonasana', 40, 3], ['nadi_shodhana', 300, 4], ['dhyana', 600, 3]]],
@@ -277,6 +291,28 @@ function main(file) {
       });
     });
   });
+  const morning = studio.batches.find((batch) => batch.key === TODAY_BATCH);
+  const mood = random(11);
+  let nth = 0;
+  for (let ago = SPAN + 1; ago <= EARLIER; ago++) {
+    if (ashaDays.indexOf(weekday(ago)) < 0) continue;
+    const day = today - ago;
+    const [hour, minute] = morning.time.split(':').map(Number);
+    const start = day * DAY - IST_MS + (hour * 60 + minute) * MIN;
+    addRow(b, 'class_sessions', { id, batch: morning.key, starts_at: start, duration_min: morning.duration_min, updated_at: start });
+    [asha, students[1]].filter((s) => s !== asha || !ASHA_MISSED.includes(nth)).forEach((s) => {
+      const row = { user_id: s.user.id, session_id: id, class: morning.name.en, class_date: day * DAY - IST_MS };
+      const before = 2 + Math.floor(mood() * 3);
+      addRow(b, 'checkins', { ...row, phase: 'before', mood: before, created_at: start - 3 * MIN });
+      addRow(b, 'checkins', { ...row, phase: 'after', mood: Math.min(5, before + Math.floor(mood() * 3)), created_at: start + 60 * MIN });
+    });
+    if (nth === ASHA_HAMSTRINGS) {
+      addRow(b, 'practice', { id: entry++, user_id: asha.user.id, session_id: id, item: 'padahastasana', reaction: 1, pain: 1,
+        note: 'Hamstrings, both sides', created_at: start + 60 * MIN, item_name: names.padahastasana, week: new Date((day - ((day + 3) % 7)) * DAY - IST_MS) });
+    }
+    id++;
+    nth++;
+  }
   SOLO.forEach(([who, ago, minutes, items], i) => {
     const day = today - ago;
     const started = evening(ago); // 7 in the evening

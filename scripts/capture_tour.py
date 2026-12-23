@@ -20,9 +20,10 @@ The story, in the order it is shot, each screen holding what came before it: the
 placed in the batch she asked for, adds to what she told the teacher about herself (21-23b); the teacher shares a
 class, gives Neha the tag her answers point to and confirms her batch, changes Rohan's tag and moves him to another
 batch, reads the class's review and writes to Asha about the strain she felt (24-34); Neha placed (27b); then Asha's
-practice with the teacher's word, a practice on her own with the stopwatch and her practice after it, Ask about her own
+practice with the teacher's word, a practice on her own with the stopwatch, her practice after it and her month, with
+today opened and the month before (07-12e), Ask about her own
 asana (asked again in a fresh chat if the answer misreads her data) and asked to remember her wrists, Me with her batch,
-her tag and that note shared, and Hindi and Marathi (07-20).
+her tag and that note shared, and Hindi and Marathi (13-20b).
 
 Usage: python3 scripts/capture_tour.py v1.1
 """
@@ -86,6 +87,12 @@ def tour(version: str) -> None:
         time.sleep(1.5)
         p.tap_scrolling(name, exact=True)
         time.sleep(3)
+
+    def month(heading: str, name: str) -> None:
+        p.find_scrolling(heading)
+        for _ in range(2):  # most of the way, then the rest
+            bring(heading, 250)
+        shot(name)
 
     p.adb("install", "-r", str(APK))
     p.allow_reminders_and_calendar()
@@ -280,6 +287,11 @@ def tour(version: str) -> None:
     time.sleep(2)
     p.frame(None, "Vajrasana")
     shot("12b_practice_after_solo")  # as 07, with this practice counted
+    month("MY MONTH", "12c_month")
+    p.tap("Today. Class. On your own. Strain or pain")  # today, as it is spoken: all she did in this tour
+    shot("12d_month_day")  # under the grid: the class with its moods, the practice, and what had strain
+    p.tap("Previous month")
+    shot("12e_month_before")
 
     # ---- Asha: Ask and Me ----
     p.tap("Ask", exact=True)
@@ -322,6 +334,9 @@ def tour(version: str) -> None:
     shot("18_today_hindi")
     p.find_scrolling("कैलेंडर में है")  # "आपके कैलेंडर में है": the class-times card, in Hindi
     shot("18b_class_times_hindi")
+    p.tap("अभ्यास", exact=True)
+    time.sleep(2)
+    month("मेरा महीना", "18c_month_hindi")
     p.tap("पूछें", exact=True)
     p.tap(CLEAR_HI, exact=True)  # the English conversation stays on the phone; cleared, the Hindi suggestions show
     p.tap("कैसा चल रहा है")  # the Hindi suggestion about her own asana
@@ -332,6 +347,7 @@ def tour(version: str) -> None:
     p.tap("सराव", exact=True)
     time.sleep(2)
     shot("20_practice_marathi")
+    month("माझा महिना", "20b_month_marathi")
     language("English", "मी")
     p.tap_scrolling("Log out")
 
