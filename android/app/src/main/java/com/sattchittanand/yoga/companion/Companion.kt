@@ -187,12 +187,8 @@ private val STRAIN = mapOf("en" to "strain or pain", "hi" to "खिंचाव
 /** The strain or pain in one item as Gemma reads it, felt [times] times and last on [day]. In Marathi a whole sentence,
  *  to copy: from the count alone Gemma leaves the strain out of a Marathi reply. */
 private fun strainWords(times: Int, day: String?, lang: String) = when {
-    lang != "mr" -> when (times) {
-        0 -> "never"
-        1 -> "1 time, on $day"
-        else -> "$times times, last on $day"
-    }
-    times == 0 -> "तुम्हाला ताण किंवा वेदना जाणवली नाही."
+    times == 0 -> "never"
+    lang != "mr" -> if (times == 1) "1 time, on $day" else "$times times, last on $day"
     times == 1 -> "तुम्हाला ताण किंवा वेदना एकदा जाणवली, $day रोजी."
     else -> "तुम्हाला ताण किंवा वेदना $times वेळा जाणवली, मागच्या वेळी $day रोजी."
 }
