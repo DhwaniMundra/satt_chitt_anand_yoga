@@ -24,7 +24,7 @@ const BODY_ = {
     role: F_.oneOf(['student', 'teacher'], { def: 'student' }),
     code: F_.str({ def: '' }),
     lang: F_.oneOf(LANGS_, { def: 'en' }),
-    // The batch a student asks for; the teacher confirms it or chooses another. Apps before v1.1 send none.
+    // The batch a student asks for; the teacher confirms it or chooses another. An app that does not ask sends none.
     preferred_batch: F_.str({ nullable: true, def: null, max: 40 }),
   },
   login: { phone: F_.str(REQUIRED_), password: F_.str(REQUIRED_) },
@@ -83,6 +83,8 @@ const BODY_ = {
       pain: F_.int({ def: 0, ge: 0, le: 1 }),
       note: F_.str({ nullable: true, def: null, max: 1000 }),
     }, { required: true, max: 60 }),
+    // The items whose earlier answers the form showed; null from an app that does not say.
+    seen: F_.list({ item: F_.str({ required: true, min: 1, max: 40 }) }, { nullable: true, def: null, max: 60 }),
   },
   solo: {
     minutes: F_.int({ required: true, ge: 0, le: 240 }),

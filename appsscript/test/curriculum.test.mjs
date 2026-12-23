@@ -111,6 +111,29 @@ test('after class, a student says how each item went; a second send replaces the
   assert.equal(practice(b, t.token, id, []).body.detail, 'checkin_closed');
 });
 
+test('an answer from her other phone that this one never showed is kept, its strain above all; one it showed can be taken back', () => {
+  const b = freshBackend();
+  const { t, code } = teacherAndCode(b);
+  const s = signup(b, '9000000002', { code, name: 'Asha' });
+  const id = classStarted(b, 60);
+  const send = (entries, seen) => b.call('POST', '/sessions/' + id + '/practice', { token: s.token, body: { entries, seen: seen && seen.map((item) => ({ item })) } });
+  const kept = () => b.call('GET', '/home', { token: s.token }).body.after_class.said.items.map((i) => [i.item, i.reaction, i.pain, i.note]).sort();
+  assert.equal(send([{ item: 'vajrasana', reaction: 2, pain: 1, note: 'Left knee' }, { item: 'tadasana', reaction: 3 }], []).status, 200);
+  // The other phone, its form filled before that landed: a mood only, then a word on one pose.
+  assert.equal(send([], []).status, 200);
+  assert.deepEqual(kept(), [['tadasana', 3, 0, null], ['vajrasana', 2, 1, 'Left knee']], 'nothing said here takes nothing away');
+  assert.deepEqual(send([{ item: 'vajrasana', reaction: 4 }], []).body, { ok: true, saved: 1 });
+  assert.deepEqual(kept(), [['tadasana', 3, 0, null], ['vajrasana', 4, 1, 'Left knee']], 'her newer word, and the strain she did not see to take back');
+  assert.equal(b.call('GET', '/teacher/sessions/' + id + '/practice', { token: t.token }).body.items[0].pain.length, 1);
+  // Shown, they are hers to change: the strain taken back, the other pose cleared.
+  send([{ item: 'vajrasana', reaction: 4 }], ['vajrasana', 'tadasana']);
+  assert.deepEqual(kept(), [['vajrasana', 4, 0, null]]);
+  // An app that does not say what it showed replaces everything.
+  send([{ item: 'tadasana', reaction: 1 }]);
+  assert.deepEqual(kept(), [['tadasana', 1, 0, null]]);
+  assert.equal(send([], ['tadasana', '']).status, 422);
+});
+
 test('the after-class window and the checks on what is sent', () => {
   const { b, t, s, id } = classWithStudent(20); // 35 minutes before the end: too early
   assert.equal(practice(b, s.token, id, [{ item: 'vajrasana', reaction: 3 }]).body.detail, 'checkin_closed');

@@ -7,8 +7,8 @@
 //   {"status": <the HTTP status of the answer: 200, 400, 401, ...>, "body": <the answer's JSON>}.
 // A write may carry a "request_id": the same id again (the app retrying after a timeout) gets the first answer back;
 // for sign-up and login, which carry no token, the same id with the same phone number.
-// From v1.1 the app adds "app", its version code (7 for v1.1); nothing reads it yet: it is there so that a later
-// backend can tell the apps apart.
+// The app also sends "app", its version code, which tells the backend one version of the app from another; no route
+// reads it, and an envelope without it is as good.
 // A GET with no envelope answers /health. appsscript/README.md describes the envelope and every route.
 
 const METHODS_ = ['GET', 'POST', 'PUT', 'DELETE'];
@@ -136,7 +136,7 @@ function routes_() {
     ['PUT', '/teacher/sessions/{session_id}', setLink_, LOCK_],
     ['GET', '/teacher/sessions/{session_id}/share', share_],
     ['PUT', '/teacher/sessions/{session_id}/curriculum', setCurriculum_, LOCK_],
-    ['PUT', '/teacher/sessions/{session_id}/sequence', setSequence_, LOCK_],
+    ['PUT', '/teacher/sessions/{session_id}/sequence', setSequence_],
     ['PUT', '/teacher/sessions/{session_id}/time', setTime_, LOCK_],
     ['GET', '/teacher/sessions/{session_id}/practice', classReview_],
     ['PUT', '/teacher/settings', updateSettings_, LOCK_],

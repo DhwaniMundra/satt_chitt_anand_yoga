@@ -307,9 +307,9 @@ test('setup: the Dashboard formulas point at the right columns', () => {
   assert.equal(formulas.length, 13);
   assert.equal(Object.keys(dashboard.notes).length, 13, 'each block title explains its block');
   const text = formulas.map(([, , v]) => v.formula).join('\n');
-  assert.match(text, /QUERY\(users!A1:M, "select E, count\(A\) where D = 'student' group by E/);
-  assert.match(text, /QUERY\(users!A1:M, "select I, count\(A\) where D = 'student' and E = 'approved' group by I/);
-  assert.match(text, /QUERY\(users!A1:M, "select L, count\(A\) where D = 'student' and E = 'approved' group by L label L 'tag'/);
+  assert.match(text, /QUERY\(users!A1:N, "select E, count\(A\) where D = 'student' group by E/);
+  assert.match(text, /QUERY\(users!A1:N, "select I, count\(A\) where D = 'student' and E = 'approved' group by I/);
+  assert.match(text, /QUERY\(users!A1:N, "select L, count\(A\) where D = 'student' and E = 'approved' group by L label L 'tag'/);
   assert.match(text, /VLOOKUP\(batch_changes!B2:B, \{users!A2:A, users!B2:B\}, 2, FALSE\)/);
   assert.match(text, /users!E2:E, users!I2:I, users!G2:G/);
   assert.match(text, /\{"knee", COUNTIF\(intake!G2:G, "\*knee\*"\); "back", COUNTIF/, 'pain areas as counts, no names');

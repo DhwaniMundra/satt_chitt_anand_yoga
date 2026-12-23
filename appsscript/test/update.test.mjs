@@ -3,7 +3,7 @@
 // in a new batch from the app. The move is run here as the owner runs it: from the script editor, or the Sheet's menu.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attend, DAY, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
+import { addRow, attend, DAY, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const as = (b, who, method, path, body, query) => b.call(method, path, { token: who.token, body, query });
 const tab = (b, name) => b.ss.getSheetByName(name).rows();
@@ -50,7 +50,7 @@ test('a Sheet from v1.0 moves to the v1.1 batches: tags from the old batches, ev
 
   const message = b.context.updateTo11();
   assert.equal(message, 'Done. Closed: Beginner, Intermediate, Advanced and Pain management. Added: Batch 1, Batch 2 and Batch 3. ' +
-    '4 students wait to be placed in a batch; 4 students took their old batch as their tag. Next, in the app, the teacher saves each new ' +
+    '5 students wait to be placed in a batch; 4 students took their old batch as their tag. Next, in the app, the teacher saves each new ' +
     'batch\'s Meet link (Today, under "Class links and group") and places each student in their batch (Students).');
 
   // The batches tab: the four level batches closed (no days), their rows, names and curricula kept; the three new ones.
@@ -136,18 +136,39 @@ test('the move runs once: again, or on a Sheet set up with v1.1, it changes noth
   assert.equal(as(fresh, t, 'GET', '/teacher/home').body.pending_students, 0);
 });
 
+test('a level batch the owner had closed already gives its students up too; a batch of the owner\'s own stays as it is', () => {
+  const { b, asha, mate, ravi } = inUse();
+  const batches = b.ss.getSheetByName('batches');
+  const at = (key, column) => [batches.rows().findIndex((r) => r[0] === key) + 1, batches.rows()[0].indexOf(column) + 1];
+  batches.getRange(...at('beginner', 'days')).setValue(''); // closed by hand, Asha and her classmate still in it
+  addRow(b, 'batches', { key: 'batch_4', name: 'Batch 4', days: 'mon', time: '08:00', duration_min: 60 });
+  const users = b.ss.getSheetByName('users');
+  users.getRange(users.rows().findIndex((r) => r[0] === ravi.user.id) + 1, users.rows()[0].indexOf('batch') + 1).setValue('batch_4');
+  b.context.onEdit({});
+  assert.match(b.context.updateTo11(), /^Done\. Closed: Intermediate, Advanced and Pain management\. Added: .*\. 4 students wait to be placed in a batch; 3 students took/,
+    'Asha, her classmate, Meera and Neha');
+  const now = Object.fromEntries(rows(b, 'users').map((u) => [u.id, [u.batch, u.tag]]));
+  assert.deepEqual([now[asha.user.id], now[mate.user.id], now[ravi.user.id]], [['', 'beginner'], ['', 'beginner'], ['batch_4', '']]);
+  assert.equal(rows(b, 'batches').find((r) => r.key === 'batch_4').days, 'mon', 'and Batch 4 goes on');
+  // Once every level batch is closed and the new ones are there, one student left behind is still taken.
+  users.getRange(users.rows().findIndex((r) => r[0] === mate.user.id) + 1, users.rows()[0].indexOf('batch') + 1).setValue('beginner');
+  b.context.onEdit({});
+  assert.match(b.context.updateTo11(), /^Done\. 4 students wait/);
+  assert.equal(rows(b, 'users').find((u) => u.id === mate.user.id).batch, '');
+});
+
 test('a Sheet from before the columns of v1.1 takes them with the move, and until then is served as it is', () => {
   const { b, t, asha } = inUse();
   // As the live Sheet is: no preferred_batch, tag or tag_since columns (Meera's tag aside, which added two of them).
   const sheet = b.ss.getSheetByName('users');
   const header = sheet.rows()[0];
-  assert.deepEqual(header.slice(10), ['preferred_batch', 'tag', 'tag_since'], 'setup() made them here');
-  for (let r = 1; r <= sheet.getLastRow(); r++) sheet.getRange(r, 11, 1, 3).setValues([['', '', '']]);
+  assert.deepEqual(header.slice(10), ['preferred_batch', 'tag', 'tag_since', 'tags_before'], 'setup() made them here');
+  for (let r = 1; r <= sheet.getLastRow(); r++) sheet.getRange(r, 11, 1, 4).setValues([['', '', '', '']]);
   b.context.onEdit({});
   assert.equal(as(b, asha, 'GET', '/home').body.user.tag, null);
   assert.equal(as(b, t, 'GET', '/teacher/students').status, 200);
   b.context.updateTo11();
-  assert.deepEqual(sheet.rows()[0].slice(10), ['preferred_batch', 'tag', 'tag_since']);
+  assert.deepEqual(sheet.rows()[0].slice(10), ['preferred_batch', 'tag', 'tag_since', 'tags_before']);
   assert.equal(as(b, asha, 'GET', '/home').body.user.tag, 'beginner');
 });
 
@@ -160,13 +181,13 @@ test('the menu\'s "Move to the v1.1 batches…" says what it will do and asks fi
   context.moveToNewBatches();
   const [ask] = state.dialogs.splice(0);
   assert.equal(ask.buttons, 'YES_NO');
-  assert.match(ask.prompt, /^This closes Beginner, Intermediate, Advanced and Pain management, which v1\.1 no longer has, and adds Batch 1, Batch 2 and Batch 3\./);
-  assert.match(ask.prompt, /5 students are in the batches to close\. Each keeps their level as a tag/);
+  assert.match(ask.prompt, /^This closes Beginner, Intermediate, Advanced and Pain management, which v1\.1 does not have, and adds Batch 1, Batch 2 and Batch 3\./);
+  assert.match(ask.prompt, /5 students are in the batches of v1\.0\. Each keeps their level as a tag/);
   assert.deepEqual(snapshot(b, tabs), before, 'No: nothing changed');
   state.answers.push('YES');
   context.moveToNewBatches();
   const [, done] = state.dialogs.splice(0);
-  assert.match(done.prompt, /^Done\. Closed: Beginner, Intermediate, Advanced and Pain management\. Added: Batch 1, Batch 2 and Batch 3\. 4 students wait/);
+  assert.match(done.prompt, /^Done\. Closed: Beginner, Intermediate, Advanced and Pain management\. Added: Batch 1, Batch 2 and Batch 3\. 5 students wait/);
   context.moveToNewBatches();
   assert.deepEqual(state.dialogs.splice(0).map((d) => d.prompt), ['Nothing to do: this Sheet already has the batches of v1.1.']);
 });
