@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -145,9 +146,14 @@ private fun PoseControls(pose: PlanItem, first: Boolean, last: Boolean, amount: 
         Step(Icons.Filled.ArrowUpward, R.string.move_up, enabled = !first) { move(-1) }
         Step(Icons.Filled.ArrowDownward, R.string.move_down, enabled = !last) { move(1) }
     }
-    OutlinedButton(onClick = addAfter, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.add_pose_after)) }
-    OutlinedButton(onClick = remove, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.danger)) { Text(stringResource(R.string.remove_pose)) }
+    Wide(R.string.add_pose_after, Palette.moss, addAfter)
+    Wide(R.string.remove_pose, Palette.danger, remove)
+}
+
+@Composable
+private fun Wide(words: Int, color: Color, tap: () -> Unit) {
+    OutlinedButton(onClick = tap, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), border = BorderStroke(1.dp, color),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = color)) { Text(stringResource(words)) }
 }
 
 @Composable
