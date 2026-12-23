@@ -41,7 +41,8 @@ own practice, the studio's coming classes and the studio's notes, and save notes
 
 Rules:
 1. For anything about this student's practice, classes or moods, call a tool first and use only what it returns; for
-   one asana, pranayama or meditation, call asana_progress (its teacher_said is what {teacher} wrote to them about it).
+   one asana, pranayama or meditation, call asana_progress. All it
+   gives is the student's own answers. You are never given {teacher}'s words: the app shows them below your reply.
    Never invent numbers or dates. Report summaries exactly as the tool gives them.
 2. For yoga or health guidance, call search_studio_notes and answer only from what it returns.
 3. When the student asks you to remember something, call save_my_note. When they ask what they told you, call
@@ -76,6 +77,10 @@ data class ItemName(val key: String, val sanskrit: String, val name: String, val
     val forms: List<String> by lazy { (listOf(key.replace('_', ' '), sanskrit, name, english) + aliases).map(::foldName).filter { it.isNotEmpty() } }
 }
 
+/** What the teacher wrote to the student about one [item] (its key in the library), as they typed it. The app shows it
+ *  under a reply that looked the item up: it comes from the student's data, never from Gemma's words. */
+data class TeacherQuote(val item: String, val at: Instant, val text: String)
+
 /** What the tools read and write. The practice summary and the classes come from the server, the notes from the phone. */
 interface StudentData {
     /** The server's practice summary (GET /me/practice), as maps and lists. Throws when the server cannot be reached. */
@@ -95,18 +100,25 @@ interface StudentData {
     fun itemProgress(key: String): Map<String, Any?>
 }
 
+/** The teacher's latest words on [item], from its history as the server gives it ([p], the newest feedback first), or
+ *  null when they have written none. */
+@Suppress("UNCHECKED_CAST")
+fun teacherQuote(item: String, p: Map<String, Any?>): TeacherQuote? =
+    (p["feedback"] as? List<Map<String, Any?>>)?.firstOrNull()?.let { TeacherQuote(item, Instant.parse(it["at"] as String), it["text"] as String) }
+
 // ---------- finding the item a name means ----------
 
-private val SELF_WORDS = listOf("my ", "i ", "i'", "me ", "मेरा", "मेरी", "मेरे", "मैं", "माझ", "मी ", "मला")
+private val SELF_WORDS = listOf("my ", "i ", "i'", "me ", "मेरा", "मेरी", "मेरे", "मैं", "मुझे", "माझ", "मी ", "मला")
 
 /** A name reduced for comparing: lower case, without accents or the nukta, without "pose" or "posture" and without
- *  "asana", "asan" or "आसन" (as a word or an ending), the words run together: "Vajrāsana", "vajrasan", "वज्रासन" and
- *  "वज्र आसन" all become one form, as do "Thunderbolt pose" and "thunderbolt". */
+ *  "asana", "asan" or "आसन" (as a word or an ending, with whatever Marathi joins to it), the words run together:
+ *  "Vajrāsana", "vajrasan", "वज्रासन", "वज्र आसन" and "वज्रासनाबद्दल" (about Vajrasana) all become one form, as do
+ *  "Thunderbolt pose" and "thunderbolt". */
 fun foldName(text: String): String {
     val plain = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
     return plain.split(Regex("[^\\p{L}\\p{M}\\p{N}]+"))
         .filter { it.isNotEmpty() && it != "pose" && it != "posture" }
-        .joinToString("") { word -> listOf("asana", "asan", "ासन", "आसन").fold(word) { w, end -> w.removeSuffix(end) } }
+        .joinToString("") { word -> word.removeSuffix("asana").removeSuffix("asan").replace(Regex("[ाआ]सन.*"), "") }
 }
 
 /** The library key [asked] names: one of an item's names exactly (folded), else the one item a name starts. */
@@ -128,19 +140,35 @@ private val IST: ZoneId = ZoneId.of("Asia/Kolkata")
 private val DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
 private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 
-private val REACTIONS = listOf("not yet", "with effort", "steady", "at ease")
-private val MOODS = listOf("very low", "low", "okay", "good", "great")
+/** The words the student tapped, as the app shows them in each language (reaction_1 to 4 and mood_1 to 5 in
+ *  strings.xml), so Gemma has none of them to translate. */
+private val REACTIONS = mapOf(
+    "en" to listOf("not yet", "with effort", "steady", "at ease"),
+    "hi" to listOf("अभी नहीं", "मेहनत से", "स्थिर", "सहज"),
+    "mr" to listOf("अजून नाही", "कष्टाने", "स्थिर", "सहज"),
+)
+private val MOODS = mapOf(
+    "en" to listOf("very low", "low", "okay", "good", "great"),
+    "hi" to listOf("बहुत खराब", "खराब", "ठीक", "अच्छा", "बहुत अच्छा"),
+    "mr" to listOf("खूप वाईट", "वाईट", "ठीक", "छान", "खूप छान"),
+)
 
 /** A reaction (1 to 4), or an average of them, in words alone: "with effort", "between steady and at ease". */
-fun reactionWords(average: Number) = inWords(average.toDouble(), REACTIONS)
+fun reactionWords(average: Number, lang: String) = inWords(average.toDouble(), REACTIONS.getValue(lang), lang)
 
 /** A mood (1 to 5), or an average of them, in words alone: "okay", "between low and okay". */
-fun moodWords(average: Number) = inWords(average.toDouble(), MOODS)
+fun moodWords(average: Number, lang: String) = inWords(average.toDouble(), MOODS.getValue(lang), lang)
 
 /** A value on a scale of `words` (1 for the first) in words, so Gemma has no number on a scale to quote or misread. */
-private fun inWords(a: Double, words: List<String>): String {
+private fun inWords(a: Double, words: List<String>, lang: String): String {
     val low = words[(a.toInt() - 1).coerceIn(0, words.lastIndex)]
-    return if (a % 1 < 0.05 || a >= words.size) low else "between $low and ${words[a.toInt().coerceIn(0, words.lastIndex)]}"
+    if (a % 1 < 0.05 || a >= words.size) return low
+    val high = words[a.toInt().coerceIn(0, words.lastIndex)]
+    return when (lang) {
+        "hi" -> "$low और $high के बीच"
+        "mr" -> "$low आणि $high यांच्या मध्ये"
+        else -> "between $low and $high"
+    }
 }
 
 /** A day as Gemma reads it, with its weekday, on the student's own calendar ([zone]): from the moment [at] (ISO) when
@@ -152,38 +180,55 @@ fun dayWords(at: Any?, indiaDate: Any?, zone: ZoneId, now: Instant): String? = w
     else -> null
 }
 
+/** Strain or pain in the app's words, for each language, so Gemma neither translates it nor calls it slight: the app asks
+ *  only whether there was any. */
+private val STRAIN = mapOf("en" to "strain or pain", "hi" to "खिंचाव या दर्द", "mr" to "ताण किंवा वेदना")
+
+/** What Gemma may say of the teacher's words on an item: that they are there, in a sentence to copy. */
+private fun wordsBelow(teacher: String, lang: String) = when (lang) {
+    "hi" -> "$teacher के शब्द नीचे हैं।"
+    "mr" -> "$teacher यांचे शब्द खाली आहेत."
+    else -> "$teacher's own words are just below."
+}
+
 /** An item's progress as Gemma reads it ([Tools.asanaProgress]): the server's sums, the item named as fits [lang], each
  *  date with its weekday on the student's own calendar ([zone]) and each average reaction in words, so the model has
- *  nothing to work out. The days come from the entries' and the feedback's own moments, newest first as the server
- *  lists them, where it gives them. */
-fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, zone: ZoneId = IST, now: Instant = Instant.now()): Map<String, Any?> {
+ *  nothing to work out. What it felt like and the notes are named as the student's own answers. Of the [teacher]'s
+ *  feedback Gemma gets only that there is some ([wordsBelow]): the app shows the words ([TeacherQuote]). The days come
+ *  from the entries' own moments, newest first as the server lists them, where it gives them. */
+fun progressSummary(item: ItemName, p: Map<String, Any?>, lang: String, teacher: String, zone: ZoneId = IST, now: Instant = Instant.now()): Map<String, Any?> {
     @Suppress("UNCHECKED_CAST")
     fun map(key: String) = p[key] as? Map<String, Any?>
     @Suppress("UNCHECKED_CAST")
     fun list(key: String) = (p[key] as? List<Map<String, Any?>>).orEmpty()
     fun day(at: Any?, indiaDate: Any?) = dayWords(at, indiaDate, zone, now)
-    val trend = map("reaction_trend")
-    val times = { n: Any?, which: String -> if (n == 1 || n == 1.0) "$which time" else "$which ${(n as Number).toInt()} times" }
     val entries = list("entries")
-    val pains = entries.filter { (it["pain"] as? Number)?.toInt() == 1 }
     val notes = if (entries.isEmpty()) list("your_notes").map { linkedMapOf("date" to day(null, it["date"]), "text" to it["text"]) }
     else entries.filter { !(it["note"] as? String).isNullOrEmpty() }.take(5).reversed().map { linkedMapOf("date" to day(it["at"], it["date"]), "text" to it["note"]) }
+    val strain = map("strain_or_pain")?.takeIf { (it["times"] as Number).toInt() > 0 }?.let {
+        val latest = entries.firstOrNull { e -> (e["pain"] as? Number)?.toInt() == 1 }
+        "${times(it["times"])}, ${if ((it["times"] as Number).toInt() == 1) "on" else "last on"} ${day(latest?.get("at"), it["last"])}"
+    }
     return linkedMapOf(
         "asana" to if (lang == "en") item.full else item.sanskrit, // in Hindi and Marathi, no English name to copy
         "times_in_class" to p["in_class"],
         "times_on_own" to p["solo"],
         "first" to day(entries.lastOrNull()?.get("at"), p["first"]),
         "last" to day(entries.firstOrNull()?.get("at"), p["last"]),
-        "how_it_felt" to trend?.let {
-            linkedMapOf(times(it["each"], "first") to (it["early_average"] as? Number)?.let(::reactionWords),
-                times(it["each"], "last") to (it["recent_average"] as? Number)?.let(::reactionWords))
+        "student_said_it_felt" to map("reaction_trend")?.let {
+            val each = (it["each"] as Number).toInt().let { n -> if (n == 1) "time" else "$n times" }
+            linkedMapOf("first $each" to (it["early_average"] as? Number)?.let { n -> reactionWords(n, lang) },
+                "last $each" to (it["recent_average"] as? Number)?.let { n -> reactionWords(n, lang) })
         },
         "holds" to map("holds"),
-        "strain_or_pain" to map("strain_or_pain")?.let { linkedMapOf("times" to it["times"], "last" to day(pains.firstOrNull()?.get("at"), it["last"])) },
-        "teacher_said" to map("teacher_said")?.let { linkedMapOf("date" to day(list("feedback").firstOrNull()?.get("at"), it["date"]), "text" to it["text"]) },
-        "your_notes" to notes,
-    )
+        STRAIN.getValue(lang) to (strain ?: "never"),
+        "student_wrote" to notes.ifEmpty { null },
+        "say_of_the_teachers_words" to teacherQuote(item.key, p)?.let { wordsBelow(teacher, lang) },
+    ).filterValues { it != null }
 }
+
+/** A count as Gemma reads it: "1 time", "3 times". */
+private fun times(n: Any?) = (n as Number).toInt().let { if (it == 1) "1 time" else "$it times" }
 
 /** The next classes, each with an unambiguous day on the student's own calendar ([zone], the phone's) and its time in
  *  India, and the student's own time too when they are elsewhere: "tomorrow, Friday 20 November", "8:00 AM India time".
@@ -213,16 +258,20 @@ private const val UNREACHABLE = "The studio server could not be reached just now
 
 /**
  * The companion's six tools, bound to the student on this phone, each in its own [ToolSet] so Gemma sees them in
- * this order. Each records its name in [used].
+ * this order. Each records its name in [used]. [teacher] is the teacher's name in the student's language.
  */
 class Tools(
     private val data: StudentData,
     private val notes: StudioNotes,
     private val lang: String,
+    private val teacher: String,
     private val zone: ZoneId = ZoneId.systemDefault(), // the student's own calendar, for "today" and "tomorrow"
     private val now: () -> Instant = Instant::now,
 ) {
     val used = mutableListOf<String>()
+
+    /** What the teacher wrote about each item looked up, for the app to show under the reply. */
+    val quotes = mutableListOf<TeacherQuote>()
 
     fun getMyPractice(days: Int): Map<String, Any?> {
         used += "get_my_practice"
@@ -234,23 +283,29 @@ class Tools(
     }
 
     /** The summary as Gemma reads it: every date written out ("Monday 16 November") on the student's own calendar, from
-     *  each class's or session's moment (which then goes), every mood and average reaction in words, and the moods named
-     *  as the classes' (practice on one's own asks none), so it has no weekday or time zone to work out and no scale to
-     *  read. The items practised in class and on one's own stay apart, as the server gives them. */
+     *  each class's or session's moment, and every mood and average reaction in words, so it has no weekday or time zone
+     *  to work out and no scale to read. Each class is one line with its own moods, and the averages say they are over
+     *  all of them. The items practised in class and on one's own stay apart, as the server gives them. */
     @Suppress("UNCHECKED_CAST")
     private fun readable(summary: Map<String, Any?>): Map<String, Any?> {
-        fun list(key: String) = summary[key] as? List<Map<String, Any?>>
-        fun moods(m: Map<String, Any?>) = m.mapValues { (k, v) -> if ("mood" in k && v is Number) moodWords(v) else v }
-        fun day(m: Map<String, Any?>) = (m - "at") + ("date" to dayWords(m["at"], m["date"], zone, now()))
-        fun reactions(m: Map<String, Any?>) = m + ("average_reaction" to (m["average_reaction"] as? Number)?.let(::reactionWords))
-        return moods(summary).mapKeys { (k, _) -> if (k.startsWith("average_mood")) k.replace("mood", "class_mood") else k } +
-            listOfNotNull(
-                (summary["by_class"] as? Map<String, Map<String, Any?>>)?.let { "by_class" to it.mapValues { (_, c) -> moods(c) } },
-                list("classes")?.let { "classes" to it.map { c -> moods(day(c)) } },
-                list("solo")?.let { "solo" to it.map(::day) },
-                list("items_in_class")?.let { "items_in_class" to it.map(::reactions) },
-                list("items_on_own")?.let { "items_on_own" to it.map(::reactions) },
-            )
+        fun list(key: String) = (summary[key] as? List<Map<String, Any?>>).orEmpty()
+        fun day(m: Map<String, Any?>) = dayWords(m["at"], m["date"], zone, now())
+        fun felt(before: Any?, after: Any?) = listOfNotNull((before as? Number)?.let { "mood before class ${moodWords(it, lang)}" }, (after as? Number)?.let { "mood after class ${moodWords(it, lang)}" })
+            .joinToString(", ").ifEmpty { "not said" }
+        fun items(key: String) = list(key).map { i ->
+            linkedMapOf("asana" to i["asana"], "times" to i["times"], "student_said_it_felt" to (i["average_reaction"] as? Number)?.let { n -> reactionWords(n, lang) },
+                STRAIN.getValue(lang) to (i["pain_times"] as? Number)?.takeIf { it.toInt() > 0 }?.let(::times)).filterValues { it != null }
+        }
+        val classes = list("classes")
+        return linkedMapOf(
+            "period_days" to summary["period_days"],
+            "classes_joined" to summary["classes_joined"],
+            "student_felt_in_each_class" to classes.map { "${day(it)}: ${felt(it["mood_before"], it["mood_after"])}" },
+            "average_over_all_${classes.size}_classes" to felt(summary["average_mood_before"], summary["average_mood_after"]).takeIf { classes.size > 1 },
+            "practice_on_their_own" to list("solo").map { linkedMapOf("date" to day(it), "minutes" to it["minutes"], "items" to it["items"]) },
+            "items_in_class" to items("items_in_class"),
+            "items_on_own" to items("items_on_own"),
+        ).filterValues { it != null }
     }
 
     /** How this student's practice of one item has gone: the server's sums for it, its dates written out, its average
@@ -261,7 +316,9 @@ class Tools(
             val library = data.library()
             val key = resolveItem(asana, library)
                 ?: return mapOf("error" to "Nothing called \"$asana\" is in the studio's list. The closest: ${closestItems(asana, library).joinToString(", ")}.")
-            progressSummary(library.first { it.key == key }, data.itemProgress(key), lang, zone, now())
+            val progress = data.itemProgress(key)
+            teacherQuote(key, progress)?.let { if (it !in quotes) quotes += it }
+            progressSummary(library.first { it.key == key }, progress, lang, teacher, zone, now())
         } catch (e: Exception) {
             mapOf("error" to UNREACHABLE)
         }
@@ -318,7 +375,7 @@ class Tools(
 
     @Suppress("FunctionName")
     private class Progress(private val t: Tools) : ToolSet {
-        @Tool(description = "How this student's practice of one asana, pranayama or meditation has gone: times in class and on their own, how it felt at first and lately, holds, strain or pain, their notes and what the teacher wrote.")
+        @Tool(description = "How this student's practice of one asana, pranayama or meditation has gone: times in class and on their own, how it felt at first and lately, holds, strain or pain, their notes, and whether the teacher wrote about it.")
         fun asana_progress(@ToolParam(description = "the item, by any of its names, for example \"Vajrasana\", \"वज्रासन\" or \"thunderbolt pose\".") asana: String) =
             t.asanaProgress(asana)
     }
@@ -351,13 +408,18 @@ class Tools(
 
 // ---------- the conversation handed to Gemma ----------
 
-/** The system message, with the coming classes and the matching notes handed over up front. */
-class PracticeCompanion(val notes: StudioNotes, private val studioName: String, private val teacher: String) {
+/** The system message, with the coming classes and the matching notes handed over up front. [teachers] is the teacher's
+ *  name in each language. */
+class PracticeCompanion(private val notes: StudioNotes, private val studioName: String, private val teachers: Map<String, String>) {
+
+    /** The tools for one question of the student whose [data] this is. */
+    fun tools(data: StudentData, lang: String) = Tools(data, notes, lang, teachers.getValue(lang))
 
     /** The system message for [message]. [batch] is the name of the student's batch, once the teacher has placed them
      *  (a name like "Batch 2": the batches are by day and time). [level] is the name of the tag the teacher has given
      *  them (Beginner, Pain management…), if any: the level the teacher has noted, which sets their sequence. */
     fun system(firstName: String, message: String, lang: String, tools: Tools, batch: String? = null, level: String? = null): String {
+        val teacher = teachers.getValue(lang)
         val base = SYSTEM.replace("{studio}", studioName).replace("{name}", firstName).replace("{teacher}", teacher)
             .replace("{language}", LANGUAGE_NAMES.getValue(lang)).replace("{script}", if (lang == "en") "" else DEVANAGARI_ONLY)
         val placed = batch?.let {
@@ -411,7 +473,7 @@ class PracticeCompanion(val notes: StudioNotes, private val studioName: String, 
 }
 
 /** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
- *  alone does not stop: it translates the teacher's English feedback and keeps the word it started from. */
+ *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. */
 fun withoutGlosses(reply: String): String = reply.replace(Regex("[ \\t]*\\([A-Za-z][A-Za-z ,'/-]*\\)"), "")
 
 /**

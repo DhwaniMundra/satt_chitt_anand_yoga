@@ -1,5 +1,6 @@
 package com.sattchittanand.yoga
 
+import com.sattchittanand.yoga.companion.TeacherQuote
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -64,6 +65,8 @@ class LocalStore(dir: File, userId: Int) {
 
     private fun toJson(line: ChatLine) = JSONObject().put("text", line.text).put("student", line.fromStudent)
         .put("tools", JSONArray(line.tools)).put("urgent", line.urgent)
+        .put("quotes", JSONArray(line.quotes.map { JSONObject().put("item", it.item).put("at", it.at.toString()).put("text", it.text) }))
 
-    private fun fromJson(o: JSONObject) = ChatLine(o.getString("text"), o.getBoolean("student"), o.getJSONArray("tools").strings(), o.optBoolean("urgent"))
+    private fun fromJson(o: JSONObject) = ChatLine(o.getString("text"), o.getBoolean("student"), o.getJSONArray("tools").strings(), o.optBoolean("urgent"),
+        o.optJSONArray("quotes")?.map { TeacherQuote(it.getString("item"), Instant.parse(it.getString("at")), it.getString("text")) }.orEmpty()) // a chat may have been kept without them
 }

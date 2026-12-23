@@ -9,7 +9,6 @@ import com.sattchittanand.yoga.companion.PracticeCompanion
 import com.sattchittanand.yoga.companion.ItemName
 import com.sattchittanand.yoga.companion.StudentData
 import com.sattchittanand.yoga.companion.StudioNotes
-import com.sattchittanand.yoga.companion.Tools
 import com.sattchittanand.yoga.companion.URGENT_REPLY
 import com.sattchittanand.yoga.companion.UpcomingClass
 import com.sattchittanand.yoga.companion.isUrgent
@@ -34,7 +33,8 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
         fun asset(name: String) = context.assets.open("studio/$name").bufferedReader().use { it.readText() }
         companion = PracticeCompanion(
             StudioNotes(asset("yoga_health.md"), asset("yoga_health.mr.md")),
-            studio.getJSONObject("name").getString("en"), studio.getJSONObject("teacher").getJSONObject("short").getString("en"),
+            studio.getJSONObject("name").getString("en"),
+            studio.getJSONObject("teacher").getJSONObject("short").let { names -> names.keys().asSequence().associateWith(names::getString) },
         )
     }
 
@@ -44,7 +44,7 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
     suspend fun answer(user: User, store: LocalStore, message: String, lang: String, history: List<ChatLine>, batch: String?, level: String?): ChatLine {
         if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
         return try {
-            val tools = Tools(Data(api, store), companion.notes, lang)
+            val tools = companion.tools(Data(api, store), lang)
             val firstName = user.name.trim().split(Regex("\\s+")).first()
             val system = withContext(Dispatchers.IO) { companion.system(firstName, message, lang, tools, batch, level) }
             val earlier = history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }
@@ -52,7 +52,7 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
             val text = if (lang == "en") reply else withoutGlosses(reply)
             check(text.isNotBlank()) { "empty reply" }
             noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
-            ChatLine(text, fromStudent = false, tools = tools.used.distinct())
+            ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

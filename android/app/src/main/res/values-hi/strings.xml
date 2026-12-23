@@ -213,6 +213,7 @@
     <string name="no_items_teacher">अभी किसी आसन के बारे में कुछ नहीं बताया गया।</string>
     <string name="trend_line">शुरू में: %1$s · हाल में: %2$s</string>
     <string name="teacher_wrote">%1$s ने लिखा</string>
+    <string name="teacher_wrote_about">%1$s ने %2$s के बारे में लिखा</string>
     <string name="you_wrote">आपने लिखा</string>
     <string name="feedback_for">%2$s के बारे में %1$s को लिखें</string>
     <string name="feedback_sent">भेज दिया</string>
