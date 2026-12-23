@@ -409,11 +409,12 @@ def settled_answer() -> str:
 
 def misreadings(answer: str) -> list[str]:
     """Where an answer about Asha's Surya Namaskar parts from her data: at ease twice, then steady, then today with
-    effort and a strain in the wrists. Leaving one out is wrong, and so are words for the strain that the data does not
-    hold, and counts that do not add up. Empty when nothing is found; read it as well."""
+    effort and a strain, whose note is on the card and not Gemma's to tell. Leaving one out is wrong, and so are words
+    for the strain that the data does not hold, and counts that do not add up. Empty when nothing is found; read it as
+    well."""
     text = answer.lower()
     wrong = [f"leaves out {what}" for what, words in (
-        ("at ease", ("at ease",)), ("steady", ("steady",)), ("with effort", ("effort",)), ("the wrists", ("wrist",)))
+        ("at ease", ("at ease",)), ("steady", ("steady",)), ("with effort", ("effort",)), ("the strain", ("strain", "pain")))
         if not any(w in text for w in words)]
     wrong += [f"says '{w}'" for w in ("slight", "mild", "minor", "a little", "a bit", "small", "severe", "always") if w in text]
     for sentence in re.split(r"(?<=[.!?])\s+", text):
