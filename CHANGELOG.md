@@ -23,10 +23,11 @@ From the class's use of v1.0. The studio's Sheet is updated before the app
 - Batches are days and times, not levels.
 - Signing up asks for a name, a phone number, a password, the group code and a preferred batch. The questions about
   oneself are optional, at any time.
-- Gemma no longer retells what people wrote, and is told whether an asana has become easier or harder.
+- Gemma no longer retells what people wrote, and is told whether an asana has become easier or harder. It can still call
+  an asana that has become harder "progressing", so the app shows the student's own words under the answer.
 
 **Fixed**
-- Gemma called a strain "slight" when the student had not, and praised progress on an asana that had become harder.
+- Gemma called a strain "slight" when the student had not. Such a word is now taken out.
 - The keyboard no longer opens by itself, over the tabs, on coming back to the app from another one.
 - A class the teacher opens shows from its top, with its day and time, and stays open while the list is read again.
 - After pulling the Today tab to refresh and flicking it, the next tap could do nothing.
