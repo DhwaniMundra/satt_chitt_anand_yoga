@@ -22,8 +22,8 @@ changes the sequence of the one under way (26b, 26c; Asha sees it, 06c), gives N
 confirms her batch, changes Rohan's tag and moves him to another batch, reads the class's review and writes to Asha
 about the strain she felt (24-34); Neha placed (27b); then Asha's practice with the teacher's word, a practice on her
 own with the stopwatch, her practice after it and her month, with today opened and the month before (07-12e), Ask about
-her own asana (asked again in a fresh chat if the answer misreads her data) and asked to remember her wrists, Me with
-her batch, her tag and that note shared, and Hindi and Marathi (13-20b).
+her own asana (asked again in a fresh chat if the answer misreads her data), asked to remember her wrists and about her
+week, Me with her batch, her tag and that note shared, and Hindi and Marathi (13-20b).
 
 Usage: python3 scripts/capture_tour.py v1.1
 """
@@ -232,7 +232,7 @@ def tour(version: str) -> None:
     shot("31_asha_items")
     p.tap_scrolling("Surya Namaskar")
     time.sleep(2)
-    p.type_into("Write to Asha", "Spread your fingers and press through the knuckles; in the plank, knees down for now.")
+    p.type_into("Write to Asha", "Use a hot or cold compress and rest in a relaxed pose. Skip what strains your wrists for a few days.")
     p.hide_keyboard()
     p.tap("Send", exact=True)
     time.sleep(2)
@@ -331,6 +331,12 @@ def tour(version: str) -> None:
     p.hide_keyboard()
     time.sleep(1)
     shot("15_ask_remember")
+    p.type_into("Type your question", "How was my practice this week?")
+    p.tap("Send", exact=True)
+    p.find("Strain or pain in these days", timeout=180)  # the app's own card: every strain in the days the answer looked at
+    p.hide_keyboard()
+    time.sleep(1)
+    shot("15b_ask_week")
     p.tap("Me", exact=True)
     time.sleep(1.5)
     shot("16a_me_batch_tag")  # her batch, her tag from the teacher, and her class times
