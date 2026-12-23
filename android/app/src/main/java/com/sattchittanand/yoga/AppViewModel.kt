@@ -382,7 +382,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  again from the classes just read ([ReminderFacts]); none for a student in no batch. The calendar entry, if this
      *  student has one and the app may still read the calendar, is forgotten when the student has deleted it there,
      *  written again when the batch, its days, time, length or name have changed, and taken out when the student has
-     *  no batch (or the batch no weekly classes) any more. */
+     *  no weekly classes any more ([classesOver]). A day that does not say when the batch meets leaves it as it is. */
     private fun followDay(day: Home) {
         val app = getApplication<Application>()
         prefs.reminderFacts = ReminderFacts.of(day, Instant.now())?.saved()
@@ -394,7 +394,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val kept = withContext(Dispatchers.IO) {
                 when {
                     !calendar.has(record.eventId) -> null
-                    event == null -> record.takeUnless { calendar.remove(it.eventId) }
+                    event == null -> record.takeUnless { classesOver(day.batch) && calendar.remove(it.eventId) }
                     event.signature == record.signature -> record
                     calendar.rewrite(record.eventId, event) -> record.copy(signature = event.signature)
                     else -> record // not written this time: tried again after the next read
@@ -797,10 +797,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** When the phone started, on the wall clock. */
     private fun bootedAt() = System.currentTimeMillis() - SystemClock.elapsedRealtime()
 
-    /** After class: the mood, if picked, and how each item went, if anything was said; [changing] what was said before.
+    /** After class: the mood, if picked, and how each item went, if anything was said or what was said before is changed.
      *  Saved on the phone and shown on the Today tab at once, and sent in the background ([sendPending]); [done] runs at
      *  once, and the student goes on. The poses the form showed are kept with it, for [posesAdded]. */
-    fun sendAfterClass(sessionId: Int, mood: Int?, answers: ClassAnswers, changing: Boolean, done: () -> Unit) {
+    fun sendAfterClass(sessionId: Int, mood: Int?, answers: ClassAnswers, done: () -> Unit) {
         val token = prefs.token ?: return
         // Kept shown, once landed, until it can no longer be changed.
         val until = ((classOf(sessionId)?.endsAt ?: Instant.now()).plusSeconds(AFTER_CLASS_S)).toEpochMilli()
@@ -810,10 +810,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             outbox.add(PendingWrite(PendingWrite.AFTER_MOOD, sessionId.toString(), "/sessions/$sessionId/checkin", body.toString(), newRequestId(), token,
                 shown))
         }
-        val said = answers.toSend
-        // Changing what was said replaces all of it, even with nothing, so an item cleared is cleared on the server too.
-        if (said.isNotEmpty() || changing) {
-            val body = JSONObject().put("entries", JSONArray(said.map { it.json() }))
+        val waiting = outbox.writes.lastOrNull { it.waiting && it.kind == PendingWrite.AFTER_ITEMS && it.key == sessionId.toString() }
+        answers.body(waiting?.let { JSONObject(it.body) })?.let { body ->
             outbox.add(PendingWrite(PendingWrite.AFTER_ITEMS, sessionId.toString(), "/sessions/$sessionId/practice", body.toString(), newRequestId(), token,
                 shown))
         }

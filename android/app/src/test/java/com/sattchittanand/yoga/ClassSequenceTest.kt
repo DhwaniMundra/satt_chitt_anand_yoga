@@ -84,6 +84,48 @@ class ClassSequenceTest {
     @Test fun theFormIsKeptAsItIsWhenTheScreenIsMadeAnew() {
         val now = half.following(listOf("tadasana", "bhujangasana"))
         assertEquals(now, ClassAnswers.restore(now.saved()))
+        val changing = ClassAnswers.open(listOf("tadasana"), Said(null, listOf(knee))).changed(said("tadasana"))
+        assertEquals("with what it changes", changing, ClassAnswers.restore(changing.saved()))
+    }
+
+    // ---------- the answers, when the day brings some from the student's other phone ----------
+
+    private fun entries(form: ClassAnswers) = form.body()?.getJSONArray("entries")?.map(ItemFeedback::from)
+    private fun seen(body: JSONObject?) = body?.getJSONArray("seen")?.map { it.getString("item") }
+
+    @Test fun answersThatComeWithTheDayFillAFormNothingWasSaidIn() {
+        val open = ClassAnswers.open(listOf("tadasana", "vajrasana"), null)
+        assertNull("nothing said, nothing sent", open.body())
+        val filled = open.over(Said(4, listOf(knee)))
+        assertEquals(knee, filled.of("vajrasana"))
+        assertEquals("sent as it is, the strain stays", listOf(knee), entries(filled))
+        assertEquals(listOf("vajrasana"), seen(filled.body()))
+    }
+
+    @Test fun whatWasSaidHereStaysOverWhatComesWithTheDay() {
+        val here = ClassAnswers.open(listOf("tadasana", "vajrasana"), null).changed(said("vajrasana", 4)).changed(said("tadasana", 1))
+        val both = here.over(Said(null, listOf(knee, said("shavasana", 2))))
+        assertEquals("her word here, with the strain and the note she has not taken back", said("vajrasana", 4, pain = true, note = "Left knee"), both.of("vajrasana"))
+        assertEquals(1 to 2, both.of("tadasana").reaction to both.of("shavasana").reaction)
+        assertEquals("a pose the class does not have", listOf("shavasana"), both.gone)
+    }
+
+    @Test fun onlyWhatWasChangedHereOutlastsASecondChangeElsewhere() {
+        val here = ClassAnswers.open(listOf("tadasana", "vajrasana"), Said(3, listOf(said("tadasana", 2), knee))).changed(knee.copy(pain = false))
+        val both = here.over(Said(3, listOf(said("tadasana", 4), knee.copy(note = "Both knees"))))
+        assertEquals("the strain taken back here, the rest as said there", said("vajrasana", 2, note = "Both knees"), both.of("vajrasana"))
+        assertEquals(4, both.of("tadasana").reaction)
+        assertEquals("taken back there", null, here.over(Said(3, listOf(knee))).of("tadasana").reaction)
+    }
+
+    @Test fun whatIsSentSaysWhatItsFormShowed() {
+        val fresh = ClassAnswers.open(listOf("tadasana", "vajrasana"), null).changed(knee)
+        assertEquals("the form showed no answer: one from her other phone is not hers to lose", emptyList<String>(), seen(fresh.body()))
+        val cleared = ClassAnswers.open(listOf("tadasana", "vajrasana"), Said(null, listOf(said("tadasana"), knee))).changed(said("tadasana", null))
+        assertEquals(listOf("vajrasana") to listOf("tadasana", "vajrasana"), entries(cleared)!!.map { it.item } to seen(cleared.body()))
+        // Not sent yet when she opens it again: the pose cleared then is still said to have been shown.
+        val again = ClassAnswers.open(listOf("tadasana", "vajrasana"), Said(null, entries(cleared)!!))
+        assertEquals(listOf("vajrasana", "tadasana"), seen(again.body(waiting = cleared.body())))
     }
 
     @Test fun thePosesAddedSinceSheAnswered() {

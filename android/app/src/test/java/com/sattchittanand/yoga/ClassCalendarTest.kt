@@ -1,8 +1,10 @@
 package com.sattchittanand.yoga
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.ZoneId
@@ -20,6 +22,17 @@ class ClassCalendarTest {
         assertEquals("FREQ=WEEKLY;BYDAY=TU,TH,SA", weeklyRule(batch1))
         assertEquals("FREQ=WEEKLY;BYDAY=MO,WE,FR", weeklyRule(batch3))
         assertNull("no days, no classes to enter", weeklyRule(batch1.copy(days = emptyList())))
+    }
+
+    /** The entry leaves the calendar only then: the server gives a batch whose time the owner is retyping with none. */
+    @Test fun theClassesAreOverOnlyInNoBatchOrAClosedOne() {
+        assertTrue(classesOver(null))
+        assertTrue("closed", classesOver(batch1.copy(days = emptyList())))
+        val retyped = batch1.copy(time = null)
+        assertNull(ClassEvent.of(retyped, emptyList(), "Satt Chitt Anand", "note", monday))
+        assertFalse("no time for now", classesOver(retyped))
+        assertFalse("a batch the server does not find", classesOver(BatchInfo("batch_1", "batch_1", "", null)))
+        assertFalse(classesOver(batch1))
     }
 
     @Test fun theEventStartsAtTheFirstClassOnOrAfterTodayInIndia() {

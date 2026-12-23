@@ -99,7 +99,7 @@ test('the teacher tags a student with their level, changes it whenever, and remo
   assert.equal(as(b, t, 'PUT', '/teacher/students/' + s.user.id + '/tag', {}).status, 422);
   assert.deepEqual(as(b, s, 'PUT', '/teacher/students/' + s.user.id + '/tag', { tag: 'advanced' }), { status: 403, body: { detail: 'teacher_only' } });
   assert.deepEqual(tag({ user: { id: t.user.id } }, 'advanced'), { status: 404, body: { detail: 'no_student' } });
-  assert.deepEqual(b.ss.getSheetByName('users').rows()[0].slice(-3), ['preferred_batch', 'tag', 'tag_since']);
+  assert.deepEqual(b.ss.getSheetByName('users').rows()[0].slice(-4), ['preferred_batch', 'tag', 'tag_since', 'tags_before']);
 });
 
 test('in class each student follows the sequence of their tag; one the teacher chooses for a class is everyone\'s', () => {
@@ -131,6 +131,7 @@ test('a class\'s review covers the sequences of those who came, or the one the t
   const away = signup(b, '9000000004', { code, batch: 'batch_3' });
   as(b, t, 'PUT', '/teacher/students/' + tagged.user.id + '/tag', { tag: 'intermediate' });
   as(b, t, 'PUT', '/teacher/students/' + away.user.id + '/tag', { tag: 'advanced' });
+  b.state.offsetMs += 3600000;
   const session = classStarted(b, 50, 'batch_3');
   const beginner = sequence(b, t, 'beginner');
   const intermediate = sequence(b, t, 'intermediate');
@@ -223,7 +224,39 @@ test('the practice summary names the sequence a past class had for the student, 
   as(b, s, 'POST', '/sessions/' + third + '/checkin', { phase: 'before', mood: 4 });
   b.state.offsetMs += 3600000;
   const classes = (who) => as(b, who, 'GET', '/me/practice').body.classes.map((c) => c.curriculum);
-  assert.deepEqual(classes(s), [null, 'intermediate', 'pain_management'],
-    'before her latest tag: not known (the Sheet keeps the latest tag and its date); since: her tag; the class\'s own');
+  assert.deepEqual(classes(s), ['beginner', 'intermediate', 'pain_management'], 'the tag of each class\'s start; the class\'s own');
   assert.deepEqual(classes(plain), ['beginner'], 'never tagged: the first sequence');
+  const users = b.ss.getSheetByName('users');
+  users.getRange(users.rows().findIndex((r) => r[0] === s.user.id) + 1, users.rows()[0].indexOf('tags_before') + 1).setValue('soon until later, ?');
+  b.context.onEdit({});
+  assert.deepEqual(classes(s), [null, 'intermediate', 'pain_management'], 'where the Sheet keeps nothing of the tag before: not known');
+});
+
+test('a tag given once a class has begun changes nothing in that class: she is asked about what she did in it', () => {
+  const { b, t, code } = studio();
+  const s = signup(b, '9000000002', { code, batch: 'batch_3' });
+  const tag = (value) => assert.equal(as(b, t, 'PUT', '/teacher/students/' + s.user.id + '/tag', { tag: value }).status, 200);
+  const today = home(b, s).sessions[0]; // Batch 3 at 19:00
+  const at = (hhmm) => {
+    b.state.offsetMs += Date.parse('2026-11-18T' + hhmm + ':00+05:30') - b.clock();
+  };
+  const plan = () => [home(b, s).after_class, ...home(b, s).sessions].filter((c) => c).map((c) => c.curriculum);
+  at('19:10');
+  assert.equal(as(b, s, 'POST', '/sessions/' + today.id + '/checkin', { phase: 'before', mood: 3 }).status, 200);
+  tag('advanced');
+  assert.deepEqual(plan(), ['beginner', 'advanced', 'advanced'], 'under way: as it began; the classes to come, her new tag');
+  at('20:05');
+  assert.deepEqual(plan(), ['beginner', 'advanced', 'advanced']);
+  tag('intermediate'); // the first tag was a slip of the finger
+  assert.deepEqual(plan(), ['beginner', 'intermediate', 'intermediate'], 'two tags since: still as it began');
+  assert.equal(as(b, s, 'POST', '/sessions/' + today.id + '/practice', { entries: [{ item: 'tadasana', reaction: 2, pain: 1 }] }).status, 200);
+  assert.deepEqual(as(b, t, 'GET', '/teacher/sessions/' + today.id + '/practice').body.curricula, ['beginner'], 'the review covers what she did');
+  tag(null);
+  assert.deepEqual(plan(), ['beginner', 'beginner', 'beginner']);
+  assert.match(b.ss.getSheetByName('users').rows().find((r) => r[0] === s.user.id).at(-1),
+    /^none until 2026-11-18T13:40:\d\dZ, advanced until 2026-11-18T14:35:\d\dZ, intermediate until 2026-11-18T14:35:\d\dZ$/, 'as the Sheet keeps it');
+  // The next class she begins with the tag she has by then.
+  tag('advanced');
+  b.state.offsetMs += 2 * 86400000 - 60 * 60000; // Friday, 19:05
+  assert.deepEqual(plan().slice(0, 1), ['advanced']);
 });

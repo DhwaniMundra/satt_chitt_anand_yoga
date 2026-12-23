@@ -40,9 +40,8 @@ function suggestedTag_(ctx, pain, ratings) {
   return curriculumKeys_(ctx).indexOf(level) >= 0 ? level : null;
 }
 
-/** For the apps before v1.1, which preselect it when the teacher places a student: on a Sheet that still has the level
- * batches, the one the answers point to (levelOf_), as before; else the batch the student asked for; else the first
- * open one. */
+/** For an app that knows no tags, which preselects it when the teacher places a student: on a Sheet whose batches are
+ * levels, the one the answers point to (levelOf_); else the batch the student asked for; else the first open one. */
 function suggestedBatch_(ctx, user, pain, ratings) {
   const batches = batches_(ctx);
   const open = (key) => Boolean(key) && Boolean(batches[key]) && batches[key].open;

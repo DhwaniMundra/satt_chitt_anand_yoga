@@ -35,19 +35,22 @@ function curriculumKeys_(ctx) {
   return ctx.db.t('curricula').rows.filter((r) => r.key).map((r) => r.key);
 }
 
-/** Each session's curriculum by session id. For `student`: the one the class's own list came from, when it has a list
- * (listFrom_); else the class's own, when the teacher chose one for that class; else the one of the student's tag; else the batch's, when the batches tab gives it one (the level batches of before
- * v1.1); else the first in the curricula tab. Without a student, the class's as the teacher's day shows it: the same
- * with no tag. */
+/** Each class's curriculum by its id. For `student`, what they follow in it: in a class that has begun, the sequence of
+ * its start (sequencesThen_), so a tag given while it runs or after it changes nothing in what they are asked about it;
+ * in a class to come, the one its own list came from (listFrom_), else the class's own, when the teacher chose one for
+ * it, else the one of the student's tag, else the batch's, when the batches tab gives it one, else the first in the
+ * curricula tab. Without a student, the class's as the teacher's day shows it: the same with no tag. */
 function sessionCurricula_(ctx, student) {
   const keys = curriculumKeys_(ctx);
   const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
   const tag = student && known(student.tag) ? student.tag : null;
+  const then = student ? sequencesThen_(ctx, student) : () => null;
   const batches = batches_(ctx);
   const out = {};
   ctx.db.t('class_sessions').rows.forEach((r) => {
     const batch = batches[r.batch];
-    out[r.id] = listFrom_(r, keys) || (known(r.curriculum) && r.curriculum) || tag || (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
+    out[r.id] = (r.starts_at <= ctx.now && then(r)) || listFrom_(r, keys) || (known(r.curriculum) && r.curriculum) || tag ||
+      (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
   });
   return out;
 }
@@ -60,20 +63,38 @@ function listFrom_(row, keys) {
   return key && keys.indexOf(key) >= 0 ? key : null;
 }
 
-/** The sequence a student followed in a class already held, as far as the Sheet still says: the class's own; else the
- * student's tag, when it was theirs by then (the users tab keeps the latest tag and its date, not those before it);
- * else the batch's, when it has one; else the first, for a student who has never been tagged; else null, not known. */
-function sequenceThen_(ctx, student, session) {
+/** The sequence a student followed in a class that has begun, by the class's row, as far as the Sheet says: the class's
+ * own; else the one of the tag they had as it began (`tag` since `tag_since`, else tagsBefore_); else the batch's, when
+ * it has one; else the first, for a student who had no tag then; else null, not known: a tag dated after the class,
+ * with nothing kept of what came before it (one typed in the Sheet, say). */
+function sequencesThen_(ctx, student) {
   const keys = curriculumKeys_(ctx);
   const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
-  const from = listFrom_(session, keys);
-  if (from) return from;
-  if (known(session.curriculum)) return session.curriculum;
-  const tag = known(student.tag) ? student.tag : null;
-  if (tag && (student.tag_since === null || student.tag_since <= session.starts_at)) return tag;
-  const batch = batches_(ctx)[session.batch];
-  if (batch && known(batch.curriculum)) return batch.curriculum;
-  return tag ? null : keys[0] || null;
+  const batches = batches_(ctx);
+  const before = tagsBefore_(student);
+  return (session) => {
+    const chosen = listFrom_(session, keys) || (known(session.curriculum) && session.curriculum);
+    if (chosen) return chosen;
+    const earlier = before.filter((b) => b.until > session.starts_at)[0];
+    const later = !earlier && known(student.tag) && student.tag_since !== null && student.tag_since > session.starts_at;
+    const tag = earlier ? earlier.tag : later ? null : student.tag;
+    if (known(tag)) return tag;
+    const batch = batches[session.batch];
+    if (batch && known(batch.curriculum)) return batch.curriculum;
+    return later ? null : keys[0] || null;
+  };
+}
+
+const NO_TAG_ = 'none'; // in tags_before, a time with no tag
+
+/** The tags a student had before the one they have, the oldest first, each with the moment it ended: the `tags_before`
+ * cell as setTag_ writes it, "none until 2026-12-23T02:35:00Z, beginner until …". What cannot be read of it is passed
+ * over. */
+function tagsBefore_(student) {
+  return String(student.tags_before || '').split(',').map((entry) => {
+    const m = /^\s*(\S.*?)\s+until\s+(\S+)\s*$/.exec(entry);
+    return m && !isNaN(Date.parse(m[2])) ? { tag: m[1] === NO_TAG_ ? null : m[1], until: Date.parse(m[2]) } : null;
+  }).filter((b) => b).sort((a, b) => a.until - b.until);
 }
 
 /** The sequence the teacher chose for this one class, for everyone in it; null when each student follows their tag. */
@@ -116,10 +137,11 @@ function planItem_(i, lang) {
 
 /** A class's own list, from the `sequence` cell of its row: the poses in order, commas or new lines between them, each
  * by its key in the library or any of its names, and how much: "vajrasana 5 breaths, Shavasana 5 minutes". The teacher
- * writes it from the app (setSequence_) and the owner may correct it in the Sheet. A pose with no number has its usual
- * amount, and every pose its usual cue, as the curriculum the list came from gives them, else the first that has the
- * pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here. Null for a class that has no list, or nothing left of it: it then
- * follows its curriculum. */
+ * writes it from the app (setSequence_) and the owner may correct it in the Sheet. The longest name the library has
+ * wins, and of two numbers in a row the last is the amount ("Warrior 2 5 breaths" is 5 breaths). A pose with no amount
+ * has its usual one, and every pose its usual cue, as the curriculum the list came from gives them, else the first that
+ * has the pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here.
+ * Null for a class that has no list, or nothing left of it: it then follows its curriculum. */
 function ownSequence_(ctx, row, lang) {
   if (!row.sequence) return null;
   const c = curriculum_(ctx);
@@ -139,23 +161,26 @@ function ownSequence_(ctx, row, lang) {
   const lists = [listFrom_(row, keys) || row.curriculum].concat(keys).map((key) => c.items[key] || []);
   const usual = (item) => lists.reduce((all, list) => all.concat(list), []).filter((i) => i.item === item)[0] ||
     { item: item, dose: null, unit: '', cue: '' };
-  const items = latinDigits_(row.sequence).split(/[,;\r\n]/).map((entry) => {
-    const m = /^([\s\S]*?)[\s:–-]*(?:\s(\d+(?:\.\d+)?)\s*([\s\S]*))?$/.exec(entry.trim());
-    const item = byName[fold(m[1])];
-    if (!item) return null;
-    return Object.assign({}, usual(item), m[2] ? { dose: Number(m[2]), unit: m[3] || usual(item).unit } : {});
+  const items = latinDigits_(row.sequence).split(/[,;\r\n]/).map((typed) => {
+    const entry = typed.trim();
+    // The name ends with the entry or before a number in it: the longest one the library has.
+    const ends = [entry.length].concat(Array.from(entry.matchAll(/\s\d/g)).map((m) => m.index).reverse());
+    const named = ends.map((end) => ({ key: byName[fold(entry.slice(0, end).replace(/[\s:–-]+$/, ''))], rest: entry.slice(end) })).filter((n) => n.key)[0];
+    if (!named) return null;
+    const amount = /^(?:[\s\d.]*\s)?(\d+(?:\.\d+)?)\s*(\D[\s\S]*)?$/.exec(named.rest); // the last of the numbers after the name
+    const item = usual(named.key);
+    return amount ? Object.assign({}, item, { dose: Number(amount[1]), unit: amount[2] || item.unit }) : item;
   }).filter((i) => i);
   return items.length ? items.map((i) => planItem_(i, lang)) : null;
 }
 
 /** The class's own list, for everyone in it whatever their tags: a curriculum the teacher started from, changed for this
  * class alone, before it, while it runs or after it, until its after-class answers close. The answers already given stay
- * as they are, those on a pose taken out too. The class as the teacher's day shows it. */
+ * as they are, those on a pose taken out too. What the list is made of is read before the lock, as the class may be
+ * sending its answers; under it, only the tab it writes, read there for the first time. */
 function setSequence_(ctx) {
   teacher_(ctx);
-  const { path, query, body } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_, body: BODY_.sequence });
-  const row = sessionRow_(ctx, path.session_id);
-  if (ctx.now > afterCloses_(row)) throw new HttpError_(400, 'sequence_closed');
+  const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.sequence });
   if (curriculumKeys_(ctx).indexOf(body.curriculum) < 0) throw new HttpError_(400, 'no_curriculum');
   if (!body.items.length) throw new HttpError_(400, 'empty_sequence');
   const library = library_(ctx);
@@ -164,8 +189,13 @@ function setSequence_(ctx) {
     const dose = countOf_(i.dose);
     return dose === null ? i.item : [i.item, dose, i.unit.replace(/[,;\s]+/g, ' ').trim()].join(' ').trim();
   });
-  ctx.db.t('class_sessions').update(row, { sequence: ['from ' + body.curriculum].concat(entries).join(', '), updated_at: ctx.now });
-  return teacherSession_(ctx, row, query.lang, batches_(ctx));
+  const list = ['from ' + body.curriculum].concat(entries).join(', ');
+  return ctx.lock(() => {
+    const row = sessionRow_(ctx, path.session_id);
+    if (ctx.now > afterCloses_(row)) throw new HttpError_(400, 'sequence_closed');
+    ctx.db.t('class_sessions').update(row, { sequence: list, updated_at: ctx.now });
+    return { ok: true };
+  }, true);
 }
 
 /** One sequence for everyone in one class, whatever their tags; null puts the class back to each student's tag. Either
@@ -182,24 +212,33 @@ function setCurriculum_(ctx) {
 }
 
 /** The teacher's tag for a student, their level: a key of the curricula tab, whose sequence the student then follows
- * in class, or null to remove it. Kept with the moment it was given (`tag_since`); giving the same tag again keeps
- * that moment. */
+ * in class, or null to remove it. Kept with the moment it was given (`tag_since`), and the one it replaces with the
+ * moment that ended (`tags_before`), for the classes that began before; giving the same tag again changes nothing. */
 function setTag_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_USER_, body: BODY_.tag });
   const student = studentRow_(ctx, path.user_id);
   if (body.tag !== null && curriculumKeys_(ctx).indexOf(body.tag) < 0) throw new HttpError_(400, 'no_tag');
   if ((student.tag || null) !== body.tag) {
-    ctx.db.t('users').update(student, { tag: body.tag, tag_since: body.tag === null ? null : ctx.now });
+    const ended = (student.tag || NO_TAG_) + ' until ' + isoTime_(ctx.now);
+    ctx.db.t('users').update(student, { tag: body.tag, tag_since: body.tag === null ? null : ctx.now,
+      tags_before: student.tags_before ? student.tags_before + ', ' + ended : ended });
   }
   return { ok: true, student: userJson_(student) };
 }
 
 /** After class, how each item went for this student. Open while the "after" check-in is, to one who checked in or
  * whose class it is ([ownClasses_]); a second send replaces the first. Entries with no reaction, no pain and no note
- * are not kept. Who is asking, the class, whose class it is and the library are read before the lock, as a class sends
- * this all at once; under it, only the tabs it writes, read there for the first time: the check-ins (whether the
- * student checked in) and the practice entries. */
+ * are not kept.
+ *
+ * `seen` names the items whose earlier answers the student's form showed: one of those left out is taken back. An answer
+ * the form never showed (given on the student's other phone, say) stays; answered here as well, it keeps what was not
+ * said here, its strain above all. An app that sends no `seen` replaces them all. An answer keeps the moment it was
+ * first given (`created_at`), a strain the moment it was first marked.
+ *
+ * Who is asking, the class, whose class it is and the library are read before the lock, as a class sends this all at
+ * once; under it, only the tabs it writes, read there for the first time: the check-ins (whether the student checked
+ * in) and the practice entries. */
 function sessionPractice_(ctx) {
   const user = currentUser_(ctx);
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.practice });
@@ -221,10 +260,20 @@ function sessionPractice_(ctx) {
       checkins.insert([Object.assign({ user_id: user.id, session_id: row.id, phase: 'before', mood: null, created_at: ctx.now }, copy)]);
     }
     const table = ctx.db.t('practice');
-    table.remove(table.rows.filter((r) => r.user_id === user.id && r.session_id === row.id));
+    const earlier = table.rows.filter((r) => r.user_id === user.id && r.session_id === row.id);
+    const shown = (r) => body.seen === null || body.seen.some((s) => s.item === r.item);
+    const entries = said.map((e) => {
+      const before = earlier.filter((r) => r.item === e.item)[0];
+      const more = before && !shown(before) ? before : { reaction: null, pain: 0, note: null };
+      const pain = e.pain === 1 || more.pain === 1 ? 1 : 0;
+      const marked = pain === 1 && !(before && before.pain === 1); // a strain not marked until now
+      return { user_id: user.id, session_id: row.id, item: e.item, reaction: e.reaction === null ? more.reaction : e.reaction, pain: pain,
+        note: e.note || more.note, created_at: before && !marked ? before.created_at : ctx.now, item_name: library[e.item].name,
+        week: mondayOf_(row.starts_at) };
+    });
+    table.remove(earlier.filter((r) => shown(r) || said.some((e) => e.item === r.item)));
     let id = table.nextId();
-    table.insert(said.map((e) => ({ id: id++, user_id: user.id, session_id: row.id, item: e.item, reaction: e.reaction, pain: e.pain,
-      note: e.note, created_at: ctx.now, item_name: library[e.item].name, week: mondayOf_(row.starts_at) })));
+    table.insert(entries.map((e) => Object.assign({ id: id++ }, e)));
     return keepAnswer_(ctx.request, { ok: true, saved: said.length });
   }, true);
 }
@@ -293,10 +342,10 @@ function mondayOf_(ms) {
 /** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
  * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
  * deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
- * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those of the
- * students who came (checked in, or said how it went), each by their tag as it is now, in the curricula tab's order;
- * then any other item someone answered, such as a pose taken out of the class after they did. `curriculum` is the first
- * of them, as apps before v1.1 read it. */
+ * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
+ * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
+ * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app
+ * that shows only one. */
 function classReview_(ctx) {
   teacher_(ctx);
   const { path, query } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_ });
@@ -319,9 +368,8 @@ function classReview_(ctx) {
     entries.forEach((e) => {
       present[e.user_id] = true;
     });
-    const keys = curriculumKeys_(ctx);
     ctx.db.t('users').rows.filter((u) => present[u.id] === true).forEach((u) => {
-      theirs[u.tag && keys.indexOf(u.tag) >= 0 ? u.tag : plan] = true; // as sessionCurricula_ gives it for them
+      theirs[sessionCurricula_(ctx, u)[row.id]] = true;
     });
   }
   const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);

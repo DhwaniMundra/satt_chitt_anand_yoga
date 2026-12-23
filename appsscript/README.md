@@ -51,23 +51,24 @@ the data, the codes, the batches, the curriculum and an existing Dashboard alone
 1. *The code, any time.* Paste the new `Code.gs`, Save, then Deploy → **Manage deployments** → the pencil (Edit) →
    Version: **New version** → Deploy. Nothing changes for anyone yet: on the Sheet as it is, with its four level
    batches, this code answers the app of v1.0 as the code of v1.0 did (the snapshot test checks it: 105 recorded
-   requests, every answer equal once the new fields are left out). The three new columns of `users`
-   (`preferred_batch`, `tag`, `tag_since`) and the one of `class_sessions` (`sequence`) add their headers when first
-   written, as the columns of v1.0 did.
+   requests, every answer equal once the new fields are left out). The four new columns of `users`
+   (`preferred_batch`, `tag`, `tag_since`, `tags_before`) and the one of `class_sessions` (`sequence`) add their headers
+   when first written, as the columns of v1.0 did.
 2. *The batches, at a quiet hour* (no class within the hour, nobody saying how a class went). Reload the Sheet and
    choose **Satt Chitt Anand → Move to the v1.1 batches…**, which says what it will do and asks; or, in the script
    editor, pick **updateTo11** and click **Run** (the execution log says what it did). It
-   - closes the batches `content/studio.json` no longer has (Beginner, Intermediate, Advanced, Pain management): their
-     `days` are emptied, so they get no more classes and take no students. Their rows stay, for the names of their past
-     classes and their Meet links. Their classes still to come are removed at the next visit, except one that starts
-     within the hour or that someone has checked in to;
+   - closes the four level batches of v1.0 (Beginner, Intermediate, Advanced, Pain management): their `days` are
+     emptied, so they get no more classes and take no students. Their rows stay, for the names of their past classes and
+     their Meet links. Their classes still to come are removed at the next visit, except one that starts within the hour
+     or that someone has checked in to. A batch you have added yourself stays open, with its students;
    - adds Batch 1, Batch 2 and Batch 3, with their days and times;
-   - gives each student of a closed batch that batch's level as their tag (dated from the day they were placed in
-     it), and takes them out of the batch, logged in `batch_changes` with an empty `to` and the note "v1.1: classes
-     moved to batches by day and time". They stay approved and signed in, with all their practice and their streak, and
-     wait to be placed. A student the teacher had removed stays removed.
+   - gives each student of a level batch, also of one you had closed before, that batch's level as their tag (dated from
+     the day they were placed in it), and takes them out of the batch, logged in `batch_changes` with an empty `to` and
+     the note "v1.1: classes moved to batches by day and time". They stay approved and signed in, with all their practice
+     and their streak, and wait to be placed. A student the teacher had removed stays removed.
 
-   Run again, it finds nothing to do. It holds the script lock, so the app's writes wait a moment.
+   It ends by saying how many students wait to be placed, new ones too. Run again, it finds nothing to do. It holds the
+   script lock, so the app's writes wait a moment.
 3. *Then, in the app (v1.1), the teacher* saves each new batch's Meet link (Today → Class links and group) and places
    each student in their batch (Students: they are listed first, as waiting). Until a student is placed they see no
    classes, so do steps 2 and 3 together, after telling the class which batch each of them is in.
@@ -170,8 +171,10 @@ quoted. The teacher, anyone whose name starts with TEST, and anyone no longer in
 
 The same definitions stand under the headings in the tab. A week runs from Monday to Sunday in India, and what was said
 about a class or a practice counts in the week it was held. Strain said in the last 7 days may still get its answer, so
-that column can go up for the latest weeks. It works on a Sheet of v1.0, before the move to the batches of v1.1 and
-after it.
+that column can go up for the latest weeks; an answer sent again keeps the moment its strain was first marked. It works
+on a Sheet of v1.0, before the move to the batches of v1.1 and after it.
+
+The total may be quoted. A single week may not: when one student came in it, its strain or pain is that student's.
 
 ## How it works
 
@@ -242,11 +245,13 @@ phone app ◀──── HTTP 200 {"status": 401, "body": {...}} ────�
   minutes. A visit that cannot have the lock goes on with the classes as they are, rather than answer `busy`.
 - **Tags and sequences**: a student's level is the tag the teacher gives them, one of the keys of the `curricula`
   tab (Beginner, Intermediate, Advanced, Pain management as seeded) or none, kept in `users` with the moment it was
-  given (`tag_since`). In class each student follows a sequence, found in this order: the one the teacher chose for
-  that one class, for everyone in it; else the one of the student's tag; else the batch's own, where the `batches`
-  tab names one (the level batches of before v1.1); else the first in the `curricula` tab. The Sheet keeps a
-  student's latest tag, not those before it, so the practice summary names a past class's sequence only when the
-  class had its own or began after the tag was given.
+  given (`tag_since`) and the tags before it, each with the moment it ended (`tags_before`: "none until
+  2026-12-23T02:35:00Z, beginner until …"). In class each student follows a sequence, found in this order: the one the
+  teacher chose for that one class, for everyone in it; else the one of the student's tag; else the batch's own, where
+  the `batches` tab names one (the level batches of v1.0); else the first in the `curricula` tab. A class that has begun
+  goes by the tag the student had as it began, so a tag given after class, or while it runs, changes nothing in what
+  they are asked about it. When only a later tag is known (one dated by hand, say), the practice summary leaves a past
+  class's sequence null.
 - **Waiting to be placed**: a student who is pending (new), or approved with no batch (after the move to v1.1). The
   teacher's Today counts them and Students lists them first.
 - **Whose class it is**: a class is a student's when they were in its batch at some moment while it ran, by their
@@ -335,16 +340,16 @@ curl -sL "$URL" -H 'Content-Type: text/plain' \
 | `GET /home?lang=` | signed in | the day's classes, once | `{user, batch, studio, sessions, after_checkin, after_class, group_link}`: `sessions` are the student's batch's coming classes (none before they are placed), each `{id, starts_at, duration_min, batch: {key, name, about, days, time, duration_min}, meet_link, has_link, checked_in, curriculum, sequence}`, `curriculum` the student's sequence for that class (above), `sequence` the class's own list once the teacher has changed that one for this class, else null (`[{item, dose, unit, cue}]`, as in `/curricula`), links only for approved students. `batch` (the student's own, null before they are placed) has the same shape. `after_class` is the latest class that is the student's (above; none from before they were placed), or one they checked in to, whose after-class window is open (from 10 minutes before its end to 12 hours after), with `checked_in`, `sequence` and `said`: null before the student answers, then `{mood, items: [{item, reaction, pain, note}]}`, so the app can change it (a second send replaces the first). `after_checkin` is the same for the classes checked in to only, for the app of v0.9. `group_link` is the class group's, if the teacher gave one |
 | `GET /curricula?lang=` | signed in | | `{library: [{key, type, level, sanskrit, name, english, aliases}], curricula: [{key, name, level, about, items: [{item, dose, unit, cue}]}]}`, from the curriculum tabs, names, about and cues in `lang`; `dose` is always a whole number, rounded down: "5 breaths" in the cell is 5, 2.5 is 2, and an empty or worded cell is 0; a count that is not whole comes as written in `dose_label` too ("2.5") |
 | `POST /sessions/{session_id}/checkin` | approved student | yes | `{phase: before\|after, mood: 1..5}` → `{ok, stats}`. "before" from an hour before class to its end, for a class that is the student's (`other_batch`); "after" from 10 minutes before the end to 12 hours after, for a class checked in to or that is the student's (above): without a check-in before, it records that they came, with no mood before. `pending`, `no_session`, `checkin_closed` |
-| `POST /sessions/{session_id}/practice` | approved student | yes | `{entries: [{item, reaction: 1..4\|null, pain: 0\|1, note?}]}` (at most 60, notes up to 1000) → `{ok, saved}`: how each item went, replacing what was sent before for this class; entries with nothing said are not kept. Open when the "after" check-in is, and records coming in the same way; `checkin_closed`, `unknown_item`, `pending`, `no_session` |
+| `POST /sessions/{session_id}/practice` | approved student | yes | `{entries: [{item, reaction: 1..4\|null, pain: 0\|1, note?}]}` (at most 60, notes up to 1000) with `seen?: [{item}]` → `{ok, saved}`: how each item went, replacing what was sent before for this class; entries with nothing said are not kept. `seen` names the items whose earlier answers the form showed: an answer it did not show (from the student's other phone, say) is kept, and one answered here too keeps its strain and whatever was not said here; without `seen` (the app of v1.0) everything is replaced. An answer keeps the moment it was first given. Open when the "after" check-in is, and records coming in the same way; `checkin_closed`, `unknown_item`, `pending`, `no_session` |
 | `POST /feedback` | signed in | yes | `{screen, text}` → `{ok}` |
 | `GET /teacher/home?lang=` | teacher | the day's classes, once | `{sessions, earlier, batches, settings, pending_students}`: `sessions` are the classes of the next day that has some left (today, or tomorrow once today's are over), every batch's, each with `own_link`, `joined`, `own_curriculum` (the sequence the teacher chose for this one class, null when each student follows their tag), `curriculum` (that one, else what a student with no tag follows: for the app of v1.0), `sequence` (the class's own list, as in `/home`) and `time_set` (the teacher gave it a time of its own); `earlier` today's classes already over, alike, to give one a later time; `batches` the open ones with their everyday `meet_link`; `pending_students` how many students wait to be placed |
 | `PUT /teacher/batches/{key}` | teacher | yes | `{meet_link}` → `{ok, meet_link}`: the batch's everyday link, for its classes without their own, checked and made plain as below; empty or null removes it; `bad_meet_link`, `no_batch` |
 | `PUT /teacher/sessions/{session_id}?lang=` | teacher | yes | `{meet_link}` → `{text}`, the class's message. A video call link, made plain: Google Meet (`https://meet.google.com/abc-defg-hij`, query, slash and capitals dropped; `g.co/meet/…` too), Zoom (`/j/<id>`, keeping `pwd` as given, or `/my/<name>`, on any `zoom.us` address), Microsoft Teams (a `/l/meetup-join/` link as given, or `/meet/<id>` keeping `p`, on `teams.microsoft.com` or `teams.live.com`) or Jitsi (`meet.jit.si/<room>`); `https://` added, words around it skipped; `bad_meet_link`, `no_session` |
 | `GET /teacher/sessions/{session_id}/share?lang=` | teacher | | the class's message `{text}`, plain text for any app; `no_link`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/curriculum` | teacher | yes | `{curriculum}` → `{ok, curriculum}`: one sequence for everyone in this class, or null to go back to each student's tag; either takes the place of a list of the class's own; `no_curriculum`, `no_session` |
-| `PUT /teacher/sessions/{session_id}/sequence?lang=` | teacher | yes | `{curriculum, items: [{item, dose, unit}]}` → the class, as in `/teacher/home`: a list of this class's own, 1 to 40 poses in order, for everyone in it whatever their tags, and the curriculum it came from. The class's `own_curriculum` stays, for it to go back to. `dose` is a number as text (`"2.5"`), null for the pose's usual amount. At any time until 12 hours after the class; the answers already given stay. `sequence_closed`, `empty_sequence`, `unknown_item`, `no_curriculum`, `no_session` |
+| `PUT /teacher/sessions/{session_id}/sequence` | teacher | yes | `{curriculum, items: [{item, dose, unit}]}` → `{ok}`: a list of this class's own, 1 to 40 poses in order, for everyone in it whatever their tags, and the curriculum it came from. The class's `own_curriculum` stays, for it to go back to. `dose` is a number as text (`"2.5"`), null for the pose's usual amount. At any time until 12 hours after the class; the answers already given stay. `sequence_closed`, `empty_sequence`, `unknown_item`, `no_curriculum`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/time?lang=` | teacher | yes | `{time, duration_min}` → the class as in `sessions` above. A class's own start in India (`"18:30"`) on its own date, and its length, 10 to 180 minutes (at 10, after class opens as it starts); the batch's time no longer moves it, until the studio is reset. A class already over today may start again later today. `bad_time`; `class_past` for a class of an earlier day, or a time that would be over already (start and length before now); `class_overlap` when it would overlap another class of its batch; `class_answered` once someone said how it went (answers after it, or practice), which belong to the time it was held; check-ins before it move with it |
-| `GET /teacher/sessions/{session_id}/practice?lang=` | teacher | | how the class went: `{id, starts_at, curriculum, curricula, own_sequence, joined, answered, items: [{item, reactions: [not yet, with effort, steady, at ease], pain: [{name, note}], notes: [{name, text}]}]}`, items with strain or pain first, then the plan's order. `curricula` are the sequences the class followed: its own, else those of the students who came, by their tags now, in the `curricula` tab's order; `curriculum` is the first of them, and the plan is all of theirs. With `own_sequence` true the plan is the class's own list; a pose taken out after someone answered it comes after the others. A student whose row was deleted is "A former student", in `lang` |
+| `GET /teacher/sessions/{session_id}/practice?lang=` | teacher | | how the class went: `{id, starts_at, curriculum, curricula, own_sequence, joined, answered, items: [{item, reactions: [not yet, with effort, steady, at ease], pain: [{name, note}], notes: [{name, text}]}]}`, items with strain or pain first, then the plan's order. `curricula` are the sequences the class followed: its own, else those the students who came followed in it, in the `curricula` tab's order; `curriculum` is the first of them, and the plan is all of theirs. With `own_sequence` true the plan is the class's own list; a pose taken out after someone answered it comes after the others. A student whose row was deleted is "A former student", in `lang` |
 | `PUT /teacher/settings` | teacher | yes | `{group_link?}` → `{group_link, group_code}`: the class group's link, optional. Any web link (a Telegram or Signal group, say; a WhatsApp invite is kept without its query), always https; a word with `http(s)://` is taken first, and one without needs a path (`t.me/x`), so "Mr.Sharma" or "7.00" is no link. Checked before it is saved (`bad_group_link`); empty or null removes it; left out, it stays |
 | `POST /teacher/group_code` | teacher | yes | a new group code → `{group_code}` |
 | `GET /teacher/invite?lang=` | teacher | | `{text}`: the invite, plain text for any app, with the group code and, once the owner sets `app_link` in the settings tab, where to get the app |
@@ -364,13 +369,14 @@ Times are UTC ISO-8601 to the second (`2026-11-18T02:30:00Z` is 8:00 in India). 
 
 `setup()` makes these tabs, each with a header row. The code finds columns by name, so the owner may move them or
 add columns of her own (to the right is tidiest); `setup()` adds back any column the code needs. A column that came
-after the first Sheets were set up (`request_id`, `time_set_by`, `sequence`, and in `users` `preferred_batch`, `tag`, `tag_since`) reads as empty while a tab lacks it, and the first
-write of a value to it adds its header at the end of the header row, under the lock.
+after the first Sheets were set up (`request_id`, `time_set_by`, `sequence`, and in `users` `preferred_batch`, `tag`,
+`tag_since`, `tags_before`) reads as empty while a tab lacks it, and the first write of a value to it adds its header at
+the end of the header row, under the lock.
 
 | Tab | Columns | Notes |
 |---|---|---|
 | `Dashboard` | formulas | first tab; see below |
-| `users` | id, name, phone, role, status, pw_hash, lang, created_at, batch, batch_since, preferred_batch, tag, tag_since | role `student`/`teacher`; status `pending`/`approved`/`rejected`; `batch` a key of `batches`, empty until placed; `preferred_batch` the one asked for at sign-up, emptied when placed; `tag` the level the teacher gave, a key of `curricula`, and `tag_since` when |
+| `users` | id, name, phone, role, status, pw_hash, lang, created_at, batch, batch_since, preferred_batch, tag, tag_since, tags_before | role `student`/`teacher`; status `pending`/`approved`/`rejected`; `batch` a key of `batches`, empty until placed; `preferred_batch` the one asked for at sign-up, emptied when placed; `tag` the level the teacher gave, a key of `curricula`, `tag_since` when, and `tags_before` those before it |
 | `batches` | key, name, name_hi, name_mr, curriculum, days, time, duration_min, meet_link, about, about_hi, about_mr | seeded once from `content/studio.json`, then the owner's to edit: `days` like `mon, wed, fri` (empty closes the batch), `time` like `17:30` or `5:30 pm` in India (a plain text column, read as typed), `curriculum` empty as seeded (a sequence for everyone in its classes who has no tag: the level batches of before v1.1 had one), `meet_link` its everyday link |
 | `batch_changes` | id, student_id, from, to, note, created_at | each placement and each move between batches, with the teacher's note: the review history. An empty `to` is a student taken out of a batch (the move to v1.1) |
 | `class_sessions` | id, batch, starts_at, duration_min, meet_link, curriculum, updated_at, time_set_by, sequence | one per class of each batch, made a week ahead; `meet_link` and `curriculum` when the teacher set them for this one class (an empty `curriculum`: each student's tag); `time_set_by` is `teacher` once the teacher gave it a time of its own; `sequence` the class's own list, once the teacher changed that curriculum for it ([below](#a-classs-own-sequence)) |
@@ -408,8 +414,8 @@ from intermediate, sectional_breathing 2 minutes, surya_namaskar 4 rounds, vajra
 
 The teacher writes it from the app, and you can correct it here. Put a comma or a new line between poses. Name a pose by
 its `key` in the `library` tab or by any of its names there, in any language; capitals, accents and the dot under a
-Hindi letter do not matter. After it, a number and what it counts; with no number the pose has its usual amount. Its cue
-is the usual one. An entry that names nothing in the library is passed over, and with nothing left the class follows its
+Hindi letter do not matter. After it, a number and what it counts; with no number the pose has its usual amount. In
+"Warrior 2 5 breaths" the 2 belongs to the name. Its cue is the usual one. An entry that names nothing in the library is passed over, and with nothing left the class follows its
 `curriculum` again, as it does when you empty the cell. "from intermediate", at the start, is the set format the list came
 from, by its key in `curricula`: the app of v1.0 shows that one for the class. `curriculum`, beside the list, is what
 the teacher had chosen for the class before (empty: each student's tag), and what "Back to the set format" goes back to.
@@ -555,10 +561,11 @@ done
 - [`sequence.test.mjs`](test/sequence.test.mjs): a class's own list: changed while the class runs, for everyone in it;
   the answers given before a change, one on a pose taken out among them, and the review's order; a set format or each
   student's tag in its place; when it can be changed; what is refused; a list typed in the Sheet, odd entries passed
-  over; a Sheet without the column; the reset.
+  over, a number in a pose's name; a Sheet without the column; the reset.
 - [`curriculum.test.mjs`](test/curriculum.test.mjs): the curriculum tabs seeded once, `/curricula` in each
   language, a dose typed as words or left empty, each class's curriculum and its default, the after-class practice
-  send (its window, its checks, replacing), and the teacher's review of a class.
+  send (its window, its checks, replacing, an answer from the student's other phone kept), and the teacher's review of a
+  class.
 - [`history.test.mjs`](test/history.test.mjs): a student's history per item (the trend, strain or pain, the notes,
   the list), and the teacher's feedback on an item.
 - [`intake.test.mjs`](test/intake.test.mjs): the intake: filling and changing it, the batch it points to, the checks
@@ -594,16 +601,16 @@ done
 - [`v11.test.mjs`](test/v11.test.mjs): v1.1 on a Sheet set up with it: the three batches and their week, sign-up
   with a preferred batch and the placement, tags (given, changed, removed, the rules), each student's sequence by
   tag and a class's own for everyone, what a class review covers, an intake with any answer left out, a closed batch,
-  a tag against a level batch's own sequence, the practice summary's past sequences.
+  a tag against a level batch's own sequence, the practice summary's past sequences, a tag given once a class has begun.
 - [`update.test.mjs`](test/update.test.mjs): the move of a v1.0 Sheet in use to the batches of v1.1: tags, the log,
   the streak and the practice as they were, a class checked in to that day kept and answerable, the teacher placing
-  everyone again, a closed batch refusing; run twice, and on a Sheet of v1.1; a Sheet without the new columns; the
-  menu's dialog; the lock.
+  everyone again, a closed batch refusing; a level batch closed before the move, and a batch of the owner's own; run
+  twice, and on a Sheet of v1.1; a Sheet without the new columns; the menu's dialog; the lock.
 - [`snapshot.test.mjs`](test/snapshot.test.mjs): a regression snapshot, 114 requests and their recorded answers
   ([`test/snapshot/`](test/snapshot/)), on a Sheet with the level batches of v1.0: the first 105 are v1.0's own, and
   their answers are v1.0's with the fields of v1.1 added; every status and every body must match. A field added since
-  the recording is named in the test (`ADDED`: `strain`, `sequence`, `own_sequence`) and left out of the comparison. After a deliberate change to the
-  answers, `node appsscript/test/snapshot/record.mjs` records them again; read its diff before committing.
+  the recording is named in the test (`ADDED`: `strain`, `sequence`, `own_sequence`) and left out of the comparison.
+  After a deliberate change to the answers, `node appsscript/test/snapshot/record.mjs` records them again; read its diff before committing.
 
 **Stale reads.** The fakes can read the Sheet as we believe Apps Script does when two requests overlap, from the live
 test of v0.9.1 (six sign-ups at once got duplicate ids in six rows, while the intake, which read its tabs only under

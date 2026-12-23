@@ -5,17 +5,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { freshBackend, MIN, signup, teacherAndCode } from './helpers.mjs';
 
-const THURSDAY_730 = Date.parse('2026-11-19T02:00:00Z'); // 7:30 in India: Batch 1's class, 7:00 to 8:00, is under way
 const HOUR = 60 * MIN;
+const THURSDAY_730 = Date.parse('2026-11-19T02:00:00Z'); // 7:30 in India: Batch 1's class, 7:00 to 8:00, is under way
 const as = (b, who, method, path, body, query) => b.call(method, path, { token: who.token, body, query });
 
-/** Batch 1's class under way, with Asha (tagged Intermediate) and Ravi (no tag) in the batch. */
+/** Batch 1's class under way, with Asha (tagged Intermediate before it) and Ravi (no tag) in the batch. */
 function live() {
-  const b = freshBackend({ batches: 'studio', now: THURSDAY_730 });
+  const b = freshBackend({ batches: 'studio', now: THURSDAY_730 - HOUR });
   const { t, code } = teacherAndCode(b);
   const asha = signup(b, '9000000002', { code, name: 'Asha', batch: 'batch_1' });
   const ravi = signup(b, '9000000003', { code, name: 'Ravi', batch: 'batch_1' });
   assert.equal(as(b, t, 'PUT', '/teacher/students/' + asha.user.id + '/tag', { tag: 'intermediate' }).status, 200);
+  b.state.offsetMs += HOUR;
   const id = as(b, t, 'GET', '/teacher/home').body.sessions.find((s) => s.batch.key === 'batch_1').id;
   const save = (items, curriculum = 'intermediate', lang) => as(b, t, 'PUT', '/teacher/sessions/' + id + '/sequence', { curriculum, items }, { lang });
   return { b, t, asha, ravi, id, save };
@@ -39,8 +40,10 @@ test('the teacher changes a class while it runs: everyone in it follows the list
   assert.deepEqual([mine(b, asha, id).curriculum, mine(b, asha, id).sequence, mine(b, ravi, id).curriculum], ['intermediate', null, 'beginner']);
   const saved = save(LIST);
   assert.equal(saved.status, 200, JSON.stringify(saved));
-  assert.deepEqual([saved.body.id, saved.body.curriculum, saved.body.own_curriculum, saved.body.sequence.length], [id, 'intermediate', null, 3],
-    'the class, as his day shows it: the format it came from, and what it goes back to');
+  assert.deepEqual(saved.body, { ok: true });
+  const his = as(b, t, 'GET', '/teacher/home').body.sessions.find((s) => s.id === id);
+  assert.deepEqual([his.curriculum, his.own_curriculum, his.sequence.length], ['intermediate', null, 3],
+    'as his day shows it: the format it came from, and what it goes back to');
   assert.equal(cell(b, id, 'sequence'), 'from intermediate, tadasana 5 breaths, vajrasana 2.5 minutes, shavasana 5 minutes', 'as it reads in the Sheet');
 
   const cues = Object.fromEntries(as(b, asha, 'GET', '/curricula').body.curricula.flatMap((c) => c.items.map((i) => [c.key + ' ' + i.item, i.cue])));
@@ -138,6 +141,14 @@ test('the owner types a list in the Sheet: any name of a pose, with an amount or
     assert.equal(typed(odd), null, 'nothing of it left: the class follows its curriculum (' + String(odd).slice(0, 20) + ')');
   }
   assert.equal(mine(b, ravi, id).curriculum, 'beginner');
+
+  // A number in a pose's name: the longest name the library has, then the amount.
+  assert.deepEqual(typed('Warrior 2 5 breaths, warrior 2'), ['virabhadrasana 5 breaths', 'virabhadrasana 2 breaths'], 'the library has Warrior alone');
+  const library = b.ss.getSheetByName('library');
+  const [header, ...poses] = library.rows();
+  library.getRange(poses.findIndex((r) => r[0] === 'trikonasana') + 2, header.indexOf('aliases') + 1).setValue('triangle, Warrior 2');
+  assert.deepEqual(typed('Warrior 2 5 breaths, warrior 2, Warrior 2: 1.5 minutes, Warrior 3 breaths'),
+    ['trikonasana 5 breaths', 'trikonasana 5 breaths', 'trikonasana 1.5 minutes', 'virabhadrasana 3 breaths']);
 });
 
 test('a Sheet from before it has no such column: read as it is, and the first list saved adds the column', () => {

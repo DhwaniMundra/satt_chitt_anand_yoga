@@ -358,6 +358,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     with run.part("the teacher gives each student a tag and places both"):
         on(TEACHER)
         come_back()
+        run.verdict("back in the app, having last typed in a link's box, he finds no keyboard over the tabs", not p.keyboard_open(), "the keyboard is open")
         run.check("the teacher's Today tab counts the two waiting to be placed", "2 students waiting to be placed in a batch")
         tab("Students")
         time.sleep(2)
@@ -523,6 +524,10 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         TIMES[batch] = f"{new_start:%H:%M}"
         edit_sheet(run.sheet, "batches", {"key": batch}, {"time": TIMES[batch]})
         edit_sheet(run.sheet, "curriculum_items", {"curriculum": first, "position": 1}, {"dose": 2.5})
+        # A class follows the tags of its start, and the classes of the parts after this one began before now: each
+        # student's tag is made a week old.
+        for name in ("Meera (test)", "Asha (test)"):
+            edit_sheet(run.sheet, "users", {"name": name}, {"tag_since": {"$date": round((time.time() - 7 * 86400) * 1000)}, "tags_before": ""})
         backend.start()
         come_back()
         day = [(s["id"], s["starts_at"], s["meet_link"]) for s in p.call("GET", "/teacher/home?lang=en", token)["sessions"]

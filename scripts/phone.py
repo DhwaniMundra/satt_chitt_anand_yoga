@@ -252,8 +252,12 @@ def back() -> None:
     time.sleep(0.6)
 
 
+def keyboard_open() -> bool:
+    return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
 def hide_keyboard() -> None:
-    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+    if keyboard_open():
         back()
 
 
