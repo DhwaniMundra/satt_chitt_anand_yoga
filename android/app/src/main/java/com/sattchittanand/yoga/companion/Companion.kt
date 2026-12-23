@@ -241,7 +241,8 @@ class Tools(
     private fun readable(summary: Map<String, Any?>): Map<String, Any?> {
         fun list(key: String) = summary[key] as? List<Map<String, Any?>>
         fun moods(m: Map<String, Any?>) = m.mapValues { (k, v) -> if ("mood" in k && v is Number) moodWords(v) else v }
-        fun day(m: Map<String, Any?>) = (m - "at") + ("date" to dayWords(m["at"], m["date"], zone, now()))
+        fun day(m: Map<String, Any?>) = (m - "at" - "strain") + // which items had strain is the calendar's; pain_times counts it here
+             ("date" to dayWords(m["at"], m["date"], zone, now()))
         fun reactions(m: Map<String, Any?>) = m + ("average_reaction" to (m["average_reaction"] as? Number)?.let(::reactionWords))
         return moods(summary).mapKeys { (k, _) -> if (k.startsWith("average_mood")) k.replace("mood", "class_mood") else k } +
             listOfNotNull(

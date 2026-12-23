@@ -33,10 +33,13 @@ import com.sattchittanand.yoga.JoinedClass
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.RefusedPractice
 import com.sattchittanand.yoga.SoloSession
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** The student's practice: practice on one's own, the totals, how each item has gone (each opens its history), then
- *  the last two weeks: each class with the mood before and after, and each session on one's own. */
+/** The student's practice: practice on one's own, the totals, the month ([MonthCard]), how each item has gone (each
+ *  opens its history), then the last two weeks: each class with the mood before and after, and each session on one's
+ *  own. */
 @Composable
 fun PracticeScreen(vm: AppViewModel) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -76,27 +79,32 @@ fun PracticeScreen(vm: AppViewModel) {
             (stats.moodChange?.let { String.format(Locale.US, "%+.1f", it) } ?: "–") to stringResource(R.string.mood_lift),
         )
         Text(stringResource(R.string.mood_lift_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        Label(stringResource(R.string.my_month))
+        MonthCard(vm)
         Label(stringResource(R.string.each_item))
         ItemList(vm, vm.items, teacherViewing = false, reload = { vm.loadItems() }, collapsed = 6) { open = it }
-        val history = (vm.practice.map { it.at to it } + vm.soloSessions.map { it.at to it }).sortedByDescending { it.first }
+        val twoWeeksAgo = Instant.now().minus(14, ChronoUnit.DAYS)
+        val history = (vm.practice.map { it.at to it } + vm.soloSessions.map { it.at to it }).filter { it.first >= twoWeeksAgo }
+            .sortedByDescending { it.first }
         if (history.isNotEmpty()) {
             Label(stringResource(R.string.last_two_weeks))
             SectionCard {
                 history.forEachIndexed { i, (_, entry) ->
                     if (i > 0) HorizontalDivider(color = Palette.line)
-                    if (entry is SoloSession) SoloDay(entry) else ClassMoods(entry as JoinedClass)
+                    if (entry is SoloSession) SoloDay(entry, dayLabel(entry.at)) else ClassMoods(entry as JoinedClass, dayLabel(entry.at))
                 }
             }
         }
     }
 }
 
+/** A practice on one's own: its length, [moment] (its day, or its time of day) and its items, cut to [lines]. */
 @Composable
-private fun SoloDay(s: SoloSession) {
+fun SoloDay(s: SoloSession, moment: String, lines: Int = 2) {
     Column {
         Text(stringResource(R.string.solo_row, stringResource(R.string.minutes, s.minutes)), style = MaterialTheme.typography.bodyLarge)
-        Text(dayLabel(s.at) + " · " + s.items.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Palette.muted,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(moment + " · " + s.items.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Palette.muted,
+            maxLines = lines, overflow = TextOverflow.Ellipsis)
         if (s.notSent) NotSent()
     }
 }
@@ -119,8 +127,9 @@ private fun Refused(vm: AppViewModel, r: RefusedPractice) {
     }
 }
 
+/** A class the student came to: its name, [moment] (its day, or its time of day) and the moods before and after. */
 @Composable
-private fun ClassMoods(c: JoinedClass) {
+fun ClassMoods(c: JoinedClass, moment: String) {
     val words = listOf(R.string.mood_1, R.string.mood_2, R.string.mood_3, R.string.mood_4, R.string.mood_5).map { stringResource(it) }
     // A mood may be missing: none after, if not given; none before, for a class said after without checking in first.
     fun word(mood: Int?) = mood?.takeIf { it in 1..5 }?.let { words[it - 1] } ?: "–"
@@ -129,7 +138,7 @@ private fun ClassMoods(c: JoinedClass) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(c.name, style = MaterialTheme.typography.bodyLarge)
-            Text(dayLabel(c.at), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+            Text(moment, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         }
         Text("${face(c.moodBefore)} → ${face(c.moodAfter)}", fontSize = 22.sp, modifier = Modifier.semantics { contentDescription = spoken })
     }

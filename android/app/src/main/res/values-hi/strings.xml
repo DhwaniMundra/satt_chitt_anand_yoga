@@ -146,6 +146,26 @@
     <string name="streak">लगातार कक्षाएँ</string>
     <string name="mood_lift">मूड में सुधार</string>
     <string name="mood_lift_help">कक्षा के बाद आप औसतन कितना बेहतर महसूस करते हैं (−4 से +4)।</string>
+    <string name="my_month">मेरा महीना</string>
+    <string name="previous_month">पिछला महीना</string>
+    <string name="next_month">अगला महीना</string>
+    <string name="month_empty">इस महीने कुछ दर्ज नहीं है।</string>
+    <string name="mark_class">कक्षा</string>
+    <string name="mark_alone">स्वयं अभ्यास</string>
+    <string name="mark_strain">खिंचाव या दर्द</string>
+    <string name="strain_in">खिंचाव या दर्द: %1$s</string>
+    <plurals name="month_classes">
+        <item quantity="one">%d कक्षा</item>
+        <item quantity="other">%d कक्षाएँ</item>
+    </plurals>
+    <plurals name="month_alone">
+        <item quantity="one">%d बार स्वयं अभ्यास</item>
+        <item quantity="other">%d बार स्वयं अभ्यास</item>
+    </plurals>
+    <plurals name="month_strain">
+        <item quantity="one">%d दिन खिंचाव या दर्द</item>
+        <item quantity="other">%d दिन खिंचाव या दर्द</item>
+    </plurals>
     <string name="memory_title">मेरे स्वास्थ्य नोट्स</string>
     <string name="privacy">%1$s आपका नाम और नंबर, आपका माँगा हुआ बैच, अपने बारे में वे जवाब जो आप देना चाहें (उम्र, लंबाई, वज़न, खाना, दर्द, और आसन कैसे लगे), और आपका अभ्यास देखते हैं: चेक-इन, मूड, कक्षा में और स्वयं अभ्यास में हर आसन कैसा रहा और उस पर आपके नोट्स, और आपके सुझाव। आपकी Gemma चैट और स्वास्थ्य नोट्स इसी फ़ोन पर रहते हैं, जब तक आप कोई नोट साझा न करें। स्टूडियो के डैशबोर्ड पर ये जवाब सिर्फ़ गिनती में दिखते हैं। कक्षा के रिमाइंडर और आपके कैलेंडर की एंट्री इसी फ़ोन पर बनते हैं: इनके बारे में कुछ भी स्टूडियो को नहीं जाता।</string>
     <string name="memory_empty">अभी कोई नोट नहीं। नीचे लिखें, जैसे कोई पुरानी चोट जिसके बारे में %1$s को पता होना चाहिए।</string>

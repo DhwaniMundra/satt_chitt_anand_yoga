@@ -475,21 +475,29 @@ data class Stats(val classesJoined: Int, val streakDays: Int, val moodChange: Do
     }
 }
 
-/** A class the student joined, from GET /me/practice: when, its name, and the moods (1 to 5). No mood before when the
- *  student said how it went without checking in first. */
-data class JoinedClass(val at: Instant, val name: String, val curriculum: String?, val moodBefore: Int?, val moodAfter: Int?) {
+/** A class the student joined, from GET /me/practice: when, its name, the moods (1 to 5), and the names of the items
+ *  with strain or pain (none from a server that does not say). No mood before when the student said how it went without
+ *  checking in first. */
+data class JoinedClass(val at: Instant, val name: String, val curriculum: String?, val moodBefore: Int?, val moodAfter: Int?,
+    val strain: List<String> = emptyList()) {
     companion object {
-        fun from(o: JSONObject) =
-            JoinedClass(Instant.parse(o.getString("at")), o.text("class"), o.str("curriculum"), o.intOrNull("mood_before"), o.intOrNull("mood_after"))
+        fun from(o: JSONObject) = JoinedClass(Instant.parse(o.getString("at")), o.text("class"), o.str("curriculum"), o.intOrNull("mood_before"),
+            o.intOrNull("mood_after"), o.list("strain").strings())
     }
 }
 
-/** A session of practice on one's own (GET /me/practice): when it began, how long, and its items' names; the server's
- *  id; and, for one this phone has yet to land, whether a try has failed ([notSent]). */
-data class SoloSession(val at: Instant, val minutes: Int, val items: List<String>, val id: Int? = null, val notSent: Boolean = false) {
+/** A session of practice on one's own (GET /me/practice): when it began, how long, its items' names and those with
+ *  strain or pain among them; the server's id; and, for one this phone has yet to land, whether a try has failed
+ *  ([notSent]). */
+data class SoloSession(val at: Instant, val minutes: Int, val items: List<String>, val id: Int? = null, val notSent: Boolean = false,
+    val strain: List<String> = emptyList()) {
     companion object {
-        fun from(o: JSONObject) = SoloSession(Instant.parse(o.getString("at")), o.getInt("minutes"),
-            o.getJSONArray("items").let { a -> List(a.length()) { a.getString(it) } }, o.intOrNull("id"))
+        fun from(o: JSONObject) = SoloSession(Instant.parse(o.getString("at")), o.getInt("minutes"), o.getJSONArray("items").strings(),
+            o.intOrNull("id"), strain = o.list("strain").strings())
+
+        /** One this phone keeps until the server lists it, from what [PendingWrite.shown] holds of it. */
+        fun kept(o: JSONObject, notSent: Boolean) = SoloSession(Instant.ofEpochMilli(o.getLong("at")), o.getInt("minutes"),
+            o.getJSONArray("items").strings(), notSent = notSent, strain = o.list("strain").strings())
     }
 }
 

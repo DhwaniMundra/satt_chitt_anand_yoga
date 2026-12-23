@@ -154,6 +154,26 @@
     <string name="streak">Classes in a row</string>
     <string name="mood_lift">Mood lift</string>
     <string name="mood_lift_help">How much better you feel after class, on average (−4 to +4).</string>
+    <string name="my_month">My month</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="month_empty">Nothing recorded this month.</string>
+    <string name="mark_class">Class</string>
+    <string name="mark_alone">On your own</string>
+    <string name="mark_strain">Strain or pain</string>
+    <string name="strain_in">Strain or pain: %1$s</string>
+    <plurals name="month_classes">
+        <item quantity="one">%d class</item>
+        <item quantity="other">%d classes</item>
+    </plurals>
+    <plurals name="month_alone">
+        <item quantity="one">%d on your own</item>
+        <item quantity="other">%d on your own</item>
+    </plurals>
+    <plurals name="month_strain">
+        <item quantity="one">strain or pain on %d day</item>
+        <item quantity="other">strain or pain on %d days</item>
+    </plurals>
     <string name="memory_title">My health notes</string>
     <string name="privacy">%1$s sees your name and number, the batch you asked for, the answers about yourself that you choose to give (age, height, weight, food, pain, and how the poses felt), and your practice: check-ins, moods, how each item went in class and on your own, your notes on them, and your feedback. The studio\'s Dashboard shows those answers only as counts. Your Gemma chat and health notes stay on this phone unless you share one. Class reminders and your calendar entry are made on this phone: nothing about them goes to the studio.</string>
     <string name="memory_empty">No notes yet. Write one below, such as an old injury %1$s should know about.</string>
