@@ -182,6 +182,11 @@ data class ClassSession(
     /** For the teacher: the server says whose sequence the class follows ([ownCurriculum]); one before v1.1 does not,
      *  and every class then follows its [curriculum]. */
     val byTag: Boolean = false,
+    /** The class's own list of poses, once the teacher has changed the format it came from ([curriculum]) for this class:
+     *  everyone's in it, whatever their tag. Null for a class that follows its format. */
+    val sequence: List<PlanItem>? = null,
+    /** The server knows such lists, so the teacher may change this class's. */
+    val changeable: Boolean = false,
 ) {
     val endsAt: Instant get() = startsAt.plusSeconds(minutes * 60L)
 
@@ -190,6 +195,7 @@ data class ClassSession(
             o.getInt("id"), Instant.parse(o.getString("starts_at")), o.intOrNull("duration_min") ?: 55, BatchInfo.from(o.getJSONObject("batch")),
             o.str("meet_link"), o.optBoolean("has_link"), o.optBoolean("checked_in"), o.optBoolean("own_link"), o.optInt("joined"),
             o.str("curriculum")?.ifEmpty { null }, o.optBoolean("time_set"), o.key("own_curriculum"), o.has("own_curriculum"),
+            o.optJSONArray("sequence")?.map(PlanItem::from)?.ifEmpty { null }, o.has("sequence"),
         )
     }
 }
@@ -216,7 +222,11 @@ data class LibraryItem(val key: String, val type: String, val sanskrit: String, 
 /** One item of a curriculum: so many breaths, seconds, minutes, rounds or strokes, and how to do it. [dose] is null
  *  when the reply has no count (none, or 0, for a cell the owner left empty or wrote words in); the unit or the cue
  *  then says it alone. [doseLabel] is a count that is not whole, as written ("2.5"), shown instead of [dose]. */
-data class PlanItem(val item: String, val dose: Int?, val unit: String, val cue: String, val doseLabel: String? = null)
+data class PlanItem(val item: String, val dose: Int?, val unit: String, val cue: String, val doseLabel: String? = null) {
+    companion object {
+        fun from(o: JSONObject) = PlanItem(o.text("item"), o.intOrNull("dose")?.takeIf { it > 0 }, o.text("unit"), o.text("cue"), o.str("dose_label"))
+    }
+}
 
 data class Curriculum(val key: String, val name: String, val about: String, val items: List<PlanItem>)
 
@@ -230,10 +240,7 @@ data class Curricula(val library: Map<String, LibraryItem>, val curricula: List<
                 LibraryItem(it.text("key"), it.text("type"), it.text("sanskrit"), it.text("name"), it.text("english"), it.list("aliases").strings())
             }.associateBy { it.key },
             o.list("curricula").map { c ->
-                Curriculum(c.text("key"), c.text("name"), c.text("about"),
-                    c.list("items").map {
-                        PlanItem(it.text("item"), it.intOrNull("dose")?.takeIf { d -> d > 0 }, it.text("unit"), it.text("cue"), it.str("dose_label"))
-                    })
+                Curriculum(c.text("key"), c.text("name"), c.text("about"), c.list("items").map(PlanItem::from))
             },
         )
     }
@@ -364,8 +371,9 @@ data class ItemEntry(val at: Instant, val solo: Boolean, val heldSeconds: Int?, 
 
 /** How a class went, item by item, for the teacher (GET /teacher/sessions/{id}/practice). [curricula]: the keys of
  *  every sequence followed in it, each student their tag's; none from a server before v1.1, which gives the one
- *  [curriculum]. */
-data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>, val curricula: List<String> = emptyList()) {
+ *  [curriculum]. [ownSequence]: the class has a list of its own, and the items come in its order. */
+data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>, val curricula: List<String> = emptyList(),
+    val ownSequence: Boolean = false) {
     companion object {
         fun from(o: JSONObject) = ClassReview(
             o.str("curriculum"), o.getInt("joined"), o.getInt("answered"),
@@ -376,7 +384,7 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
                     i.list("notes").map { it.str("name") to it.text("text") },
                 )
             },
-            o.list("curricula").let { a -> (0 until a.length()).map { a.optString(it) } }.filter { it.isNotEmpty() },
+            o.list("curricula").let { a -> (0 until a.length()).map { a.optString(it) } }.filter { it.isNotEmpty() }, o.optBoolean("own_sequence"),
         )
     }
 }
@@ -476,14 +484,14 @@ data class Stats(val classesJoined: Int, val streakDays: Int, val moodChange: Do
     }
 }
 
-/** A class the student joined, from GET /me/practice: when, its name, the moods (1 to 5), and the names of the items
- *  with strain or pain (none from a server that does not say). No mood before when the student said how it went without
- *  checking in first. */
+/** A class the student joined, from GET /me/practice: when, its name, the moods (1 to 5), the names of the items with
+ *  strain or pain (none from a server that does not say), and the keys of the class's own list, if it had one, to repeat
+ *  it alone. No mood before when the student said how it went without checking in first. */
 data class JoinedClass(val at: Instant, val name: String, val curriculum: String?, val moodBefore: Int?, val moodAfter: Int?,
-    val strain: List<String> = emptyList()) {
+    val strain: List<String> = emptyList(), val sequence: List<String> = emptyList()) {
     companion object {
         fun from(o: JSONObject) = JoinedClass(Instant.parse(o.getString("at")), o.text("class"), o.str("curriculum"), o.intOrNull("mood_before"),
-            o.intOrNull("mood_after"), o.list("strain").strings())
+            o.intOrNull("mood_after"), o.list("strain").strings(), o.list("sequence").strings())
     }
 }
 

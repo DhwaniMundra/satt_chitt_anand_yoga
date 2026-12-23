@@ -56,6 +56,7 @@ fun List<JoinedClass>.asSaid(day: Home?, title: (String) -> String): List<Joined
     val asked = day?.afterClass ?: return this
     val said = day.afterSaid ?: return this
     val read = firstOrNull { it.at == asked.startsAt }
-    val now = JoinedClass(asked.startsAt, asked.batch.name, asked.curriculum, read?.moodBefore, said.mood, said.items.filter { it.pain }.map { title(it.item) })
+    val now = JoinedClass(asked.startsAt, asked.batch.name, asked.curriculum, read?.moodBefore, said.mood, said.items.filter { it.pain }.map { title(it.item) },
+        asked.sequence.orEmpty().map { it.item })
     return (filter { it.at != asked.startsAt } + now).sortedByDescending { it.at }
 }
