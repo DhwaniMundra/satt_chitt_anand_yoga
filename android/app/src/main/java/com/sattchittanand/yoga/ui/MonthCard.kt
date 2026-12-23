@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -118,9 +119,10 @@ private fun MonthLine(vm: AppViewModel, m: PracticeMonth) {
         .filter { (_, n) -> n > 0 }.map { (words, n) -> pluralStringResource(words, n, n) }
     val text = when {
         !vm.practiceRead -> stringResource(if (mayStillCome(vm)) R.string.loading else R.string.not_loaded)
-        else -> counts.joinToString(" · ").ifEmpty { stringResource(R.string.month_empty) }
+        else -> counts.joinToString("\u00A0· ").ifEmpty { stringResource(R.string.month_empty) }
     }
-    Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted, textAlign = TextAlign.Center)
+    Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading), // on two lines, two even ones, no dot first
+        color = Palette.muted, textAlign = TextAlign.Center)
     if (!vm.practiceRead && !mayStillCome(vm)) {
         TextButton(onClick = vm::loadPractice, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.try_again)) }
     }

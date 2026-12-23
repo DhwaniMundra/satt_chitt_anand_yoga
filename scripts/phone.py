@@ -115,8 +115,15 @@ def adb(*args: str, capture: bool = True) -> str:
 
 def hierarchy() -> str:
     """The screen's accessibility tree as uiautomator dumps it: every element in view, with its bounds clipped to what
-    shows."""
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+    shows. A dump can fail while the screen is changing on a busy laptop, so it is tried a few times."""
+    for tries_left in (4, 3, 2, 1, 0):
+        try:
+            adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+            break
+        except subprocess.CalledProcessError:
+            if not tries_left:
+                raise
+            time.sleep(1)
     xml = adb("exec-out", "cat", "/sdcard/ui.xml")
     return xml[xml.index("<"):]
 

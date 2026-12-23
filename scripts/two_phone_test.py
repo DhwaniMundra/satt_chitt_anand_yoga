@@ -749,7 +749,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         today = "Today. Class. On your own. Strain or pain"  # the day as a screen reader says it, after its date
         run.check("her month marks today: the class, the practice on her own, and the strain she felt in class", today, scroll=True)
         done = p.call("GET", "/me/practice?days=90&lang=en", api_login(ASHA))["classes"]  # all today: her Sheet began empty
-        run.check("and adds the month up", f"{len(done)} class{'' if len(done) == 1 else 'es'} · 1 on your own · strain or pain on 1 day")
+        counts = (f"{len(done)} class{'' if len(done) == 1 else 'es'}", "1 on your own", "strain or pain on 1 day")
+        run.check("and adds the month up", "\u00a0· ".join(counts))
         p.tap(today)
         turn(landscape=True)
         turn(landscape=False)
