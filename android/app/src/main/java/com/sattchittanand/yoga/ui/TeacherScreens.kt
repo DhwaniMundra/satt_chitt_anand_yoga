@@ -91,8 +91,9 @@ fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStude
         (home.sessions + home.earlier).firstOrNull { it.id == id }?.let { s -> return SequenceEditor(vm, s, format) { changing = null } }
     }
     starting?.let { id -> vm.curricula?.let { StartFrom(it, { format -> changing = id to format; starting = null }) { starting = null } } }
+    // No stretch at the page's ends: pulled down in quick succession it can stay stretched, and then takes the next tap.
     PullToRefreshBox(isRefreshing = vm.pulling, onRefresh = { vm.refresh(pulled = true) }, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), overscrollEffect = null).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Label(stringResource(R.string.brand_latin), Palette.saffron)
             Text(stringResource(R.string.classes_title), style = MaterialTheme.typography.headlineSmall)
             if (home.pendingStudents > 0) {
