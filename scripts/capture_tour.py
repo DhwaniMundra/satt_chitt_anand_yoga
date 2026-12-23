@@ -306,7 +306,7 @@ def tour(version: str) -> None:
         if not wrong or attempt == 3:
             break
         p.tap("Clear", exact=True)
-    p.find(f"{p.TEACHER_NAME} wrote about Surya Namaskar")  # the app's own card under the answer, his words as he typed them
+    p.find(f"{p.TEACHER_NAME} wrote · ")  # the app's own card under the answer: her note on the strain and his words, as typed
     shot("14_ask_asana")
     p.type_into("Type your question", "Please remember that my wrists ache after planks.")
     shot("14a_ask_typing")  # the box stays above the keyboard
