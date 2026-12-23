@@ -116,14 +116,17 @@ fun Pill(text: String, background: Color = Palette.mossLight, color: Color = Pal
 /** Errors a form shows beside its own field; any other error shows in a snackbar, on any tab. */
 val FORM_ERRORS = setOf("bad_meet_link", "bad_group_link", "bad_group_code")
 
+/** Whether data not here yet may still come. Out of reach, the call failed (error) or the screens show what was kept
+ *  (shownFrom): no spinner for ever. */
+fun mayStillCome(vm: AppViewModel) = vm.busy || vm.refreshing || vm.error == null && vm.shownFrom == null
+
 /** What a screen shows until its data has come: a spinner while it loads; if it failed (the snackbar says why),
  *  "Try again". */
 @Composable
 fun Waiting(vm: AppViewModel, retry: () -> Unit, modifier: Modifier = Modifier.fillMaxSize()) {
     Column(modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        // Out of reach, the call failed (error) or the screens show what was kept (shownFrom): no spinner for ever.
-        if (vm.busy || vm.refreshing || vm.error == null && vm.shownFrom == null) {
+        if (mayStillCome(vm)) {
             CircularProgressIndicator(color = Palette.moss)
             Text(stringResource(R.string.loading), color = Palette.muted)
         } else {

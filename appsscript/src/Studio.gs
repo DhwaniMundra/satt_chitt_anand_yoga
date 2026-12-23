@@ -408,8 +408,8 @@ function average1_(values) {
 }
 
 /** The student's classes over the last `days` days (1 to 90), with the sums done: classes joined, average mood
- * before and after (a class attended with no mood before counts in neither), and the same per class, class names in
- * `lang`. */
+ * before and after (a class attended with no mood before counts in neither), and the same per class; each class and
+ * each practice on one's own says in which items strain or pain was felt (`strain`). Names are in `lang`. */
 function practiceSummary_(ctx, user, days, lang) {
   const userId = user.id;
   days = Math.max(1, Math.min(days, 90));
@@ -427,12 +427,23 @@ function practiceSummary_(ctx, user, days, lang) {
       after: Object.prototype.hasOwnProperty.call(afterBySession, c.session_id) ? afterBySession[c.session_id] : null }))
     .filter((r) => r.session.starts_at >= from && r.session.starts_at <= ctx.now)
     .sort((a, b) => a.session.starts_at - b.session.starts_at);
+  const library = curriculum_(ctx).library;
+  const saidInClass = {};
+  const saidAlone = {};
+  ctx.db.t('practice').rows.forEach((p) => {
+    if (p.user_id !== userId) return;
+    const said = p.solo_id !== null ? saidAlone : saidInClass;
+    const id = p.solo_id !== null ? p.solo_id : p.session_id;
+    (said[id] || (said[id] = [])).push(p);
+  });
+  const titles = (said) => said.sort((a, b) => a.id - b.id).map((p) => itemTitle_(library[p.item], p.item, lang));
+  const strain = (said) => titles((said || []).filter((p) => p.pain === 1));
   const classes = [];
   const byClass = {};
   rows.forEach((r) => {
     const name = batchJson_(batches[r.session.batch], r.session.batch, lang).name;
     classes.push({ date: istDate_(r.session.starts_at), at: isoTime_(r.session.starts_at), class: name, curriculum: sequenceThen_(ctx, user, r.session),
-      mood_before: r.before, mood_after: r.after });
+      mood_before: r.before, mood_after: r.after, strain: strain(saidInClass[r.session.id]) });
     const entry = byClass[name] || (byClass[name] = { times: 0, before: [], after: [] });
     entry.times += 1;
     if (r.before !== null) entry.before.push(r.before);
@@ -443,17 +454,12 @@ function practiceSummary_(ctx, user, days, lang) {
     const e = byClass[name];
     summary[name] = { times: e.times, average_mood_before: average1_(e.before), average_mood_after: average1_(e.after) };
   });
-  const library = curriculum_(ctx).library;
-  const itemsBySolo = {};
-  ctx.db.t('practice').rows.forEach((p) => {
-    if (p.user_id === userId && p.solo_id !== null) (itemsBySolo[p.solo_id] || (itemsBySolo[p.solo_id] = [])).push(p);
-  });
   const mySolo = ctx.db.t('solo_sessions').rows.filter((s) => s.user_id === userId);
   const solo = mySolo
     .filter((s) => s.started_at >= from && s.started_at <= ctx.now)
     .sort((a, b) => a.started_at - b.started_at)
     .map((s) => ({ id: s.id, date: istDate_(s.started_at), at: isoTime_(s.started_at), minutes: Math.round((s.ended_at - s.started_at) / 60000),
-      items: (itemsBySolo[s.id] || []).sort((a, b) => a.id - b.id).map((p) => itemTitle_(library[p.item], p.item, lang)) }));
+      items: titles(saidAlone[s.id] || []), strain: strain(saidAlone[s.id]) }));
   // The items practised most in the period, in class and on one's own apart, so neither is taken for the other: how
   // often, the average reaction, strain or pain.
   const soloById = {};

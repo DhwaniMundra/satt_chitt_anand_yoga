@@ -94,6 +94,8 @@ export class FakeRange {
   setNumberFormat() { return this; }
   setFontWeight() { return this; }
   setFontSize() { return this; }
+  setWrap() { return this; }
+  setVerticalAlignment() { return this; }
   setNote(note) { this.sheet.notes[this.row + ':' + this.col] = note; return this; }
 }
 
@@ -164,10 +166,12 @@ export class FakeSheet {
     }
     return new FakeRange(this, a, b, c || 1, d || 1);
   }
-  clearContents() {
+  clear() {
     for (const data of this.stores()) data.length = 0;
+    this.ss.writes++;
     return this;
   }
+  setColumnWidths() { return this; }
   setFrozenRows(n) { this.frozenRows = n; return this; }
   hideSheet() { this.hidden = true; return this; }
   isSheetHidden() { return this.hidden; }

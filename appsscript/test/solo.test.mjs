@@ -107,7 +107,7 @@ test('the practice summary lists the sessions on one\'s own, with the item names
   }
   solo(b, s.token, 20, [{ item: 'vajrasana', hold_s: 60 }, { item: 'bhujangasana', reaction: 3 }]);
   const en = b.call('GET', '/me/practice', { token: s.token, query: { days: 7 } }).body;
-  assert.deepEqual(en.solo, [{ id: 1, date: en.solo[0].date, at: en.solo[0].at, minutes: 20, items: ['Vajrasana', 'Bhujangasana'] }]);
+  assert.deepEqual(en.solo, [{ id: 1, date: en.solo[0].date, at: en.solo[0].at, minutes: 20, items: ['Vajrasana', 'Bhujangasana'], strain: [] }]);
   assert.match(en.solo[0].at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
   assert.match(en.solo[0].date, /^\d{4}-\d\d-\d\d$/);
   assert.equal(en.classes_joined, 1, 'practice on one\'s own is not a class');

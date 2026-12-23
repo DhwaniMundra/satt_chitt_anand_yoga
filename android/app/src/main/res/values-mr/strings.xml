@@ -146,6 +146,26 @@
     <string name="streak">सलग वर्ग</string>
     <string name="mood_lift">मूडमध्ये सुधारणा</string>
     <string name="mood_lift_help">वर्गानंतर सरासरी तुम्हाला किती बरे वाटते (−4 ते +4).</string>
+    <string name="my_month">माझा महिना</string>
+    <string name="previous_month">मागील महिना</string>
+    <string name="next_month">पुढील महिना</string>
+    <string name="month_empty">या महिन्यात काही नोंद नाही.</string>
+    <string name="mark_class">वर्ग</string>
+    <string name="mark_alone">स्वतः सराव</string>
+    <string name="mark_strain">ताण किंवा वेदना</string>
+    <string name="strain_in">ताण किंवा वेदना: %1$s</string>
+    <plurals name="month_classes">
+        <item quantity="one">%d वर्ग</item>
+        <item quantity="other">%d वर्ग</item>
+    </plurals>
+    <plurals name="month_alone">
+        <item quantity="one">%d वेळ स्वतः सराव</item>
+        <item quantity="other">%d वेळा स्वतः सराव</item>
+    </plurals>
+    <plurals name="month_strain">
+        <item quantity="one">%d दिवस ताण किंवा वेदना</item>
+        <item quantity="other">%d दिवस ताण किंवा वेदना</item>
+    </plurals>
     <string name="memory_title">माझ्या आरोग्याच्या नोंदी</string>
     <string name="privacy">%1$s तुमचे नाव आणि नंबर, तुम्ही मागितलेली बॅच, तुमच्याबद्दलची तुम्ही द्यायची ठरवलेली उत्तरे (वय, उंची, वजन, आहार, वेदना, आणि आसने कशी वाटली), आणि तुमचा सराव पाहतात: चेक-इन, मूड, वर्गात आणि स्वतः सरावात प्रत्येक आसन कसे झाले आणि त्यावरच्या तुमच्या नोंदी, आणि तुमच्या सूचना. तुमची Gemma चॅट आणि आरोग्याच्या नोंदी याच फोनवर राहतात, जोपर्यंत तुम्ही एखादी नोंद शेअर करत नाही. स्टुडिओच्या डॅशबोर्डवर ही उत्तरे फक्त संख्येत दिसतात. वर्गाचे रिमाइंडर आणि तुमच्या कॅलेंडरमधील नोंद याच फोनवर तयार होतात: त्यांबद्दल काहीही स्टुडिओकडे जात नाही.</string>
     <string name="memory_empty">अजून नोंदी नाहीत. खाली लिहा, जसे एखादी जुनी दुखापत जी %1$s यांना माहीत असावी.</string>

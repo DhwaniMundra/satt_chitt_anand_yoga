@@ -61,9 +61,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var user by mutableStateOf<User?>(null); private set
     var home by mutableStateOf<Home?>(null); private set
     var stats by mutableStateOf<Stats?>(null); private set
-    /** The classes the student joined in the last two weeks, newest first. */
-    var practice by mutableStateOf<List<JoinedClass>>(emptyList()); private set
-    /** The practice on one's own of the last two weeks, newest first: the server's ([soloRead]) and those this phone has
+    private var classesRead by mutableStateOf<List<JoinedClass>?>(null)
+    /** Whether the student's practice has been read since signing in or opening the app. */
+    val practiceRead get() = classesRead != null
+    /** The classes the student joined in the last [PRACTICE_DAYS], newest first, the latest as they said it went. */
+    val practice get() = classesRead.orEmpty().asSaid(home, ::itemName)
+    /** The practice on one's own of the same days, newest first: the server's ([soloRead]) and those this phone has
      *  sent or is sending that it does not list yet. */
     var soloSessions by mutableStateOf<List<SoloSession>>(emptyList()); private set
     private var soloRead = emptyList<SoloSession>()
@@ -563,7 +566,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         calendarChoices = null
         signedIn = false
         user = null; home = null; stats = null; teacherHome = null; insights = null; review = null
-        practice = emptyList(); soloSessions = emptyList(); solo = null; students = emptyList(); notes = emptyList(); sharedNotes = emptyList()
+        classesRead = null; soloSessions = emptyList(); solo = null; students = emptyList(); notes = emptyList(); sharedNotes = emptyList()
         items = emptyList(); itemHistory = null; intake = null; intakeRead = false; pending = emptyList(); sendError = null; soloRead = emptyList()
         refusedPractice = emptyList()
         chat.clear()
@@ -685,10 +688,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadPractice() = launchCall { readPractice() }
 
-    /** The last two weeks: the classes joined and the practice on one's own, newest first. */
+    /** The last [PRACTICE_DAYS]: the classes joined and the practice on one's own, newest first. */
     private suspend fun readPractice() {
-        val summary = api.get("/me/practice?days=14&lang=${prefs.lang}")
-        practice = summary.getJSONArray("classes").map(JoinedClass::from).reversed()
+        val summary = api.get("/me/practice?days=$PRACTICE_DAYS&lang=${prefs.lang}")
+        classesRead = summary.getJSONArray("classes").map(JoinedClass::from).reversed()
         soloRead = summary.getJSONArray("solo").map(SoloSession::from).reversed()
         showSolo()
     }
@@ -698,17 +701,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  A landed one goes from the phone once the server lists it. */
     private fun showSolo() {
         val read = soloRead.mapNotNull { it.id }.toSet()
-        val old = System.currentTimeMillis() - 15 * 86_400_000L // out of the two weeks listed
+        val old = System.currentTimeMillis() - (PRACTICE_DAYS + 1) * 86_400_000L // out of the days listed
         // Listed: by its id, or (from a server that gives none) by its start, within a minute or two, and its length.
         fun listed(o: JSONObject) = o.optInt("id", -1) in read ||
             soloRead.any { it.minutes == o.optInt("minutes") && kotlin.math.abs(it.at.toEpochMilli() - o.optLong("at")) < 120_000 }
         outbox.drop { w -> w.kind == PendingWrite.SOLO && w.landed && JSONObject(w.shown).let { listed(it) || it.optLong("at") < old } }
         val solos = outbox.writes.filter { it.kind == PendingWrite.SOLO }
-        val mine = solos.filter { it.refused == null }.map {
-            val o = JSONObject(it.shown)
-            SoloSession(Instant.ofEpochMilli(o.getLong("at")), o.getInt("minutes"), o.getJSONArray("items").strings(),
-                notSent = it.waiting && it.requestId in unsent)
-        }
+        val mine = solos.filter { it.refused == null }.map { SoloSession.kept(JSONObject(it.shown), notSent = it.waiting && it.requestId in unsent) }
         soloSessions = (mine + soloRead).sortedByDescending { it.at }
         refusedPractice = solos.mapNotNull { w ->
             val o = JSONObject(w.shown)
@@ -760,14 +759,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val ended = run.firstEndedAt ?: System.currentTimeMillis()
         val body = JSONObject().put("minutes", minutes).put("ended_at", Instant.ofEpochMilli(ended).toString())
             .put("entries", JSONArray(entries.map { it.json() }))
-        val names = entries.map { curricula?.library?.get(it.item)?.short(prefs.lang) ?: it.item }
-        val shown = JSONObject().put("at", ended - minutes * 60_000L).put("minutes", minutes).put("items", JSONArray(names))
-            .put("run", keptRun(run))
+        val shown = JSONObject().put("at", ended - minutes * 60_000L).put("minutes", minutes).put("items", JSONArray(entries.map { itemName(it.item) }))
+            .put("strain", JSONArray(entries.filter { it.pain }.map { itemName(it.item) })).put("run", keptRun(run))
         outbox.add(PendingWrite(PendingWrite.SOLO, run.startedAt.toString(), "/me/solo", body.toString(), newRequestId(), token, shown.toString()))
         showSolo()
         notice = saved
         sendPending()
     }
+
+    /** An item's name in the chosen language, by its key; the key while the library is not read. */
+    private fun itemName(key: String) = curricula?.library?.get(key)?.short(prefs.lang) ?: key
 
     /** A run as the phone keeps it, with when the phone started, so its times can be moved after a restart. */
     private fun keptRun(run: SoloRun) = JSONObject().put("boot", bootedAt()).put("run", run.saved()).toString()

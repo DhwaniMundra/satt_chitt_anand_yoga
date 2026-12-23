@@ -8,7 +8,7 @@
 // request id (two copies arriving together too), and an intake's short hold on the lock.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addRow, classStarted, DAY, freshBackend, MIN, setting, signup, teacherAndCode } from './helpers.mjs';
+import { addRow, classStarted, DAY, freshBackend, MIN, setting, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const MODELS = { believed: { flushRefreshes: true }, worst: { flushRefreshes: false } };
 
@@ -97,7 +97,8 @@ for (const model of Object.keys(MODELS)) {
     test(`a class the teacher moves while a visit makes the week keeps the teacher's time (${model}, the other at ${JSON.stringify(moment)})`, () => {
       const { b, other, t, code } = studio(model);
       const s = signup(b, '9000000002', { code });
-      const id = b.call('GET', '/teacher/home', { token: t.token }).body.sessions.find((x) => x.batch.key === 'beginner').id;
+      // The last class of the coming week: still to come at any moment, and one the week's making would move back.
+      const id = b.call('GET', '/home', { token: s.token }).body.sessions.at(-1).id;
       b.cache.clear(); // the week's mark gone: the next visit makes the week again
       let moved;
       b.meanwhile(moment, () => { moved = other.call('PUT', '/teacher/sessions/' + id + '/time', { token: t.token, body: { time: '15:00', duration_min: 10 } }); });
@@ -180,7 +181,7 @@ test('the menu removes the right rows though the app wrote between its question 
 });
 
 test('the week is made once and then checked every ten minutes: other visits take no lock', () => {
-  const b = freshBackend();
+  const b = freshBackend({ now: WEDNESDAY_6AM }); // no class ends between two of its visits
   const { t } = teacherAndCode(b);
   const visit = () => {
     const locks = b.state.locks;

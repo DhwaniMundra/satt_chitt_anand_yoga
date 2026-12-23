@@ -15,18 +15,19 @@ she was in class (and never about one held before she was placed) and says how i
 Meet link pasted as a browser gives it, through Android's share sheet; Asha checks in with a mood, which opens the
 class, and after it says how each item of her tag's sequence went, with a strain on one, all of it kept when the phone
 turns. The teacher reads the classes on Insights and in their reviews, each naming the sequence followed, strain first,
-and writes to Asha about that asana, which she reads in its history. She practises on her own with the stopwatch and
-shares a health note. Remove and a new group code ask first; the teacher moves Meera to another batch with a note, kept
-in the review history, her sequence staying her tag's, and gives her a new password, which she changes on the Me tab; in
-a batch with no link yet she checks in from the faces on the card while the server is out of reach, and it lands once
-it is back. A new group code turns the old one away from a third sign-up, which goes through though its answer is lost
-on the way; she answers only part of what is asked, kept when the phone turns, and the teacher sees just that. Both
-sign out and in again, their data still there, Asha after a login the server answers with an error page, then through
-slow answers that show "Signing in…" and never "Couldn't reach the studio"; her Today tab is read in California, her
-batch's days and time there with India's beside them; and both Today tabs are shot in Hindi. Last, the teacher gives a
-class of the day a time of its own from the app, starting now and ten minutes long: Asha sees it at once, checks in
-while the server is out of reach (her card saying it is not sent yet until it lands) and says how it went as it starts;
-and a practice of hers the server refuses waits on the Practice tab with the reason, to open again and send.
+and writes to Asha about that asana, which she reads in its history. She practises on her own with the stopwatch,
+finds the class, the practice and the strain on that day of her month, and shares a health note. Remove and a new group
+code ask first; the teacher moves Meera to another batch with a note, kept in the review history, her sequence staying
+her tag's, and gives her a new password, which she changes on the Me tab; in a batch with no link yet she checks in
+from the faces on the card while the server is out of reach, and it lands once it is back. A new group code turns the
+old one away from a third sign-up, which goes through though its answer is lost on the way; she answers only part of
+what is asked, kept when the phone turns, and the teacher sees just that. Both sign out and in again, their data still
+there, Asha after a login the server answers with an error page, then through slow answers that show "Signing in…" and
+never "Couldn't reach the studio"; her Today tab is read in California, her batch's days and time there with India's
+beside them; and both Today tabs are shot in Hindi. Last, the teacher gives a class of the day a time of its own from
+the app, starting now and ten minutes long: Asha sees it at once, checks in while the server is out of reach (her card
+saying it is not sent yet until it lands) and says how it went as it starts; and a practice of hers the server refuses
+waits on the Practice tab with the reason, to open again and send.
 
 The run needs no hour of its own: before any class is made, every batch is given a class every day from two and a half
 hours ahead (schedule()), and the classes the steps need are made relative to now.
@@ -745,6 +746,23 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.verdict(f"her streak reads 'Classes in a row': {tile}", tile == str(streak) and streak >= 1,
                     f"tile {tile!r}, server {streak}")
         run.shot("25_student_practice")
+        today = "Today. Class. On your own. Strain or pain"  # the day as a screen reader says it, after its date
+        run.check("her month marks today: the class, the practice on her own, and the strain she felt in class", today, scroll=True)
+        done = p.call("GET", "/me/practice?days=90&lang=en", api_login(ASHA))["classes"]  # all today: her Sheet began empty
+        counts = (f"{len(done)} class{'' if len(done) == 1 else 'es'}", "1 on your own", "strain or pain on 1 day")
+        run.check("and adds the month up", "\u00a0· ".join(counts))
+        p.tap(today)
+        turn(landscape=True)
+        turn(landscape=False)
+        strain = "Strain or pain: Setu Bandhasana"
+        run.check("a tap on today opens it, and it stays open when the phone turns: which asana had strain", strain, scroll=True)
+        run.shot("25b_student_month")
+        p.scroll_to_top()
+        p.find_scrolling(today)
+        p.tap(today)
+        p.scroll_to_top()
+        run.verdict("and a second tap closes it", strain not in labels(whole_page=True), f"'{strain}' is on screen")
+        p.scroll_to_top()
         p.tap_scrolling("Vajrasana")
         run.check("with the hold the stopwatch timed, in Vajrasana's history", "Solo · held 0:1")
         p.back()

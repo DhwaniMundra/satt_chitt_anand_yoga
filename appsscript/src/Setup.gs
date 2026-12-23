@@ -156,13 +156,17 @@ function arrangeTabs_(ss) {
   DATA_TABS_.forEach((name) => {
     const sheet = ss.getSheetByName(name);
     if (HIDDEN_TABS_.indexOf(name) >= 0) sheet.hideSheet();
-    if (sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).length === 0) {
-      sheet.protect().setDescription('Written by the app: Sheets asks before a hand edit').setWarningOnly(true);
-    }
+    warnOnEdit_(sheet);
   });
   ss.getSheets().forEach((sheet) => {
     if (!ours[sheet.getName()] && sheet.getLastRow() === 0 && sheet.getLastColumn() === 0) ss.deleteSheet(sheet); // the empty Sheet1
   });
+}
+
+/** Has Sheets ask "are you sure?" before a hand edit of a tab the app writes. */
+function warnOnEdit_(sheet) {
+  if (sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).length > 0) return;
+  sheet.protect().setDescription('Written by the app: Sheets asks before a hand edit').setWarningOnly(true);
 }
 
 /** Column letters of a tab by header name, as the tab is now. */

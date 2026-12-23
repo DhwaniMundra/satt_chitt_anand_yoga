@@ -2,7 +2,7 @@
 // as the menu runs them, and the menu's dialogs are answered through the fake Ui.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addRow, classStarted, freshBackend, setting, signup, teacherAndCode } from './helpers.mjs';
+import { addRow, classStarted, freshBackend, setting, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const PERSON_TABS = [['tokens', 'user_id'], ['checkins', 'user_id'], ['feedback', 'user_id'], ['shared_notes', 'user_id'], ['intake', 'user_id'],
   ['intake_ratings', 'user_id'], ['batch_changes', 'student_id'], ['practice', 'user_id'], ['solo_sessions', 'user_id'], ['asana_feedback', 'student_id']];
@@ -29,9 +29,9 @@ function busy(b, t, s, session) {
 }
 
 /** A studio in use: the teacher, two real students, three test people (one typed in by hand as "  test Meera", one
- * still waiting), each real and test student busy in today's class. */
-function studio() {
-  const b = freshBackend();
+ * still waiting), each real and test student busy in today's class. Its clock is at `now`, or where the suite runs. */
+function studio(now) {
+  const b = freshBackend({ now });
   const { t, code } = teacherAndCode(b);
   const asha = signup(b, '9000000002', { code, name: 'Asha' });
   const tejas = signup(b, '9000000003', { code, name: 'Tejas Test' });
@@ -114,7 +114,7 @@ test('a login whose password check overlaps the removal gets no token', () => {
 });
 
 test('reset the studio: everyone goes, the teacher too, and rows left by anyone; the classes, batches, curriculum and settings stay; the codes work again', () => {
-  const { b, t, code } = studio();
+  const { b, t, code } = studio(WEDNESDAY_6AM); // every batch's class of the day still ahead, for the teacher to change
   const kept = snapshot(b, KEPT_TABS); // as setup left them: no link or curriculum set by the teacher yet
   const ok = (r) => assert.equal(r.status, 200, JSON.stringify(r));
   ok(b.call('PUT', '/teacher/settings', { token: t.token, body: { group_link: 'https://chat.whatsapp.com/AbCdEf123' } }));
@@ -189,8 +189,9 @@ test('the menu: its items, and each asks before it removes anything', () => {
   const { b, t, code } = studio();
   const { state, context } = b;
   context.onOpen();
-  assert.deepEqual(state.menus.map((m) => [m.caption, m.items]), [['Satt Chitt Anand', [['Remove test people…', 'removeTestPeople'],
-    ['Reset the studio…', 'resetStudio'], ['-'], ['New group code…', 'newGroupCode'], ['-'], ['Move to the v1.1 batches…', 'moveToNewBatches']]]]);
+  assert.deepEqual(state.menus.map((m) => [m.caption, m.items]), [['Satt Chitt Anand', [['The class in numbers', 'classInNumbers'], ['-'],
+    ['Remove test people…', 'removeTestPeople'], ['Reset the studio…', 'resetStudio'], ['-'], ['New group code…', 'newGroupCode'], ['-'],
+    ['Move to the v1.1 batches…', 'moveToNewBatches']]]]);
   for (const [, fn] of state.menus[0].items.filter(([, fn]) => fn)) assert.equal(typeof context[fn], 'function', fn);
   const users = () => tab(b, 'users').length - 1;
 
