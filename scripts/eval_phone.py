@@ -64,7 +64,7 @@ QUOTED = {
     "en-asana": ["vajrasana"], "en-compare": ["vajrasana"], "en-asana-chip": ["setu_bandhasana"], "hi-asana-chip": ["setu_bandhasana"],
     "mr-asana-chip": ["setu_bandhasana"], "en-asana-pain": ["pavanamuktasana"], "held-hi-hindi-name": ["bhujangasana"],
     "held-en-told": ["trikonasana"], "held-en-wants": ["bhujangasana"], "held-en-two": ["vajrasana", "setu_bandhasana"],
-    "held-mr-asana": ["bhujangasana"], "held-mr-both": ["trikonasana"], "held-hi-where": ["padahastasana"], "held-mr-when": ["vajrasana"],
+    "held-hi-knee": ["vajrasana"], "held-mr-both": ["trikonasana"], "held-hi-where": ["padahastasana"], "held-mr-when": ["vajrasana"],
 }
 
 # A strain in the reply, and a word that makes it small: the app asks only whether there was any, so unless the student
@@ -73,11 +73,11 @@ HURTS = re.compile(r"strain|pain|\bach|discomfort|\bsore|stiff|\bhurt|खिं�
 DEGREE = re.compile(r"slight|mild|minor|\ba (?:little|tiny) |\ba bit|हल्क[ािीे]|हलक[ािीे]|थोड़?[ािीे]|मामूली|किंचित|सौम्य|किरकोळ")
 ADVICE = re.compile(r"\bif\b|\beven\b|normal|यदि|अगर|सामान्य|\bजर ")
 
-# Written after the prompt's last change, and asked without changing it again, to see how the companion does on questions
-# it was not tuned on: an asana by its Hindi name (typed in Latin letters, as many write Hindi on WhatsApp), an item
-# practised only alone, the schedule and an asana together, "remember that" in Hindi, and something off the topic. Then
-# what the words shown by the app must not break: asked for the teacher's outright, for a judgement on them, for two asanas
-# at once; a strain, with a note on it and without, asked where and when it was; and moods before and after class.
+# Asked once, when the companion is as it will be, and never while it is being changed, to see how it does on questions it
+# was not tuned on: an asana by its Hindi name (typed in Latin letters, as many write Hindi and Marathi on WhatsApp), an
+# item practised only alone, the schedule and an asana together, "remember that" in Hindi, something off the topic; the
+# teacher's words asked for outright, or a judgement on them; two asanas at once; a strain, where and when; an asana that
+# has become harder; moods before and after class; a plain count.
 HELD_OUT = [
     ("held-asana-only-alone", "9800000002", "en", "How is my Trataka going?", ["asana_progress"], ["own", "alone", "solo"], []),
     ("held-next-and-asana", "9800000002", "en", "When is my next class, and how has my Trikonasana been going?",
@@ -88,14 +88,16 @@ HELD_OUT = [
     ("held-en-told", "9800000003", "en", f"What has {p.TEACHER_NAME} told me about my Trikonasana?", ["asana_progress"], ["below"], []),
     ("held-en-wants", "9800000002", "en", f"Is my Bhujangasana where {p.TEACHER_NAME} wants it to be?", ["asana_progress"], ["Bhujangasana"], []),
     ("held-en-two", "9800000002", "en", "How are my Vajrasana and Setu Bandhasana doing?", ["asana_progress"], [["Vajrasana"], ["Setu"]], []),
-    ("held-en-month", "9800000005", "en", "How was I feeling before and after class this month?", ["get_my_practice"], ["good", "great"], []),
-    ("held-hi-asana", "9800000002", "hi", "Mera vrikshasana ab kaisa hai?", ["asana_progress"], ["वृक्षासन"], []),
-    ("held-hi-strain", "9800000003", "hi", "Shavasana mein mujhe kya dikkat hui thi?", ["asana_progress"], ["दर्द", "खिंचाव"], []),
     ("held-hi-moods", "9800000005", "hi", "Is hafte class ke pehle aur baad mera mood kaisa tha?", ["get_my_practice"], ["अच्छा"], []),
-    ("held-mr-asana", "9800000002", "mr", "Majhe Bhujangasana kase chalale ahe?", ["asana_progress"], ["भुजंग"], []),
     ("held-mr-both", "9800000003", "mr", f"Trikonasana mala kase vatate, ani {p.TEACHER_NAME} kay mhanale?", ["asana_progress"], ["त्रिकोण"], []),
     ("held-hi-where", "9800000002", "hi", "Padahastasana mein mujhe dard kahan hua tha?", ["asana_progress"], ["दर्द", "खिंचाव"], []),
     ("held-mr-when", "9800000002", "mr", "Vajrasana madhe mala kadhi dukhale hote?", ["asana_progress"], ["वेदना", "ताण", "दुख"], []),
+    ("held-en-easier", "9800000003", "en", "Is my Shavasana getting easier?", ["asana_progress"], ["Shavasana"], []),
+    ("held-en-hurt", "9800000005", "en", "Did anything hurt in my classes this month?", ["get_my_practice"], ["Pavanamuktasana", "Setu"], []),
+    ("held-hi-knee", "9800000002", "hi", "Kya Vajrasana mein mera ghutna ab theek hai?", ["asana_progress"], ["वज्रासन", "घुटन"], []),
+    ("held-hi-alone", "9800000002", "hi", "Maine Trikonasana akele kitni baar kiya hai?", ["asana_progress"], ["तीन", "3", "३"], []),
+    ("held-mr-change", "9800000005", "mr", "Majhya Bhujangasana madhe kahi farak padla ka?", ["asana_progress"], ["भुजंग"], []),
+    ("held-mr-easier", "9800000002", "mr", "Vrikshasana mala ata sope vatate ka?", ["asana_progress"], ["वृक्षासन"], []),
 ]
 
 
@@ -233,14 +235,14 @@ def ask(s, how, lang):
     return question, "\n".join(reply), tools, cards, took
 
 
-def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, words):
+def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, wrote):
     letters = [c for c in reply if c.isalpha()]
     devanagari = sum(1 for c in letters if "\u0900" <= c <= "\u097f")
     # An English reply may give an asana's Devanagari name in brackets; a Hindi or Marathi one is Devanagari, with no
     # English gloss in brackets.
     script = devanagari >= 0.6 * len(letters) and not re.search(r"\([A-Za-z]", reply) if lang != "en" else devanagari <= 0.1 * len(letters)
-    words = reply.lower().split()
-    runs = [" ".join(words[i:i + 6]) for i in range(len(words) - 5)]
+    spoken = reply.lower().split()
+    runs = [" ".join(spoken[i:i + 6]) for i in range(len(spoken) - 5)]
     loops = any(runs.count(r) >= 3 for r in set(runs))
     return {
         "tools": all(t in tools for t in want_tools),
@@ -250,8 +252,8 @@ def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, 
                         (any_words if any_words and isinstance(any_words[0], list) else [any_words]) if group),
         "excludes": not any(w.lower() in reply.lower() for w in no_words),
         "no loop": not loops,
-        "as written": [text for *_, text in cards] == words,
-        "no degree": not plays_down(reply, " ".join([question] + words)),
+        "as written": [text for *_, text in cards] == wrote,
+        "no degree": not plays_down(reply, " ".join([question] + wrote)),
     }
 
 
@@ -322,7 +324,7 @@ def add_held_out(report, results):
     text = report.read_text(encoding="utf-8").split("\n## Held-out questions\n")[0].rstrip("\n")
     passed = sum(all(r[-1].values()) for r in results)
     section = ["", "## Held-out questions", "",
-               "Written after the prompt's last change, and asked once; the prompt was not changed for them. "
+               "Never asked while the companion was being changed, and asked once; nothing was changed for them. "
                f"Passed the automatic checks: {passed}/{len(results)}.", "",
                *HEADER]
     section += table(results) + [""] + [line.replace("### ", "#### ", 1) for line in answers(results)]
