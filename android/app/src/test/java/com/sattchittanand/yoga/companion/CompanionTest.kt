@@ -32,8 +32,12 @@ class CompanionTest {
             "holds" to linkedMapOf("recent_seconds" to 120, "longest_seconds" to 120),
             "strain_or_pain" to linkedMapOf("times" to 6, "last" to "2026-11-10"),
             "teacher_said" to linkedMapOf("date" to "2026-11-16", "text" to "Much steadier this week."),
-            "your_notes" to listOf(linkedMapOf("date" to "2026-11-14", "text" to "Cushion helped")),
-            "entries" to emptyList<Any>(),
+            "entries" to listOf( // newest first
+                linkedMapOf("at" to "2026-11-17T01:30:00Z", "kind" to "class", "reaction" to 4, "pain" to 0, "note" to null),
+                linkedMapOf("at" to "2026-11-14T01:30:00Z", "kind" to "class", "reaction" to 4, "pain" to 0, "note" to "Cushion helped"),
+                linkedMapOf("at" to "2026-11-10T01:30:00Z", "kind" to "class", "reaction" to 2, "pain" to 1, "note" to "Left knee pinched after a minute"),
+                linkedMapOf("at" to "2026-11-07T01:30:00Z", "kind" to "class", "reaction" to 2, "pain" to 1, "note" to "Knee again"),
+                linkedMapOf("at" to "2026-10-30T01:30:00Z", "kind" to "class", "reaction" to 2, "pain" to 0, "note" to null)),
             "feedback" to listOf( // newest first
                 linkedMapOf("date" to "2026-11-16", "at" to "2026-11-16T04:00:00Z", "text" to "Much steadier this week."),
                 linkedMapOf("date" to "2026-11-02", "at" to "2026-11-02T04:00:00Z", "text" to "Keep a cushion under the ankles.")),
@@ -41,14 +45,14 @@ class CompanionTest {
         val SETU: Map<String, Any?> = linkedMapOf(
             "item" to "setu_bandhasana", "in_class" to 6, "solo" to 0, "first" to "2026-11-01", "last" to "2026-11-17",
             "reaction_trend" to null, "holds" to null, "strain_or_pain" to linkedMapOf("times" to 1, "last" to "2026-11-17"),
-            "teacher_said" to linkedMapOf("date" to "2026-11-17", "text" to "कूल्हे आधे ही उठाओ।"), "your_notes" to emptyList<Any>(),
-            "entries" to emptyList<Any>(),
+            "teacher_said" to linkedMapOf("date" to "2026-11-17", "text" to "कूल्हे आधे ही उठाओ।"),
+            "entries" to listOf(linkedMapOf("at" to "2026-11-17T01:30:00Z", "kind" to "class", "reaction" to 2, "pain" to 1, "note" to null)),
             "feedback" to listOf(linkedMapOf("date" to "2026-11-17", "at" to "2026-11-17T04:00:00Z", "text" to "कूल्हे आधे ही उठाओ।")),
         )
         /** Practised, with no strain, and nothing from the teacher. */
         val DHYANA: Map<String, Any?> = linkedMapOf(
             "item" to "dhyana", "in_class" to 2, "solo" to 0, "first" to "2026-11-10", "last" to "2026-11-17", "reaction_trend" to null,
-            "holds" to null, "strain_or_pain" to linkedMapOf("times" to 0, "last" to null), "teacher_said" to null, "your_notes" to emptyList<Any>(),
+            "holds" to null, "strain_or_pain" to linkedMapOf("times" to 0, "last" to null), "teacher_said" to null,
             "entries" to emptyList<Any>(), "feedback" to emptyList<Any>(),
         )
     }
@@ -242,29 +246,48 @@ class CompanionTest {
             tools(Server(week, reachable = false)).asanaProgress("vajrasana"))
     }
 
-    /** What the teacher wrote is the app's to show, as typed: each item looked up brings their latest words on it, whether
-     *  the message named it or Gemma's own call did, and Gemma is never handed them. */
-    @Test fun theTeachersWordsAreKeptForTheAppToShow() {
-        val steadier = TeacherQuote("vajrasana", Instant.parse("2026-11-16T04:00:00Z"), "Much steadier this week.")
-        val hips = TeacherQuote("setu_bandhasana", Instant.parse("2026-11-17T04:00:00Z"), "कूल्हे आधे ही उठाओ।")
+    /** What was written is the app's to show, as typed: each item looked up brings the student's note on their latest
+     *  strain and the teacher's latest words, whether the message named the item or Gemma's own call did, and Gemma is
+     *  never handed them. */
+    @Test fun whatWasWrittenIsKeptForTheAppToShow() {
+        val pinched = Quote("vajrasana", Instant.parse("2026-11-10T01:30:00Z"), "Left knee pinched after a minute", fromStudent = true)
+        val steadier = Quote("vajrasana", Instant.parse("2026-11-16T04:00:00Z"), "Much steadier this week.", fromStudent = false)
+        val hips = Quote("setu_bandhasana", Instant.parse("2026-11-17T04:00:00Z"), "कूल्हे आधे ही उठाओ।", fromStudent = false)
         val named = tools()
-        val handed = companion.lookUpAsana("How has my Vajrasana been?", named)
-        assertEquals(listOf(steadier), named.quotes)
-        assertFalse("Much steadier" in handed.toString())
-        val called = tools()
-        assertFalse("not Gemma's to retell", "कूल्हे" in called.asanaProgress("bridge").toString())
-        assertEquals(listOf(hips), called.quotes)
+        val handed = companion.lookUpAsana("How has my Vajrasana been?", named)!!.gave
+        assertEquals(listOf(pinched, steadier), named.quotes)
+        assertFalse("not Gemma's to retell", Regex("steadier|pinched|Knee again").containsMatchIn(handed.toString()))
+        assertEquals("Your own words are just below.", handed["say_of_the_students_words_on_the_strain"])
+        assertTrue(named.strainSeen)
+        val called = tools(lang = "mr")
+        val bridge = called.asanaProgress("bridge")
+        assertFalse("कूल्हे" in bridge.toString())
+        assertEquals("strain marked with no note: the teacher's words alone", listOf(hips), called.quotes)
+        assertFalse("say_of_the_students_words_on_the_strain" in bridge)
         called.asanaProgress("Vajrasana")
         called.asanaProgress("setu bandhasana") // looked up again: shown once
-        assertEquals("several asanas in one reply", listOf(hips, steadier), called.quotes)
+        assertEquals("several asanas in one reply", listOf(hips, pinched, steadier), called.quotes)
         val none = tools()
         companion.lookUpAsana("How is my Dhyana going?", none)
         assertEquals(listOf("asana_progress"), none.used)
-        assertEquals("nothing written", emptyList<TeacherQuote>(), none.quotes)
+        assertEquals("nothing written", emptyList<Quote>(), none.quotes)
+        assertFalse(none.strainSeen)
         val unasked = tools()
         assertNull(companion.lookUpAsana("Remember that my left knee hurts in Vajrasana", unasked))
         unasked.asanaProgress("lotus")
-        assertEquals(emptyList<TeacherQuote>(), unasked.quotes)
+        assertEquals(emptyList<Quote>(), unasked.quotes)
+    }
+
+    @Test fun anExchangeIsInTheOrderItWasWrittenAndEitherSideMayBeMissing() {
+        fun time(at: String, pain: Int, note: String?) = mapOf("at" to at, "pain" to pain, "note" to note)
+        val word = mapOf("at" to "2026-11-16T04:00:00Z", "text" to "Go gently.")
+        fun texts(entries: List<Any>, feedback: List<Any>) = exchange("ujjayi", mapOf("entries" to entries, "feedback" to feedback)).map { it.text }
+        assertEquals(listOf("Throat tight", "Go gently."), texts(listOf(time("2026-11-14T01:30:00Z", 1, "Throat tight")), listOf(word)))
+        assertEquals("written after his", listOf("Go gently.", "Throat tight"), texts(listOf(time("2026-11-17T01:30:00Z", 1, "Throat tight")), listOf(word)))
+        assertEquals("no word from the teacher", listOf("Throat tight"), texts(listOf(time("2026-11-14T01:30:00Z", 1, "Throat tight")), emptyList()))
+        assertEquals("the latest strain has no note, so none is shown", listOf("Go gently."),
+            texts(listOf(time("2026-11-15T01:30:00Z", 1, null), time("2026-11-14T01:30:00Z", 1, "Throat tight")), listOf(word)))
+        assertEquals("a note on a time without strain is Gemma's to use", listOf("Go gently."), texts(listOf(time("2026-11-15T01:30:00Z", 0, "Easy")), listOf(word)))
     }
 
     /** The words the student tapped reach Gemma as the app shows them, in each language. */
@@ -277,6 +300,20 @@ class CompanionTest {
         }
         assertEquals("ठीक और अच्छा के बीच", moodWords(3.5, "hi"))
         assertEquals("स्थिर आणि सहज यांच्या मध्ये", reactionWords(3.7, "mr"))
+    }
+
+    /** An answer opens on which way the asana has gone, so that way is worked out here, not left to Gemma. */
+    @Test fun whichWayAnAsanaHasGoneIsSaidInWords() {
+        fun gone(early: Double?, recent: Double, hurt: List<Int>, lang: String = "en") = progressSummary(LIBRARY.first(), mapOf("in_class" to 4, "solo" to 0,
+            "reaction_trend" to early?.let { mapOf("each" to 2, "early_average" to it, "recent_average" to recent) },
+            "entries" to hurt.map { mapOf("at" to "2026-11-17T01:30:00Z", "pain" to it) }), lang, "Teacher One")["how_it_has_gone"]
+        assertEquals("harder lately than at first, with strain or pain the last time", gone(4.0, 2.5, listOf(1, 0)))
+        assertEquals("a strain earlier on is not the last time", "easier lately than at first", gone(2.0, 3.7, listOf(0, 1)))
+        assertEquals("one answer in three is no change", "about the same as at first", gone(2.3, 2.0, listOf(0)))
+        assertEquals("शुरू के मुकाबले अब मुश्किल, पिछली बार खिंचाव या दर्द के साथ", gone(4.0, 2.5, listOf(1), "hi"))
+        assertEquals("सुरुवातीपेक्षा आता अवघड, मागच्या वेळी ताण किंवा वेदना", gone(4.0, 2.5, listOf(1), "mr"))
+        assertEquals("with strain or pain the last time", gone(null, 0.0, listOf(1)))
+        assertNull(gone(null, 0.0, listOf(0)))
     }
 
     @Test fun aMessageAboutOnesOwnAsanaGetsItsProgressUpFront() {
@@ -354,6 +391,9 @@ class CompanionTest {
     /** The app asks only whether there was strain or pain, so a reply about it gives no degree the student did not. */
     @Test fun aStrainIsNotCalledSlight() {
         val wrote = listOf("How is my Surya Namaskar going?", "Wrists ached in the plank; rested after round three")
+        assertEquals(
+            listOf("You felt strain or pain once.", "The pose was slightly easier, with a strain once."),
+            listOf("You felt a little strain or pain once.", "The pose was slightly easier, with a mild strain once.").map { withoutDegree(it, wrote) })
         for ((said, left) in listOf(
             "You did notice a slight ache in your wrists on Thursday." to "You did notice an ache in your wrists on Thursday.",
             "You mentioned a mild strain once. It felt steady." to "You mentioned a strain once. It felt steady.",
@@ -361,15 +401,21 @@ class CompanionTest {
             "You felt a minor lower back pain." to "You felt a lower back pain.",
             "एक बार गुरुवार को प्लैंक के दौरान कलाई में हल्की सी अकड़न महसूस हुई थी।" to "एक बार गुरुवार को प्लैंक के दौरान कलाई में अकड़न महसूस हुई थी।",
             "एक बार आपको थोड़ा खिंचाव महसूस हुआ।" to "एक बार आपको खिंचाव महसूस हुआ।",
+            "एक बार हल्का-सा दर्द और एक बार मामूली तनाव हुआ।" to "एक बार दर्द और एक बार तनाव हुआ।",
             "एक वेळा तुम्हाला थोडा ताण जाणवला होता." to "एक वेळा तुम्हाला ताण जाणवला होता.",
+            "तुम्हाला किंचित वेदना आणि हलकासा त्रास जाणवला." to "तुम्हाला वेदना आणि त्रास जाणवला.",
         )) assertEquals(left, withoutDegree(said, wrote))
-        for (kept in listOf("If you feel even mild pain, please stop.", "Your mood was a little low before class.", "कक्षा से पहले आपका मन थोड़ा खराब था।",
-            "यदि हल्का दर्द हो, तो रुक जाएं।")) assertEquals(kept, withoutDegree(kept, wrote))
+        for (kept in listOf("If you feel even mild pain, please stop.", "Your mood was a little low before class.", "Take a little rest and tell Teacher One of the pain.",
+            "It was a bit steadier after the strain.", "कक्षा से पहले आपका मन थोड़ा खराब था।", "थोड़ा आराम करें; दर्द एक बार हुआ था।", "यदि हल्का दर्द हो, तो रुक जाएं।",
+            "थोडा वेळ विश्रांती घ्या.", "जर थोडा त्रास झाला, तर थांबा.")) assertEquals(kept, withoutDegree(kept, wrote))
         val own = "You did notice a slight ache in your wrists."
         assertEquals("the student's own word", own, withoutDegree(own, listOf("Slight pain in the wrists")))
         val t = tools()
         t.asanaProgress("vajrasana")
-        assertEquals(listOf("Cushion helped"), t.notesRead)
+        assertEquals("what the student wrote counts, handed to Gemma or not", listOf("Cushion helped", "Left knee pinched after a minute", "Knee again"), t.notesRead)
+        val week = tools()
+        week.getMyPractice(7)
+        assertTrue(week.strainSeen)
     }
 
     /** The server for a student in California: moments in UTC beside the dates in India, as it gives them. */
@@ -382,14 +428,13 @@ class CompanionTest {
         override fun saveNote(text: String) {}
         override fun notes() = listOf(KeptNote("Knee is better", Instant.parse("2026-11-23T03:00:00Z")))
         override fun library() = LIBRARY
-        override fun itemProgress(key: String): Map<String, Any?> = if (key != "setu_bandhasana") VAJRASANA else linkedMapOf(
+        override fun itemProgress(key: String): Map<String, Any?> = if (key != "setu_bandhasana") VAJRASANA + ("entries" to emptyList<Any>()) else linkedMapOf(
             "item" to key, "in_class" to 2, "solo" to 0, "first" to "2026-11-21", "last" to "2026-11-23", "reaction_trend" to null, "holds" to null,
             "strain_or_pain" to linkedMapOf("times" to 1, "last" to "2026-11-23"),
             "teacher_said" to linkedMapOf("date" to "2026-11-23", "text" to "Go gently."),
-            "your_notes" to listOf(linkedMapOf("date" to "2026-11-23", "text" to "Knee pinched")),
             "entries" to listOf( // newest first
                 linkedMapOf("date" to "2026-11-23", "at" to "2026-11-23T01:30:00Z", "kind" to "class", "reaction" to 2, "pain" to 1, "note" to "Knee pinched"),
-                linkedMapOf("date" to "2026-11-21", "at" to "2026-11-21T01:30:00Z", "kind" to "class", "reaction" to 3, "pain" to 0, "note" to null)),
+                linkedMapOf("date" to "2026-11-21", "at" to "2026-11-21T01:30:00Z", "kind" to "class", "reaction" to 3, "pain" to 0, "note" to "Steady")),
             "feedback" to listOf(linkedMapOf("date" to "2026-11-23", "at" to "2026-11-23T04:00:00Z", "text" to "Go gently.")),
         )
     }
@@ -408,7 +453,7 @@ class CompanionTest {
         val bridge = t.asanaProgress("bridge")
         assertEquals(listOf("Friday 20 November", "Sunday 22 November"), listOf(bridge["first"], bridge["last"]))
         assertEquals("1 time, on Sunday 22 November", bridge["strain or pain"])
-        assertEquals(listOf(mapOf("date" to "Sunday 22 November", "text" to "Knee pinched")), bridge["student_wrote"])
+        assertEquals(listOf(mapOf("date" to "Friday 20 November", "text" to "Steady")), bridge["student_wrote"])
         val onlyIndiaDates = t.asanaProgress("vajrasana")
         assertEquals("Friday 30 October (India's date)", onlyIndiaDates["first"])
         assertEquals(listOf(mapOf("note" to "Knee is better", "saved" to "2026-11-22")), t.getMyNotes()["notes"])

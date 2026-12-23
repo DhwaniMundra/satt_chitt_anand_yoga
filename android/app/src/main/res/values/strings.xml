@@ -242,7 +242,6 @@
     <string name="no_items_teacher">Nothing said about any item yet.</string>
     <string name="trend_line">At first: %1$s · lately: %2$s</string>
     <string name="teacher_wrote">%1$s wrote</string>
-    <string name="teacher_wrote_about">%1$s wrote about %2$s</string>
     <string name="you_wrote">You wrote</string>
     <string name="feedback_for">Write to %1$s about %2$s</string>
     <string name="feedback_sent">Sent</string>

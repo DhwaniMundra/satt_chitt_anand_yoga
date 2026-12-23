@@ -52,8 +52,8 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
             }
             val earlier = history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }
             val reply = gemma.reply(system, earlier, message, answered, tools.toolSets(), banForeign = lang == "mr")
-            val wrote = history.filter { it.fromStudent }.map { it.text } + message + tools.notesRead
-            val text = withoutDegree(if (lang == "en") reply else withoutGlosses(reply), wrote)
+            val clean = if (lang == "en") reply else withoutGlosses(reply)
+            val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
             check(text.isNotBlank()) { "empty reply" }
             noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
             ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList())

@@ -19,7 +19,7 @@ import phone as p
 
 RES = Path(__file__).resolve().parent.parent / "android/app/src/main/res"
 NAMES = ["tab_ask", "tab_me", "chat_clear", "ask_thinking_phone", "ask_hint", "ask_send", "sugg_1", "sugg_2", "sugg_3", "sugg_4",
-         "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory", "teacher_wrote_about"]
+         "sugg_asana", "tool_practice", "tool_progress", "tool_schedule", "tool_notes", "tool_saved", "tool_memory", "teacher_wrote", "you_wrote"]
 TOOL_NAMES = {"tool_practice": "get_my_practice", "tool_progress": "asana_progress", "tool_schedule": "get_upcoming_classes",
               "tool_notes": "search_studio_notes", "tool_saved": "save_my_note", "tool_memory": "get_my_notes"}
 LANG_CHIP = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
@@ -58,19 +58,26 @@ CONVERSATIONS = [
     ("mr-next-pain", "9800000005", "mr", "sugg_3", ["get_upcoming_classes"], NEXT, []),
 ]
 
-# The items whose cards, with the teacher's latest words on each, the app must show under the reply; under any other, none.
+# The items whose cards the app must show under the reply, with what the student wrote on their latest strain and what the
+# teacher wrote last; under any other reply, none.
 QUOTED = {
     "en-asana": ["vajrasana"], "en-compare": ["vajrasana"], "en-asana-chip": ["setu_bandhasana"], "hi-asana-chip": ["setu_bandhasana"],
     "mr-asana-chip": ["setu_bandhasana"], "en-asana-pain": ["pavanamuktasana"], "held-hi-hindi-name": ["bhujangasana"],
     "held-en-told": ["trikonasana"], "held-en-wants": ["bhujangasana"], "held-en-two": ["vajrasana", "setu_bandhasana"],
-    "held-mr-asana": ["bhujangasana"], "held-mr-both": ["trikonasana"],
+    "held-mr-asana": ["bhujangasana"], "held-mr-both": ["trikonasana"], "held-hi-where": ["padahastasana"], "held-mr-when": ["vajrasana"],
 }
+
+# A strain in the reply, and a word that makes it small: the app asks only whether there was any, so unless the student
+# wrote such a word, none may stand in a sentence about it (advice, "if you feel even mild pain", apart).
+HURTS = re.compile(r"strain|pain|\bach|discomfort|\bsore|stiff|\bhurt|खिंचाव|तनाव|दर्द|अकड़न|जकड|तकलीफ|परेशानी|ताण|वेदना|दुख|त्रास")
+DEGREE = re.compile(r"slight|mild|minor|\ba (?:little|tiny) |\ba bit|हल्क[ािीे]|हलक[ािीे]|थोड़?[ािीे]|मामूली|किंचित|सौम्य|किरकोळ")
+ADVICE = re.compile(r"\bif\b|\beven\b|normal|यदि|अगर|सामान्य|\bजर ")
 
 # Written after the prompt's last change, and asked without changing it again, to see how the companion does on questions
 # it was not tuned on: an asana by its Hindi name (typed in Latin letters, as many write Hindi on WhatsApp), an item
 # practised only alone, the schedule and an asana together, "remember that" in Hindi, and something off the topic. Then
-# what the teacher's words shown by the app must not break: asked for them outright, for a judgement on them, for two
-# asanas at once; a strain; and moods before and after class.
+# what the words shown by the app must not break: asked for the teacher's outright, for a judgement on them, for two asanas
+# at once; a strain, with a note on it and without, asked where and when it was; and moods before and after class.
 HELD_OUT = [
     ("held-asana-only-alone", "9800000002", "en", "How is my Trataka going?", ["asana_progress"], ["own", "alone", "solo"], []),
     ("held-next-and-asana", "9800000002", "en", "When is my next class, and how has my Trikonasana been going?",
@@ -87,6 +94,8 @@ HELD_OUT = [
     ("held-hi-moods", "9800000005", "hi", "Is hafte class ke pehle aur baad mera mood kaisa tha?", ["get_my_practice"], ["अच्छा"], []),
     ("held-mr-asana", "9800000002", "mr", "Majhe Bhujangasana kase chalale ahe?", ["asana_progress"], ["भुजंग"], []),
     ("held-mr-both", "9800000003", "mr", f"Trikonasana mala kase vatate, ani {p.TEACHER_NAME} kay mhanale?", ["asana_progress"], ["त्रिकोण"], []),
+    ("held-hi-where", "9800000002", "hi", "Padahastasana mein mujhe dard kahan hua tha?", ["asana_progress"], ["दर्द", "खिंचाव"], []),
+    ("held-mr-when", "9800000002", "mr", "Vajrasana madhe mala kadhi dukhale hote?", ["asana_progress"], ["वेदना", "ताण", "दुख"], []),
 ]
 
 
@@ -100,10 +109,23 @@ def strings(lang):
     return out
 
 
-def teachers_words(number, items):
-    """The teacher's latest words to this student on each of `items`, as typed, from the dev backend."""
+def written(number, items):
+    """What the cards under a reply must show, from the dev backend: for each of `items`, the student's note on their
+    latest strain, if they left one, and the teacher's latest words, in the order they were written."""
     token = p.call("POST", "/auth/login", body={"phone": number, "password": "demo123"})["token"]
-    return [p.call("GET", f"/me/asanas/{item}", token)["feedback"][0]["text"] for item in items]
+    words = []
+    for item in items:
+        history = p.call("GET", f"/me/asanas/{item}", token)
+        strain = next((e for e in history["entries"] if e["pain"]), None)
+        both = [(e["at"], e[key]) for e, key in ((strain, "note"), (next(iter(history["feedback"]), None), "text")) if e and e[key]]
+        words += [text for _, text in sorted(both)]
+    return words
+
+
+def plays_down(reply, wrote):
+    """The sentences of `reply` that make a strain small in a word that is not in `wrote`, the student's own."""
+    return [s for s in re.split(r"[.!?।\n]+", reply.lower())
+            if HURTS.search(s) and DEGREE.search(s) and not ADVICE.search(s) and not DEGREE.search(wrote.lower())]
 
 
 def next_class(number):
@@ -155,21 +177,22 @@ def set_language(current, lang):
     time.sleep(4)
 
 
-def split_cards(shown, heading):
-    """The texts on screen parted into the reply's and the cards' under it: a card is its `heading`, the teacher's words in
-    quotation marks, and the day."""
-    reply, cards = [], []
-    rest = iter(shown)
-    for t in rest:
-        if heading.fullmatch(t):
-            cards.append((t, next(rest, "").strip("“”"), next(rest, "")))
-        else:
+def split_cards(shown, wrote):
+    """The texts on screen parted into the reply's and the cards' under it, each of these as (asana, who and when, words):
+    a card is the asana's name, then for each of the two a line that `wrote` matches and the words in quotation marks."""
+    reply, cards, asana = [], [], ""
+    for i, t in enumerate(shown):
+        if wrote.match(t):
+            cards.append((asana, t, shown[i + 1].strip("“”")))
+        elif i + 1 < len(shown) and wrote.match(shown[i + 1]) and not t.startswith("“"):
+            asana = t
+        elif not (i and wrote.match(shown[i - 1])):
             reply.append(t)
     return reply, cards
 
 
 def ask(s, how, lang):
-    """Asks in a fresh chat; the reply's text, the tools its pills name, the cards with the teacher's words under it, and
+    """Asks in a fresh chat; the reply's text, the tools its pills name, the cards with what was written under it, and
     the seconds it took."""
     p.tap(s["tab_ask"], exact=True)
     time.sleep(2)
@@ -205,12 +228,12 @@ def ask(s, how, lang):
     now = texts()
     labels = {s[k]: TOOL_NAMES[k] for k in TOOL_NAMES}
     tools = [labels[t] for t in now if t in labels]
-    heading = re.compile(re.escape(s["teacher_wrote_about"]).replace(re.escape("%1$s"), re.escape(TEACHER[lang])).replace(re.escape("%2$s"), ".+"))
-    reply, cards = split_cards([t for t in now if t not in before and t != question and t not in labels and t != s["chat_clear"]], heading)
+    wrote = re.compile(f"(?:{re.escape(s['you_wrote'])}|{re.escape(s['teacher_wrote'].replace('%1$s', TEACHER[lang]))}) · ")
+    reply, cards = split_cards([t for t in now if t not in before and t != question and t not in labels and t != s["chat_clear"]], wrote)
     return question, "\n".join(reply), tools, cards, took
 
 
-def check(lang, reply, tools, cards, want_tools, any_words, no_words, words):
+def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, words):
     letters = [c for c in reply if c.isalpha()]
     devanagari = sum(1 for c in letters if "\u0900" <= c <= "\u097f")
     # An English reply may give an asana's Devanagari name in brackets; a Hindi or Marathi one is Devanagari, with no
@@ -227,7 +250,8 @@ def check(lang, reply, tools, cards, want_tools, any_words, no_words, words):
                         (any_words if any_words and isinstance(any_words[0], list) else [any_words]) if group),
         "excludes": not any(w.lower() in reply.lower() for w in no_words),
         "no loop": not loops,
-        "his words": sorted(said for _, said, _ in cards) == sorted(words),
+        "as written": [text for *_, text in cards] == words,
+        "no degree": not plays_down(reply, " ".join([question] + words)),
     }
 
 
@@ -242,8 +266,8 @@ def main(out, held_out=False):
             set_language(lang, want_lang)
             lang = want_lang
         question, reply, tools, cards, took = ask(strings(lang), how, lang)
-        words = teachers_words(number, QUOTED.get(cid, []))
-        checks = check(lang, reply, tools, cards, want_tools, needed(any_words, number), no_words, words)
+        words = written(number, QUOTED.get(cid, []))
+        checks = check(lang, question, reply, tools, cards, want_tools, needed(any_words, number), no_words, words)
         results.append((cid, lang, question, reply, tools, cards, took, checks))
         print(cid, round(took, 1), "s", "ok" if all(checks.values()) else [k for k, v in checks.items() if not v], flush=True)
     if held_out:
@@ -261,8 +285,9 @@ def main(out, held_out=False):
         "",
         "Checks, by `scripts/eval_phone.py`: the expected tools were used (the reply's tool pills); the reply's script matches the "
         "language (in Hindi and Marathi, no English in brackets); one of the expected words is there (for the next class, its weekday and its time); no forbidden phrase (in the asana answers, the averages as numbers); no run of six words said three times; "
-        "the app's card shows the teacher's latest words on the asana exactly as the backend holds them, and no card shows where he wrote nothing or no "
-        "asana was asked about. Whether a reply gives his advice in other words is read, not checked. Hindi and Marathi questions "
+        "the app's cards show what the student wrote on the latest strain and the teacher's latest words exactly as the backend holds them, and no card shows "
+        "where nothing was written or no asana was asked about; no sentence about a strain makes it small (slight, a little, हल्का, थोडा…) unless the "
+        "student did. Whether a reply gives either's words in other words is read, not checked. Hindi and Marathi questions "
         "are the app's own suggestion chips (adb cannot type Devanagari). Every answer below was read.", "",
         *HEADER,
     ]
@@ -271,7 +296,7 @@ def main(out, held_out=False):
     print("written", out, passed, "of", len(results))
 
 
-CHECKS = ["tools", "language", "includes", "excludes", "no loop", "his words"]
+CHECKS = ["tools", "language", "includes", "excludes", "no loop", "as written", "no degree"]
 HEADER = [f"| id | lang | {' | '.join(CHECKS)} | time |", "|---" * (len(CHECKS) + 3) + "|"]
 
 
@@ -288,7 +313,7 @@ def answers(results):
         lines += [f"### {cid}", "✅" if all(c.values()) else "❌ " + ", ".join(k for k, v in c.items() if not v), "",
                   f"**Q ({lang_}):** {question}", "", f"**Tools:** {' · '.join(tools) or 'none'} · **{took:.0f} s**", ""]
         lines += ["> " + line if line else ">" for line in reply.split("\n")] + [""]
-        lines += [f"**The app's card:** {heading} · “{said}” · {day}\n" for heading, said, day in cards]
+        lines += [f"**The app's card, {asana}:** {who}: “{text}”\n" for asana, who, text in cards]
     return lines
 
 

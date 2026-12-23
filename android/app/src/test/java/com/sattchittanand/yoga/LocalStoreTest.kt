@@ -1,6 +1,6 @@
 package com.sattchittanand.yoga
 
-import com.sattchittanand.yoga.companion.TeacherQuote
+import com.sattchittanand.yoga.companion.Quote
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -11,9 +11,10 @@ import java.time.Instant
 class LocalStoreTest {
     private val dir: File = Files.createTempDirectory("store").toFile()
 
-    @Test fun theTeachersWordsStayWithTheReplyTheyWereShownUnder() {
-        val quote = TeacherQuote("ujjayi", Instant.parse("2026-12-21T04:00:00.123Z"), "साँस पर ज़ोर मत दो,\n\"आवाज़\" धीमी रखो।")
-        val reply = ChatLine("It has been steady.", fromStudent = false, tools = listOf("asana_progress"), quotes = listOf(quote))
+    @Test fun whatWasWrittenStaysWithTheReplyItWasShownUnder() {
+        val exchange = listOf(Quote("ujjayi", Instant.parse("2026-12-19T01:30:00Z"), "Throat tight", fromStudent = true),
+            Quote("ujjayi", Instant.parse("2026-12-21T04:00:00.123Z"), "साँस पर ज़ोर मत दो,\n\"आवाज़\" धीमी रखो।", fromStudent = false))
+        val reply = ChatLine("It has been steady.", fromStudent = false, tools = listOf("asana_progress"), quotes = exchange)
         LocalStore(dir, 2).apply {
             add(ChatLine("How is my Ujjayi?", fromStudent = true))
             add(reply)
@@ -27,6 +28,6 @@ class LocalStoreTest {
             {"text": "Steady.", "student": false, "tools": ["asana_progress"], "urgent": false}], "notes": [], "next_id": 1}""")
         val chat = LocalStore(dir, 2).chat()
         assertEquals(listOf("How is my Ujjayi?", "Steady."), chat.map { it.text })
-        assertEquals(emptyList<TeacherQuote>(), chat.last().quotes)
+        assertEquals(emptyList<Quote>(), chat.last().quotes)
     }
 }
