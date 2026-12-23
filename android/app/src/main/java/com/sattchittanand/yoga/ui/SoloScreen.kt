@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.SoloRun
@@ -52,16 +53,15 @@ fun SoloChoose(vm: AppViewModel, close: () -> Unit) {
     val lang = vm.prefs.lang
     var chosen by rememberSaveable { mutableStateOf(listOf<String>()) }
     var from by rememberSaveable { mutableStateOf<String?>(null) } // the sequence repeated, for its doses and cues
-    var query by rememberSaveable { mutableStateOf("") }
-    val repeat = { key: String ->
+    val repeat = { key: String? ->
         from = key
         chosen = curricula.find(key)?.items?.map { it.item }.orEmpty()
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BackHeader(stringResource(R.string.practise_alone), close)
         Text(stringResource(R.string.solo_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-        vm.practice.firstOrNull { it.curriculum != null }?.let { last ->
-            OutlinedButton(onClick = { repeat(last.curriculum!!) }, modifier = Modifier.fillMaxWidth()) {
+        vm.practice.firstOrNull { it.curriculum != null || it.sequence.isNotEmpty() }?.let { last ->
+            OutlinedButton(onClick = { repeat(last.curriculum); if (last.sequence.isNotEmpty()) chosen = last.sequence.distinct() }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.repeat_last, last.name), textAlign = TextAlign.Center)
             }
         }
@@ -69,19 +69,7 @@ fun SoloChoose(vm: AppViewModel, close: () -> Unit) {
         val keys = curricula.curricula.map { it.key }
         Choices(curricula.curricula.map { it.name }, keys.indexOf(from).takeIf { it >= 0 }, perRow = 2) { repeat(keys[it]) }
         Label(stringResource(R.string.choose_items))
-        OutlinedTextField(query, { query = it }, placeholder = { Text(stringResource(R.string.search_library)) }, singleLine = true,
-            modifier = Modifier.fillMaxWidth())
-        val found = curricula.library.values.filter { it.key !in chosen && it.matches(query) }
-        TYPES.forEach { (type, heading) ->
-            val some = found.filter { it.type == type }
-            if (some.isNotEmpty()) {
-                Text(stringResource(heading), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
-                some.forEach { item ->
-                    Text("+ " + item.title(lang), Modifier.fillMaxWidth().clickable { chosen = chosen + item.key }.padding(vertical = 8.dp),
-                        style = MaterialTheme.typography.bodyLarge, color = Palette.moss)
-                }
-            }
-        }
+        LibrarySearch(curricula, lang, without = chosen) { chosen = chosen + it }
         Button(onClick = { vm.solo = SoloRun.start(chosen, from, SystemClock.elapsedRealtime()); close() }, enabled = chosen.isNotEmpty(),
             modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.start_count, chosen.size))
@@ -96,6 +84,26 @@ fun SoloChoose(vm: AppViewModel, close: () -> Unit) {
                         TextButton(onClick = { chosen = chosen - key }) { Text(stringResource(R.string.remove)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The studio's library, searched by any name of an item in any of the languages: those found, less the ones listed
+ *  already ([without]), each added with a tap. */
+@Composable
+fun LibrarySearch(curricula: Curricula, lang: String, without: List<String>, add: (String) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    OutlinedTextField(query, { query = it }, placeholder = { Text(stringResource(R.string.search_library)) }, singleLine = true,
+        modifier = Modifier.fillMaxWidth())
+    val found = curricula.library.values.filter { it.key !in without && it.matches(query) }
+    TYPES.forEach { (type, heading) ->
+        val some = found.filter { it.type == type }
+        if (some.isNotEmpty()) {
+            Text(stringResource(heading), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+            some.forEach { item ->
+                Text("+ " + item.title(lang), Modifier.fillMaxWidth().clickable { add(item.key) }.padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge, color = Palette.moss)
             }
         }
     }

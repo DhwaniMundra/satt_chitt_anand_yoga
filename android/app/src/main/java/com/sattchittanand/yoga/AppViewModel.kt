@@ -683,6 +683,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Whether what was said after this class is waiting for a connection: a try has not landed it. */
     fun afterNotSent(sessionId: Int) = outbox.writes.any { it.kind != PendingWrite.SOLO && it.key == "$sessionId" && it.waiting && it.requestId in unsent }
 
+    /** How many poses the teacher has added to this class since the student said on this phone how it went. */
+    fun posesAdded(session: ClassSession): Int {
+        val answered = outbox.writes.lastOrNull { it.kind != PendingWrite.SOLO && it.key == "${session.id}" } ?: return 0
+        return posesAdded(curricula?.planOf(session)?.items.orEmpty().map { it.item }, JSONObject(answered.shown).optJSONArray("poses")?.strings())
+    }
+
     /** A class on the Today tab, coming or to say how it went. */
     private fun classOf(sessionId: Int) = home?.let { h -> h.sessions.firstOrNull { it.id == sessionId } ?: h.afterClass?.takeIf { it.id == sessionId } }
 
@@ -793,18 +799,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** After class: the mood, if picked, and how each item went, if anything was said; [changing] what was said before.
      *  Saved on the phone and shown on the Today tab at once, and sent in the background ([sendPending]); [done] runs at
-     *  once, and the student goes on. */
-    fun sendAfterClass(sessionId: Int, mood: Int?, items: List<ItemFeedback>, changing: Boolean, done: () -> Unit) {
+     *  once, and the student goes on. The poses the form showed are kept with it, for [posesAdded]. */
+    fun sendAfterClass(sessionId: Int, mood: Int?, answers: ClassAnswers, changing: Boolean, done: () -> Unit) {
         val token = prefs.token ?: return
         // Kept shown, once landed, until it can no longer be changed.
         val until = ((classOf(sessionId)?.endsAt ?: Instant.now()).plusSeconds(AFTER_CLASS_S)).toEpochMilli()
-        val shown = JSONObject().put("until", until).toString()
+        val shown = JSONObject().put("until", until).put("poses", JSONArray(answers.poses + answers.gone)).toString()
         if (mood != null) {
             val body = JSONObject().put("phase", "after").put("mood", mood)
             outbox.add(PendingWrite(PendingWrite.AFTER_MOOD, sessionId.toString(), "/sessions/$sessionId/checkin", body.toString(), newRequestId(), token,
                 shown))
         }
-        val said = items.filter { it.said }
+        val said = answers.toSend
         // Changing what was said replaces all of it, even with nothing, so an item cleared is cleared on the server too.
         if (said.isNotEmpty() || changing) {
             val body = JSONObject().put("entries", JSONArray(said.map { it.json() }))
@@ -1057,6 +1063,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setCurriculum(sessionId: Int, curriculum: String?) = launchCall(saving = "curriculum:$sessionId:${curriculum.orEmpty()}") {
         api.put("/teacher/sessions/$sessionId/curriculum", JSONObject().put("curriculum", curriculum ?: JSONObject.NULL))
         readTeacherHome()
+    }
+
+    /** A class's own list of poses, changed from [format] for this class alone. [done] runs once it is saved and the day
+     *  read again, so one that fails keeps the list on screen as the teacher made it, with the reason in [error]. */
+    fun saveSequence(sessionId: Int, format: String, poses: List<PlanItem>, saved: String, done: () -> Unit) = launchCall(saving = "sequence:$sessionId") {
+        api.put("/teacher/sessions/$sessionId/sequence", poses.toSend(format))
+        readTeacherHome()
+        done()
+        notice = saved
     }
 
     /** A class's own time: its start in India ("18:30", on its own date) and its length in minutes. [done] runs once it

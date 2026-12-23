@@ -68,6 +68,14 @@ fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStude
     val home = vm.teacherHome ?: return Waiting(vm, vm::refresh)
     // The soonest class is open by default, and again whenever a sooner one appears.
     var expanded by rememberSaveable(home.sessions.firstOrNull()?.id) { mutableStateOf(home.sessions.firstOrNull()?.id ?: -1) }
+    // A class's own list being changed, from which format; asked first when each student follows their own tag.
+    var changing by rememberSaveable { mutableStateOf<Pair<Int, String>?>(null) }
+    var starting by rememberSaveable { mutableStateOf<Int?>(null) }
+    val change = { s: ClassSession -> s.ownCurriculum?.let { changing = s.id to it } ?: run { starting = s.id } }
+    changing?.let { (id, format) ->
+        (home.sessions + home.earlier).firstOrNull { it.id == id }?.let { s -> return SequenceEditor(vm, s, format) { changing = null } }
+    }
+    starting?.let { id -> vm.curricula?.let { StartFrom(it, { format -> changing = id to format; starting = null }) { starting = null } } }
     PullToRefreshBox(isRefreshing = vm.pulling, onRefresh = { vm.refresh(pulled = true) }, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Label(stringResource(R.string.brand_latin), Palette.saffron)
@@ -79,9 +87,9 @@ fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStude
                 }
             }
             home.sessions.forEach { s ->
-                SessionCard(vm, s, expanded == s.id, home.batch(s.batch.key)?.meetLink) { expanded = if (expanded == s.id) -1 else s.id }
+                SessionCard(vm, s, expanded == s.id, home.batch(s.batch.key)?.meetLink, { change(s) }) { expanded = if (expanded == s.id) -1 else s.id }
             }
-            if (home.earlier.isNotEmpty()) Earlier(vm, home.earlier)
+            if (home.earlier.isNotEmpty()) Earlier(vm, home.earlier, change)
             GroupCard(vm)
             Label(stringResource(R.string.language))
             LanguageChips(vm.prefs.lang, onLanguage)
@@ -94,7 +102,7 @@ fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStude
 /** One class: its curriculum, and its own link, to save and to share. Share hands the class's message to the share
  *  sheet, saving the link first if it was changed. */
 @Composable
-private fun SessionCard(vm: AppViewModel, s: ClassSession, open: Boolean, batchLink: String?, toggle: () -> Unit) {
+private fun SessionCard(vm: AppViewModel, s: ClassSession, open: Boolean, batchLink: String?, change: () -> Unit, toggle: () -> Unit) {
     val context = LocalContext.current
     // What the teacher has typed since the link was last saved; until then, and once saved, the server's link.
     var edit by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
@@ -121,7 +129,7 @@ private fun SessionCard(vm: AppViewModel, s: ClassSession, open: Boolean, batchL
         }
         if (open) {
             ClassTime(vm, s)
-            Plan(vm, s)
+            Plan(vm, s, change)
             OutlinedTextField(
                 link, { edit = it }, label = { Text(stringResource(R.string.meet_link)) },
                 placeholder = { Text("meet.google.com/abc-defg-hij") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -166,9 +174,10 @@ private fun ClassTime(vm: AppViewModel, s: ClassSession) {
     if (changing) ChangeTime(vm, s) { changing = false }
 }
 
-/** Today's classes already over: each may be given a later time today, to try check-in and after class now. */
+/** Today's classes already over: each may be given a later time today, to try check-in and after class now, and its
+ *  sequence put right to what was really done, while the students may still say how it went. */
 @Composable
-private fun Earlier(vm: AppViewModel, classes: List<ClassSession>) {
+private fun Earlier(vm: AppViewModel, classes: List<ClassSession>, change: (ClassSession) -> Unit) {
     Label(stringResource(R.string.earlier_today))
     SectionCard {
         classes.forEachIndexed { i, s ->
@@ -181,6 +190,7 @@ private fun Earlier(vm: AppViewModel, classes: List<ClassSession>) {
                 }
                 TextButton(onClick = { changing = true }) { Text(stringResource(R.string.change_time)) }
             }
+            if (s.changeable) OwnSequence(vm, s) { change(s) }
             if (changing) ChangeTime(vm, s) { changing = false }
         }
     }
@@ -247,10 +257,17 @@ private fun ChangeTime(vm: AppViewModel, s: ClassSession, close: () -> Unit) {
 /** The class's sequence, one tap to change. From a server that knows tags ([ClassSession.byTag]) the first choice is
  *  "Each student's tag": every student then sees and rates the sequence of their own tag, and the card says which one
  *  a student with no tag sees (the class's [ClassSession.curriculum], as the server gives it). Any other choice is one
- *  sequence for the whole class, shown under the choices. */
+ *  sequence for the whole class, shown under the choices, and may be changed for this class alone ([OwnSequence]); a
+ *  class with a list of its own shows that one in place of the choices. */
 @Composable
-private fun Plan(vm: AppViewModel, s: ClassSession) {
+private fun Plan(vm: AppViewModel, s: ClassSession, change: () -> Unit) {
     val curricula = vm.curricula ?: return
+    if (s.sequence != null) {
+        Label(stringResource(R.string.class_sequence))
+        OwnSequence(vm, s, change)
+        HorizontalDivider(color = Palette.line)
+        return
+    }
     Label(stringResource(R.string.curriculum))
     val byTag = listOfNotNull(stringResource(R.string.each_students_tag).takeIf { s.byTag })
     val keys: List<String?> = byTag.map { null } + curricula.curricula.map { it.key }
@@ -266,6 +283,7 @@ private fun Plan(vm: AppViewModel, s: ClassSession) {
         Text(plan.about, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         Sequence(plan, curricula, vm.prefs.lang, collapsed = 3)
     }
+    if (s.changeable) OwnSequence(vm, s, change)
     HorizontalDivider(color = Palette.line)
 }
 

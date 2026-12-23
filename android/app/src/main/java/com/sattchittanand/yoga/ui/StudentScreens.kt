@@ -2,6 +2,7 @@ package com.sattchittanand.yoga.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -48,6 +50,7 @@ import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.Studio
 import com.sattchittanand.yoga.StudioWords
+import com.sattchittanand.yoga.planOf
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -120,7 +123,13 @@ fun TodayScreen(vm: AppViewModel) {
                     Text(after.batch.name + " · " + stringResource(R.string.change_until, momentLabel(closes, midSentence = true)),
                         style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
                     if (vm.afterNotSent(after.id)) NotSent()
-                    TextButton(onClick = { afterClass = true }) { Text(stringResource(R.string.change)) }
+                    val added = vm.posesAdded(after)
+                    if (added > 0) {
+                        Text(pluralStringResource(R.plurals.poses_added, added, LocalTeacher.current, added), style = MaterialTheme.typography.bodyLarge)
+                        Button(onClick = { afterClass = true }) { Text(stringResource(R.string.tell_teacher, LocalTeacher.current)) }
+                    } else {
+                        TextButton(onClick = { afterClass = true }) { Text(stringResource(R.string.change)) }
+                    }
                 }
             }
             if (home.user.isWaiting) WaitingCard(vm) { aboutMe = true }
@@ -218,9 +227,13 @@ private fun NextClassCard(vm: AppViewModel, s: ClassSession, now: Instant) {
         }
     }
     vm.curricula?.let { curricula ->
-        curricula.find(s.curriculum)?.let { plan ->
+        curricula.planOf(s)?.let { plan ->
             SectionCard {
-                Label(stringResource(R.string.sequence) + " · " + plan.name)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Label(if (s.sequence != null) stringResource(R.string.class_sequence) else stringResource(R.string.sequence) + " · " + plan.name) }
+                    TextButton(onClick = { vm.refresh() }) { Text(stringResource(R.string.refresh)) }
+                }
+                if (s.sequence != null) Text(stringResource(R.string.sequence_changed, LocalTeacher.current), style = MaterialTheme.typography.bodyMedium, color = Palette.moss)
                 Sequence(plan, curricula, vm.prefs.lang, collapsed = 3)
             }
         }

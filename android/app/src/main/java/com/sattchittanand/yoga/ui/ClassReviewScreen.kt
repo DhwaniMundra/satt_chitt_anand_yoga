@@ -38,7 +38,8 @@ fun ClassReviewScreen(vm: AppViewModel, session: SessionInsight, back: () -> Uni
         }
         // Every sequence followed in the class, each student their tag's; from a server before v1.1, the class's one.
         val followed = review.curricula.mapNotNull { curricula.find(it)?.name }.ifEmpty { listOfNotNull(curricula.find(review.curriculum)?.name) }
-        if (followed.isNotEmpty()) Label(followed.joinToString(" · "))
+        if (review.ownSequence) Label(stringResource(R.string.class_sequence))
+        else if (followed.isNotEmpty()) Label(followed.joinToString(" · "))
         Text(stringResource(R.string.review_counts, review.joined, review.answered), style = MaterialTheme.typography.bodyMedium)
         if (review.answered == 0) {
             Text(stringResource(R.string.review_empty), color = Palette.muted)
