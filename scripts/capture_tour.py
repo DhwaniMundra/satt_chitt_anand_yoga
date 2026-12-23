@@ -18,7 +18,7 @@ question covers a screen, and a local calendar is made on the emulator if it has
 The story, in the order it is shot, each screen holding what came before it: the batches a new student chooses from
 (02b); Asha joins her class, says how it went and puts her classes in her calendar (01-06b); Neha, waiting to be
 placed in the batch she asked for, adds to what she told the teacher about herself (21-23b); the teacher shares a
-class, gives Neha the tag her answers point to and confirms her batch, changes Rohan's tag and moves him to another
+class, changes the sequence of the one under way (26b, 26c; Asha sees it, 06c), gives Neha the tag her answers point to and confirms her batch, changes Rohan's tag and moves him to another
 batch, reads the class's review and writes to Asha about the strain she felt (24-34); Neha placed (27b); then Asha's
 practice with the teacher's word, a practice on her own with the stopwatch, her practice after it and her month, with
 today opened and the month before (07-12e), Ask about her own
@@ -174,6 +174,19 @@ def tour(version: str) -> None:
     p.find_scrolling("https://meet.google.com/cde-fghi-jkl")  # the last batch's everyday link
     bring("https://meet.google.com/cde-fghi-jkl", 1750)  # the three links in frame, the group code below them out of it
     shot("26_teacher_batches")
+    p.scroll_to_top()
+    p.tap_scrolling("Change this class's sequence", exact=True)  # the class under way, its first card, open
+    p.tap("Intermediate", exact=True, last=True)  # each student follows their own tag: the format to start from
+    p.tap_scrolling("Sectional")
+    p.tap("Add a pose after this", exact=True)
+    p.type_into("Search by name", "vajra")
+    p.hide_keyboard()
+    p.tap("+ Vajrasana")
+    shot("26b_change_sequence")  # the pose just added, open: how much, up, down, another after it, out
+    p.tap("Save", exact=True, last=True)
+    time.sleep(6)  # "Saved" shows at the foot of the screen and goes
+    p.find_scrolling("Back to the set format")
+    shot("26c_class_sequence")  # the class's own list on its card, and the format it came from
     p.tap("Students", exact=True)
     time.sleep(2)
     p.frame("Neha Rao", "New password")  # her whole card, below the shared notes
@@ -238,6 +251,9 @@ def tour(version: str) -> None:
     # ---- Asha: her practice, with the teacher's word on Surya Namaskar ----
     p.tap("I'm a student")
     log_in(*STUDENT)
+    p.find_scrolling("THIS CLASS'S SEQUENCE")
+    bring("THIS CLASS'S SEQUENCE", 420)
+    shot("06c_sequence_changed")  # the class under way, on the list the teacher changed, with Refresh
     p.tap("Practice", exact=True)
     time.sleep(2)
     p.frame(None, "Vajrasana")

@@ -15,19 +15,21 @@ she was in class (and never about one held before she was placed) and says how i
 Meet link pasted as a browser gives it, through Android's share sheet; Asha checks in with a mood, which opens the
 class, and after it says how each item of her tag's sequence went, with a strain on one, all of it kept when the phone
 turns. The teacher reads the classes on Insights and in their reviews, each naming the sequence followed, strain first,
-and writes to Asha about that asana, which she reads in its history. She practises on her own with the stopwatch,
-finds the class, the practice and the strain on that day of her month, and shares a health note. Remove and a new group
-code ask first; the teacher moves Meera to another batch with a note, kept in the review history, her sequence staying
-her tag's, and gives her a new password, which she changes on the Me tab; in a batch with no link yet she checks in
-from the faces on the card while the server is out of reach, and it lands once it is back. A new group code turns the
-old one away from a third sign-up, which goes through though its answer is lost on the way; she answers only part of
-what is asked, kept when the phone turns, and the teacher sees just that. Both sign out and in again, their data still
-there, Asha after a login the server answers with an error page, then through slow answers that show "Signing in…" and
-never "Couldn't reach the studio"; her Today tab is read in California, her batch's days and time there with India's
-beside them; and both Today tabs are shot in Hindi. Last, the teacher gives a class of the day a time of its own from
-the app, starting now and ten minutes long: Asha sees it at once, checks in while the server is out of reach (her card
-saying it is not sent yet until it lands) and says how it went as it starts; and a practice of hers the server refuses
-waits on the Practice tab with the reason, to open again and send.
+and writes to Asha about that asana, which she reads in its history. She practises on her own with the stopwatch, finds
+the class, the practice and the strain on that day of her month, and shares a health note. The teacher changes a class
+while it runs, taking out a pose she has flagged for strain and adding others: she refreshes, her answers stay with
+their poses, and the strain leads his review. Remove and a new group code ask first; the teacher moves Meera to another
+batch with a note, kept in the review history, her sequence staying her tag's, and gives her a new password, which she
+changes on the Me tab; in a batch with no link yet she checks in from the faces on the card while the server is out of
+reach, and it lands once it is back. A new group code turns the old one away from a third sign-up, which goes through
+though its answer is lost on the way; she answers only part of what is asked, kept when the phone turns, and the
+teacher sees just that. Both sign out and in again, their data still there, Asha after a login the server answers with
+an error page, then through slow answers that show "Signing in…" and never "Couldn't reach the studio"; her Today tab
+is read in California, her batch's days and time there with India's beside them; and both Today tabs are shot in Hindi.
+Last, the teacher gives a class of the day a time of its own from the app, starting now and ten minutes long: Asha sees
+it at once, checks in while the server is out of reach (her card saying it is not sent yet until it lands) and says how
+it went as it starts; and a practice of hers the server refuses waits on the Practice tab with the reason, to open
+again and send.
 
 The run needs no hour of its own: before any class is made, every batch is given a class every day from two and a half
 hours ahead (schedule()), and the classes the steps need are made relative to now.
@@ -767,6 +769,10 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("with the hold the stopwatch timed, in Vajrasana's history", "Solo · held 0:1")
         p.back()
 
+    # 14b. The teacher changes a class while it runs, and again after it: Asha refreshes with half her answers given.
+    with run.part("the teacher changes a class while it runs"):
+        class_changed_live(run, token)
+
     # 15. A health note shared from the Me tab; the teacher sees it.
     with run.part("Asha shares a health note"):
         tab("Me")
@@ -1101,6 +1107,143 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
 
 
 # ---- steps ----
+
+def class_changed_live(run: Run, token: str) -> None:
+    """Part 14b: a class of Asha's batch in its last minutes. She has said how two poses went, one with strain, when the
+    teacher takes that one out and adds another. She refreshes: her answers stay, the new pose is blank, and the one
+    taken out is kept at the end. Sent, its strain reaches his review. He adds two more, which her card says; then the
+    class goes back to each student's tag."""
+    kept, strained, added = "Sectional", "Pavanamuktasana", "Vajrasana"  # her tag's first two, and one it does not have
+    note = "Right knee caught as I drew it in"
+    gone = "NO LONGER IN THIS CLASS"
+
+    def class_now() -> dict:
+        home = p.call("GET", "/teacher/home?lang=en", token)
+        return next(s for s in home["sessions"] + home["earlier"] if s["id"] == live)
+
+    def poses() -> list[str]:
+        return [i["item"] for i in class_now()["sequence"] or []]
+
+    def on_the_card(button: str) -> None:
+        """Taps a button of the class: on its card or, once it is over, under today's classes already over."""
+        come_back()
+        p.scroll_to_top()
+        home = p.call("GET", "/teacher/home?lang=en", token)
+        this = class_now()
+        if this in home["earlier"]:
+            p.tap_under(f"{batch_name(ASHA_BATCH)} · {clock(this['starts_at'])}", button)
+            return
+        if home["sessions"][0]["id"] != live:  # only the first card opens by itself
+            p.tap_scrolling(f"{day_word(this['starts_at'])} · {clock(this['starts_at'])}", exact=True)
+        p.tap_scrolling(button, exact=True)
+
+    def add(pose: str, search: str) -> None:
+        p.type_into("Search by name", search)
+        p.hide_keyboard()
+        p.tap(f"+ {pose}")
+
+    on(STUDENT)
+    live = p.add_class(ASHA_BATCH, -49)  # began 49 minutes ago; the after-class questions are open
+    tab("Today")
+    come_back()
+    p.tap(f"Tell {T}")
+    p.tap("Good", exact=True)
+    p.tap_under(kept, "Steady")
+    p.tap_under(strained, "With effort")
+    p.tap_under(strained, "Felt strain or pain")
+    p.tap_under(strained, "Add a note")
+    p.type_under(strained, note)
+    run.shot("25c_student_half_answered")
+
+    on(TEACHER)
+    tab("Today")
+    on_the_card("Change this class's sequence")
+    run.check("each student on her own tag, he is asked which format to start from", "Which format to start from?")
+    p.tap(TAGS[ASHA_TAG], exact=True, last=True)
+    run.check("the class's list opens", "Everyone in this class sees this list")
+    p.tap_scrolling(strained)
+    p.tap("Take this pose out", exact=True)
+    p.tap_scrolling(kept)
+    p.tap("Add a pose after this", exact=True)
+    add(added, "vajra")
+    p.tap("More", exact=True)
+    run.check("the pose added is open, with how much, one more than usual", "2 min")
+    run.shot("25d_teacher_changes_class")
+    p.tap("Save", exact=True, last=True)
+    run.check("the class's own list is saved", "Saved")
+    run.verdict("in his order, the pose taken out gone", poses()[:3] == ["sectional_breathing", "vajrasana", "setu_bandhasana"]
+                and "pavanamuktasana" not in poses(), str(poses()))
+    run.check("the class shows its own list, and the format it came from", f"From {TAGS[ASHA_TAG]}, changed for this class", scroll=True)
+    run.shot("25e_teacher_class_list")
+
+    on(STUDENT)
+    p.scroll_to_top()
+    p.tap("Refresh", exact=True)
+    run.check("she refreshes, and the new pose is in her list", added)
+    said = [r for r in ("Not yet", "With effort", "Steady", "At ease") if chosen(added, r)]
+    run.verdict("blank, for her to say", not said, str(said))
+    p.scroll_to_top()
+    lost = [] if any(n.get("text") == "Good" for n, _ in p.nodes()) else ["the mood"]
+    lost += [] if chosen(kept, "Steady") else [f"{kept}: Steady"]
+    run.shot("25f_student_refreshed")
+    p.find_scrolling(gone)
+    lost += [f"{strained}: {what}" for what in ("With effort", "Felt strain or pain") if not chosen(strained, what)]
+    text = p.under(strained, lambda n: n.get("class") == "android.widget.EditText", "the note").get("text")
+    lost += [] if text == note else [f"the note ({text!r})"]
+    run.verdict("what she had said is all kept: the mood, the pose still there, and at the end, under 'No longer in this class', the one "
+                "taken out, with its strain and its note", not lost, f"lost: {lost}")
+    run.shot("25g_student_no_longer")
+    p.scroll_to_top()
+    p.tap_under(added, "At ease")
+    p.tap_scrolling("Done", exact=True)
+    run.check("she sends it", f"You told {T} how it went")
+
+    def hers() -> list[tuple]:
+        return sorted((r["item"], r["reaction"], r["pain"]) for r in sheet_rows(run.sheet, "practice") if r["session_id"] == live)
+
+    want = [("pavanamuktasana", 2, 1), ("sectional_breathing", 3, 0), ("vajrasana", 4, 0)]
+    wait_for(lambda: [1] if hers() == want else [])
+    run.verdict("and all three answers land, the strain on the pose taken out among them", hers() == want, str(hers()))
+
+    on(TEACHER)
+    on_the_card("Change this class's sequence")
+    for pose, search in (("Tadasana", "tada"), ("Trikonasana", "triko")):  # each at the end
+        p.tap_scrolling("Add a pose", exact=True)
+        add(pose, search)
+        p.tap_scrolling(pose)  # the pose added is open: closed, "Add a pose" is there again
+    p.tap("Save", exact=True, last=True)
+    run.check("he adds two poses after she has answered", "Saved")
+    on(STUDENT)
+    come_back()
+    run.check("her card says so", f"{T} added 2 poses. Say how they went.", scroll=True)
+    run.shot("25h_student_poses_added")
+    p.tap(f"Tell {T}")
+    run.verdict("opened again, her earlier answers are filled in", chosen(added, "At ease"), f"{added} is not at ease")
+    p.tap_under("Tadasana", "Steady")
+    p.tap_scrolling("Done", exact=True)
+    want = sorted([*want, ("tadasana", 3, 0)])
+    wait_for(lambda: [1] if hers() == want else [])
+    run.verdict("she says how one of them went, and nothing said before is lost", hers() == want, str(hers()))
+    run.check_gone("and her card no longer asks", "added 2 poses")
+
+    on(TEACHER)
+    tab("Insights")
+    time.sleep(2)
+    p.tap_scrolling("How each item went")
+    run.check("his review follows the class's own list", "THIS CLASS'S SEQUENCE", exact=True)
+    top = next((text for text in labels() if any(name in text for name in ("Vibhagiya", strained, added, "Tadasana"))), None)
+    run.verdict("led by the strain on the pose he had taken out", strained in str(top), f"first item: {top}")
+    run.check("with her name and her note", f"Felt strain or pain: Asha (test) · “{note}”")
+    run.shot("25i_teacher_review_changed_class")
+    p.back()
+    tab("Today")
+    on_the_card("Back to the set format")
+    run.check("Back to the set format asks first, naming what the class followed before", "Back to Each student's tag?")
+    p.tap("Back to the set format", exact=True, last=True)
+    back = wait_for(lambda: ["back"] if class_now()["sequence"] is None else [])
+    run.verdict("and puts the class back on it", back == ["back"] and class_now()["own_curriculum"] is None, str(class_now()["own_curriculum"]))
+    run.verdict("her answers as they were", hers() == want, str(hers()))
+
 
 def class_moved_to_now(run: Run, backend: p.DevBackend, token: str, debug: bool) -> None:
     """Part 22: the teacher gives the day's class of Asha's batch a time of its own, starting now and ten minutes long;
