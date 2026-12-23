@@ -71,7 +71,10 @@ fun TeacherTodayScreen(vm: AppViewModel, onLanguage: (String) -> Unit, openStude
     // A class's own list being changed, from which format; asked first when each student follows their own tag.
     var changing by rememberSaveable { mutableStateOf<Pair<Int, String>?>(null) }
     var starting by rememberSaveable { mutableStateOf<Int?>(null) }
-    val change = { s: ClassSession -> s.ownCurriculum?.let { changing = s.id to it } ?: run { starting = s.id } }
+    val change = { s: ClassSession ->
+        val format = if (s.sequence != null) s.curriculum else s.ownCurriculum
+        if (format != null) changing = s.id to format else starting = s.id
+    }
     changing?.let { (id, format) ->
         (home.sessions + home.earlier).firstOrNull { it.id == id }?.let { s -> return SequenceEditor(vm, s, format) { changing = null } }
     }

@@ -183,7 +183,8 @@ data class ClassSession(
      *  and every class then follows its [curriculum]. */
     val byTag: Boolean = false,
     /** The class's own list of poses, once the teacher has changed the format it came from ([curriculum]) for this class:
-     *  everyone's in it, whatever their tag. Null for a class that follows its format. */
+     *  everyone's in it, whatever their tag. Null for a class that follows its format. For the teacher, [ownCurriculum]
+     *  is still what the class goes back to. */
     val sequence: List<PlanItem>? = null,
     /** The server knows such lists, so the teacher may change this class's. */
     val changeable: Boolean = false,

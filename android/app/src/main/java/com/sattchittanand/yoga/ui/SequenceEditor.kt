@@ -170,8 +170,9 @@ private fun AddPose(curricula: Curricula, lang: String, without: List<String>, b
     }
 }
 
-/** On a class's card: its own list, once it has one, with the ways to change it and to go back to the set format; or,
- *  under the formats to choose from, the way to change the one chosen. */
+/** On a class's card: its own list, once it has one, with the ways to change it and to go back to what the class
+ *  followed before, a set format or each student's tag; or, under those to choose from, the way to change the one
+ *  chosen. */
 @Composable
 fun OwnSequence(vm: AppViewModel, session: ClassSession, change: () -> Unit) {
     val curricula = vm.curricula ?: return
@@ -179,9 +180,11 @@ fun OwnSequence(vm: AppViewModel, session: ClassSession, change: () -> Unit) {
         OutlinedButton(onClick = change, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.change_sequence)) }
         return
     }
-    val format = curricula.find(session.ownCurriculum)?.name ?: stringResource(R.string.each_students_tag)
+    val back = curricula.find(session.ownCurriculum)?.name ?: stringResource(R.string.each_students_tag)
     var goingBack by rememberSaveable(session.id) { mutableStateOf(false) }
-    Text(stringResource(R.string.sequence_from, format), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+    curricula.find(session.curriculum)?.let {
+        Text(stringResource(R.string.sequence_from, it.name), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+    }
     curricula.planOf(session)?.let { Sequence(it, curricula, vm.prefs.lang, collapsed = 3) }
     Button(onClick = change, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.change_sequence)) }
     val saving = vm.saving("curriculum:${session.id}:${session.ownCurriculum.orEmpty()}")
@@ -189,7 +192,7 @@ fun OwnSequence(vm: AppViewModel, session: ClassSession, change: () -> Unit) {
     if (goingBack) {
         AlertDialog(
             onDismissRequest = { goingBack = false },
-            title = { Text(stringResource(R.string.back_to_format_ask, format)) },
+            title = { Text(stringResource(R.string.back_to_format_ask, back)) },
             text = { Text(stringResource(R.string.back_to_format_why)) },
             confirmButton = { TextButton(onClick = { goingBack = false; vm.setCurriculum(session.id, session.ownCurriculum) }) { Text(stringResource(R.string.back_to_format)) } },
             dismissButton = { TextButton(onClick = { goingBack = false }) { Text(stringResource(R.string.cancel)) } },

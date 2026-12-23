@@ -39,8 +39,9 @@ test('the teacher changes a class while it runs: everyone in it follows the list
   assert.deepEqual([mine(b, asha, id).curriculum, mine(b, asha, id).sequence, mine(b, ravi, id).curriculum], ['intermediate', null, 'beginner']);
   const saved = save(LIST);
   assert.equal(saved.status, 200, JSON.stringify(saved));
-  assert.deepEqual([saved.body.id, saved.body.own_curriculum, saved.body.sequence.length], [id, 'intermediate', 3], 'the class, as his day shows it');
-  assert.equal(cell(b, id, 'sequence'), 'tadasana 5 breaths, vajrasana 2.5 minutes, shavasana 5 minutes', 'as it reads in the Sheet');
+  assert.deepEqual([saved.body.id, saved.body.curriculum, saved.body.own_curriculum, saved.body.sequence.length], [id, 'intermediate', null, 3],
+    'the class, as his day shows it: the format it came from, and what it goes back to');
+  assert.equal(cell(b, id, 'sequence'), 'from intermediate, tadasana 5 breaths, vajrasana 2.5 minutes, shavasana 5 minutes', 'as it reads in the Sheet');
 
   const cues = Object.fromEntries(as(b, asha, 'GET', '/curricula').body.curricula.flatMap((c) => c.items.map((i) => [c.key + ' ' + i.item, i.cue])));
   for (const who of [asha, ravi]) {
@@ -85,7 +86,10 @@ test('answers given before a change stay, on a pose taken out too, and its strai
 test('a set format takes the list\'s place, and so does each student\'s tag', () => {
   const { b, t, asha, ravi, id, save } = live();
   const set = (curriculum) => as(b, t, 'PUT', '/teacher/sessions/' + id + '/curriculum', { curriculum });
+  const back = () => as(b, t, 'GET', '/teacher/home').body.sessions.find((s) => s.id === id).own_curriculum;
+  set('beginner');
   save(LIST);
+  assert.equal(back(), 'beginner', 'chosen for the class before it had a list from Intermediate');
   assert.deepEqual(set('intermediate').body, { ok: true, curriculum: 'intermediate' });
   assert.deepEqual([mine(b, ravi, id).sequence, mine(b, ravi, id).curriculum, cell(b, id, 'sequence')], [null, 'intermediate', '']);
   save(LIST);
@@ -128,6 +132,8 @@ test('the owner types a list in the Sheet: any name of a pose, with an amount or
     ['vajrasana 3 minutes', 'tadasana 5 breaths', 'shavasana 5 minutes', 'nadi_shodhana 12 rounds']);
   assert.deepEqual(typed('  vajrasana 2 , , VAJRASANA 1.5 each side'), ['vajrasana 2 minutes', 'vajrasana 1.5 each side']);
   assert.deepEqual(typed('juggling 5 balls, 7, vajrasana'), ['vajrasana 1 minutes']);
+  assert.deepEqual(typed('From Advanced: \ntadasana, matsyasana'), ['tadasana 5 breaths', 'matsyasana 1 minutes'], 'the usual amounts there, else elsewhere');
+  assert.equal(mine(b, ravi, id).curriculum, 'advanced');
   for (const odd of ['juggling', ',,;', '   ', 'a\r\nb\rc', '= SUM(A1)', 5, 2.5, true, new Date(b.clock()), 'x'.repeat(5000), '((((', 'constructor, __proto__']) {
     assert.equal(typed(odd), null, 'nothing of it left: the class follows its curriculum (' + String(odd).slice(0, 20) + ')');
   }

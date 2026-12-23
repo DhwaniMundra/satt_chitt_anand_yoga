@@ -387,9 +387,9 @@ function setTime_(ctx) {
 }
 
 /** A class as the teacher's day shows it: with whether it has its own link, how many checked in, the sequence the
- * teacher chose for it (`own_curriculum`; null while each student follows their tag), `curriculum` as apps before v1.1
- * read it (that one, else the one a student with no tag gets), the class's own list once the teacher changed that one
- * (`sequence`), and whether the teacher gave it a time of its own. */
+ * teacher chose for it (`own_curriculum`; null while each student follows their tag), the class's own list once the
+ * teacher made one (`sequence`), `curriculum` as apps before v1.1 read it (the one that list came from; else the one
+ * chosen; else the one a student with no tag gets), and whether the teacher gave it a time of its own. */
 function teacherSession_(ctx, row, lang, batches, joined, plan) {
   const s = sessionJson_(row, lang, true, batches);
   s.own_link = row.meet_link !== null && row.meet_link !== '';

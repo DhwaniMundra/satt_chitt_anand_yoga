@@ -35,8 +35,8 @@ function curriculumKeys_(ctx) {
   return ctx.db.t('curricula').rows.filter((r) => r.key).map((r) => r.key);
 }
 
-/** Each session's curriculum by session id. For `student`: the class's own, when the teacher chose one for that class;
- * else the one of the student's tag; else the batch's, when the batches tab gives it one (the level batches of before
+/** Each session's curriculum by session id. For `student`: the one the class's own list came from, when it has a list
+ * (listFrom_); else the class's own, when the teacher chose one for that class; else the one of the student's tag; else the batch's, when the batches tab gives it one (the level batches of before
  * v1.1); else the first in the curricula tab. Without a student, the class's as the teacher's day shows it: the same
  * with no tag. */
 function sessionCurricula_(ctx, student) {
@@ -47,9 +47,17 @@ function sessionCurricula_(ctx, student) {
   const out = {};
   ctx.db.t('class_sessions').rows.forEach((r) => {
     const batch = batches[r.batch];
-    out[r.id] = (known(r.curriculum) && r.curriculum) || tag || (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
+    out[r.id] = listFrom_(r, keys) || (known(r.curriculum) && r.curriculum) || tag || (batch && known(batch.curriculum) && batch.curriculum) || keys[0] || null;
   });
   return out;
+}
+
+/** The curriculum a class's own list came from, one of `keys`, as the list says at its start ("from intermediate, …"), or
+ * null. The row's own `curriculum` stays what the teacher had chosen before, so the class goes back to that. */
+function listFrom_(row, keys) {
+  const m = /^\s*from\s+([^,;:\r\n]+)/i.exec(row.sequence || '');
+  const key = m && m[1].trim().toLowerCase();
+  return key && keys.indexOf(key) >= 0 ? key : null;
 }
 
 /** The sequence a student followed in a class already held, as far as the Sheet still says: the class's own; else the
@@ -58,6 +66,8 @@ function sessionCurricula_(ctx, student) {
 function sequenceThen_(ctx, student, session) {
   const keys = curriculumKeys_(ctx);
   const known = (key) => Boolean(key) && keys.indexOf(key) >= 0;
+  const from = listFrom_(session, keys);
+  if (from) return from;
   if (known(session.curriculum)) return session.curriculum;
   const tag = known(student.tag) ? student.tag : null;
   if (tag && (student.tag_since === null || student.tag_since <= session.starts_at)) return tag;
@@ -107,8 +117,8 @@ function planItem_(i, lang) {
 /** A class's own list, from the `sequence` cell of its row: the poses in order, commas or new lines between them, each
  * by its key in the library or any of its names, and how much: "vajrasana 5 breaths, Shavasana 5 minutes". The teacher
  * writes it from the app (setSequence_) and the owner may correct it in the Sheet. A pose with no number has its usual
- * amount, and every pose its usual cue, as the class's curriculum gives them, else the first that has the pose. An entry
- * that names nothing in the library is passed over. Null for a class that has no list, or nothing left of it: it then
+ * amount, and every pose its usual cue, as the curriculum the list came from gives them, else the first that has the
+ * pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here. Null for a class that has no list, or nothing left of it: it then
  * follows its curriculum. */
 function ownSequence_(ctx, row, lang) {
   if (!row.sequence) return null;
@@ -125,7 +135,8 @@ function ownSequence_(ctx, row, lang) {
   Object.keys(c.library).forEach((key) => {
     byName[fold(key)] = key; // a key means its own pose, whatever another is also called
   });
-  const lists = [row.curriculum].concat(c.curricula.map((r) => r.key)).map((key) => c.items[key] || []);
+  const keys = c.curricula.map((r) => r.key);
+  const lists = [listFrom_(row, keys) || row.curriculum].concat(keys).map((key) => c.items[key] || []);
   const usual = (item) => lists.reduce((all, list) => all.concat(list), []).filter((i) => i.item === item)[0] ||
     { item: item, dose: null, unit: '', cue: '' };
   const items = latinDigits_(row.sequence).split(/[,;\r\n]/).map((entry) => {
@@ -153,7 +164,7 @@ function setSequence_(ctx) {
     const dose = countOf_(i.dose);
     return dose === null ? i.item : [i.item, dose, i.unit.replace(/[,;\s]+/g, ' ').trim()].join(' ').trim();
   });
-  ctx.db.t('class_sessions').update(row, { curriculum: body.curriculum, sequence: entries.join(', '), updated_at: ctx.now });
+  ctx.db.t('class_sessions').update(row, { sequence: ['from ' + body.curriculum].concat(entries).join(', '), updated_at: ctx.now });
   return teacherSession_(ctx, row, query.lang, batches_(ctx));
 }
 
@@ -298,8 +309,9 @@ function classReview_(ctx) {
   const plan = sessionCurricula_(ctx)[row.id];
   const entries = ctx.db.t('practice').rows.filter((r) => r.session_id === row.id).sort((a, b) => a.id - b.id);
   const came = ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before');
+  const own = ownSequence_(ctx, row, query.lang);
   const theirs = {};
-  if (!ownCurriculum_(ctx, row)) {
+  if (!own && !ownCurriculum_(ctx, row)) {
     const present = {};
     came.forEach((c) => {
       present[c.user_id] = true;
@@ -315,7 +327,6 @@ function classReview_(ctx) {
   const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);
   if (!covered.length && plan) covered.push(plan);
   const sequences = curriculum_(ctx).items;
-  const own = ownSequence_(ctx, row, query.lang);
   const order = [];
   (own ? [own] : covered.map((key) => sequences[key] || [])).forEach((list) => {
     list.forEach((i) => {

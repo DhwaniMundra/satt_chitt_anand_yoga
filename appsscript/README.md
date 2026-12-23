@@ -342,7 +342,7 @@ curl -sL "$URL" -H 'Content-Type: text/plain' \
 | `PUT /teacher/sessions/{session_id}?lang=` | teacher | yes | `{meet_link}` → `{text}`, the class's message. A video call link, made plain: Google Meet (`https://meet.google.com/abc-defg-hij`, query, slash and capitals dropped; `g.co/meet/…` too), Zoom (`/j/<id>`, keeping `pwd` as given, or `/my/<name>`, on any `zoom.us` address), Microsoft Teams (a `/l/meetup-join/` link as given, or `/meet/<id>` keeping `p`, on `teams.microsoft.com` or `teams.live.com`) or Jitsi (`meet.jit.si/<room>`); `https://` added, words around it skipped; `bad_meet_link`, `no_session` |
 | `GET /teacher/sessions/{session_id}/share?lang=` | teacher | | the class's message `{text}`, plain text for any app; `no_link`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/curriculum` | teacher | yes | `{curriculum}` → `{ok, curriculum}`: one sequence for everyone in this class, or null to go back to each student's tag; either takes the place of a list of the class's own; `no_curriculum`, `no_session` |
-| `PUT /teacher/sessions/{session_id}/sequence?lang=` | teacher | yes | `{curriculum, items: [{item, dose, unit}]}` → the class, as in `/teacher/home`: a list of this class's own, 1 to 40 poses in order, for everyone in it whatever their tags, and the curriculum it came from. `dose` is a number as text (`"2.5"`), null for the pose's usual amount. At any time until 12 hours after the class; the answers already given stay. `sequence_closed`, `empty_sequence`, `unknown_item`, `no_curriculum`, `no_session` |
+| `PUT /teacher/sessions/{session_id}/sequence?lang=` | teacher | yes | `{curriculum, items: [{item, dose, unit}]}` → the class, as in `/teacher/home`: a list of this class's own, 1 to 40 poses in order, for everyone in it whatever their tags, and the curriculum it came from. The class's `own_curriculum` stays, for it to go back to. `dose` is a number as text (`"2.5"`), null for the pose's usual amount. At any time until 12 hours after the class; the answers already given stay. `sequence_closed`, `empty_sequence`, `unknown_item`, `no_curriculum`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/time?lang=` | teacher | yes | `{time, duration_min}` → the class as in `sessions` above. A class's own start in India (`"18:30"`) on its own date, and its length, 10 to 180 minutes (at 10, after class opens as it starts); the batch's time no longer moves it, until the studio is reset. A class already over today may start again later today. `bad_time`; `class_past` for a class of an earlier day, or a time that would be over already (start and length before now); `class_overlap` when it would overlap another class of its batch; `class_answered` once someone said how it went (answers after it, or practice), which belong to the time it was held; check-ins before it move with it |
 | `GET /teacher/sessions/{session_id}/practice?lang=` | teacher | | how the class went: `{id, starts_at, curriculum, curricula, own_sequence, joined, answered, items: [{item, reactions: [not yet, with effort, steady, at ease], pain: [{name, note}], notes: [{name, text}]}]}`, items with strain or pain first, then the plan's order. `curricula` are the sequences the class followed: its own, else those of the students who came, by their tags now, in the `curricula` tab's order; `curriculum` is the first of them, and the plan is all of theirs. With `own_sequence` true the plan is the class's own list; a pose taken out after someone answered it comes after the others. A student whose row was deleted is "A former student", in `lang` |
 | `PUT /teacher/settings` | teacher | yes | `{group_link?}` → `{group_link, group_code}`: the class group's link, optional. Any web link (a Telegram or Signal group, say; a WhatsApp invite is kept without its query), always https; a word with `http(s)://` is taken first, and one without needs a path (`t.me/x`), so "Mr.Sharma" or "7.00" is no link. Checked before it is saved (`bad_group_link`); empty or null removes it; left out, it stays |
@@ -403,15 +403,16 @@ The `sequence` cell of a class in `class_sessions` is its own list of poses, in 
 whatever their tags:
 
 ```
-sectional_breathing 2 minutes, surya_namaskar 4 rounds, vajrasana 2.5 minutes, shavasana 5 minutes
+from intermediate, sectional_breathing 2 minutes, surya_namaskar 4 rounds, vajrasana 2.5 minutes, shavasana 5 minutes
 ```
 
 The teacher writes it from the app, and you can correct it here. Put a comma or a new line between poses. Name a pose by
 its `key` in the `library` tab or by any of its names there, in any language; capitals, accents and the dot under a
 Hindi letter do not matter. After it, a number and what it counts; with no number the pose has its usual amount. Its cue
 is the usual one. An entry that names nothing in the library is passed over, and with nothing left the class follows its
-`curriculum` again, as it does when you empty the cell. `curriculum` beside it is the set format the list came from: it
-is what the app of v1.0 shows for that class.
+`curriculum` again, as it does when you empty the cell. "from intermediate", at the start, is the set format the list came
+from, by its key in `curricula`: the app of v1.0 shows that one for the class. `curriculum`, beside the list, is what
+the teacher had chosen for the class before (empty: each student's tag), and what "Back to the set format" goes back to.
 
 Editing by hand: the data tabs have a warning-only protection (Sheets asks "are you sure?"), and any edit makes the
 script drop its cache. When typing text that looks like a number or a date (a code, a phone number), start it with

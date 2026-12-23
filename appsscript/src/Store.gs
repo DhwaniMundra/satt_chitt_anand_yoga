@@ -26,7 +26,7 @@ const TABLES_ = {
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
   // "teacher" once the teacher gave the class a time of its own, which the batch's time then no longer moves.
   // `sequence`, once the teacher changed that curriculum for this class, is the class's own list of poses
-  // (ownSequence_), everyone's in it, and `curriculum` the one it came from.
+  // (ownSequence_), everyone's in it; `curriculum` stays as it was, for the class to go back to.
   class_sessions: [['id', 'int'], ['batch', 'text'], ['starts_at', 'time'], ['duration_min', 'int'], ['meet_link', 'text?'],
     ['curriculum', 'text?'], ['updated_at', 'time'], ['time_set_by', 'text?', LATER_],
     ['sequence', 'text?', LATER_]],
