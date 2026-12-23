@@ -269,7 +269,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     with run.part("the teacher sets each batch's everyday Meet link"):
         p.scroll_to_top()
         for key, link in (*LINKS.items(), (NO_LINK, NOT_A_LINK)):
-            p.find_scrolling(link_box(key))  # v1.1: unverified until run (the box's label, as link_box() builds it)
+            p.find_scrolling(link_box(key))
             p.type_into(link_box(key), link)
         p.hide_keyboard()
         p.tap_under(GROUP_BOX, "Save")
@@ -296,13 +296,13 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("sign-up asks for a phone number, with a hint for one from outside India", "Outside India? Start with +")
         run.shot("04_student_signup")
         type_sign_up("Asha (test)", ASHA, code)
-        form_end()  # v1.1: unverified until run (that the end of the form shows the heading, all three batches and the button at once)
+        form_end()
         run.check("sign-up asks which batch she would like", "PREFERRED BATCH")
         rows = labels()
         missing = [batch_name(key) for key in BATCHES if batch_name(key) not in rows or batch_times(key)[0] not in rows]
-        run.verdict("each batch by its name, with the days and time it meets on this phone's clock", not missing,  # v1.1: unverified until run
+        run.verdict("each batch by its name, with the days and time it meets on this phone's clock", not missing,
                     f"not as expected: {missing}, of {rows}")
-        run.verdict("until she chooses one, Create account is off", create_account_button().get("enabled") == "false",  # v1.1: unverified until run
+        run.verdict("until she chooses one, Create account is off", create_account_button().get("enabled") == "false",
                     "the button is on with no batch chosen")
         choose_batch(batch_name(ASHA_BATCH))
         run.verdict("and on once she has", create_account_button().get("enabled") == "true", "the button stays off")
@@ -381,7 +381,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tap_under("Meera (test)", "Give a tag")
         run.check("Give a tag offers the studio's sequences by name", TAGS[ASHA_TAG], exact=True)
         run.shot("08b_teacher_gives_tag")
-        p.tap_under("Meera (test)", TAGS["intermediate"])  # v1.1: unverified until run (a chip, and below a batch's row, tapped by its words under her name)
+        p.tap_under("Meera (test)", TAGS["intermediate"])
         tag = wait_for(lambda: [u["tag"] for u in [student(token, "Meera (test)")] if u["tag"]])
         run.verdict("one tap gives Meera a tag", tag == ["intermediate"], str(tag))
         run.check("her card shows it, with since when", "since today", exact=True)
@@ -419,7 +419,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         come_back()
         run.check_gone("the placed student leaves the waiting card, after returning to the app", "Waiting for")
         run.check("the placed student sees her batch, the one the teacher chose", f"Your batch: {batch_name(MEERA_BATCH)}")
-        run.check("with the days and time it meets, on this phone's clock", batch_times(MEERA_BATCH)[0], exact=True)  # v1.1: unverified until run
+        run.check("with the days and time it meets, on this phone's clock", batch_times(MEERA_BATCH)[0], exact=True)
         today_tab(run, "Meera")
         run.shot("10_student_today")
         joins(run, "Join class opens the class's Meet link, in the browser as there is no Meet app")
@@ -435,7 +435,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("and the Today tab shows it under the class, by its name", f"SEQUENCE · {TAGS[MEERA_TAG].upper()}", scroll=True)
         tab("Me")
         run.check("her Me tab names the tag as the teacher's", f"Your tag from {T}".upper(), scroll=True)
-        run.check("shows it", TAGS[MEERA_TAG], exact=True)  # v1.1: unverified until run (that the Me tab has the tag once Today is read again, with no restart)
+        run.check("shows it", TAGS[MEERA_TAG], exact=True)
         run.check("and says what it is for", "It sets the sequence you see for class.")
         run.shot("10b_student_me_tag")
         tab("Today")
@@ -447,7 +447,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("the Today tab has her class times, to keep on this phone", "YOUR CLASS TIMES", scroll=True)
         add_to_calendar()
         run.check("Add to my calendar puts her classes in the phone's calendar", "✓ In your calendar")
-        events = wait_for(p.calendar_events)  # v1.1: unverified until run (how the phone's calendar lists the entry)
+        events = wait_for(p.calendar_events)
         entry = {key: value.strip() for key, value in events[0].items()} if events else {}
         days = set(entry.get("rrule", "").removeprefix("FREQ=WEEKLY;BYDAY=").split(","))
         run.verdict("as one entry that repeats weekly on her batch's days, fixed to India's time zone whatever the phone's",
@@ -459,7 +459,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         left = wait_for(lambda: [] if p.calendar_events() else ["gone"])
         run.verdict("and the phone's calendar holds the entry no longer", left == ["gone"], str(p.calendar_events()))
         p.tap_under("REMIND ME BEFORE CLASS", "Off")
-        quiet = wait_for(lambda: [] if reminder_alarms() else ["none"], 10)  # v1.1: unverified until run (dumpsys alarm, read by reminder_alarms())
+        quiet = wait_for(lambda: [] if reminder_alarms() else ["none"], 10)
         run.verdict("with the reminder off, the phone holds no alarm for one", quiet == ["none"], str(reminder_alarms()))
         p.tap_under("REMIND ME BEFORE CLASS", "10 min")
         with contextlib.suppress(TimeoutError):  # Android's own question, on a phone where it was not allowed beforehand
@@ -551,7 +551,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
             return next(s for s in p.call("GET", "/teacher/home?lang=en", token)["sessions"] if s["id"] == moved)["own_curriculum"]
 
         p.find_scrolling("CURRICULUM")
-        p.tap_under("CURRICULUM", TAGS[first])  # v1.1: unverified until run (the chips under the open card's CURRICULUM)
+        p.tap_under("CURRICULUM", TAGS[first])
         chosen_one = wait_for(lambda: [own_sequence()] if own_sequence() else [])
         run.verdict("the teacher chooses one sequence for the whole of a class", chosen_one == [first], str(chosen_one))
         run.verdict("a dose of 2.5 in the Sheet shows as written in the class's sequence", any(text.startswith("2.5 ") for text in
@@ -1016,7 +1016,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.scroll_to_top()
         p.tap_under("Kavya (test)", "See all")
         said = wait_for(lambda: [text for text in labels() if text.startswith("Tadasana") and text.endswith(": Steady")], 6)
-        run.verdict("and, under See all, the one pose she said something about", len(said) == 1, str(labels()))  # v1.1: unverified until run
+        run.verdict("and, under See all, the one pose she said something about", len(said) == 1, str(labels()))
         run.shot("38b_teacher_part_answers")
         tab("Insights")
         time.sleep(2)
@@ -1060,7 +1060,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
             tab("Today")
             after = p.call("GET", "/home?lang=en", api_login(ASHA))["after_class"]
             texts = labels(whole_page=True)
-            want = " · ".join(batch_times(ASHA_BATCH, CALIFORNIA))  # v1.1: unverified until run (the line as batch_times() words it)
+            want = " · ".join(batch_times(ASHA_BATCH, CALIFORNIA))
             line = next((below for text, below in zip(texts, texts[1:]) if text.startswith("Your batch: ")), "")
             run.verdict(f"under her batch, its days and time in California, with India's beside them marked IST ({want!r})",
                         line == want, line)
@@ -1475,7 +1475,7 @@ def choose_batch(batch: str) -> None:
     """Taps a batch's row under "Preferred batch" on a student's sign-up form, by the batch's name: the row is one
     button, holding the name, the days and time, and a line about the batch."""
     p.find_scrolling("PREFERRED BATCH")
-    p.tap_under("PREFERRED BATCH", batch)  # v1.1: unverified until run (the name as the row's own words, tapped inside the row)
+    p.tap_under("PREFERRED BATCH", batch)
 
 
 def create_account_button() -> ET.Element:
@@ -1857,7 +1857,6 @@ def reminder_alarms() -> list[str]:
     """The alarms the phone holds for the app's reminder before class, as `dumpsys alarm` lists one still to come, on a
     line of its own: "tag=*walarm*:com.sattchittanand.yoga.CLASS_REMINDER". Android's source lists one taken away as
     well, in its history of removals, but inside a line ("[tag=… reason=…"), which is why the whole line is matched."""
-    # v1.1: unverified until run (the line was seen for an alarm that is set; not what is left once one is taken away)
     return re.findall(rf"^\s*tag=\*w?alarm\*:{re.escape(REMINDER)}\s*$", p.adb("shell", "dumpsys", "alarm"), re.MULTILINE)
 
 
