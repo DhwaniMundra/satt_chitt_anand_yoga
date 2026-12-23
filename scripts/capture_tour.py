@@ -16,14 +16,14 @@ second run shows the same screens. The app is given its notifications and the ca
 question covers a screen, and a local calendar is made on the emulator if it has none.
 
 The story, in the order it is shot, each screen holding what came before it: the batches a new student chooses from
-(02b); Asha joins her class, says how it went and puts her classes in her calendar (01-06b); Neha, waiting to be
-placed in the batch she asked for, adds to what she told the teacher about herself (21-23b); the teacher shares a
-class, changes the sequence of the one under way (26b, 26c; Asha sees it, 06c), gives Neha the tag her answers point to and confirms her batch, changes Rohan's tag and moves him to another
-batch, reads the class's review and writes to Asha about the strain she felt (24-34); Neha placed (27b); then Asha's
-practice with the teacher's word, a practice on her own with the stopwatch, her practice after it and her month, with
-today opened and the month before (07-12e), Ask about her own
-asana (asked again in a fresh chat if the answer misreads her data) and asked to remember her wrists, Me with her batch,
-her tag and that note shared, and Hindi and Marathi (13-20b).
+(02b); Asha joins her class, says how it went and puts her classes in her calendar (01-06b); Neha, waiting to be placed
+in the batch she asked for, adds to what she told the teacher about herself (21-23b); the teacher shares a class,
+changes the sequence of the one under way (26b, 26c; Asha sees it, 06c), gives Neha the tag her answers point to and
+confirms her batch, changes Rohan's tag and moves him to another batch, reads the class's review and writes to Asha
+about the strain she felt (24-34); Neha placed (27b); then Asha's practice with the teacher's word, a practice on her
+own with the stopwatch, her practice after it and her month, with today opened and the month before (07-12e), Ask about
+her own asana (asked again in a fresh chat if the answer misreads her data) and asked to remember her wrists, Me with
+her batch, her tag and that note shared, and Hindi and Marathi (13-20b).
 
 Usage: python3 scripts/capture_tour.py v1.1
 """
