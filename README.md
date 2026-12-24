@@ -122,9 +122,9 @@ Every change, version by version: [`CHANGELOG.md`](CHANGELOG.md).
 About 20 people in the four batches, the teacher and the students, have used
 [v1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) since 21 November 2026, with their consent. The studio's Sheet records what the app is for
 (attendance, moods, how each item went, strain or pain, notes on items, practice alone, the teacher's feedback). The
-Gemma chat stays on the phones, and so do health notes unless a student shares one. The class moves to v1.1 once the
-studio's Sheet has been moved to the three batches ([how](appsscript/README.md#update-later)); the four level batches
-then become each student's tag.
+Gemma chat stays on the phones, and so do health notes unless a student shares one. v1.1 is live: the
+studio's backend has run it since 24 December 2026. The class moves to the three new batches next
+([how](appsscript/README.md#update-later)), and the four level batches then become each student's tag.
 
 ### Masked data: the first ten days
 

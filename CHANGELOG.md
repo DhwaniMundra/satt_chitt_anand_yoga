@@ -6,7 +6,7 @@ Every release of Satt Chitt Anand, newest first. Each version's download and ful
 
 ## [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) · 23 December 2026
 
-From the class's use of v1.0. The studio's Sheet is updated before the app
+From the class's use of v1.0. Live since 24 December 2026, when the studio's backend was updated
 ([steps](appsscript/README.md#update-later)).
 
 **Added**
