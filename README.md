@@ -1,7 +1,8 @@
 # Satt Chitt Anand
 
-A personal yoga class tracker, for one teacher's online classes. After class, students record how each asana felt. The
-teacher sees strain or pain first, and writes back.
+**A yoga class tracker.** Students record every class, follow their progress pose by pose, and get their teacher's
+feedback on any strain or pain. The teacher runs every batch from the same app and sees who needs attention first. It
+works in English, Hindi and Marathi, with a private AI assistant that runs on the phone.
 
 [![Latest release](https://img.shields.io/github/v/release/DhwaniMundra/satt_chitt_anand_yoga?label=release&color=3F5B45)](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)
 ![Android 8 or later](https://img.shields.io/badge/Android-8%2B-3F5B45)
@@ -10,16 +11,20 @@ teacher sees strain or pain first, and writes back.
 **[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · [Release log](#release-log) ·
 [Watch the 2:43 film](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/download/v0.9.1/satt_chitt_anand_film_720p.mp4) (recorded on v0.9.1)
 
-## The studio and the problem
+## The problem
 
-One teacher teaches live on Google Meet, in three batches by day and time: two in the morning and one in the evening,
-India time. Each class holds several levels: Beginner, Intermediate, Advanced, and Pain management for knee, back and
-neck pain. The teacher guides each body safely, and a strain or a pain is the signal not to miss. Students should be
-able to see their own progress, in English, Hindi or Marathi, and keep their health private. Some join from abroad,
-where the class falls at another hour, and at a different one when their clocks change.
+Online yoga classes run on a video call and a chat group. The call shows a teacher each pose, but not how it felt. One
+class often holds several levels, from beginners to students managing knee, back or neck pain, so a strain or a pain
+is the signal a teacher must not miss. Students want to see their own progress, in their own language, and to keep
+their health private. Some join from abroad, where the class falls at another hour, and at a different one when their
+clocks change.
 
-A Meet call and a chat group run the class but keep little of it: the link gets buried in the chat, how each pose felt
-goes unsaid, and nothing is remembered from week to week. The app keeps that record.
+The call and the chat run the class but keep little of it: the link gets buried, how each pose felt goes unsaid, and
+nothing is remembered from week to week. Satt Chitt Anand keeps that record and turns it into feedback. Students
+**record** each class and **track** their practice over time, and the teacher **replies** where it hurt.
+
+The app was designed with Satt Chitt Anand Yoga Classes, an online studio that teaches live on Google Meet. Its
+teacher and students have used it since November 2026 ([In class](#in-class)).
 
 ## What it does
 
@@ -95,13 +100,18 @@ Reading the AI's answers led to one more change: what the teacher and the studen
 Each round, a script tours the app on an emulator and asks Gemma the same questions. Every screen and answer is read,
 and each finding is fixed, with a test where one fits. What testing changed before anyone in the class used the app:
 
-- **Every answer is read.** All 17 of Gemma's early answers passed the automatic checks, yet Marathi ones changed facts
-  ("belly" for "back"). Notes written in Marathi took the changed facts from 7 to 0 in the same test.
-- **Saved on the phone first.** On Google's server a save took 5 to 10 seconds, and once kept a button grey for 19. An
+- **Answers that hold in every language.** Every test answer is read, not only scored. All 17 of Gemma's early
+  answers passed the automatic checks, yet reading showed Marathi ones changing facts from the studio's notes.
+  Grounding Marathi answers in notes written in Marathi, and read by a second Marathi speaker, took the changed facts
+  from 7 to 0 in the same test.
+- **No wait after class.** On Google's server a save took 5 to 10 seconds, and once kept a button grey for 19. An
   answer is now saved on the phone at once and sent in the background, written once however often it is sent.
-- **A backend the studio can read.** A laptop had to stay on; a Google Sheet does not, and the studio can open it.
-- **No WhatsApp needed,** as the studio asked: a student may not use it.
-- **Gemma does no sums.** It once read an average of 2.0 as "not yet"; its tools now hand it words, worked out in code.
+- **A backend the studio owns and can read.** A laptop had to stay on; a Google Sheet does not, and the studio can
+  open it.
+- **Any messaging app.** WhatsApp is one way to share and not a requirement, as the studio asked: a student may not
+  use it.
+- **Sums done in code, not by the model.** Gemma once read an average of 2.0 as "not yet"; its tools now hand it
+  words, worked out in code.
 
 The record: [iteration log](docs/iterations/README.md) · [evaluations, every answer](docs/evals/) ·
 [decisions](docs/decisions.md) · [development](docs/DEVELOPMENT.md).
