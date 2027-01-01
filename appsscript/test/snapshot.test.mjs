@@ -15,9 +15,9 @@ const recorded = JSON.parse(readFileSync(join(HERE, 'recorded.json'), 'utf8'));
 
 /** Fields the answers have gained since they were recorded: `strain`, in each class and practice of /me/practice;
  * `sequence`, a class's own list; `own_sequence`, whether a class review follows one; `students`, how many a batch has, and
- * `batch`, the batch as the teacher's change leaves it; `status_since`, of a person; `student_id`, of a shared note; `days`
- * and `strains`, of the insights. */
-const ADDED = ['strain', 'sequence', 'own_sequence', 'students', 'batch', 'status_since', 'student_id', 'days', 'strains'];
+ * `batch`, the batch as the teacher's change leaves it; `status_since` and `photo_at`, of a person; `student_id`, of a
+ * shared note; `days` and `strains`, of the insights. */
+const ADDED = ['strain', 'sequence', 'own_sequence', 'students', 'batch', 'status_since', 'photo_at', 'student_id', 'days', 'strains'];
 
 /** `now` without the fields of ADDED that `then`, the recorded answer, does not have. */
 function asRecorded(now, then) {

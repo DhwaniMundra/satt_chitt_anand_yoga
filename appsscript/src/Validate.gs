@@ -79,6 +79,8 @@ const BODY_ = {
       pain: F_.int({ def: 0, ge: 0, le: 1 }),
     }, { def: [], max: 20 }),
   },
+  // A JPEG in base64; null removes the photo. A cell of the Sheet holds 50,000 characters.
+  photo: { jpeg: F_.str({ required: true, nullable: true, max: 48000 }) },
   status: { status: F_.oneOf(['approved', 'rejected'], REQUIRED_) },
   shared: { text: F_.str({ required: true, min: 1, max: 1000 }) },
   // A class's own sequence, for everyone in it; null puts the class back to each student's tag.

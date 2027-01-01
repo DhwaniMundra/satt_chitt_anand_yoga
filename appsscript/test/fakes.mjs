@@ -32,6 +32,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export function sheetsValue(v) {
   if (v === null || v === undefined) return '';
   if (typeof v !== 'string') return v instanceof Date ? new Date(v.getTime()) : v;
+  if (v.length > 50000) throw new Error('Your input contains more than the maximum of 50000 characters in a single cell.');
   if (v.startsWith("'")) return v.slice(1);
   if (v === '') return '';
   if (v.startsWith('=')) return { formula: v };

@@ -24,7 +24,7 @@ const CLIPS_FOLDER_KEY_ = 'clips_folder'; // in the script properties: the folde
 /** The clips to show, one per item of the library at most, for members. */
 function clips_(ctx) {
   member_(ctx);
-  return { clips: clipRows_(ctx).filter((c) => c.state === 'live').map(clipJson_) };
+  return { clips: ctx.db.rows('clips').filter((c) => c.state === 'live').map(clipJson_) };
 }
 
 /** Opens an upload for an item's clip: `upload_url` is where the phone PUTs the file, good for a week. */
@@ -87,20 +87,15 @@ function clipJson_(clip) {
 }
 
 function clipRow_(ctx, id) {
-  const row = clipRows_(ctx).filter((c) => c.id === id)[0];
+  const row = ctx.db.rows('clips').filter((c) => c.id === id)[0];
   if (!row) throw new HttpError_(404, 'no_clip');
   return row;
-}
-
-/** The clips tab's rows: none on a Sheet where setup() has not added the tab yet. */
-function clipRows_(ctx) {
-  return ctx.db.ss().getSheetByName('clips') ? ctx.db.t('clips').rows : [];
 }
 
 /** Closes the link of each `closing` clip and puts its file in the trash, outside the lock, as Google takes its time. A
  * file that is gone already counts as done; any other failure is logged and left for the next change. */
 function closeClips_(ctx) {
-  clipRows_(ctx).filter((c) => c.state === 'closing').forEach((clip) => {
+  ctx.db.rows('clips').filter((c) => c.state === 'closing').forEach((clip) => {
     const file = DRIVE_FILES_ + '/' + clip.file_id;
     try {
       drive_('delete', file + '/permissions/' + clip.link_id, null, null, [404]);

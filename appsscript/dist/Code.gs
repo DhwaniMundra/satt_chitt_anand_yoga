@@ -1697,6 +1697,8 @@ function routes_() {
     ['POST', '/me', updateMe_, LOCK_],
     ['GET', '/me/intake', myIntake_],
     ['PUT', '/me/intake', saveIntake_],
+    ['GET', '/me/photo', myPhoto_],
+    ['PUT', '/me/photo', savePhoto_, LOCK_],
     ['GET', '/me/practice', myPractice_],
     ['POST', '/me/solo', soloPractice_, OWN_REPLAY_],
     ['GET', '/me/asanas', myItems_],
@@ -1723,6 +1725,7 @@ function routes_() {
     ['POST', '/teacher/group_code', rotateGroupCode_, LOCK_],
     ['GET', '/teacher/invite', invite_],
     ['GET', '/teacher/students', students_],
+    ['GET', '/teacher/photos', studentPhotos_],
     ['POST', '/teacher/students/{user_id}/status', setStatus_, LOCK_],
     ['PUT', '/teacher/students/{user_id}/batch', placeInBatch_, LOCK_],
     ['PUT', '/teacher/students/{user_id}/tag', setTag_, LOCK_],
@@ -1962,6 +1965,8 @@ const BODY_ = {
       pain: F_.int({ def: 0, ge: 0, le: 1 }),
     }, { def: [], max: 20 }),
   },
+  // A JPEG in base64; null removes the photo. A cell of the Sheet holds 50,000 characters.
+  photo: { jpeg: F_.str({ required: true, nullable: true, max: 48000 }) },
   status: { status: F_.oneOf(['approved', 'rejected'], REQUIRED_) },
   shared: { text: F_.str({ required: true, min: 1, max: 1000 }) },
   // A class's own sequence, for everyone in it; null puts the class back to each student's tag.
@@ -2154,11 +2159,12 @@ const TABLES_ = {
   // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
   // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
   // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_). `status` is pending,
-  // approved or rejected, which the app calls deactivated; `status_since`, when it last changed.
+  // approved or rejected, which the app calls deactivated; `status_since`, when it last changed. `photo_at`, the moment
+  // of the photo they have in the photos tab.
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
     ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
     ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_],
-    ['status_since', 'time', LATER_]],
+    ['status_since', 'time', LATER_], ['photo_at', 'time', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
@@ -2180,6 +2186,8 @@ const TABLES_ = {
     ['pain', 'text?'], ['pain_note', 'text?'], ['updated_at', 'time']],
   // The intake's self-assessment: how each assessment asana went, 1 (still learning) to 4 (at ease), pain 1 for strain or pain.
   intake_ratings: [['user_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int']],
+  // A student's photo, a JPEG in base64 (Photos.gs).
+  photos: [['user_id', 'int'], ['jpeg', 'text'], ['updated_at', 'time']],
   // Each placement of a student in a batch, and each move between batches: the review history. An empty `to` is a
   // student leaving a batch that closed (updateTo11_), to wait for a new placement.
   batch_changes: [['id', 'int'], ['student_id', 'int'], ['from', 'text?'], ['to', 'text'], ['note', 'text?'], ['created_at', 'time']],
@@ -2212,6 +2220,8 @@ const TABLES_ = {
     ['created_at', 'time'], ['changed_at', 'time']],
 };
 
+const LATER_TABS_ = ['clips', 'photos']; // those a Sheet set up before them lacks until setup() runs again
+
 const LOCK_WAIT_MS_ = 20000;
 const CACHE_TTL_S_ = 600;
 
@@ -2236,6 +2246,11 @@ class Db_ {
       this.tables[name] = new Table_(sheet, name);
     }
     return this.tables[name];
+  }
+
+  /** A tab's rows; none for one of LATER_TABS_ the Sheet does not have yet. */
+  rows(name) {
+    return LATER_TABS_.indexOf(name) >= 0 && !this.ss().getSheetByName(name) ? [] : this.t(name).rows;
   }
 
   /** Forgets every tab read, and the spreadsheet's handle, so the next use reads afresh. */
@@ -2842,11 +2857,13 @@ function signIn_(ctx, user) {
 
 /** A person for the app. A student's `batch` is null until the teacher places them (`preferred_batch` is the one they
  * asked for meanwhile); `tag` is the level the teacher noted for them, a key of the curricula, or null; `status_since` is
- * null while their first status has not changed, or when it did before the Sheet kept it. */
+ * null while their first status has not changed, or when it did before the Sheet kept it; `photo_at` is null without a
+ * photo (Photos.gs). */
 function userJson_(u) {
   return { id: u.id, name: u.name, phone: u.phone, role: u.role, status: u.status, lang: u.lang, batch: u.batch || null,
     batch_since: u.batch_since ? isoTime_(u.batch_since) : null, preferred_batch: u.preferred_batch || null, tag: u.tag || null,
-    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null, status_since: u.status_since ? isoTime_(u.status_since) : null };
+    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null, status_since: u.status_since ? isoTime_(u.status_since) : null,
+    photo_at: u.photo_at ? isoTime_(u.photo_at) : null };
 }
 
 /** A student of the studio: approved, neither waiting nor deactivated (`rejected`). */
@@ -4160,6 +4177,49 @@ function saveIntake_(ctx) {
   return { intake: intakeOf_(ctx, user) };
 }
 
+// ---------- Photos: a student's own picture, given to that student and the teacher alone ----------
+// A small square JPEG, as base64 in a cell of the hidden photos tab: never a file in Drive, nor an address anyone could
+// open. With a photo in every row the tab is far heavier than the others, so only the routes here read it; the other
+// answers say that there is a photo by its moment (`photo_at`, kept in the users tab), and the app asks for the ones it
+// has not kept yet.
+
+const JPEG_ = /^\/9j\/[A-Za-z0-9+/]+={0,2}$/; // base64 of a file that begins as every JPEG does, FF D8 FF
+
+/** The student's photo, set or (null) removed. */
+function savePhoto_(ctx) {
+  const user = currentUser_(ctx);
+  if (user.role !== 'student') throw new HttpError_(403, 'students_only');
+  const { body } = ctx.check({ body: BODY_.photo });
+  const jpeg = body.jpeg;
+  if (jpeg !== null && (jpeg.length % 4 !== 0 || !JPEG_.test(jpeg))) throw new HttpError_(400, 'bad_photo');
+  const before = photoOf_(ctx, user);
+  const photo = { user_id: user.id, jpeg: jpeg, updated_at: ctx.now };
+  if (jpeg === null) {
+    if (before) ctx.db.t('photos').remove([before]);
+  } else if (before) ctx.db.t('photos').update(before, photo);
+  else ctx.db.t('photos').insert([photo]);
+  ctx.db.t('users').update(user, { photo_at: jpeg === null ? null : ctx.now });
+  return { photo_at: userJson_(user).photo_at };
+}
+
+function myPhoto_(ctx) {
+  const photo = photoOf_(ctx, currentUser_(ctx));
+  return photo ? { jpeg: photo.jpeg, photo_at: isoTime_(photo.updated_at) } : { jpeg: null, photo_at: null };
+}
+
+/** The photos of the students asked for ("3,8"), for the teacher; one without a photo is left out. */
+function studentPhotos_(ctx) {
+  teacher_(ctx);
+  const { query } = ctx.check({ query: { ids: F_.str(REQUIRED_) } });
+  const ids = query.ids.split(',').map(Number);
+  return { photos: ctx.db.rows('photos').filter((p) => ids.indexOf(p.user_id) >= 0)
+    .map((p) => ({ user_id: p.user_id, jpeg: p.jpeg, photo_at: isoTime_(p.updated_at) })) };
+}
+
+function photoOf_(ctx, user) {
+  return ctx.db.rows('photos').filter((p) => p.user_id === user.id)[0];
+}
+
 // ---------- Clips: the teacher's short teaching clips, kept in the studio's Google Drive ----------
 //
 // The video itself never passes through this script. startClip_ opens a resumable upload at Google with the script's own
@@ -4186,7 +4246,7 @@ const CLIPS_FOLDER_KEY_ = 'clips_folder'; // in the script properties: the folde
 /** The clips to show, one per item of the library at most, for members. */
 function clips_(ctx) {
   member_(ctx);
-  return { clips: clipRows_(ctx).filter((c) => c.state === 'live').map(clipJson_) };
+  return { clips: ctx.db.rows('clips').filter((c) => c.state === 'live').map(clipJson_) };
 }
 
 /** Opens an upload for an item's clip: `upload_url` is where the phone PUTs the file, good for a week. */
@@ -4249,20 +4309,15 @@ function clipJson_(clip) {
 }
 
 function clipRow_(ctx, id) {
-  const row = clipRows_(ctx).filter((c) => c.id === id)[0];
+  const row = ctx.db.rows('clips').filter((c) => c.id === id)[0];
   if (!row) throw new HttpError_(404, 'no_clip');
   return row;
-}
-
-/** The clips tab's rows: none on a Sheet where setup() has not added the tab yet. */
-function clipRows_(ctx) {
-  return ctx.db.ss().getSheetByName('clips') ? ctx.db.t('clips').rows : [];
 }
 
 /** Closes the link of each `closing` clip and puts its file in the trash, outside the lock, as Google takes its time. A
  * file that is gone already counts as done; any other failure is logged and left for the next change. */
 function closeClips_(ctx) {
-  clipRows_(ctx).filter((c) => c.state === 'closing').forEach((clip) => {
+  ctx.db.rows('clips').filter((c) => c.state === 'closing').forEach((clip) => {
     const file = DRIVE_FILES_ + '/' + clip.file_id;
     try {
       drive_('delete', file + '/permissions/' + clip.link_id, null, null, [404]);
@@ -4875,10 +4930,10 @@ function sharedNotes_(ctx) {
 // set up before v1.1, with a batch per level, moves to the batches of content/studio.json with updateTo11() (Update.gs).
 
 const DATA_TABS_ = ['users', 'class_sessions', 'checkins', 'practice', 'solo_sessions', 'asana_feedback', 'batch_changes', 'intake',
-  'intake_ratings', 'feedback', 'shared_notes', 'tokens', 'settings', 'clips'];
+  'intake_ratings', 'photos', 'feedback', 'shared_notes', 'tokens', 'settings', 'clips'];
 const CURRICULUM_TABS_ = ['library', 'curricula', 'curriculum_items'];
 const OWNER_TABS_ = ['batches'].concat(CURRICULUM_TABS_); // the owner's to edit: no warning on hand edits
-const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'tokens', 'settings']; // health answers, login-token hashes, the codes
+const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'photos', 'tokens', 'settings']; // health answers, photos, login-token hashes, the codes
 const SETTING_NOTES_ = [
   ['teacher_code', 'The one-time code the teacher signs up with. It stops working once the teacher has an account.'],
   ['group_code', 'Students sign up with this code, which the teacher gives them with the invite; the teacher then places them in a batch. The teacher can change it in the app.'],
@@ -5169,6 +5224,7 @@ const ROW_WORDS_ = {
   shared_notes: ['shared note', 'shared notes'],
   intake: ['intake', 'intakes'],
   intake_ratings: ['intake self-assessment answer', 'intake self-assessment answers'],
+  photos: ['photo', 'photos'],
   batch_changes: ['batch placement or move', 'batch placements and moves'],
   practice: ['practice item (after class or on their own)', 'practice items (after class or on their own)'],
   solo_sessions: ['practice on their own', 'practices on their own'],
@@ -5210,7 +5266,7 @@ function removal_(db, pick, everything) {
   });
   const rows = {};
   personTabs_().forEach(([name, col]) => {
-    rows[name] = db.t(name).rows.filter((r) => everything || ids[r[col]] === true);
+    rows[name] = db.rows(name).filter((r) => everything || ids[r[col]] === true);
   });
   return { people: people, rows: rows };
 }
@@ -5256,7 +5312,7 @@ function removePeople_(db, pick, everything) {
 function removeLocked_(db, pick, everything) {
   const removal = removal_(db, pick, everything);
   forgetPhones_(removal.people, everything);
-  personTabs_().forEach(([name]) => db.t(name).remove(removal.rows[name]));
+  personTabs_().filter(([name]) => removal.rows[name].length).forEach(([name]) => db.t(name).remove(removal.rows[name]));
   db.t('users').remove(removal.people);
   return removalCounts_(removal);
 }
