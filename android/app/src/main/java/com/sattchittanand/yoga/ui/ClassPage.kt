@@ -53,13 +53,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.Curriculum
-import com.sattchittanand.yoga.Followed
 import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.Student
@@ -179,7 +179,7 @@ private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Studen
             PartTitle(stringResource(R.string.class_follows), Modifier.weight(1f))
             if (saving != null) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             if (s.changeable) {
-                TextButton(onClick = { (if (s.sequence != null) s.curriculum else s.ownCurriculum)?.let(change) ?: run { startFrom = true } }, Modifier.slim()) {
+                TextButton(onClick = { (if (s.sequence != null) s.curriculum else s.ownCurriculum)?.let(change) ?: run { startFrom = true } }, Modifier.slim().heightIn(min = 48.dp)) {
                     Icon(Icons.Filled.Edit, null, Modifier.size(20.dp))
                     Text(stringResource(R.string.change), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
                 }
@@ -201,10 +201,7 @@ private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Studen
             }
             curricula.find(s.ownCurriculum)?.let { PlanLine(it, curricula, pluralStringResource(R.plurals.steps, it.items.size, it.items.size)) { whole = it.key } }
         } else {
-            val lines = curricula.followed(s, members).ifEmpty { listOfNotNull(curricula.find(s.curriculum)?.let { Followed(it, false, 0) }) }
-            lines.forEach { line ->
-                PlanLine(line.plan, curricula, if (line.students > 0) studentsCount(line.students) else "", tag = line.tag) { whole = line.plan.key }
-            }
+            curricula.followed(s, members).forEach { line -> PlanLine(line.plan, curricula, studentsCount(line.students), line.tag) { whole = line.plan.key } }
         }
     }
     if (startFrom) StartFrom(curricula, { startFrom = false; change(it) }) { startFrom = false }
@@ -217,7 +214,7 @@ private fun PlanLine(plan: Curriculum, curricula: Curricula, line: String, tag: 
     val words = @Composable { modifier: Modifier ->
         Column(modifier) {
             Text(if (tag) plan.name else stringResource(R.string.no_tag_sees, plan.name), style = MaterialTheme.typography.labelLarge)
-            if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+            Text(line, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
         }
     }
     val poses = @Composable { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { curricula.faces(plan, 3).forEach { PosePicture(it, Modifier.size(44.dp), plan.key) } } }
@@ -307,12 +304,12 @@ private fun ClassLinkSheet(vm: AppViewModel, s: ClassSession, close: () -> Unit)
 
 const val MEET_EXAMPLE = "meet.google.com/abc-defg-hij"
 
-/** A link to paste, with the reason the server refused it, if it did ([error], a code). */
+/** A link to paste, on the lines it needs, with the reason the server refused it, if it did ([error], a code). */
 @Composable
 fun LinkField(link: String, onChange: (String) -> Unit, label: String, example: String?, error: String?) {
     OutlinedTextField(
-        link, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), placeholder = if (example == null) null else ({ Text(example) }),
+        link, { onChange(it.replace("\n", "")) }, Modifier.fillMaxWidth(), label = { Text(label) }, isError = error != null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done), placeholder = if (example == null) null else ({ Text(example) }),
         supportingText = if (error == null) null else ({ Text(errorText(error), color = Palette.danger) }),
     )
 }

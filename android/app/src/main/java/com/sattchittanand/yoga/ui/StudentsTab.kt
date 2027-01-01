@@ -35,6 +35,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +92,8 @@ private fun WaitingStudent(vm: AppViewModel, s: Student, place: () -> Unit, open
             Text(s.user.name, style = MaterialTheme.typography.titleMedium)
             Text(if (asked == null) stringResource(R.string.asked_for_none) else stringResource(R.string.asked_for, asked), style = MaterialTheme.typography.bodyMedium)
         }
-        Button(place, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.place), style = MaterialTheme.typography.labelLarge) }
+        val whom = stringResource(R.string.place_student, s.user.name)
+        Button(place, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.place), Modifier.clearAndSetSemantics { contentDescription = whom }, style = MaterialTheme.typography.labelLarge) }
     }
 }
 

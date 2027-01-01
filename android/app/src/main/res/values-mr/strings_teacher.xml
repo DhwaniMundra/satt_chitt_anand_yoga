@@ -8,9 +8,9 @@
         <item quantity="one">%d विद्यार्थी बॅचच्या प्रतीक्षेत</item>
         <item quantity="other">%d विद्यार्थी बॅचच्या प्रतीक्षेत</item>
     </plurals>
-    <plurals name="mood_lift_from">
-        <item quantity="one">मूडमध्ये सुधारणा %1$s, वर्गाआधीच्या आणि नंतरच्या %2$d चेक-इनवरून</item>
-        <item quantity="other">मूडमध्ये सुधारणा %1$s, वर्गाआधीच्या आणि नंतरच्या %2$d चेक-इनवरून</item>
+    <plurals name="mood_from">
+        <item quantity="one">वर्गाआधीच्या आणि नंतरच्या %d चेक-इनवरून</item>
+        <item quantity="other">वर्गाआधीच्या आणि नंतरच्या %d चेक-इनवरून</item>
     </plurals>
     <string name="each_day">रोज वर्गातील विद्यार्थी</string>
     <string name="last_week">मागचा आठवडा</string>
@@ -61,7 +61,7 @@
     <string name="starts_india">सुरुवात, भारतीय वेळ</string>
     <string name="length">कालावधी</string>
     <string name="choose_time">वेळ निवडा</string>
-    <string name="in_five_minutes">5 मिनिटांत</string>
+    <string name="in_five_minutes">५ मिनिटांत</string>
     <string name="time_saved">वर्गाची वेळ बदलली</string>
     <string name="time_set_by_you">वेळ तुम्ही ठरवली</string>
 
@@ -171,6 +171,7 @@
     <!-- Library -->
     <string name="new_pose">नवीन आसन</string>
     <string name="search_poses">%1$d आसने आणि प्राणायामांत शोधा</string>
+    <string name="no_pose_found">या नावाचे आसन नाही.</string>
     <string name="your_video">तुमचा व्हिडिओ</string>
     <string name="body_parts">शरीराचे भाग</string>
     <string name="draft_hidden">मसुदा: विद्यार्थ्यांना अजून दिसत नाही</string>
@@ -190,7 +191,7 @@
     <string name="add_to_library">लायब्ररीत जोडा</string>
     <string name="pose_added">आसन जोडले</string>
     <string name="delete_pose">हे आसन हटवा</string>
-    <string name="delete_pose_from">हे यांत आहे: %1$s. ते त्यांतून आणि पुढच्या वर्गांतून जाईल.</string>
+    <string name="delete_pose_from">हे यांत आहे: %1$s. ते तिथून आणि पुढच्या वर्गांतून जाईल.</string>
     <string name="delete_pose_unused">हे कोणत्याही क्रमात नाही.</string>
     <string name="delete_pose_video">त्याचा तुमचा व्हिडिओही जाईल.</string>
     <string name="delete_pose_keeps">मागच्या सरावात त्याचे नाव राहील.</string>

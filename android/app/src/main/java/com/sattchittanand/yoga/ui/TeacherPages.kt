@@ -164,16 +164,17 @@ fun OpenedPage(title: String, back: () -> Unit, trailing: @Composable () -> Unit
     }
 }
 
-/** A tab's title, with what it offers at the end of the line; that goes under it where a large font leaves no room. */
+/** A tab's title, with what it offers at the end of the line; one with words in it ([wide]) goes under the title where a
+ *  large font leaves it no room. */
 @Composable
-fun TabHeader(title: String, line: String = "", trailing: @Composable () -> Unit) {
+fun TabHeader(title: String, line: String = "", wide: Boolean = false, trailing: @Composable () -> Unit) {
     val words = @Composable { modifier: Modifier ->
         Column(modifier) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         }
     }
-    if (largeFont()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { words(Modifier); trailing() }
+    if (wide && largeFont()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { words(Modifier); trailing() }
     else Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         words(Modifier.weight(1f))
         trailing()

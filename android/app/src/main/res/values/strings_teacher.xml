@@ -8,9 +8,9 @@
         <item quantity="one">%d student waiting for a batch</item>
         <item quantity="other">%d students waiting for a batch</item>
     </plurals>
-    <plurals name="mood_lift_from">
-        <item quantity="one">Mood lift %1$s, from %2$d check-in before and after class</item>
-        <item quantity="other">Mood lift %1$s, from %2$d check-ins before and after class</item>
+    <plurals name="mood_from">
+        <item quantity="one">from %d check-in before and after class</item>
+        <item quantity="other">from %d check-ins before and after class</item>
     </plurals>
     <string name="each_day">Students in class each day</string>
     <string name="last_week">Last week</string>
@@ -172,6 +172,7 @@
     <!-- Library -->
     <string name="new_pose">New pose</string>
     <string name="search_poses">Search %1$d poses and breaths</string>
+    <string name="no_pose_found">No pose by that name.</string>
     <string name="your_video">Your video</string>
     <string name="body_parts">Body parts</string>
     <string name="draft_hidden">Draft: students do not see it yet</string>
@@ -191,7 +192,7 @@
     <string name="add_to_library">Add to the library</string>
     <string name="pose_added">Pose added</string>
     <string name="delete_pose">Delete this pose</string>
-    <string name="delete_pose_from">It is in: %1$s. It leaves them and the classes to come.</string>
+    <string name="delete_pose_from">It is in: %1$s. It goes from there and from classes to come.</string>
     <string name="delete_pose_unused">It is in no sequence.</string>
     <string name="delete_pose_video">Your video of it goes too.</string>
     <string name="delete_pose_keeps">Past practice keeps its name.</string>

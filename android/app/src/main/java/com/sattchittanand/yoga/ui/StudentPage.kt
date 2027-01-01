@@ -118,7 +118,7 @@ private fun Who(vm: AppViewModel, s: Student) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         ProfilePhoto(vm.photos.of(s.user), 88.dp, grey = s.deactivated)
         Column(Modifier.weight(1f)) {
-            Text(s.user.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            WholeWords(s.user.name, Modifier.semantics { heading() }, MaterialTheme.typography.titleLarge)
             Text(formatPhone(s.user.phone), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
             Text(pluralStringResource(R.plurals.classes_count, s.joined, s.joined), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
             if (s.deactivated) s.user.statusSince?.let {
