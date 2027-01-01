@@ -198,16 +198,19 @@ def log_in(number):
     time.sleep(4)
 
 
-def split_cards(shown, wrote, answers):
+def split_cards(shown, wrote, answers, strain):
     """What stands under the reply, as (asana, who and when, words) for each thing written, and the answers each asana's
-    card shows, the oldest first: a card is the asana's name, the plants of its latest answers over their days, then for
-    each thing written a line that `wrote` matches and the words in quotation marks."""
+    card shows, the oldest first, with how many times it had strain or pain after them: a card is the asana's name, the
+    plants of its latest answers over their days, the line that begins with `strain`, if there was any, then for each thing
+    written a line that `wrote` matches and the words in quotation marks."""
     cards, plants, asana = [], {}, ""
     for i, text in enumerate(shown):
         after = shown[i + 1] if i + 1 < len(shown) else ""
         if wrote.match(text):
             cards.append((asana, text, after.strip("“”")))
         elif text in answers:
+            plants.setdefault(asana, []).append(text)
+        elif text.startswith(strain + ":"):
             plants.setdefault(asana, []).append(text)
         elif (after in answers or wrote.match(after)) and not text.startswith("“") and not re.fullmatch(r"\d{1,2} \S+", text):
             asana = text
@@ -267,7 +270,7 @@ def ask(s, how, lang, number):
     under = shown[told + (used is not None):]
     wrote = re.compile(f"(?:{re.escape(s['you_wrote'])}|{re.escape(s['teacher_wrote'].replace('%1$s', TEACHER[lang]))}) · ")
     strains = under.index(s["strains_title"]) if s["strains_title"] in under else len(under)  # the last card, two lines
-    cards, plants = split_cards(under[:strains], wrote, [s[f"reaction_{n}"] for n in (1, 2, 3, 4)])
+    cards, plants = split_cards(under[:strains], wrote, [s[f"reaction_{n}"] for n in (1, 2, 3, 4)], s["mark_strain"])
     strained = under[strains + 1] if strains < len(under) else ""
     return question, "\n".join(shown[:told]), tools, cards, plants, strained, took
 
@@ -294,7 +297,7 @@ def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, 
                         (any_words if any_words and isinstance(any_words[0], list) else [any_words]) if group),
         "excludes": not any(said(w, reply) for w in no_words),
         "no loop": not loops,
-        "as written": [text for *_, text in cards] == wrote,
+        "as written": sorted(text for *_, text in cards) == sorted(wrote),  # the cards come in the order she looked
         "no degree": not plays_down(reply, " ".join([question] + wrote)),
     }
 

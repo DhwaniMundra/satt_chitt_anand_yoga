@@ -213,6 +213,8 @@ class CompanionTest {
         assertEquals("मेरे घुटने में दर्द है", noteToSave("याद रखना कि मेरे घुटने में दर्द है", emptyList()))
         assertEquals("माझा गुडघा दुखतो", noteToSave("कृपया लक्षात ठेवा की माझा गुडघा दुखतो", emptyList()))
         assertEquals("My left knee hurts in Vajrasana.", noteToSave("Please remember that my left knee hurts in Vajrasana.", emptyList()))
+        assertEquals("Meri gardan mein dard rehta hai", noteToSave("Yaad rakhna ki meri gardan mein dard rehta hai", emptyList()))
+        assertEquals("Majha gudgha dukhto", noteToSave("Krupaya lakshat theva ki majha gudgha dukhto", emptyList()))
         assertNull(noteToSave("Do you remember that my knee hurts?", emptyList())) // asking, not telling
         assertNull(noteToSave("What did I tell you about my knee?", emptyList()))
         assertNull(noteToSave("Remember that my knee hurts", listOf("save_my_note"))) // Gemma saved it: not twice
@@ -298,6 +300,7 @@ class CompanionTest {
         companion.lookUpAsana("How is my Dhyana going?", none)
         assertEquals(listOf("asana_progress"), none.used)
         assertEquals("nothing written", emptyList<Quote>(), none.quotes)
+        assertEquals("how often each has hurt", mapOf("setu_bandhasana" to 1, "vajrasana" to 6) to emptyMap<String, Int>(), called.pains to none.pains)
         assertFalse(none.strainSeen)
         val unasked = tools()
         assertNull(companion.lookUpAsana("Remember that my left knee hurts in Vajrasana", unasked))

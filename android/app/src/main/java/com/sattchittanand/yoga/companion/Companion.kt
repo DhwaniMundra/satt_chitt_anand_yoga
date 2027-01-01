@@ -26,11 +26,12 @@ const val HISTORY_TURNS = 6 // earlier messages replayed as context; lasting fac
 val SCHEDULE_WORDS = listOf("class", "batch", "tomorrow", "today", "next", "schedule", "कक्षा", "क्लास", "बैच", "कल ", "आज", "अगल", "कब",
     "वर्ग", "बॅच", "उद्या", "पुढ", "कधी")
 
-/** The words the app teaches for saving a note ("Remember that…"), at the start of a message. `\s` spelt out as in
- *  [isUrgent]. */
+/** The words the app teaches for saving a note ("Remember that…"), at the start of a message, in Devanagari or in the Latin
+ *  letters many write Hindi and Marathi in. `\s` spelt out as in [isUrgent]. */
 private const val S = "[\\s\\p{Z}]"
 private val REMEMBER = Regex(
-    "^(?:$S*(?:please$S+)?remember${S}+that$S+|$S*(?:कृपया$S+)?याद${S}+रख(?:ना|ें|िए|ो)$S+कि$S+|$S*(?:कृपया$S+)?लक्षात${S}+ठेवा$S+की$S+)",
+    "^(?:$S*(?:please$S+)?remember${S}+that$S+|$S*(?:कृपया$S+)?याद${S}+रख(?:ना|ें|िए|ो)$S+कि$S+|$S*(?:कृपया$S+)?लक्षात${S}+ठेवा$S+की$S+|" +
+        "$S*(?:(?:please|kripaya|krupaya)$S+)?(?:yaa?d$S+rakh(?:na|en|ein|iye|o)|laksha+t$S+theva)$S+k[ie]$S+)",
     RegexOption.IGNORE_CASE,
 )
 
@@ -349,6 +350,10 @@ class Tools(
     /** How each item looked up went the last few times, for the app to show there too. */
     val steps = mutableListOf<Step>()
 
+    /** How many times in all each item looked up has had strain or pain, those without left out: the app shows it there too,
+     *  as Gemma may leave it out. */
+    val pains = mutableMapOf<String, Int>()
+
     /** Every strain or pain in the days looked at, the longest look if there were several, for the app to list under the
      *  reply. */
     var strains = emptyList<Strain>()
@@ -420,6 +425,7 @@ class Tools(
             val progress = data.itemProgress(key)
             exchange(key, progress).filterTo(quotes) { it !in quotes }
             lastSteps(key, progress).filterTo(steps) { it !in steps }
+            ((progress["strain_or_pain"] as? Map<*, *>)?.get("times") as? Number)?.toInt()?.takeIf { it > 0 }?.let { pains[key] = it }
             @Suppress("UNCHECKED_CAST")
             for (entry in (progress["entries"] as? List<Map<String, Any?>>).orEmpty()) {
                 strainSeen = strainSeen || hurt(entry)

@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -259,7 +260,8 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
                     if (line.fromStudent) Mine(line.text) else Hers(line)
                     line.care?.let { CareCard(it) }
                     (line.steps.map { it.item } + line.quotes.map { it.item }).distinct().forEach { item ->
-                        ItemCard(item, vm.curricula?.library?.get(item)?.short(vm.prefs.lang), line.steps.filter { it.item == item }, line.quotes.filter { it.item == item })
+                        ItemCard(item, vm.curricula?.library?.get(item)?.short(vm.prefs.lang), line.steps.filter { it.item == item }, line.pains[item] ?: 0,
+                            line.quotes.filter { it.item == item })
                     }
                     if (line.strains.isNotEmpty()) StrainsCard(line.strains, vm.curricula)
                 }
@@ -356,11 +358,12 @@ private fun Thinking() = Hers(BorderStroke(1.dp, Palette.line)) {
     }
 }
 
-/** An item a reply looked up: how it went the last few times, and what was written about it, each as typed, whatever the
- *  language, in the order it was written: the student's note on their latest strain or pain, and the teacher's words. The
- *  app's own card, under Gemma's reply, read out as one. [name] is the item's, once the library is here. */
+/** An item a reply looked up: how it went the last few times, how many times in all it has had strain or pain ([pains]), and
+ *  what was written about it, each as typed, whatever the language, in the order it was written: the student's note on
+ *  their latest strain or pain, and the teacher's words. The app's own card, under Gemma's reply, read out as one. [name]
+ *  is the item's, once the library is here. */
 @Composable
-private fun ItemCard(item: String, name: String?, steps: List<Step>, quotes: List<Quote>) = DataCard {
+private fun ItemCard(item: String, name: String?, steps: List<Step>, pains: Int, quotes: List<Quote>) = DataCard {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         PosePicture(item, Modifier.size(48.dp))
         if (name != null) Text(name, style = MaterialTheme.typography.titleMedium)
@@ -375,6 +378,7 @@ private fun ItemCard(item: String, name: String?, steps: List<Step>, quotes: Lis
             }
         }
     }
+    if (pains > 0) Text(pluralStringResource(R.plurals.pain_times, pains, pains), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
     if (steps.isNotEmpty() && quotes.isNotEmpty()) HorizontalDivider(color = Palette.line)
     quotes.forEach { quote ->
         Column {

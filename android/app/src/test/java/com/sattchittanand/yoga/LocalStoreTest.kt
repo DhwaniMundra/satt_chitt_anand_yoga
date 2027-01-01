@@ -19,7 +19,8 @@ class LocalStoreTest {
         val exchange = listOf(Quote("ujjayi", Instant.parse("2026-12-19T01:30:00Z"), "Throat tight", fromStudent = true),
             Quote("ujjayi", Instant.parse("2026-12-21T04:00:00.123Z"), "साँस पर ज़ोर मत दो,\n\"आवाज़\" धीमी रखो।", fromStudent = false))
         val reply = ChatLine("It has been steady.", fromStudent = false, tools = listOf("asana_progress", "get_my_practice"), quotes = exchange,
-            strains = listOf(Strain("सेतुबन्धासन", 5), Strain("Ujjayi", 1)), steps = listOf(Step("ujjayi", Instant.parse("2026-12-19T01:30:00Z"), 2)), care = Care.PRANAYAMA)
+            strains = listOf(Strain("सेतुबन्धासन", 5), Strain("Ujjayi", 1)), steps = listOf(Step("ujjayi", Instant.parse("2026-12-19T01:30:00Z"), 2)),
+            pains = mapOf("ujjayi" to 3), care = Care.PRANAYAMA)
         LocalStore(dir, 2).apply {
             add(ChatLine("How is my Ujjayi?", fromStudent = true))
             add(reply)
@@ -36,6 +37,7 @@ class LocalStoreTest {
         assertEquals(emptyList<Quote>(), chat.last().quotes)
         assertEquals(emptyList<Strain>(), chat.last().strains)
         assertEquals(emptyList<Step>(), chat.last().steps)
+        assertEquals(emptyMap<String, Int>(), chat.last().pains)
         assertNull(chat.last().care)
     }
 }

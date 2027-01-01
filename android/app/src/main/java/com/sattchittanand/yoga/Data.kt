@@ -672,11 +672,13 @@ data class Insights(
 /**
  * One message in the chat with the practice companion, kept on this phone ([LocalStore]). A reply's `tools` are the
  * companion's tools it used, by name, each once, its `quotes` what was written about the items it looked up, shown under
- * it as typed, its `steps` how those items went the last few times, its `strains` every strain or pain in the days it
- * looked at, and its `care` the health topic it was given notes on; an urgent reply stays marked after a restart.
+ * it as typed, its `steps` how those items went the last few times, its `pains` how many times each has had strain or pain,
+ * its `strains` every strain or pain in the days it looked at, and its `care` the health topic it was given notes on; an
+ * urgent reply stays marked after a restart.
  */
 data class ChatLine(val text: String, val fromStudent: Boolean, val tools: List<String> = emptyList(), val urgent: Boolean = false,
-    val quotes: List<Quote> = emptyList(), val strains: List<Strain> = emptyList(), val steps: List<Step> = emptyList(), val care: Care? = null)
+    val quotes: List<Quote> = emptyList(), val strains: List<Strain> = emptyList(), val steps: List<Step> = emptyList(), val pains: Map<String, Int> = emptyMap(),
+    val care: Care? = null)
 
 /** One of the student's health notes, kept on this phone; [sharedId] once shared with the teacher. */
 data class Note(val id: Int, val text: String, val savedAt: Instant, val sharedId: Int? = null)

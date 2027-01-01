@@ -61,7 +61,7 @@ suspend fun PracticeCompanion.reply(
     if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
     val tools = tools(data, lang)
     fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains,
-        steps = tools.steps.toList(), care = care(message, tools))
+        steps = tools.steps.toList(), pains = tools.pains.toMap(), care = care(message, tools))
     return try {
         val firstName = user.name.trim().split(Regex("\\s+")).first()
         val (answered, system) = withContext(Dispatchers.IO) {
