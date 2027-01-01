@@ -599,6 +599,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setLanguage(lang: String) {
         prefs.lang = lang
         curricula = null // its names and cues are in the language
+        library = null
         curriculaRead = false
         if (user == null) {
             readStudio()

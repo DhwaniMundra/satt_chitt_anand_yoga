@@ -397,10 +397,8 @@
     <string name="waiting_body">%1$s इसे पक्का करेंगे, या आपको किसी दूसरे बैच में रखेंगे। फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
     <string name="waiting_choose">जो बैच आप चाहते हैं, वह चुनें। %1$s उसे पक्का करेंगे, फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
     <string name="change_batch">दूसरा बैच माँगें</string>
-    <string name="each_students_tag">हर विद्यार्थी का टैग</string>
-    <string name="change_sequence">इस कक्षा का क्रम बदलें</string>
     <string name="class_sequence">इस कक्षा का क्रम</string>
-    <string name="sequence_help">इस कक्षा में सब यही क्रम देखेंगे, उनका टैग कोई भी हो। जिस विद्यार्थी का ऐप खुला है, वह बदलाव देखने के लिए ‘रीफ़्रेश करें’ दबाए।</string>
+    <string name="sequence_help">इस कक्षा में सबको यही क्रम दिखेगा, उनका टैग कोई भी हो।</string>
     <string name="sequence_from">%1$s से, इस कक्षा के लिए बदला हुआ</string>
     <string name="back_to_format">तय क्रम पर वापस जाएँ</string>
     <string name="back_to_format_ask">%1$s पर वापस जाएँ?</string>

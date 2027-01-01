@@ -40,6 +40,8 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     /** The video the teacher picked and has not sent yet. */
     var picked by mutableStateOf<PickedVideo?>(null); private set
     var upload by mutableStateOf<Upload?>(null); private set
+    /** The teacher is deleting a video. */
+    var deleting by mutableStateOf(false); private set
 
     private val downloads = mutableMapOf<Int, Job>()
     private var sending: Job? = null
@@ -146,8 +148,13 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(clip: Clip) = attempt {
-        api.delete("/teacher/clips/${clip.id}")
-        show(api.get("/clips"))
+        deleting = true
+        try {
+            api.delete("/teacher/clips/${clip.id}")
+            show(api.get("/clips"))
+        } finally {
+            deleting = false
+        }
     }
 
     private fun attempt(work: suspend () -> Unit): Job = viewModelScope.launch {

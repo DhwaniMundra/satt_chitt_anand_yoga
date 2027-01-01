@@ -111,7 +111,7 @@ fun LibraryPage(vm: AppViewModel, key: String, pages: Pages, clips: ClipsViewMod
         clips.refresh()
     }
     val entry = vm.library?.firstOrNull { it.item.key == key }
-    val item = entry?.item ?: vm.curricula?.library?.get(key) ?: return LaunchedEffect(Unit) { pages.back() }
+    val item = entry?.item ?: vm.curricula?.library?.get(key) ?: return Waiting(vm, vm::loadLibrary)
     val name = item.short(vm.prefs.lang).ifEmpty { item.name }
     if (clips.picked != null || video && clips.upload?.item == key) return VideoPage(vm, clips, item, name) { if (clips.picked != null) clips.unpick() else video = false }
     OpenedPage(name, pages::back, trailing = {

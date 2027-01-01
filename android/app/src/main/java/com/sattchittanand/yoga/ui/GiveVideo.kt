@@ -65,7 +65,7 @@ fun GiveVideo(vm: AppViewModel, clips: ClipsViewModel, item: LibraryItem, openUp
     val clip = clips.clips[item.key]
     val upload = clips.upload
     val animated = PoseArt.animation(LocalContext.current, item.key, null) != null
-    var deleting by rememberSaveable { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
     if (upload != null) {
         if (upload.item == item.key) {
             SectionCard(tint = Palette.mossLight) {
@@ -90,9 +90,9 @@ fun GiveVideo(vm: AppViewModel, clips: ClipsViewModel, item: LibraryItem, openUp
             }
         }
     }
-    if (clip != null) WideTextButton(stringResource(R.string.delete_video), { deleting = true }, icon = Icons.Filled.Delete, color = Palette.danger)
-    if (deleting && clip != null) {
-        Ask(stringResource(R.string.clip_delete_title), stringResource(R.string.clip_delete_body), stringResource(R.string.delete), { deleting = false }, danger = true) { clips.delete(clip) }
+    if (clip != null) WideTextButton(stringResource(R.string.delete_video), { asking = true }, saving = clips.deleting, icon = Icons.Filled.Delete, color = Palette.danger)
+    if (asking && clip != null) {
+        Ask(stringResource(R.string.clip_delete_title), stringResource(R.string.clip_delete_body), stringResource(R.string.delete), { asking = false }, danger = true) { clips.delete(clip) }
     }
 }
 

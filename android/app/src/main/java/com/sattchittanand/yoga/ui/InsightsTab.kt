@@ -274,7 +274,8 @@ private fun ShareButton(sharing: Boolean, words: String, share: () -> Unit) {
 fun StrainsPage(vm: AppViewModel, pages: Pages) {
     OpenedPage(stringResource(R.string.mark_strain), pages::back) {
         Text(stringResource(R.string.two_weeks), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-        val strains = vm.insights?.strains ?: return@OpenedPage Waiting(vm, vm::loadInsights, Modifier.fillMaxWidth())
+        val data = vm.insights ?: return@OpenedPage Waiting(vm, vm::loadInsights, Modifier.fillMaxWidth())
+        val strains = data.strains.orEmpty()
         if (strains.isEmpty()) Text(stringResource(R.string.no_strain))
         strains.forEach { s ->
             TapCard({ pages.open(What.STUDENT, s.studentId) }) {

@@ -107,7 +107,7 @@ fun ClassPage(vm: AppViewModel, id: Int, pages: Pages) {
                 }),
                 if (over) ({ ListRow(Icons.Filled.ThumbsUpDown, stringResource(R.string.review_title)) { pages.open(What.REVIEW, s.id) } }) else null,
             )
-            SequenceCard(vm, s, members) { format -> pages.open(What.SEQUENCE, s.id, format) }
+            SequenceCard(vm, s, members, over) { format -> pages.open(What.SEQUENCE, s.id, format) }
             CheckedIn(vm, s, members, over) { sheet = "students" }
         }
         when (sheet) {
@@ -164,10 +164,11 @@ private fun CheckedIn(vm: AppViewModel, s: ClassSession, members: List<Student>,
 
 // ---------- the sequence ----------
 
-/** What the class follows: the sequence of each student's own tag, one for everyone, or a list of its own. [change] opens
- *  the class's own list, from the sequence it starts from (a key of the curricula). */
+/** What the class follows: the sequence of each student's own tag, one for everyone, or a list of its own. The first two
+ *  are to choose from until the class is [over]. [change] opens the class's own list, from the sequence it starts from (a
+ *  key of the curricula). */
 @Composable
-private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Student>, change: (String) -> Unit) {
+private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Student>, over: Boolean, change: (String) -> Unit) {
     val curricula = vm.curricula ?: return
     var oneForAll by rememberSaveable(s.id) { mutableStateOf(false) }
     var startFrom by rememberSaveable(s.id) { mutableStateOf(false) }
@@ -189,13 +190,13 @@ private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Studen
             return@SectionCard
         }
         val forAll = if (saving != null) saving.isNotEmpty() else oneForAll || s.ownCurriculum != null
-        Segments(listOf(stringResource(R.string.by_tag), stringResource(R.string.one_for_all)), if (forAll) 1 else 0) { i ->
+        if (!over) Segments(listOf(stringResource(R.string.by_tag), stringResource(R.string.one_for_all)), if (forAll) 1 else 0) { i ->
             oneForAll = i == 1
             if (i == 0 && s.ownCurriculum != null && saving == null) vm.setCurriculum(s.id, null)
         }
         if (forAll) {
             val keys = curricula.curricula.map { it.key }
-            Choices(curricula.curricula.map { it.name }, keys.indexOf(saving ?: s.ownCurriculum).takeIf { it >= 0 }, enabled = saving == null, perRow = 2) { i ->
+            if (!over) Choices(curricula.curricula.map { it.name }, keys.indexOf(saving ?: s.ownCurriculum).takeIf { it >= 0 }, enabled = saving == null, perRow = 2) { i ->
                 if (keys[i] != s.ownCurriculum) vm.setCurriculum(s.id, keys[i])
             }
             curricula.find(s.ownCurriculum)?.let { PlanLine(it, curricula, pluralStringResource(R.plurals.steps, it.items.size, it.items.size)) { whole = it.key } }

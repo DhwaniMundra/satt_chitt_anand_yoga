@@ -397,10 +397,8 @@
     <string name="waiting_body">%1$s ती निश्चित करतील, किंवा तुम्हाला दुसऱ्या बॅचमध्ये ठेवतील. मग तुमचे वर्ग इथे दिसतील.</string>
     <string name="waiting_choose">तुम्हाला हवी ती बॅच निवडा. %1$s ती निश्चित करतील, मग तुमचे वर्ग इथे दिसतील.</string>
     <string name="change_batch">दुसरी बॅच मागा</string>
-    <string name="each_students_tag">प्रत्येक विद्यार्थ्याचा टॅग</string>
-    <string name="change_sequence">या वर्गाचा क्रम बदला</string>
     <string name="class_sequence">या वर्गाचा क्रम</string>
-    <string name="sequence_help">या वर्गात सर्वांना हाच क्रम दिसेल, त्यांचा टॅग कोणताही असो. ज्या विद्यार्थ्याचे ॲप उघडे आहे, त्याने बदल पाहण्यासाठी ‘रिफ्रेश करा’ दाबावे.</string>
+    <string name="sequence_help">या वर्गात सर्वांना हाच क्रम दिसेल, त्यांचा टॅग कोणताही असो.</string>
     <string name="sequence_from">%1$s वरून, या वर्गासाठी बदललेला</string>
     <string name="back_to_format">ठरलेल्या क्रमावर परत जा</string>
     <string name="back_to_format_ask">%1$s वर परत जायचे?</string>

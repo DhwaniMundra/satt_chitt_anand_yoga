@@ -406,10 +406,8 @@
     <string name="waiting_body">%1$s will confirm it, or place you in another batch. Then your classes show here.</string>
     <string name="waiting_choose">Choose the batch you would like. %1$s will confirm it, and then your classes show here.</string>
     <string name="change_batch">Ask for another batch</string>
-    <string name="each_students_tag">Each student\'s tag</string>
-    <string name="change_sequence">Change this class\'s sequence</string>
     <string name="class_sequence">This class\'s sequence</string>
-    <string name="sequence_help">Everyone in this class sees this list, whatever their tag. A student with the app open taps Refresh to see a change.</string>
+    <string name="sequence_help">Everyone in this class sees this list, whatever their tag.</string>
     <string name="sequence_from">From %1$s, changed for this class</string>
     <string name="back_to_format">Back to the set format</string>
     <string name="back_to_format_ask">Back to %1$s?</string>
