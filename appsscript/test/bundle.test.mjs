@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { bundle, CODE_PATH, MANIFEST_PATH } from '../scripts/build.mjs';
+import { bundle, CODE_PATH, isPlaceholder, MANIFEST_PATH } from '../scripts/build.mjs';
 import { ROOT } from './fakes.mjs';
 import { freshBackend, setting, signup, testBackend, WEDNESDAY_6AM } from './helpers.mjs';
 
@@ -20,6 +20,12 @@ test('the studio, curriculum and pose constants are their content files, in a fr
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(STUDIO)')), content('studio.json'));
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(CURRICULUM)')), content('curriculum.json'));
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(POSE_INFO)')), content('pose_info.json'));
+});
+
+test('placeholder text is known as such in each language, for the check before the live Sheet', () => {
+  const file = (text) => JSON.stringify({ items: { tadasana: { benefits: { en: ['Steadies the legs'], hi: [text] } } } });
+  for (const text of ['PLACEHOLDER TEXT', 'Placeholder benefit', 'नमूना लाभ', 'नमुना फायदा']) assert.ok(isPlaceholder(file(text)), text);
+  assert.ok(!isPlaceholder(file('पैर मज़बूत होते हैं')));
 });
 
 test('the bundle asks for this spreadsheet, the Drive files it makes itself, and calls to Google\'s Drive alone', () => {

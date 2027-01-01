@@ -2,7 +2,7 @@
 // the last two weeks, and who a shared note is from.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addRow, classStarted, DAY, freshBackend, MIN, sheetOfV11, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
+import { addRow, attend, classStarted, DAY, freshBackend, MIN, sheetOfV11, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 function studio(prepare = () => {}) {
   const b = freshBackend({ batches: 'studio', now: WEDNESDAY_6AM });
@@ -79,6 +79,38 @@ test('the insights list each answer with strain or pain of the last 14 days, the
     { student_id: asha.user.id, name: 'Asha', item: 'vajrasana', at: inClass, note: 'Left knee' },
   ], 'not one older, nor one of someone no longer in the users tab');
   assert.deepEqual(as(b, asha, 'GET', '/teacher/insights'), { status: 403, body: { detail: 'teacher_only' } });
+});
+
+test('the insights give the mood change of the last 14 days beside that of every class so far', () => {
+  const { b, t, asha, dev } = studio();
+  const moods = () => {
+    const i = insights(b, t);
+    return [i.mood_change, i.mood_pairs, i.mood_change_14d, i.mood_pairs_14d];
+  };
+  assert.deepEqual(moods(), [null, 0, null, 0]);
+  attend(b, asha.user.id, 'batch_3', 20, 2, 5);
+  assert.deepEqual(moods(), [3, 1, null, 0]);
+  attend(b, asha.user.id, 'batch_3', 5, 3, 4);
+  attend(b, dev.user.id, 'batch_3', 5, 2, 4);
+  attend(b, dev.user.id, 'batch_3', 3, 2, null); // no mood after: no pair
+  assert.deepEqual(moods(), [2, 3, 1.5, 2]);
+});
+
+test('the teacher\'s day names who checked in to each class, as many as it counts', () => {
+  const { b, t, asha, dev } = studio();
+  const over = classStarted(b, 90, 'batch_1');
+  addRow(b, 'checkins', { user_id: asha.user.id, session_id: over, phase: 'before', mood: 3, created_at: b.clock() });
+  addRow(b, 'checkins', { user_id: asha.user.id, session_id: over, phase: 'after', mood: 4, created_at: b.clock() });
+  const evening = as(b, t, 'GET', '/teacher/home').body.sessions[0];
+  assert.deepEqual([evening.joined, evening.joined_ids], [0, []]);
+  b.state.offsetMs += Date.parse('2026-11-18T18:30:00+05:30') - b.clock();
+  for (const who of [dev, asha]) assert.equal(as(b, who, 'POST', '/sessions/' + evening.id + '/checkin', { phase: 'before', mood: 3 }).status, 200);
+  const { sessions, earlier } = as(b, t, 'GET', '/teacher/home').body;
+  assert.deepEqual([sessions[0].joined, sessions[0].joined_ids], [2, [dev.user.id, asha.user.id]]);
+  const first = earlier.find((s) => s.id === over);
+  assert.deepEqual([first.joined, first.joined_ids], [1, [asha.user.id]]);
+  const moved = as(b, t, 'PUT', '/teacher/sessions/' + evening.id + '/time', { time: '19:30', duration_min: 60 }).body;
+  assert.deepEqual([moved.joined, moved.joined_ids], [2, [dev.user.id, asha.user.id]]);
 });
 
 test('a shared note says which student it is from', () => {
