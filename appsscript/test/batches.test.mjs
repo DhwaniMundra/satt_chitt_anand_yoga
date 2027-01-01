@@ -194,6 +194,7 @@ test('a batch is not deleted while a student has nowhere to go, nor the last one
   assert.equal(remove(b, t, 'batch_2', moves).status, 200);
   assert.equal(remove(b, t, 'batch_3', [{ student_id: dev.user.id, to: 'batch_1' }]).status, 200);
   assert.deepEqual(remove(b, t, 'batch_1', moves), { status: 409, body: { detail: 'last_batch' } });
+  assert.deepEqual(remove(b, t, 'batch_3'), { status: 200, body: { ok: true } }, 'a second tap on the one before it');
   assert.deepEqual(change(b, t, 'batch_2', { days: ['mon'] }), { status: 404, body: { detail: 'no_batch' } }, 'a deleted batch is not changed');
   assert.equal(change(b, t, 'batch_2', { meet_link: 'meet.google.com/abc-defg-hij' }).status, 200, 'but for the link of a class still to be held');
 });
