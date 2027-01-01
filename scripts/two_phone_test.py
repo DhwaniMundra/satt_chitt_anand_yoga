@@ -1466,8 +1466,8 @@ def told_days_later(run: Run, backend: p.DevBackend, token: str) -> None:
     p.tab("Insights")
     come_back()
     open_review(joined, token)
-    run.check("the teacher sees that she came, that she said so after class, and that she said how it went",
-              "1 joined · 1 said how it went · 1 said so after class")
+    run.check("the teacher sees that she came, that she checked in after class, and that she said how it went",
+              "1 joined · 1 said how it went · 1 checked in after class")
     run.check("pose by pose", "Omkar", exact=True)
     run.shot("40o_teacher_review_days_later")
 
