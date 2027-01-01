@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,7 +71,7 @@ fun ClipCard(item: String, title: String, sequence: String? = null, vm: ClipsVie
     val context = LocalContext.current
     val moves = remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f }
     val picture = remember(item, sequence) { PoseArt.still(context, item, sequence) }
-    val still = @Composable { Image(painterResource(picture), null, Modifier.fillMaxHeight().padding(16.dp)) }
+    val still = @Composable { Image(painterResource(picture), null, Modifier.padding(16.dp).fillMaxSize()) }
     val clip = vm.clips[item]
     val animation = remember(item, sequence) { PoseArt.animation(context, item, sequence) }
     if (clip != null) {

@@ -67,7 +67,7 @@
     <string name="minutes">%1$d मिनिटे</string>
     <string name="live_now">आता लाइव्ह</string>
     <string name="join_class">वर्गात सामील व्हा</string>
-    <string name="link_soon">वर्गाची लिंक वर्गापूर्वी इथे दिसेल.</string>
+    <string name="link_soon">वर्गाची लिंक इथे दिसेल.</string>
     <string name="checked_in">तुम्ही चेक-इन केले ✓</string>
     <string name="pending_title">%1$s यांची प्रतीक्षा</string>
     <string name="batch_since">%1$s · %2$s पासून</string>
@@ -148,7 +148,7 @@
     <string name="mood_4">छान</string>
     <string name="mood_5">खूप छान</string>
     <string name="skip">वगळा</string>
-    <string name="next_days">तुमचे पुढचे 7 दिवस</string>
+    <string name="next_days">तुमचे पुढचे ७ दिवस</string>
     <string name="class_group">वर्गाचा ग्रुप</string>
     <string name="calendar">कॅलेंडर</string>
     <string name="reminder">रिमाइंडर</string>

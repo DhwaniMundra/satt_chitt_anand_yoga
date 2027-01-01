@@ -67,7 +67,7 @@
     <string name="minutes">%1$d मिनट</string>
     <string name="live_now">अभी लाइव</string>
     <string name="join_class">कक्षा में जुड़ें</string>
-    <string name="link_soon">कक्षा का लिंक कक्षा से पहले यहाँ दिखेगा।</string>
+    <string name="link_soon">कक्षा का लिंक यहाँ दिखेगा।</string>
     <string name="checked_in">आपने चेक-इन कर लिया ✓</string>
     <string name="pending_title">%1$s की प्रतीक्षा</string>
     <string name="batch_since">%1$s · %2$s से</string>

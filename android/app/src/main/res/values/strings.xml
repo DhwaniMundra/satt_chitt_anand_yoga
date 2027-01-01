@@ -72,7 +72,7 @@
     <string name="minutes">%1$d min</string>
     <string name="live_now">Live now</string>
     <string name="join_class">Join class</string>
-    <string name="link_soon">The class link will appear here before class.</string>
+    <string name="link_soon">The class link will appear here.</string>
     <string name="checked_in">You checked in ✓</string>
     <string name="pending_title">Waiting for %1$s</string>
     <string name="batch_since">%1$s · since %2$s</string>

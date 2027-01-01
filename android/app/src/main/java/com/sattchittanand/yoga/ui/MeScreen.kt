@@ -113,7 +113,10 @@ fun MeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
     when (sheet) {
         "reminder" -> ReminderSheet(vm) { sheet = null }
         "language" -> Sheet(stringResource(R.string.language), { sheet = null }) {
-            LanguageChips(vm.prefs.lang) { sheet = null; onLanguage(it) }
+            Choices(LANGUAGES.map { it.second }, LANGUAGES.indexOfFirst { it.first == vm.prefs.lang }) { i ->
+                sheet = null
+                if (LANGUAGES[i].first != vm.prefs.lang) onLanguage(LANGUAGES[i].first)
+            }
         }
     }
 }
