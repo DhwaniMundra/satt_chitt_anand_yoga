@@ -358,6 +358,13 @@
     </plurals>
     <string name="phone_hint">भारताबाहेर आहात? + आणि तुमच्या देशाच्या कोडने सुरुवात करा.</string>
     <string name="were_you_in_class">तुम्ही वर्गात होता का?</string>
+    <string name="i_was_there">हो, मी वर्ग केला</string>
+    <string name="not_this_time">या वेळी नाही</string>
+    <string name="later">नंतर</string>
+    <string name="earlier_classes">आधीचे वर्ग</string>
+    <string name="last_days">गेले ७ दिवस</string>
+    <string name="you_were_there">तुम्ही हा वर्ग केला ✓</string>
+    <string name="undo">मागे घ्या</string>
     <string name="range_hint">%1$d ते %2$d</string>
     <string name="change_password">पासवर्ड बदला</string>
     <string name="current_password">सध्याचा पासवर्ड</string>
@@ -365,7 +372,9 @@
     <string name="passwords_differ">दोन्ही नवीन पासवर्ड सारखे नाहीत.</string>
     <string name="password_changed">पासवर्ड बदलला</string>
     <string name="err_bad_password">हा तुमचा सध्याचा पासवर्ड नाही.</string>
-    <string name="err_after_closed">या वर्गाबद्दल सांगण्याची वेळ गेली: वर्गानंतर 12 तासांनी ते बंद होते.</string>
+    <string name="err_after_closed">या वर्गाबद्दल सांगण्याची वेळ गेली: वर्गानंतर 7 दिवसांनी ते बंद होते.</string>
+    <string name="err_faces_closed">तुम्हाला कसे वाटले हे सांगण्याची वेळ गेली: वर्गानंतर 12 तासांनी ते बंद होते.</string>
+    <string name="err_already_said">हा वर्ग तुमच्या वर्गांमध्ये राहील: तुम्ही चेक-इन केले आहे किंवा तो कसा झाला ते सांगितले आहे.</string>
     <string name="err_other_batch">हा वर्ग दुसऱ्या बॅचचा आहे. ‘आज’ टॅबवर आता तुमचे स्वतःचे वर्ग आहेत.</string>
     <string name="err_needs_batch">आधी या विद्यार्थ्याला एखाद्या बॅचमध्ये ठेवा.</string>
     <string name="err_no_link">या वर्गाला अजून लिंक नाही. आधी लिंक टाका.</string>

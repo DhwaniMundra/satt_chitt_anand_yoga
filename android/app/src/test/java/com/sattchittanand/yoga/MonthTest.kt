@@ -145,4 +145,11 @@ class MonthTest {
         assertEquals("nothing said: as read", listOf(today, before), listOf(today, before).asSaid(home("null")) { it })
         assertEquals("the day not read", listOf(before), listOf(before).asSaid(null) { it })
     }
+
+    @Test fun aClassCheckedInToAfterwardsShowsBeforeTheServerListsItAndOneNotCheckedInToDoesNot() {
+        val day = home("null")
+        val came = JoinedClass(Instant.parse("2026-12-08T01:30:00Z"), "Batch 1", "beginner", null, null)
+        assertEquals(listOf(came), emptyList<JoinedClass>().asSaid(day) { it })
+        assertEquals("a class the student was not in is never marked", emptyList<JoinedClass>(), emptyList<JoinedClass>().asSaid(day.checkedIn(4, false)) { it })
+    }
 }

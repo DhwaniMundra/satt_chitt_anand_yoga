@@ -7,7 +7,7 @@ import org.json.JSONObject
 /**
  * A write the app keeps on the phone: sent again, with the same request id and the login it was made with, until it
  * lands; then kept a while as [landed], so the screens show it over a reply read before it landed. [kind] says what it
- * is ([AFTER_MOOD], [AFTER_ITEMS], [SOLO]), [key] what a newer write of the same kind replaces (the class, the practice
+ * is ([CAME], [AFTER_MOOD], [AFTER_ITEMS], [SOLO]), [key] what a newer write of the same kind replaces (the class, the practice
  * run), and [shown] what the screens need of it meanwhile, and to undo it. [failures] counts the server's errors so
  * far; a practice on one's own the server refused, or gave up on, stays as [refused] (the reason), to open again.
  */
@@ -21,6 +21,8 @@ data class PendingWrite(val kind: String, val key: String, val path: String, val
     val slot get() = "$kind:$key"
 
     companion object {
+        /** That the student was in a class that is over, or that this is taken back. */
+        const val CAME = "came"
         /** The mood after a class. */
         const val AFTER_MOOD = "after_mood"
         /** How each item of a class went. */

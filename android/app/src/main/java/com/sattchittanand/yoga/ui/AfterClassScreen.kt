@@ -37,29 +37,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassAnswers
-import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.ItemFeedback
 import com.sattchittanand.yoga.R
-import com.sattchittanand.yoga.Said
+import com.sattchittanand.yoga.RecentClass
 import com.sattchittanand.yoga.planOf
 
 private val AnswersSaver = Saver<ClassAnswers, String>(save = { it.saved() }, restore = { ClassAnswers.restore(it) })
 
-/** After class: the mood now, then how each item of the class's sequence went. Every part can be skipped. With
- *  [before], what was said already, to change.
+/** After a class: the mood now, while that is asked ([RecentClass.asksFaces]), then how each item of the class's sequence
+ *  went. Every part can be skipped. What was said already is there to change.
  *
  *  The teacher may change the class meanwhile. The day is read again as this opens, and with Refresh; a change then
  *  follows at once while nothing has been said, or when asked for, and otherwise waits at the foot of the screen, so
  *  nothing moves under a finger. What was said stays with its item ([ClassAnswers]). When the day brings an answer the
  *  form was not filled with (from the student's other phone, say), the form takes it in, under what was said here. */
 @Composable
-fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, close: () -> Unit) {
+fun AfterClassScreen(vm: AppViewModel, recent: RecentClass, close: () -> Unit) {
+    val (session, before) = recent
     val curricula = vm.curricula
     val now = curricula?.planOf(session)?.items?.map { it.item }?.distinct()
     var mood by rememberSaveable(session.id) { mutableStateOf(before?.mood) }
     var answers by rememberSaveable(session.id, stateSaver = AnswersSaver) { mutableStateOf(ClassAnswers.open(now.orEmpty(), before)) }
     var asked by rememberSaveable { mutableStateOf(false) } // Refresh was tapped, and the day is being read
     val changed = now != null && answers.differsFrom(now)
+    val clock = rememberNow()
     LaunchedEffect(session.id) { vm.refreshHome() }
     LaunchedEffect(before) {
         if (before != null && before != answers.before) {
@@ -85,7 +86,7 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
                     Text("${session.batch.name} · ${momentLabel(session.startsAt)}", style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
                 }
             }
-            item {
+            if (recent.asksFaces(clock)) item {
                 SectionCard(tint = Palette.saffronLight) {
                     Text(stringResource(R.string.how_feel_after), style = MaterialTheme.typography.titleMedium)
                     MoodPicker(mood) { mood = it }
@@ -102,7 +103,7 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
             }
             item {
                 Spacer(Modifier.height(4.dp))
-                Button(onClick = { vm.sendAfterClass(session.id, mood, answers, close) },
+                Button(onClick = { vm.sendAfterClass(recent, mood, answers, close) },
                     modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.done)) }
             }
         }
