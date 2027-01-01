@@ -1,0 +1,114 @@
+"""Draws the clips and the icons of the yoga poses in the library (content/curriculum.json).
+
+  tools/media-venv/bin/python scripts/make_poses.py --out DIR                the clips of every item, and contact sheets
+  tools/media-venv/bin/python scripts/make_poses.py --out DIR --only tadasana,ujjayi
+  tools/media-venv/bin/python scripts/make_poses.py --out DIR --check        only the checks of the body, no drawing
+  tools/media-venv/bin/python scripts/make_poses.py --out DIR --icons        only the icons, into the app's drawables
+
+Needs ffmpeg and Pillow (scripts/setup_media.sh). The poses are in scripts/poses/."""
+
+import argparse
+import json
+import subprocess
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from poses import checks
+from poses.clip import FPS, moments
+from poses.figure import CREAM
+from poses.library import CLIPS
+from poses.render import SIZE, Renderer
+
+ROOT = Path(__file__).resolve().parents[1]
+CELL = 300
+
+
+def encode(renderer: Renderer, path: Path) -> None:
+    clip = renderer.clip
+    colours = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+    command = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{SIZE}x{SIZE}", "-r", str(FPS), "-i", "-",
+               "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-tune", "animation",
+               "-pix_fmt", "yuv420p", *colours, "-threads", "1", "-movflags", "+faststart", str(path)]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE)
+    for k in range(clip.frames):
+        process.stdin.write(renderer.frame(k).tobytes())
+    process.stdin.close()
+    if process.wait():
+        raise RuntimeError(f"ffmpeg failed on {clip.key}")
+
+
+def stills(clip_key: str, path: Path, work: Path) -> None:
+    """Four frames of the finished file side by side: start, entering, hold, leaving."""
+    row = Image.new("RGB", (SIZE * 4, SIZE), CREAM)
+    for i, t in enumerate(moments(CLIPS[clip_key]).values()):
+        t = min(t, CLIPS[clip_key].seconds - 0.1)
+        shot = work / f"{clip_key}_{i}.png"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(path), "-frames:v", "1", str(shot)], check=True)
+        row.paste(Image.open(shot), (SIZE * i, 0))
+        shot.unlink()
+    row.save(work / f"{clip_key}.png")
+
+
+def make(job: tuple) -> checks.Report:
+    key, out, draw = job
+    clip = CLIPS[key]
+    renderer = Renderer(clip)
+    report = checks.check_body(clip, renderer)
+    path = out / f"{key}.mp4"
+    if draw:
+        encode(renderer, path)
+        stills(key, path, out / "work" / "stills")
+        checks.check_file(clip, path, report)
+    return report
+
+
+def sheet(keys: list, work: Path, path: Path) -> None:
+    """Every clip's four stills, two clips to a row."""
+    font = ImageFont.load_default(20)
+    width, height = CELL * 4 + 24, CELL + 34
+    rows = (len(keys) + 1) // 2
+    page = Image.new("RGB", (width * 2, height * rows), (255, 255, 255))
+    pen = ImageDraw.Draw(page)
+    for n, key in enumerate(keys):
+        x, y = (n % 2) * width, (n // 2) * height
+        pen.text((x + 6, y + 5), f"{n + 1}  {key}", fill=(43, 42, 38), font=font)
+        page.paste(Image.open(work / f"{key}.png").resize((CELL * 4, CELL), Image.LANCZOS), (x, y + 32))
+    page.save(path)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", default="")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--beginner", action="store_true", help="only the items of the Beginner sequence")
+    parser.add_argument("--jobs", type=int, default=4)
+    options = parser.parse_args()
+    curriculum = json.loads((ROOT / "content" / "curriculum.json").read_text())
+    library = [item["key"] for item in curriculum["library"]]
+    beginner = [item["item"] for item in curriculum["curricula"][0]["items"]]
+    asked = beginner if options.beginner else [key for key in options.only.split(",") if key]
+    keys = [key for key in asked or library if key in CLIPS]
+    work = options.out / "work" / "stills"
+    work.mkdir(parents=True, exist_ok=True)
+    with Pool(options.jobs) as pool:
+        reports = pool.map(make, [(key, options.out, not options.check) for key in keys], chunksize=1)
+    for report in reports:
+        print(f"{report.key:22}", " ".join(f"{k}={v}" for k, v in report.facts.items()))
+        for fault in report.faults:
+            print(f"{'':22} FAULT: {fault}")
+    drawn = {path.stem for path in work.glob("*.png")}
+    for name, wanted in (("beginner", beginner), ("all", library)):
+        if all(key in drawn for key in wanted) and not options.check:
+            sheet(wanted, work, options.out / f"{name}.png")
+    missing = [key for key in asked or library if key not in CLIPS]
+    if missing:
+        print("No clip yet:", ", ".join(missing))
+    return 1 if missing or any(report.faults for report in reports) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
