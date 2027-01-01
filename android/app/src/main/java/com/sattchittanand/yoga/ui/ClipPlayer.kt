@@ -2,8 +2,10 @@ package com.sattchittanand.yoga.ui
 
 import android.net.Uri
 import android.view.TextureView
+import android.view.View
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,13 +64,14 @@ import kotlinx.coroutines.delay
 
 /**
  * A short clip that repeats until it is paused, silent until its sound is turned on. Nothing is loaded before the first
- * tap on play: until then, and until the video's first picture is there, [poster] is shown. It stops, and lets go of
- * the phone's video decoder, when the app is left. [title] names it for TalkBack; [startMs] is where a longer video
- * (the teacher's, before it is cut) begins.
+ * tap on play, unless [atOnce]: until then, and until the video's first picture is there, [poster] is shown. It stops,
+ * and lets go of the phone's video decoder, when the app is left. [title] names it for TalkBack; [startMs] is where a
+ * longer video (the teacher's, before it is cut) begins.
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startMs: Long = 0, poster: @Composable () -> Unit) {
+fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startMs: Long = 0, atOnce: Boolean = false,
+    poster: @Composable () -> Unit) {
     val context = LocalContext.current
     var player by remember(source, startMs) { mutableStateOf<ExoPlayer?>(null) }
     var playing by remember(source, startMs) { mutableStateOf(false) }
@@ -127,15 +130,15 @@ fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startM
             setAudioAttributes(AudioAttributes.DEFAULT, sound)
         }
     }
+    LaunchedEffect(source, startMs) { if (atOnce) start() }
     DisposableEffect(source, startMs) { onDispose { stop() } }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { stop() }
 
-    Column(modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val state = stringResource(if (playing) R.string.clip_playing else R.string.clip_paused)
-        Box(Modifier.fillMaxWidth().aspectRatio(WIDE).clip(MaterialTheme.shapes.medium).background(Palette.mossLight)
-            .semantics(mergeDescendants = false) { contentDescription = title; stateDescription = state }, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(WIDE).clip(MaterialTheme.shapes.medium).background(Palette.mossLight), Alignment.Center) {
             player?.let { current ->
-                AndroidView({ TextureView(it) }, Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < WIDE),
+                AndroidView({ TextureView(it).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO } }, Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < WIDE),
                     update = { current.setVideoTextureView(it) })
             }
             if (!shown) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { poster() }
@@ -144,6 +147,8 @@ fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startM
                     style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
             if (loading) CircularProgressIndicator()
+            // For TalkBack, which passes over the video's own view: the finger finds the name on top of it.
+            Box(Modifier.matchParentSize().semantics { contentDescription = title; stateDescription = state })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             FilledIconButton(onClick = { player?.let { if (it.isPlaying) it.pause() else it.play() } ?: start() }, Modifier.size(48.dp)) {

@@ -57,9 +57,9 @@ fun ClipToWatch(vm: ClipsViewModel, clip: Clip, title: String, poster: @Composab
                 Text(" " + stringResource(R.string.clip_keep))
             }
             kept < 1f -> Busy(stringResource(R.string.clip_downloading, (kept * 100).roundToInt()), kept)
-            else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.DownloadDone, null, Modifier.size(20.dp), tint = Palette.moss)
-                Text(" " + stringResource(R.string.clip_kept), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.clip_kept), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = { vm.remove(clip) }) { Text(stringResource(R.string.remove)) }
             }
         }
@@ -92,7 +92,7 @@ private fun ChooseStart(vm: ClipsViewModel, item: String, video: PickedVideo) {
     var start by remember(video) { mutableFloatStateOf(0f) }
     var settled by remember(video) { mutableFloatStateOf(0f) } // the preview follows when the finger lets go
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ClipPlayer(video.uri, stringResource(R.string.clip_preview), startMs = settled.toLong()) { }
+        ClipPlayer(video.uri, stringResource(R.string.clip_preview), startMs = settled.toLong(), atOnce = true) { }
         if (spare > 0) {
             val label = stringResource(R.string.clip_starts, stopwatch((start / 1000).toInt()))
             Text(stringResource(R.string.clip_limit), style = MaterialTheme.typography.bodyMedium)
@@ -115,8 +115,9 @@ private fun Sending(vm: ClipsViewModel, upload: Upload) {
         if (error == null) {
             when (upload.step) {
                 UploadStep.MAKING -> Busy(stringResource(R.string.clip_making, percent), upload.fraction)
-                UploadStep.SENDING -> Busy(stringResource(R.string.clip_sending, percent), upload.fraction)
-                UploadStep.FINISHING -> Busy(stringResource(R.string.clip_finishing), null)
+                // All handed to the phone's network, the last of it may still be on its way.
+                UploadStep.SENDING -> if (percent < 100) Busy(stringResource(R.string.clip_sending, percent), upload.fraction) else AlmostDone()
+                UploadStep.FINISHING -> AlmostDone()
             }
         } else {
             Text(errorText(error), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.danger)
@@ -127,6 +128,9 @@ private fun Sending(vm: ClipsViewModel, upload: Upload) {
         }
     }
 }
+
+@Composable
+private fun AlmostDone() = Busy(stringResource(R.string.clip_finishing), null)
 
 @Composable
 private fun Busy(text: String, fraction: Float?) {

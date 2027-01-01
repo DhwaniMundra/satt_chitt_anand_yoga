@@ -71,7 +71,7 @@ private fun ClipTest(vm: ClipsViewModel, teacher: Boolean, close: () -> Unit) {
         SectionCard {
             Text(title, style = MaterialTheme.typography.titleLarge)
             if (clip == null) Text(stringResource(R.string.clip_test_none), color = Palette.muted)
-            else ClipToWatch(vm, clip, title) { Icon(painterResource(R.drawable.ic_lotus), null, Modifier.size(72.dp), tint = Palette.moss) }
+            else if (vm.picked == null && vm.upload == null) ClipToWatch(vm, clip, title) { Icon(painterResource(R.drawable.ic_lotus), null, Modifier.size(72.dp), tint = Palette.moss) }
             if (teacher) ClipToGive(vm, item, clip)
         }
         vm.error?.let { Text(errorText(it), color = Palette.danger) }
