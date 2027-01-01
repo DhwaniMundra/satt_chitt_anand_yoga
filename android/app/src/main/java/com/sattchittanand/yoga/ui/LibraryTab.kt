@@ -104,7 +104,8 @@ private fun Mark(own: Boolean, words: String?, size: Dp) {
 fun LibraryPage(vm: AppViewModel, key: String, pages: Pages, clips: ClipsViewModel = viewModel()) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
-    var video by rememberSaveable { mutableStateOf(false) } // the page of a video on its way, left open
+    var video by rememberSaveable { mutableStateOf(false) } // the page of the teacher's video shows, from picking it until it is up
+    LaunchedEffect(clips.picked) { if (clips.picked != null) video = true }
     LaunchedEffect(Unit) {
         if (vm.library == null) vm.loadLibrary()
         clips.refresh()

@@ -163,8 +163,8 @@
     <string name="activate">सक्रिय करें</string>
     <string name="deactivated_since">%1$s से निष्क्रिय</string>
     <plurals name="came_later">
-        <item quantity="one">%d ने कक्षा के बाद बताया</item>
-        <item quantity="other">%d ने कक्षा के बाद बताया</item>
+        <item quantity="one">%d का चेक-इन कक्षा के बाद</item>
+        <item quantity="other">%d का चेक-इन कक्षा के बाद</item>
     </plurals>
     <string name="former_student">एक पूर्व विद्यार्थी</string>
 
