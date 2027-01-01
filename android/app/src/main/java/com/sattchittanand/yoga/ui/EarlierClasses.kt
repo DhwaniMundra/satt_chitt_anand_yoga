@@ -28,12 +28,16 @@ import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.RecentClass
 
-/** On the Today tab, the way to the classes of the last seven days. */
+/** On the Today tab, the way to the classes of the last seven days, with how many of them the student could still tell about
+ *  ([toTell]). */
 @Composable
-fun EarlierClassesRow(open: () -> Unit) {
+fun EarlierClassesRow(toTell: Int, open: () -> Unit) {
     Surface(onClick = open, color = Palette.paper, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, Palette.line)) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.earlier_classes), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.earlier_classes), style = MaterialTheme.typography.titleMedium)
+                if (toTell > 0) Text(stringResource(R.string.to_tell_about, toTell), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+            }
             Chevron()
         }
     }
@@ -74,12 +78,17 @@ private fun EarlierClass(vm: AppViewModel, c: RecentClass, say: () -> Unit) {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             when {
-                said -> LesserButton(stringResource(R.string.change), onClick = say)
+                said -> LesserButton(stringResource(R.string.change), Modifier, say)
                 s.checkedIn -> {
                     Button(onClick = say, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tell_teacher, LocalTeacher.current)) }
                     if (vm.canTakeBack(c)) TextButton(onClick = { vm.cameTo(c, false) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.undo)) }
                 }
-                else -> LesserButton(stringResource(R.string.i_was_there)) { vm.cameTo(c, true) }
+                else -> {
+                    LesserButton(stringResource(R.string.i_was_there), Modifier) { vm.cameTo(c, true) }
+                    if (c.id !in vm.classesAside) {
+                        TextButton(onClick = { vm.putAside(c.id) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.not_this_time)) }
+                    }
+                }
             }
         }
     }

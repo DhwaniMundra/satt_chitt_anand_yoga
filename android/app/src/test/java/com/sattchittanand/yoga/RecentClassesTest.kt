@@ -32,20 +32,29 @@ class RecentClassesTest {
 
     // ---------- the class asked about ----------
 
-    @Test fun theCardAsksAboutTheNewestClassNothingWasSaidOf() {
+    @Test fun theCardAsksAboutTheNewestClassAndNoOther() {
         val day = home(recent(9, saturday, faces = true), recent(8, thursday, checkedIn = true), recent(7, tuesday))
         assertEquals(9, day.toAsk(saturdayNoon, emptySet())!!.id)
-        assertEquals("the next one, once that is put aside", 8, day.toAsk(saturdayNoon, setOf(9))!!.id)
-        assertEquals(7, day.toAsk(saturdayNoon, setOf(9, 8))!!.id)
-        assertNull("all put aside: nothing is asked", day.toAsk(saturdayNoon, setOf(9, 8, 7)))
+        assertNull("put aside: quiet, with two older ones nothing was said of", day.toAsk(saturdayNoon, setOf(9)))
+        assertEquals("until the next class ends", 10, home(recent(10, "2027-01-12T01:30:00Z"), recent(9, saturday))
+            .toAsk(Instant.parse("2027-01-12T06:30:00Z"), setOf(9))!!.id)
         assertNull(home().toAsk(saturdayNoon, emptySet()))
     }
 
     @Test fun aClassJustSaidStaysOnTheCardWhileTheFacesAreAsked() {
         val day = home(recent(9, saturday, checkedIn = true, said = moods, faces = true), recent(8, thursday))
         assertEquals(9, day.toAsk(saturdayNoon, emptySet())!!.id)
-        assertEquals("the next day, the one before it", 8, day.toAsk(sunday, emptySet())!!.id)
-        assertNull(day.toAsk(sunday, setOf(8)))
+        assertNull("the next day, quiet", day.toAsk(sunday, emptySet()))
+    }
+
+    @Test fun theRowCountsTheOtherClassesNothingWasSaidOfButNotThoseTheStudentWasNotIn() {
+        val day = home(recent(9, saturday, faces = true), recent(8, thursday, checkedIn = true), recent(7, tuesday), recent(6, "2027-01-04T01:30:00Z", checkedIn = true, said = moods))
+        val asked = day.toAsk(saturdayNoon, emptySet())
+        assertEquals("but the one on the card, and the one told about", 2, day.toTell(asked, emptySet()))
+        assertEquals("not this time, for Tuesday's", 1, day.toTell(asked, setOf(7)))
+        assertEquals("later, for the class checked in to, which still waits", 2, day.toTell(asked, setOf(8)))
+        assertEquals("not this time, for the newest", 2, day.toTell(day.toAsk(saturdayNoon, setOf(9)), setOf(9)))
+        assertEquals("nothing left to tell", 0, home(recent(9, saturday)).let { it.toTell(it.toAsk(sunday, setOf(9)), setOf(9)) })
     }
 
     @Test fun aClassClosesAWeekAfterItEnds() {
