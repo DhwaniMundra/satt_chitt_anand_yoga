@@ -78,7 +78,7 @@ private fun EarlierClass(vm: AppViewModel, c: RecentClass, say: () -> Unit) {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             when {
-                said -> LesserButton(stringResource(R.string.change), Modifier, say)
+                said -> LesserButton(stringResource(R.string.change), Modifier, onClick = say)
                 s.checkedIn -> {
                     Button(onClick = say, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tell_teacher, LocalTeacher.current)) }
                     if (vm.canTakeBack(c)) TextButton(onClick = { vm.cameTo(c, false) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.undo)) }
