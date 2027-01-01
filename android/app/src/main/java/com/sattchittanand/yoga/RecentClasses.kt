@@ -23,10 +23,10 @@ data class RecentClass(val session: ClassSession, val said: Said?, val faces: Bo
     /** Whether the form still asks how the student feels at [now]. */
     fun asksFaces(now: Instant) = faces && now < session.endsAt.plusSeconds(FACES_S)
 
-    /** This class with what the phone has sent of it, or is sending, laid over what the server gave: [writes], the outbox's. To
-     *  say how a class went is to have been there. */
+    /** This class with what the phone has sent of it, or is sending, laid over what the server gave: [writes], the outbox's, but
+     *  for those the server gave too. To say how a class went is to have been there. */
     fun with(writes: List<PendingWrite>): RecentClass {
-        val mine = writes.filter { it.key == id.toString() && it.refused == null }.associate { it.kind to JSONObject(it.body) }
+        val mine = writes.filter { it.key == id.toString() && it.refused == null && !it.known }.associate { it.kind to JSONObject(it.body) }
         val mood = mine[PendingWrite.AFTER_MOOD]?.intOrNull("mood")
         val items = mine[PendingWrite.AFTER_ITEMS]?.getJSONArray("entries")?.map(ItemFeedback::from)
         val here = if (mood == null && items == null) said else Said(mood ?: said?.mood, items ?: said?.items.orEmpty())

@@ -147,4 +147,20 @@ class OutboxTest {
         runBlocking { box.send(first) }
         assertEquals(listOf("after-2" to true), box.writes.map { it.requestId to it.waiting })
     }
+
+    @Test fun onlyWhatHadLandedWhenADayWasAskedForIsKnownToIt() = runBlocking {
+        val outbox = outbox(Always { """{"status": 200, "body": {"ok": true}}""" })
+        outbox.add(items("r1", session = 7))
+        outbox.send(outbox.writes.single())
+        outbox.add(items("r2", session = 8))
+        val asked = outbox.landed // a day is asked for now
+        outbox.send(outbox.writes.last())
+        outbox.known(asked)
+        assertEquals(mapOf("r1" to true, "r2" to false), outbox.writes.associate { it.requestId to it.known })
+        outbox.add(items("r3", session = 7)) // said otherwise while the next day is on its way
+        outbox.known(asked)
+        assertEquals(mapOf("r2" to false, "r3" to false), outbox.writes.associate { it.requestId to it.known })
+        outbox.known(outbox.landed)
+        assertEquals("as the phone keeps it", outbox.writes, outbox(Server()).writes)
+    }
 }

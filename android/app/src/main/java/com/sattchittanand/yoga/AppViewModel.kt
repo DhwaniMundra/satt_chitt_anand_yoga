@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.sattchittanand.yoga.clips.ClipFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -88,14 +89,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var insights by mutableStateOf<Insights?>(null); private set
     /** The teacher's library, drafts too, read when its tab or one of its items opens ([loadLibrary]). */
     var library by mutableStateOf<List<LibraryEntry>?>(null); internal set
+    /** A student's new password with their name, as it comes, until the screens have taken it over to show. */
+    var newPassword by mutableStateOf<Pair<String, String>?>(null)
     /** The studio's library and curricula, in the chosen language: read once a start (shown till then as kept). */
     var curricula by mutableStateOf<Curricula?>(null); private set
     private var curriculaRead = false
-    /** For the teacher: how one class went, item by item. */
-    var review by mutableStateOf<ClassReview?>(null); private set
-    /** A student's practice per item (the student's own, or the one the teacher opened), and one item's history. */
-    var items by mutableStateOf<List<ItemSummary>>(emptyList()); private set
-    var itemHistory by mutableStateOf<ItemHistory?>(null); private set
+    private var refreshAgain = false
+    private val review = Answer<Int, ClassReview>()
+    private val items = Answer<String, List<ItemSummary>>()
+    private val history = Answer<String, ItemHistory>()
+    private val homeReads = InOrder()
+    private val studioReads = InOrder()
+    private val curriculaReads = InOrder()
+    private val practiceReads = InOrder()
+    private val studentReads = InOrder()
+    private val sharedReads = InOrder()
+    private val insightReads = InOrder()
+    internal val libraryReads = InOrder()
     /** The conversation with the practice companion, as kept on this phone. */
     val chat = mutableStateListOf<ChatLine>()
     var asking by mutableStateOf(false); private set
@@ -264,6 +274,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // the target goes through, every id kept for it goes, so a later action, even the same one, is new.
     private val requestIds = mutableMapOf<String, String>()
 
+    /** The server's words for [path] in the chosen language, asked for again if another was chosen meanwhile. */
+    internal suspend fun worded(path: String): JSONObject {
+        while (true) {
+            val lang = prefs.lang
+            val reply = api.get(path + (if ('?' in path) "&" else "?") + "lang=$lang")
+            if (lang == prefs.lang) return reply
+        }
+    }
+
     internal suspend fun <T> once(target: String, action: String, send: suspend (String) -> T): T {
         val reply = send(requestIds.getOrPut("$target|$action") { newRequestId() })
         requestIds.keys.removeAll { it.startsWith("$target|") }
@@ -277,7 +296,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         studioFailed = false
         viewModelScope.launch {
             try {
-                studio = Studio.from(api.get("/studio?lang=${prefs.lang}"))
+                studioReads.read({ Studio.from(worded("/studio")) }) { studio = it }
             } catch (e: ApiError) {
                 studioFailed = true
                 if (!busy && !signedIn) error = e.code
@@ -299,7 +318,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  come, and the day even if the curricula cannot be read. */
     private suspend fun refreshAll() = coroutineScope {
         val kept = prefs.role
-        val lists = if (!curriculaRead) async { runCatching { api.get("/curricula?lang=${prefs.lang}") } } else null
+        val lists = if (!curriculaRead) async { runCatching { readCurricula() } } else null
         val day = kept?.let { role -> async { readDay(teacher = role == "teacher") } }
         val me = api.get("/me")
         val account = User.from(me.getJSONObject("user"))
@@ -317,11 +336,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         readOwnPhoto(account)
         if (account.status == "rejected") leaveClasses(account.id) // removed by the teacher: no classes to remind of or to keep in the calendar
         if (account.isTeacher) readBehindDay()
-        lists?.let { showCurricula(it.await().getOrThrow()) }
+        lists?.await()?.getOrThrow()
         refreshedAt = SystemClock.elapsedRealtime()
     }
 
-    private fun showCurricula(read: JSONObject) {
+    private suspend fun readCurricula() = curriculaReads.read({ worded("/curricula") }) { read ->
         curricula = Curricula.from(read)
         curriculaRead = true
         keep(SavedScreens.CURRICULA, read)
@@ -337,29 +356,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Reads the first screens again behind those showing, which stay as they are until the new ones come: a thin line
-     *  meanwhile. If the studio cannot be reached, [shownFrom] says since when the screens are what they are. */
+     *  meanwhile. If the studio cannot be reached, [shownFrom] says since when the screens are what they are. Asked for
+     *  while they are being read, it is done once more after, as what comes may be from before a photo or a language was
+     *  chosen. */
     private fun refreshBehind(pulled: Boolean = false) {
-        if (refreshing) return
+        if (refreshing) {
+            refreshAgain = true
+            return
+        }
         signedInScope.launch {
             refreshing = true
+            refreshAgain = false
             pulling = pulled
-            try {
+            val read = try {
                 refreshAll()
+                true
             } catch (e: ApiError) {
                 if (e.code == "signed_out") signOutLocally() else shownFrom = readAt
+                false
             } catch (e: JSONException) {
                 shownFrom = readAt
+                false
             } finally {
                 refreshing = false
                 pulling = false
             }
+            if (read && refreshAgain) refreshBehind()
         }
     }
 
     /** Shows a day from the server ([dayRead]) on the Today tab, with what this phone has sent laid over it: the
      *  check-ins shown as done, those not confirmed yet and those that are, until their class ends, in case the day was
-     *  read before the check-in; and what was said after a class ([RecentClass.with]), waiting for the server or landed,
-     *  until it can no longer be changed, for the same reason. */
+     *  read before the check-in; and what was said after a class ([RecentClass.with]), waiting for the server, or landed
+     *  since the day was asked for. */
     private fun showDay(day: Home? = dayRead) {
         dayRead = day
         if (day == null) return
@@ -372,9 +401,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The student's Today tab from the server, kept on the phone too; the reminders and the calendar then follow it. */
-    private suspend fun readHome() {
-        val read = api.get("/home?lang=${prefs.lang}")
+    private suspend fun readHome() = homeReads.read({ outbox.landed to worded("/home") }) { (landed, read) ->
         val day = Home.from(read)
+        outbox.known(landed) // the day was asked for after these had landed
         showDay(day)
         keep(SavedScreens.DAY, read)
         readAt = System.currentTimeMillis()
@@ -571,12 +600,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         Reminders.schedule(getApplication())
         calendarChoices = null
         signedIn = false
-        user = null; home = null; stats = null; teacherHome = null; insights = null; library = null; review = null
+        user = null; home = null; stats = null; teacherHome = null; insights = null; library = null; newPassword = null
         classesRead = null; soloSessions = emptyList(); solo = null; students = emptyList(); notes = emptyList(); sharedNotes = emptyList()
-        items = emptyList(); itemHistory = null; intake = null; intakeRead = false; pending = emptyList(); sendError = null; soloRead = emptyList()
+        review.clear(); items.clear(); history.clear(); intake = null; intakeRead = false; pending = emptyList(); sendError = null; soloRead = emptyList()
         refusedPractice = emptyList()
         chat.clear()
         photos.clear()
+        ClipFiles.get(getApplication()).clear()
         store = null // the chat and notes stay on the phone, under this account, for its next sign-in
         readStudio()
     }
@@ -636,11 +666,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         detailsCardClosed = true
     }
 
-    /** Sets the student's own photo ([jpeg]), or removes it with null. */
-    fun setPhoto(jpeg: ByteArray?) = launchCall(saving = "photo") {
+    /** Sets the student's own photo ([jpeg]), or removes it with null. [done] runs once it is through. */
+    fun setPhoto(jpeg: ByteArray?, done: () -> Unit = { }) = launchCall(saving = "photo") {
         val account = user ?: return@launchCall
         val at = photos.setOwn(account.id, jpeg)
         user = user?.copy(photoAt = at)
+        done()
         refreshBehind() // so what the phone keeps of the first screens has it too
     }
 
@@ -753,8 +784,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun loadPractice() = launchCall { readPractice() }
 
     /** The last [PRACTICE_DAYS]: the classes joined and the practice on one's own, newest first. */
-    private suspend fun readPractice() {
-        val summary = api.get("/me/practice?days=$PRACTICE_DAYS&lang=${prefs.lang}")
+    private suspend fun readPractice() = practiceReads.read({ worded("/me/practice?days=$PRACTICE_DAYS") }) { summary ->
         classesRead = summary.getJSONArray("classes").map(JoinedClass::from).reversed()
         soloRead = summary.getJSONArray("solo").map(SoloSession::from).reversed()
         showSolo()
@@ -900,7 +930,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             PendingWrite.AFTER_MOOD, PendingWrite.CAME -> stats = Stats.from(reply.getJSONObject("stats"))
                             PendingWrite.SOLO -> {
                                 reply.intOrNull("id")?.let { id -> outbox.change(w.copy(landed = true)) { it.copy(shown = JSONObject(it.shown).put("id", id).toString()) } }
-                                quietly { readPractice(); readItems(null) }
+                                quietly { readPractice(); items.readAgain(itemsPath(null)) { itemsFrom(itemsPath(null)) } }
                             }
                         }
                     }
@@ -915,6 +945,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         val closed = e.code == "checkin_closed" || e.code == "after_closed"
                         sendError = if (!closed) e.code else if (w.kind == PendingWrite.AFTER_MOOD) "faces_closed" else "after_closed"
                         showDay()
+                        if (e.code == "already_said") refreshHome() // the class as the server has it, which the day here may be older than
                     }
                 } catch (_: JSONException) {
                 } finally {
@@ -956,8 +987,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val answer = companion.answer(account, kept, line.text, prefs.lang, history, home?.batch?.name, curricula?.find(account.tag)?.name)
             kept.add(answer)
-            chat.add(answer)
-            notes = kept.notes() // a tool, or the "Remember that…" rule, may have saved one
+            if (store === kept) { // else signed out meanwhile: it is another's chat that shows
+                chat.add(answer)
+                notes = kept.notes() // a tool, or the "Remember that…" rule, may have saved one
+            }
             asking = false
         }
     }
@@ -994,8 +1027,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- teacher ----------
 
     /** The teacher's day from the server, kept on the phone too. */
-    internal suspend fun readTeacherHome() {
-        val read = api.get("/teacher/home?lang=${prefs.lang}")
+    internal suspend fun readTeacherHome() = homeReads.read({ worded("/teacher/home") }) { read ->
         teacherHome = TeacherHome.from(read)
         keep(SavedScreens.DAY, read)
         readAt = System.currentTimeMillis()
@@ -1017,7 +1049,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal fun readCurriculaAgain() {
         curriculaRead = false
         quietly {
-            showCurricula(api.get("/curricula?lang=${prefs.lang}"))
+            readCurricula()
             readTeacherHome()
         }
     }
@@ -1058,13 +1090,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The students, then, behind the list, the photos this phone does not have yet. */
-    internal suspend fun readStudents() {
-        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+    internal suspend fun readStudents() = studentReads.read({ api.get("/teacher/students") }) { read ->
+        students = read.getJSONArray("students").map(Student::from)
         quietly { photos.read(students.map { it.user }, own = false) }
     }
 
-    private suspend fun loadSharedNotes() {
-        val shared = api.get("/teacher/shared")
+    private suspend fun loadSharedNotes() = sharedReads.read({ api.get("/teacher/shared") }) { shared ->
         sharedNotes = shared.getJSONArray("shared").map(SharedNote::from)
         sharedCount = shared.getInt("count")
     }
@@ -1120,9 +1151,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A new password for a student, sent once, not tried again by itself. The teacher's retry after no answer came, or
      *  a second confirm, carries the same request id, and the server gives it the same password, even when the two
-     *  arrive together; the confirm is off while a call is out. */
-    fun resetPassword(userId: Int, show: (String) -> Unit) = launchCall(saving = "password:$userId") {
-        show(once("reset:$userId", "") { api.post("/teacher/students/$userId/password", JSONObject(), it, retry = false) }.getString("password"))
+     *  arrive together; the confirm is off while a call is out. It comes as [newPassword], whatever page is open by then. */
+    fun resetPassword(student: User) = launchCall(saving = "password:${student.id}") {
+        val reply = once("reset:${student.id}", "") { api.post("/teacher/students/${student.id}/password", JSONObject(), it, retry = false) }
+        newPassword = student.name to reply.getString("password")
     }
 
     /** The sequence of one class: [curriculum] for the whole class, or null for each student to follow the sequence of
@@ -1153,38 +1185,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Where a student's practice per item is read: the student's own, or [studentId]'s for the teacher. */
     private fun itemsPath(studentId: Int?) = if (studentId == null) "/me/asanas" else "/teacher/students/$studentId/asanas"
 
-    fun loadItems(studentId: Int? = null) = launchCall {
-        items = emptyList() // not the last student's list while this one loads
-        readItems(studentId)
-    }
+    /** A student's practice per item (the student's own, or [studentId]'s for the teacher); null until it is read. */
+    fun itemsOf(studentId: Int? = null): List<ItemSummary>? = items.of(itemsPath(studentId))
 
-    private suspend fun readItems(studentId: Int?) {
-        items = api.get(itemsPath(studentId)).getJSONArray("items").map(ItemSummary::from)
-    }
+    fun loadItems(studentId: Int? = null) = launchCall { itemsPath(studentId).let { path -> items.read(path) { itemsFrom(path) } } }
 
-    fun loadItem(item: String, studentId: Int? = null) = launchCall {
-        itemHistory = null
-        itemHistory = ItemHistory.from(api.get(itemsPath(studentId) + "/$item"))
-    }
+    private suspend fun itemsFrom(path: String) = api.get(path).getJSONArray("items").map(ItemSummary::from)
+
+    /** One item's history, of the same student; null until it is read. */
+    fun historyOf(item: String, studentId: Int? = null): ItemHistory? = history.of(itemsPath(studentId) + "/$item")
+
+    fun loadItem(item: String, studentId: Int? = null) = launchCall { "${itemsPath(studentId)}/$item".let { path -> history.read(path) { historyFrom(path) } } }
+
+    private suspend fun historyFrom(path: String) = ItemHistory.from(api.get(path))
 
     /** The teacher's feedback on one student's item; [done] runs only once it is through, so a failed send keeps the text. */
     fun sendItemFeedback(studentId: Int, item: String, text: String, sent: String, done: () -> Unit) = launchCall(saving = "item-feedback") {
         val body = JSONObject().put("item", item).put("text", text)
         once("item-feedback:$studentId:$item", text) { api.post("/teacher/students/$studentId/feedback", body, it) }
-        itemHistory = ItemHistory.from(api.get(itemsPath(studentId) + "/$item"))
+        "${itemsPath(studentId)}/$item".let { path -> history.readAgain(path) { historyFrom(path) } }
         notice = sent
         done()
     }
 
-    fun loadReview(sessionId: Int) = launchCall {
-        review = null
-        review = ClassReview.from(api.get("/teacher/sessions/$sessionId/practice?lang=${prefs.lang}"))
-    }
+    /** For the teacher: how one class went, item by item; null until it is read. */
+    fun reviewOf(sessionId: Int): ClassReview? = review.of(sessionId)
+
+    fun loadReview(sessionId: Int) = launchCall { review.read(sessionId) { ClassReview.from(worded("/teacher/sessions/$sessionId/practice")) } }
 
     fun loadInsights() = launchCall { readInsights() }
 
-    private suspend fun readInsights() {
-        val read = api.get("/teacher/insights?lang=${prefs.lang}")
+    private suspend fun readInsights() = insightReads.read({ worded("/teacher/insights") }) { read ->
         insights = Insights.from(read)
         keep(SavedScreens.INSIGHTS, read)
     }

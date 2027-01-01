@@ -131,7 +131,7 @@ fun entries(text: String): List<String> = text.lines().map { it.trim() }.filter 
 fun entriesFit(text: String) = entries(text).let { all -> all.size <= Limits.ENTRIES && all.all { it.codePointLength() <= Limits.ENTRY } }
 
 fun AppViewModel.loadLibrary() = launchCall {
-    library = api.get("/teacher/library?lang=${prefs.lang}").getJSONArray("items").map(LibraryEntry::from)
+    libraryReads.read({ worded("/teacher/library") }) { read -> library = read.getJSONArray("items").map(LibraryEntry::from) }
 }
 
 /** Adds an item ([key] null) or changes one. [done] hears the item's key once it is saved. */

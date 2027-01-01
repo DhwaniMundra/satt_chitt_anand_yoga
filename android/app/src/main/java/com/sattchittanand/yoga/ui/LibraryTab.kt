@@ -105,7 +105,8 @@ fun LibraryPage(vm: AppViewModel, key: String, pages: Pages, clips: ClipsViewMod
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var video by rememberSaveable { mutableStateOf(false) } // the page of the teacher's video shows, from picking it until it is up
-    LaunchedEffect(clips.picked) { if (clips.picked != null) video = true }
+    val picked = clips.picked?.item == key
+    LaunchedEffect(picked) { if (picked) video = true }
     LaunchedEffect(Unit) {
         if (vm.library == null) vm.loadLibrary()
         clips.refresh()
@@ -113,7 +114,7 @@ fun LibraryPage(vm: AppViewModel, key: String, pages: Pages, clips: ClipsViewMod
     val entry = vm.library?.firstOrNull { it.item.key == key }
     val item = entry?.item ?: vm.curricula?.library?.get(key) ?: return Waiting(vm, vm::loadLibrary)
     val name = item.short(vm.prefs.lang).ifEmpty { item.name }
-    if (clips.picked != null || video && clips.upload?.item == key) return VideoPage(vm, clips, item, name) { if (clips.picked != null) clips.unpick() else video = false }
+    if (picked || video && clips.upload?.item == key) return VideoPage(vm, clips, item, name) { if (picked) clips.unpick() else video = false }
     OpenedPage(name, pages::back, trailing = {
         if (entry != null) IconButton(onClick = { deleting = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete_pose), tint = Palette.danger) }
     }) {

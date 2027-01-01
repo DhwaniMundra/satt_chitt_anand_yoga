@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.PracticeDay
 import com.sattchittanand.yoga.PracticeMonth
 import com.sattchittanand.yoga.R
@@ -105,7 +106,7 @@ fun MonthCard(vm: AppViewModel) {
                 }
             }
         }
-        opened?.let { date -> shown.days[date]?.let { DayDone(date, it) } }
+        opened?.let { date -> shown.days[date]?.let { DayDone(date, it, vm.curricula) } }
         Legend()
     }
 }
@@ -167,26 +168,25 @@ private fun DrawScope.marks(came: Boolean, alone: Boolean, strain: Boolean, behi
 /** What was done on the day opened: each class with its time and its moods, then each practice on one's own with its
  *  time, length and items, each with the items that had strain or pain. */
 @Composable
-private fun DayDone(date: LocalDate, done: PracticeDay) {
+private fun DayDone(date: LocalDate, done: PracticeDay, curricula: Curricula?) {
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalDivider(color = Palette.line)
         Text(dateFormat("EEEE d MMMM").format(date), style = MaterialTheme.typography.titleMedium, color = Palette.moss)
         done.classes.forEach {
             ClassMoods(it, timeLabel(it.at))
-            Strain(it.strain)
+            Strain(it.strain, curricula)
         }
         done.alone.forEach {
-            SoloDay(it, dateFormat("h:mm a").format(it.at.atZone(ZoneId.systemDefault())), lines = Int.MAX_VALUE)
-            Strain(it.strain)
+            SoloDay(it, dateFormat("h:mm a").format(it.at.atZone(ZoneId.systemDefault())), curricula)
+            Strain(it.strain, curricula)
         }
         HorizontalDivider(color = Palette.line)
     }
 }
 
 @Composable
-private fun Strain(items: List<String>) {
-    if (items.isEmpty()) return
-    Text(stringResource(R.string.strain_in, items.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
+private fun Strain(items: List<String>, curricula: Curricula?) {
+    if (items.isNotEmpty()) PoseNames(stringResource(R.string.mark_strain) + ": ", items.map { it to it }, curricula, color = Palette.danger)
 }
 
 /** The marks and what each means. */

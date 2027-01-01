@@ -145,7 +145,7 @@ private fun FromTo(trend: Trend) {
 @Composable
 fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: () -> Unit) {
     LaunchedEffect(item, student) { vm.loadItem(item, student?.user?.id) }
-    val h = vm.itemHistory?.takeIf { it.item == item }
+    val h = vm.historyOf(item, student?.user?.id)
     val title = vm.curricula?.library?.get(item)?.short(vm.prefs.lang) ?: item
     var draft by rememberSaveable(item) { mutableStateOf("") }
     val sent = stringResource(R.string.feedback_sent)

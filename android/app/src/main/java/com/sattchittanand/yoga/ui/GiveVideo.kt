@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
  *  one, which can be kept on this phone or deleted; or, while one is on its way, how far it has come. */
 @Composable
 fun GiveVideo(vm: AppViewModel, clips: ClipsViewModel, item: LibraryItem, openUpload: () -> Unit) {
-    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> uri?.let(clips::pick) }
+    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> uri?.let { clips.pick(item.key, it) } }
     val clip = clips.clips[item.key]
     val upload = clips.upload
     val animated = PoseArt.animation(LocalContext.current, item.key, null) != null
@@ -99,16 +99,16 @@ fun GiveVideo(vm: AppViewModel, clips: ClipsViewModel, item: LibraryItem, openUp
 @Composable
 fun VideoPage(vm: AppViewModel, clips: ClipsViewModel, item: LibraryItem, name: String, back: () -> Unit) {
     BackHandler(onBack = back)
-    val picked = clips.picked
+    val picked = clips.picked?.video
     val upload = clips.upload
     var start by remember(picked) { mutableFloatStateOf(0f) }
     OpenedPage(stringResource(R.string.your_video), back, foot = {
         if (picked != null) {
-            WideButton(stringResource(R.string.clip_upload), { clips.send(item.key, start.toLong()) })
+            WideButton(stringResource(R.string.clip_upload), { clips.send(start.toLong()) })
             WideTextButton(stringResource(R.string.cancel), clips::unpick)
         } else if (upload != null) {
             if (upload.error != null) WideButton(stringResource(R.string.try_again), clips::retry)
-            LesserButton(stringResource(R.string.cancel_upload), onClick = clips::cancelUpload)
+            if (upload.canCancel) LesserButton(stringResource(R.string.cancel_upload), onClick = clips::cancelUpload)
         }
     }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

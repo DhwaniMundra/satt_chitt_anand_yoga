@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -78,8 +79,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.ChatLine
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.companion.Care
 import com.sattchittanand.yoga.companion.CompanionNotice
 import com.sattchittanand.yoga.companion.GemmaOnPhone
 import com.sattchittanand.yoga.companion.GemmaState
@@ -254,10 +257,11 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
             items(vm.chat) { line ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (line.fromStudent) Mine(line.text) else Hers(line)
+                    line.care?.let { CareCard(it) }
                     (line.steps.map { it.item } + line.quotes.map { it.item }).distinct().forEach { item ->
                         ItemCard(item, vm.curricula?.library?.get(item)?.short(vm.prefs.lang), line.steps.filter { it.item == item }, line.quotes.filter { it.item == item })
                     }
-                    if (line.strains.isNotEmpty()) StrainsCard(line.strains)
+                    if (line.strains.isNotEmpty()) StrainsCard(line.strains, vm.curricula)
                 }
             }
             if (vm.asking) item { Thinking() }
@@ -296,7 +300,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
  *  sore knee, the week. */
 @Composable
 private fun Suggestions(vm: AppViewModel) {
-    val mine = vm.items.firstOrNull()?.let { vm.curricula?.library?.get(it.item)?.short(vm.prefs.lang) }
+    val mine = vm.itemsOf()?.firstOrNull()?.let { vm.curricula?.library?.get(it.item)?.short(vm.prefs.lang) }
     val chips = listOfNotNull(
         Triple(Icons.Filled.Event, stringResource(R.string.sugg_class), stringResource(R.string.sugg_class_ask)),
         Triple(Icons.Filled.Healing, stringResource(R.string.sugg_knee), stringResource(R.string.sugg_knee_ask)),
@@ -381,17 +385,24 @@ private fun ItemCard(item: String, name: String?, steps: List<Step>, quotes: Lis
     }
 }
 
+/** What to take care of with the health topic a reply is about, in the app's own fixed lines: never in Gemma's words. */
+@Composable
+private fun CareCard(care: Care) = DataCard {
+    Text(stringResource(R.string.care_title), style = MaterialTheme.typography.labelMedium, color = Palette.danger)
+    stringArrayResource(care.lines).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+}
+
 /** Every strain or pain in the days a reply looked at: "Setu Bandhasana (5 times), Vajrasana". */
 @Composable
-private fun StrainsCard(strains: List<Strain>) = DataCard {
+private fun StrainsCard(strains: List<Strain>, curricula: Curricula?) = DataCard {
     Column {
         Text(stringResource(R.string.strains_title), style = MaterialTheme.typography.labelMedium, color = Palette.danger)
-        Text(strains.map { if (it.times == 1) it.asana else stringResource(R.string.strain_times, it.asana, it.times) }.joinToString(", "),
+        PoseNames("", strains.map { it.asana to if (it.times == 1) it.asana else stringResource(R.string.strain_times, it.asana, it.times) }, curricula,
             style = MaterialTheme.typography.bodyLarge)
     }
 }
 
-/** A card of the app's own under a reply, from the student's data; a screen reader reads it as one. */
+/** A card of the app's own under a reply, not from Gemma; a screen reader reads it as one. */
 @Composable
 private fun DataCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(color = Palette.paper, border = BorderStroke(1.dp, Palette.line), shape = MaterialTheme.shapes.medium,

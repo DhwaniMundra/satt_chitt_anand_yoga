@@ -38,7 +38,8 @@ function setup() {
   }
   const message = 'Set up. Teacher sign-up code: ' + codes.teacher_code + ' (for ' + STUDIO.teacher.short.en + ', used once). Group code: ' +
     codes.group_code + '. Both are kept in the hidden "settings" tab (View > Hidden sheets). ' +
-    'Next: Deploy > New deployment > Web app, Execute as Me, Who has access Anyone.';
+    'Next, the first time: Deploy > New deployment > Web app, Execute as Me, Who has access Anyone. For an update: Deploy > Manage ' +
+    'deployments > the pencil > New version, which keeps the address the app calls.';
   Logger.log(message);
   return message;
 }

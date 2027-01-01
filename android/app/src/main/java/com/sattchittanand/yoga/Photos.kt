@@ -52,6 +52,12 @@ class PhotoFiles(private val dir: File) {
         }
     }
 
+    /** Keeps of the photos only those [users] have now: one a student has removed, or changed, goes from here too. */
+    fun keepOnly(users: List<User>) {
+        val theirs = users.mapNotNull { user -> user.photoAt?.let { file(user.id, it).name } }.toSet()
+        dir.listFiles().orEmpty().filter { it.name !in theirs }.forEach { it.delete() }
+    }
+
     fun remove(userId: Int) = dir.listFiles().orEmpty().filter { it.name.startsWith("${userId}_") }.forEach { it.delete() }
 
     fun clear() = dir.listFiles().orEmpty().forEach { it.delete() }
@@ -65,9 +71,10 @@ class Photos(private val api: Api, dir: File) {
     /** The student's photo, once it is on this phone; null without one. */
     fun of(user: User): ImageBitmap? = shown[user.id]?.takeIf { (at, _) -> at == user.photoAt }?.second
 
-    /** Reads the photos of [users] that are not shown yet: from this phone, else from the server, the student's own
-     *  ([own]) or, for the teacher, [AT_ONCE] at a time. */
+    /** Reads the photos of [users], everyone this phone may have one of, that are not shown yet: from this phone, else from
+     *  the server, the student's own ([own]) or, for the teacher, [AT_ONCE] at a time. */
     suspend fun read(users: List<User>, own: Boolean) {
+        withContext(Dispatchers.IO) { files.keepOnly(users) }
         val missing = users.filter { it.photoAt != null && of(it) == null }.filterNot { user ->
             val at = user.photoAt!!
             withContext(Dispatchers.IO) { files.read(user.id, at) }?.let { show(user.id, at, it) } == true

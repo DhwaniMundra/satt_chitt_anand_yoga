@@ -56,6 +56,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.Curricula
@@ -81,12 +84,15 @@ fun ClassPage(vm: AppViewModel, id: Int, pages: Pages) {
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     val close = { sheet = null }
-    LaunchedEffect(Unit) { // the check-ins as they are now, and as they come, from an hour before the class
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(Unit) {
         if (vm.students.isEmpty() && !vm.busy) vm.loadStudents()
-        while (true) {
-            val at = Instant.now()
-            if (vm.teacherHome?.classes?.any { it.id == id && at >= it.startsAt.minusSeconds(3600) && at < it.endsAt } == true) vm.refreshDay()
-            delay(60_000)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { // only while the app is in front
+            while (true) { // the check-ins as they are now, and as they come, from an hour before the class
+                val at = Instant.now()
+                if (vm.teacherHome?.classes?.any { it.id == id && at >= it.startsAt.minusSeconds(3600) && at < it.endsAt } == true) vm.refreshDay()
+                delay(60_000)
+            }
         }
     }
     vm.teacherHome?.classes?.firstOrNull { it.id == id }.orBack(pages::back) { s ->

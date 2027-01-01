@@ -25,7 +25,7 @@ import com.sattchittanand.yoga.SessionInsight
 @Composable
 fun ClassReviewScreen(vm: AppViewModel, session: SessionInsight, back: () -> Unit) {
     LaunchedEffect(session.id) { vm.loadReview(session.id) }
-    val review = vm.review
+    val review = vm.reviewOf(session.id)
     val curricula = vm.curricula
     OpenedPage(stringResource(R.string.review_title), back) {
         Text("${session.className} · ${dayLabel(session.startsAt)} · ${timeLabel(session.startsAt)}", color = Palette.muted)

@@ -4,6 +4,37 @@ Every release of Satt Chitt Anand, newest first. Each version's download and ful
 [releases page](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases); the reasons behind the changes are in
 [`docs/decisions.md`](docs/decisions.md).
 
+## [1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2) · TO FILL (date)
+
+From the class's use of v1.1.
+
+**Added**
+- A picture for each pose, and a short animation for 42 of the 45, on the pose's page and above the stopwatch. In the pain
+  management sequence nine of them show a gentler version.
+- The teacher's own video of a pose, 20 seconds at most, in place of its animation. It is kept in the studio's Google Drive.
+- "I was there", after class, for a student who did not check in, and how the poses went, for 7 days.
+- The teacher makes, changes and deletes batches from the app.
+- The Library tab: the body parts, benefits and cautions of each pose, drafts until the teacher confirms them; poses added
+  and deleted.
+- A student's photo, kept in the studio's Google Sheet; in the app only the student and the teacher see it.
+- Under Sadhana's answers on back pain, knees, neck, blood pressure, pregnancy, periods, Surya Namaskar and pranayama: the
+  app's own lines on who should skip what, when to stop and when to see a doctor.
+- Students deactivated and activated again, in a list of their own.
+- The Studio tab, about the teacher and the name.
+- In the Insights tab: students in class each day, and whose each strain or pain is.
+
+**Changed**
+- The teacher's app has four tabs, Insights, Batches, Students and Library, and opens on Insights.
+- The Today tab shows the next class and its poses in pictures, in place of the full list.
+- The practice companion is called Sadhana. She says that she is an AI on the phone.
+- The reaction "Not yet" is "Still learning".
+- A student with no tag sees nothing about tags.
+- The backend asks for two more permissions, for the files it makes itself in the studio's Google Drive.
+
+**Fixed**
+- The words about the companion's download said that it "goes on if you close the app". They now say that the download
+  continues, and that the app tells you when it is ready.
+
 ## [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) · 23 December 2026
 
 From the class's use of v1.0. Live since 24 December 2026, when the studio's backend was updated

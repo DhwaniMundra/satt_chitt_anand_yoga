@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,7 +60,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -121,7 +121,8 @@ fun OwnPhoto(vm: AppViewModel, user: User, size: Dp) {
 }
 
 /** The picture picked, moved and made larger under a round window until the student likes what shows there: that square is
- *  sent. Left as it opens, it is the middle of the picture. */
+ *  sent. Left as it opens, it is the middle of the picture. The window stays until the photo is through, so one that fails
+ *  can be sent again as it is. */
 @Composable
 private fun CropPhoto(vm: AppViewModel, uri: Uri, close: () -> Unit) {
     val context = LocalContext.current
@@ -131,8 +132,12 @@ private fun CropPhoto(vm: AppViewModel, uri: Uri, close: () -> Unit) {
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
     var x by rememberSaveable { mutableFloatStateOf(0f) }
     var y by rememberSaveable { mutableFloatStateOf(0f) }
-    LaunchedEffect(uri) { picture = readPicture(context, uri).also { unreadable = it == null } }
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    LaunchedEffect(uri) {
+        vm.error = null
+        picture = readPicture(context, uri).also { unreadable = it == null }
+    }
+    val saving = vm.saving("photo")
+    Dialog({ if (!saving) close() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize(), color = Palette.cream) {
             Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
@@ -180,16 +185,15 @@ private fun CropPhoto(vm: AppViewModel, uri: Uri, close: () -> Unit) {
                 Text(words, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
                 val larger = stringResource(R.string.photo_zoom)
                 Slider(zoom, { enlarge(it) }, Modifier.semantics { contentDescription = larger }, valueRange = 1f..MOST_ZOOM)
-                Button(
-                    onClick = {
-                        scope.launch {
-                            val jpeg = photoJpeg(shown, seenThrough(shown.width, shown.height, zoom, x, y))
-                            if (jpeg == null) unreadable = true else vm.setPhoto(jpeg)
-                            close()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                ) { Text(stringResource(R.string.photo_use)) }
+                val problem = if (unreadable) stringResource(R.string.photo_unreadable) else vm.error?.let { errorText(it) }
+                if (problem != null) Text(problem, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.danger)
+                WideButton(stringResource(R.string.photo_use), {
+                    scope.launch {
+                        val jpeg = photoJpeg(shown, seenThrough(shown.width, shown.height, zoom, x, y))
+                        unreadable = jpeg == null
+                        if (jpeg != null) vm.setPhoto(jpeg, close)
+                    }
+                }, saving = saving)
             }
         }
     }

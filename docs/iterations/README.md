@@ -47,6 +47,7 @@ The people, check-ins and comments in the screenshots are demo data.
 | [v0.9.1](v0.9.1.md) | Works without WhatsApp; attendance without a check-in; the streak counted in classes; the fixes from two reviews | [two phones, 131 of 131](../evals/two_phones_v0.9.1.md) |
 | [v1.0](v1.0.md) | Tested on the real backend; waits that feel natural, with answers saved on the phone first; the teacher moves a class from the app; Reset the studio; the fixes from three reviews | [two phones before the live test](../evals/two_phones_v1.0-hardening.md), [two phones, 178 of 178 and 173 of 173](../evals/two_phones_v1.0-natural-waits.md) |
 | [v1.1](v1.1.md) | From the studio's feedback: batches by day and time, a tag for each student's level, a sign-up that asks for name, phone and preferred batch, the class in the phone's calendar, fixed to India time, with a reminder, and My month; each class's own sequence, changed also while it runs, with the students' answers kept; the fixes from a review | [screens](../media/iterations/v1.1.jpg), [`companion_v1.1_phone`](../evals/companion_v1.1_phone.md); [two phones, 268 of 268 and 263 of 263](../evals/two_phones_v1.1.md) |
+| [v1.2](v1.2.md) | From the class's use of v1.1: pictures and short animations of the poses in place of text, checking in after class for a week, a photo for those who want one, and a companion with a name; the teacher runs the batches, the students and a library of poses from the app; the fixes from a review | TO FILL (screens, Sadhana's answers, two phones) |
 
 ## Who did what
 

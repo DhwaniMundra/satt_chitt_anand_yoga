@@ -29,6 +29,15 @@ class PhotosTest {
         assertEquals(0, folder.root.list()!!.size)
     }
 
+    @Test fun aPhotoAStudentRemovesOrChangesGoesFromThisPhoneToo() {
+        val files = PhotoFiles(folder.root)
+        fun student(id: Int, photoAt: Instant?) = User(id, "", "", "student", "approved", "batch_1", photoAt = photoAt)
+        (1..4).forEach { files.keep(it, monday, byteArrayOf(it.toByte())) }
+        files.keepOnly(listOf(student(1, monday), student(2, null), student(3, tuesday))) // the fourth is no longer there
+        assertEquals(listOf("1_${monday.toEpochMilli()}.jpg"), folder.root.list()!!.toList())
+        PhotoFiles(java.io.File(folder.root, "none yet")).keepOnly(emptyList())
+    }
+
     @Test fun thePhotoOpensOnTheMiddleOfThePicture() {
         assertEquals(Square(200f, 0f, 400f), seenThrough(800, 400, 1f, 0f, 0f))
         assertEquals(Square(0f, 200f, 400f), seenThrough(400, 800, 1f, 0f, 0f))

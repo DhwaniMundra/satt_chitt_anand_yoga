@@ -32,10 +32,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.JoinedClass
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.RefusedPractice
@@ -67,11 +67,12 @@ fun PracticeScreen(vm: AppViewModel) {
         ItemHistoryScreen(vm, item, null) { open = null }
         return
     }
+    val items = vm.itemsOf().orEmpty()
     if (all) {
         BackHandler { all = false }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             BackHeader(stringResource(R.string.each_item), { all = false })
-            ItemList(vm, vm.items, teacherViewing = false, reload = { vm.loadItems() }) { open = it }
+            ItemList(vm, items, teacherViewing = false, reload = { vm.loadItems() }) { open = it }
         }
         return
     }
@@ -97,9 +98,9 @@ fun PracticeScreen(vm: AppViewModel) {
         MonthCard(vm)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.each_item), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            if (vm.items.isNotEmpty()) TextButton(onClick = { all = true }) { Text(stringResource(R.string.all)); Chevron() }
+            if (items.isNotEmpty()) TextButton(onClick = { all = true }) { Text(stringResource(R.string.all)); Chevron() }
         }
-        ItemTiles(vm, vm.items, reload = { vm.loadItems() }) { open = it }
+        ItemTiles(vm, items, reload = { vm.loadItems() }) { open = it }
     }
 }
 
@@ -118,13 +119,12 @@ private fun PractiseCard(onClick: () -> Unit) {
     }
 }
 
-/** A practice on one's own: its length, [moment] (its day, or its time of day) and its items, cut to [lines]. */
+/** A practice on one's own: its length, [moment] (its time of day) and its items. */
 @Composable
-fun SoloDay(s: SoloSession, moment: String, lines: Int = 2) {
+fun SoloDay(s: SoloSession, moment: String, curricula: Curricula?) {
     Column {
         Text(stringResource(R.string.solo_row, stringResource(R.string.minutes, s.minutes)), style = MaterialTheme.typography.bodyLarge)
-        Text(moment + " · " + s.items.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Palette.muted,
-            maxLines = lines, overflow = TextOverflow.Ellipsis)
+        PoseNames("$moment · ", s.items.map { it to it }, curricula, color = Palette.muted)
         if (s.notSent) NotSent()
     }
 }

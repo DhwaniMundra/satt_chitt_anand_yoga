@@ -195,7 +195,6 @@ class Api(private val token: () -> String?, private val exchange: Exchange, priv
         const val TRIES = 3
         private const val FIRST_WAIT_MS = 1_000L // then 2 s, each with up to half again at random
 
-
         private val AGAIN = setOf("network", "server", "busy", "unknown")
 
         /** Whether a call that failed with [e] is tried again, with the same request id if it has one: one that never

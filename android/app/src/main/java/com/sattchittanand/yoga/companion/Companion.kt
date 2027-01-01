@@ -340,6 +340,9 @@ class Tools(
 ) {
     val used = mutableListOf<String>()
 
+    /** The sections of the notes Gemma was given, the best match of each look first. */
+    val given = mutableListOf<Section>()
+
     /** What was written about each item looked up, for the app to show under the reply. */
     val quotes = mutableListOf<Quote>()
 
@@ -456,7 +459,8 @@ class Tools(
 
     fun searchStudioNotes(query: String): Map<String, Any?> {
         used += "search_studio_notes"
-        return mapOf("notes" to notes.retriever.top(query).map { mapOf("title" to it.title, "text" to notes.text(it, lang)) })
+        val found = notes.retriever.top(query).also { given += it }
+        return mapOf("notes" to found.map { mapOf("title" to it.title, "text" to notes.text(it, lang)) })
     }
 
     fun saveMyNote(note: String): Map<String, Any?> {
@@ -544,7 +548,7 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
             "\n\nHow ${gone["asana"]} has gone for this student (asana_progress). Answer from it:\n" + gone.entries.joinToString("\n") { (k, v) -> "- $k: $v" }
         }.orEmpty()
         val schedule = preloadedSchedule(message, tools)
-        return base + placed + noted + progress + schedule + preloadedNotes(message, lang, tools.used, schedule = schedule.isNotEmpty())
+        return base + placed + noted + progress + schedule + preloadedNotes(message, lang, tools.used, tools.given, schedule.isNotEmpty())
     }
 
     /** The look at the asana a message about the student's own practice names, made before Gemma is asked, or null.
@@ -579,12 +583,21 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
     /** The notes section on the topic [message] names, as text for the system message (or ""), so a health question
      *  is answered from the notes even when Gemma does not search them. With the [schedule] already handed over, a
      *  class word does not count as naming a topic, so "which class tomorrow?" is answered from the schedule rather
-     *  than from "About the studio and classes". */
-    fun preloadedNotes(message: String, lang: String, used: MutableList<String>, schedule: Boolean = false): String {
+     *  than from "About the studio and classes". Recorded as a use of search_studio_notes, and the section among those
+     *  [given]. */
+    fun preloadedNotes(message: String, lang: String, used: MutableList<String>, given: MutableList<Section> = mutableListOf(), schedule: Boolean = false): String {
         val ignore = if (schedule) SCHEDULE_WORDS.map { it.trim() } else emptyList()
         val section = notes.retriever.named(message, ignore) ?: return ""
         used += "search_studio_notes"
+        given += section
         return "\n\nThe studio's notes on what the student asks about. Answer from them:\n### ${section.title}\n${notes.text(section, lang)}"
+    }
+
+    /** The care to show under the reply to [message]: of the health topics in the notes Gemma was given for it, the one that
+     *  fits the message best; null when there was none. */
+    fun care(message: String, tools: Tools): Care? {
+        val words = tokenize(message).map(notes.retriever::expand)
+        return tools.given.filter { Care.of(it) != null }.maxByOrNull { notes.retriever.score(it, words) }?.let(Care::of)
     }
 }
 

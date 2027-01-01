@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import test from 'node:test';
-import { freshBackend, signup, teacherAndCode } from './helpers.mjs';
+import { freshBackend, sheetOfV11, signup, teacherAndCode } from './helpers.mjs';
 import { BLOCK } from './drive.mjs';
 
-function studio() {
-  const b = freshBackend();
+function studio(options) {
+  const b = freshBackend(options);
   const { t, code } = teacherAndCode(b);
   return { b, t, s: signup(b, '9000000002', { code, name: 'Asha' }) };
 }
@@ -127,6 +127,45 @@ test('finishing twice answers the same, and a file the owner deleted in Drive ca
   assert.equal(b.ss.getSheetByName('clips').rows()[1][2], 'removed');
 });
 
+test('a clip removed, or whose item is deleted, while finish is at Google does not come back, and its link is closed', () => {
+  // Its row is read before the lock and again under it: as we believe a flush lets it be (fakes.mjs).
+  const { b, t, s } = studio({ staleReads: { flushRefreshes: true } });
+  const open = (item) => {
+    const bytes = randomBytes(300);
+    const { id, upload_url: url } = start(b, t, bytes.length, item).body;
+    b.drive.upload(url, bytes);
+    return id;
+  };
+  const closed = () => [...b.drive.files.values()].filter((f) => f.mimeType === 'video/mp4').every((f) => f.trashed && !(f.permissions || []).length);
+  const twin = b.twin();
+  const pose = open('vajrasana');
+  b.meanwhile({ lock: 1 }, () => assert.equal(twin.call('POST', '/teacher/library/vajrasana/delete', { token: t.token }).status, 200));
+  assert.deepEqual(finish(b, t, pose), { status: 404, body: { detail: 'no_clip' } });
+  assert.deepEqual([clips(b, s), closed()], [[], true]);
+  const id = open('tadasana');
+  b.meanwhile({ lock: 1 }, () => {
+    assert.equal(finish(twin, t, id).status, 200);
+    assert.equal(twin.call('DELETE', '/teacher/clips/' + id, { token: t.token }).status, 200);
+  });
+  assert.deepEqual(finish(b, t, id), { status: 404, body: { detail: 'no_clip' } }, 'a late copy of the request');
+  assert.deepEqual([clips(b, s), closed()], [[], true]);
+});
+
+test('two copies of a finish at once show the clip once', () => {
+  const { b, t, s } = studio();
+  const bytes = randomBytes(300);
+  const { id, upload_url: url } = start(b, t, bytes.length).body;
+  b.drive.upload(url, bytes);
+  const twin = b.twin();
+  let first;
+  b.meanwhile({ lock: 1 }, () => {
+    first = finish(twin, t, id);
+  });
+  assert.deepEqual(finish(b, t, id), first);
+  assert.deepEqual(clips(b, s), [first.body.clip]);
+  assert.equal(b.drive.download(first.body.clip.url).status, 200);
+});
+
 test('the folder is made once, and again when the owner has deleted it', () => {
   const { b, t } = studio();
   const folders = () => [...b.drive.files.values()].filter((f) => f.mimeType.endsWith('.folder'));
@@ -161,6 +200,24 @@ test('Drive full or failing is said as such, and nothing is recorded', () => {
   assert.deepEqual(start(b, t, 1000), { status: 502, body: { detail: 'drive_failed' } });
   assert.equal(b.ss.getSheetByName('clips').rows().length, 2);
   assert.ok(b.state.logs.some((line) => line.includes('backendError')));
+});
+
+test('without permission to call Google, only a clip\'s upload fails, also on a Sheet where setup() has not run since v1.1', () => {
+  for (const prepare of [() => {}, sheetOfV11]) {
+    const b = freshBackend({ batches: 'studio' });
+    prepare(b);
+    const { t, code } = teacherAndCode(b);
+    const s = signup(b, '9000000002', { code, batch: 'batch_1' });
+    b.drive.fetch = () => {
+      throw new Error('You do not have permission to call UrlFetchApp.fetch.');
+    };
+    const as = (who, method, path, body) => b.call(method, path, { token: who.token, body }).status;
+    for (const path of ['/home', '/clips', '/curricula', '/me/practice', '/me/photo']) assert.equal(as(s, 'GET', path), 200, path);
+    for (const path of ['/home', '/library', '/students', '/insights', '/photos?ids=2']) assert.equal(as(t, 'GET', '/teacher' + path), 200, path);
+    assert.equal(as(t, 'POST', '/teacher/library/vajrasana/delete'), 200);
+    assert.equal(as(t, 'POST', '/teacher/library/tadasana/confirm'), 200);
+    assert.equal(as(t, 'POST', '/teacher/clips', { item: 'tadasana', bytes: 100 }), 500);
+  }
 });
 
 test('a Sheet without the clips tab has no clips until setup() adds it', () => {

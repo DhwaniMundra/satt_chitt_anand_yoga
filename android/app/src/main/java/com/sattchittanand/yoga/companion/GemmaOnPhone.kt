@@ -68,6 +68,22 @@ sealed interface GemmaState {
 enum class Waiting { WIFI, NETWORK }
 enum class Problem { NO_SPACE, WRONG_FILE, DOWNLOAD, START }
 
+/** What follows when Android says that a download has ended: it is [HERE], the [NEXT] address is tried, or it was
+ *  [CANCELLED] from its notification, which Android reports the same way. */
+enum class Ended {
+    HERE, NEXT, CANCELLED;
+
+    companion object {
+        /** [status]: the download's, as Android's list has it; null once it is off the list. One cancelled is reported while it
+         *  is being taken off, so it may still stand there as under way. [whole]: as many bytes as Gemma has have come. */
+        fun of(status: Int?, whole: Boolean): Ended = when (status) {
+            DownloadManager.STATUS_SUCCESSFUL -> if (whole) HERE else NEXT
+            DownloadManager.STATUS_FAILED -> NEXT
+            else -> CANCELLED
+        }
+    }
+}
+
 /**
  * Gemma 4 E2B on this phone: the one-time download (Android's DownloadManager, which resumes after a dropped
  * connection and goes on when the app is closed), the check of the file, and the LiteRT-LM engine. One per process.
@@ -161,19 +177,18 @@ class GemmaOnPhone private constructor(private val context: Context) {
     fun useMobileData() = download(mobileData = true, from = prefs.getInt("from", 0))
 
     /** Android says that the download [id] has ended, the app perhaps closed by then ([DownloadReceiver]). One that came
-     *  whole is told of; its check waits for Ask, as Android gives this only a moment. Anything else goes on from the next
-     *  address, unless the app is open and does so itself ([watch]). */
+     *  whole is told of; its check waits for Ask, as Android gives this only a moment. One that failed goes on from the next
+     *  address, unless the app is open and does so itself ([watch]). One cancelled is over. */
     fun ended(id: Long) {
-        if (id != prefs.getLong("download", -1L)) return // cancelled, or seen to already
-        when {
-            arrived(id) -> CompanionNotice.show(context)
-            watching?.isActive != true -> download(prefs.getBoolean("mobile", false), prefs.getInt("from", 0) + 1)
+        if (id != prefs.getLong("download", -1L)) return // cancelled in the app, or seen to already
+        val status = downloads.query(DownloadManager.Query().setFilterById(id)).use { c ->
+            if (c.moveToFirst()) c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
         }
-    }
-
-    /** Whether the download [id] has succeeded with as many bytes as Gemma has. */
-    private fun arrived(id: Long): Boolean = file.length() == GemmaFile.SIZE && downloads.query(DownloadManager.Query().setFilterById(id)).use { c ->
-        c.moveToFirst() && c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) == DownloadManager.STATUS_SUCCESSFUL
+        when (Ended.of(status, whole = file.length() == GemmaFile.SIZE)) {
+            Ended.HERE -> CompanionNotice.show(context)
+            Ended.NEXT -> if (watching?.isActive != true) download(prefs.getBoolean("mobile", false), prefs.getInt("from", 0) + 1)
+            Ended.CANCELLED -> cancel()
+        }
     }
 
     /** Follows the download under way, and the next one after a failed or wrong file, until there is none. */
@@ -201,7 +216,7 @@ class GemmaOnPhone private constructor(private val context: Context) {
                 val total = bytes.second.takeIf { it > 0 } ?: GemmaFile.SIZE
                 when (code) {
                     DownloadManager.STATUS_SUCCESSFUL -> {
-                        if (arrived(id)) CompanionNotice.show(context)
+                        if (file.length() == GemmaFile.SIZE) CompanionNotice.show(context)
                         prefs.edit().remove("download").apply()
                         verify(next = prefs.getInt("from", 0) + 1) // a wrong file starts the next address, watched below
                         continue
