@@ -67,10 +67,11 @@ class CareTest {
         assertEquals("with no word of either, the first found", Care.KNEES, care("Is that fine for me?", "en", *searches))
     }
 
-    /** Given the notes on the poses alone, a message that names an illness still gets that illness's card. */
-    @Test fun aPoseAskedAboutWithAnIllnessGivesTheIllnesssCard() {
+    /** The notes on the poses match best, but the illness's say which poses to skip. */
+    @Test fun aPoseAskedAboutWithAnIllnessGivesTheIllnesssNotesAndCard() {
         assertEquals(Care.HEART, care("Is bridge pose fine with high blood pressure?"))
         assertEquals(Care.BACK, care("My back is sore. Should I do child's pose?"))
+        assertEquals(Care.KNEES, care("Child's pose with knee pain?"))
         assertEquals(Care.ANY_POSE, care("How do I do the tree pose?"))
     }
 

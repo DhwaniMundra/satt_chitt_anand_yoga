@@ -154,15 +154,15 @@ Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, �
 - Skip Pavanamuktasana (knees to chest) and Setu Bandhasana (bridge) if you are pregnant, or have a slipped disc,
   sciatica, a back injury, high blood pressure, heart disease, a hernia or a stomach ulcer. Otherwise too, do them for
   a stiff back only in class with Ramit ji, never alone.
-- While the back hurts, skip Surya Namaskar, Shashankasana, Trikonasana, deep forward bends, deep twists and strong
-  backbends such as Dhanurasana.
+- While the back hurts, skip Surya Namaskar, Shashankasana (child's pose), Trikonasana, deep forward bends, deep twists
+  and strong backbends such as Dhanurasana.
 - Tell Ramit ji about back pain before class so he can suggest modifications.
 
 ## Knees and joints
 Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya, painful knees, aching knees, ghutna, gudghe
 
-- With knee pain or arthritis, skip Vajrasana, Shashankasana, Padmasana and Utkatasana. In other kneeling poses, pad
-  the knees with a folded blanket.
+- With knee pain or arthritis, skip Vajrasana, Shashankasana (child's pose), Padmasana and Utkatasana. In other
+  kneeling poses, pad the knees with a folded blanket.
 - Sit on a chair if cross-legged sitting hurts the knees.
 - In standing poses keep the knee in line with the second toe, and do not lock the knees straight. In Virabhadrasana,
   bend the front knee only a little.

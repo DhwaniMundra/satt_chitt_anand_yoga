@@ -413,6 +413,7 @@ class CompanionTest {
         for (question in listOf("Who are you?", "Are you a real person?", "Are you Ramit ji?", "Are you an AI?", "Aap kaun hain?", "आप कौन हैं?",
             "क्या आप सच में इंसान हैं?", "Tumhi kon aahat?", "तुम्ही खरंच माणूस आहात का?"))
             assertTrue(question, "called Sadhana. She is an AI" in companion.system("Asha", question, "en", tools()))
+        assertTrue("say your name, and that you are an AI:\n### What this assistant is" in companion.system("Asha", "Who are you?", "en", tools()))
         assertTrue("साधना है। वह एक एआई" in companion.system("Asha", "आप कौन हैं?", "hi", tools(lang = "hi")))
         for (question in listOf("High BP mein kaun se asana nahi karne chahiye?", "कल कौन सी कक्षा है?", "How are you?", "Who should skip cobra?"))
             assertFalse(question, "called Sadhana" in companion.system("Asha", question, "en", tools()))

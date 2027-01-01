@@ -583,33 +583,45 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
     /** The notes section on the topic [message] names, as text for the system message (or ""), so a health question
      *  is answered from the notes even when Gemma does not search them. With the [schedule] already handed over, a
      *  class word does not count as naming a topic, so "which class tomorrow?" is answered from the schedule rather
-     *  than from "About the studio and classes". Asked who or what it is, Gemma is given what the notes say of it. With
-     *  notes that leave poses out, it is told to begin with those: asked about pain, it else may only send the student to
-     *  a doctor, or offer to look. Recorded as a use of search_studio_notes, and the section among those [given]. */
+     *  than from "About the studio and classes".
+     *
+     *  Asked who or what it is, Gemma is given what the notes say of it; asked about a pose with an illness ("is the bridge
+     *  fine with high blood pressure?"), the illness's section and not the one on the poses, as it says which to skip. With
+     *  notes that leave poses out, it is told to begin with those: asked about pain, it else may only send the student to a
+     *  doctor, or offer to look. Recorded as a use of search_studio_notes, and the section among those [given]. */
     fun preloadedNotes(message: String, lang: String, used: MutableList<String>, given: MutableList<Section> = mutableListOf(), schedule: Boolean = false): String {
         val ignore = if (schedule) SCHEDULE_WORDS.map { it.trim() } else emptyList()
         val section = (if (WHO.containsMatchIn(message)) notes.retriever.sections.firstOrNull { it.title == ASSISTANT } else null)
-            ?: notes.retriever.named(message, ignore) ?: return ""
+            ?: notes.retriever.named(message, ignore)?.let { if (it.title == POSES) illnessNamed(message) ?: it else it } ?: return ""
         used += "search_studio_notes"
         given += section
-        val how = if (Care.of(section) == null) "Answer from them" else "Tell the student now what they say, first what to skip"
+        val how = when {
+            section.title == ASSISTANT -> "You are this assistant: say your name, and that you are an AI"
+            Care.of(section) != null -> "Tell the student now what they say, first what to skip"
+            else -> "Answer from them"
+        }
         return "\n\nThe studio's notes on what the student asks about. $how:\n### ${section.title}\n${notes.text(section, lang)}"
     }
 
     /** The care to show under the reply to [message]: of the health topics in the notes Gemma was given for it, the one that
-     *  fits the message best, one with lines of its own before [Care.ANY_POSE]; with only that, the topic the message itself
-     *  names ("is the bridge fine with high blood pressure?"); null when there was none. */
+     *  fits the message best, one with lines of its own before [Care.ANY_POSE]; null when there was none. */
     fun care(message: String, tools: Tools): Care? {
         val words = tokenize(message).map(notes.retriever::expand)
-        fun best(sections: List<Section>) = sections.sortedByDescending { notes.retriever.score(it, words) }.mapNotNull(Care::of).firstOrNull { it != Care.ANY_POSE }
-        val given = tools.given.mapNotNull(Care::of)
-        if (given.isEmpty()) return null
-        return best(tools.given) ?: best(notes.retriever.sections.filter { s -> s.keys.any { it in words } }) ?: Care.ANY_POSE
+        val topics = tools.given.sortedByDescending { notes.retriever.score(it, words) }.mapNotNull(Care::of)
+        return topics.firstOrNull { it != Care.ANY_POSE } ?: topics.firstOrNull()
+    }
+
+    /** The section, of those with a card of care of their own, that [message] names by a word of its title or Keywords line. */
+    private fun illnessNamed(message: String): Section? {
+        val words = tokenize(message).map(notes.retriever::expand)
+        return notes.retriever.sections.filter { s -> (Care.of(s) ?: Care.ANY_POSE) != Care.ANY_POSE && s.keys.any { it in words } }
+            .maxByOrNull { s -> notes.retriever.score(s, words.filter { it in s.keys }) } // not by the pose, which several may name
     }
 }
 
-/** The section of the notes on the companion itself. */
+/** The sections of the notes on the companion itself, and on the poses. */
 private const val ASSISTANT = "What this assistant is"
+private const val POSES = "Common poses (asanas)"
 /** A question of who or what the companion is, in Latin letters or Devanagari. */
 private val WHO = Regex(
     "\\bwho are you\\b|\\bwhat are you\\b|\\byour name\\b|\\bare you (?:an? |the )?(?:\\w+ )?(?:person|human|robot|bot|machine|computer|ai|ramit|teacher|doctor)\\b|" +
