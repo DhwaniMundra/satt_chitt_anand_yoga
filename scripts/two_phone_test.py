@@ -95,7 +95,6 @@ BATCHES = {b["key"]: b for b in json.loads((ROOT / "content" / "studio.json").re
 CURRICULUM = json.loads((ROOT / "content" / "curriculum.json").read_text(encoding="utf-8"))
 # The studio's sequences by key, each the name of a tag: Beginner, Intermediate, Advanced, Pain management.
 TAGS = {c["key"]: c["name"]["en"] for c in CURRICULUM["curricula"]}
-LANGUAGES = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
 TIMES = {key: b["time"] for key, b in BATCHES.items()}  # each batch's time in the Sheet, as schedule() sets it
 EVERY_DAY = "mon, tue, wed, thu, fri, sat, sun"
 WEEK = EVERY_DAY.split(", ")  # the days every batch meets on, as schedule() sets them: Monday first, as Python counts them
@@ -1146,11 +1145,11 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         hindi = p.words("hi")
         for serial, first, name in ((STUDENT, "tab_today", "41_hindi_student_today"), (TEACHER, "tab_insights", "42_hindi_teacher_insights")):
             on(serial)
-            set_language("hi", teacher=serial == TEACHER)
+            p.set_language("hi", teacher=serial == TEACHER)
             p.tab(hindi[first])
             time.sleep(2)
             shoot_down(run, name)
-            set_language("en", now="hi", teacher=serial == TEACHER)
+            p.set_language("en", now="hi", teacher=serial == TEACHER)
             p.tab(p.words("en")[first])
         run.check("the teacher's app is back in English", "Last two weeks")
         on(STUDENT)
@@ -1769,13 +1768,13 @@ def class_moved_to_now(run: Run, backend: p.DevBackend, token: str, debug: bool)
                 moved_class["duration_min"], moved_class["time_set"]) == (start, 10, True), str(moved_class))
     if debug:  # the sheet in Hindi and Marathi
         for now, lang in (("en", "hi"), ("hi", "mr")):
-            set_language(lang, now=now, teacher=True)
+            p.set_language(lang, now=now, teacher=True)
             open_class(moved_class, lang)
             p.tap(p.words(lang)["change_time"], exact=True)
             time.sleep(1)
             run.shot(f"43_teacher_change_time_{lang}")
             p.back()
-        set_language("en", now="mr", teacher=True)
+        p.set_language("en", now="mr", teacher=True)
     on(STUDENT)
     p.tab("Today")
     come_back()
@@ -1795,11 +1794,11 @@ def class_moved_to_now(run: Run, backend: p.DevBackend, token: str, debug: bool)
     run.shot("45_student_not_sent")
     if debug:  # the moved class and the line in Hindi and Marathi
         for now, lang in (("en", "hi"), ("hi", "mr")):
-            set_language(lang, now=now)
+            p.set_language(lang, now=now)
             p.tab(p.words(lang)["tab_today"])
             time.sleep(2)
             run.shot(f"44_45_student_moved_not_sent_{lang}")
-        set_language("en", now="mr")
+        p.set_language("en", now="mr")
         p.tab("Today")
     backend.start()
     come_back()
@@ -1831,11 +1830,11 @@ def practice_refused(run: Run, debug: bool) -> None:
     run.shot("46_student_practice_refused")
     if debug:  # in Hindi and Marathi
         for now, lang in (("en", "hi"), ("hi", "mr")):
-            set_language(lang, now=now)
+            p.set_language(lang, now=now)
             p.tab(p.words(lang)["tab_practice"])
             time.sleep(2)
             run.shot(f"46_student_practice_refused_{lang}")
-        set_language("en", now="mr")
+        p.set_language("en", now="mr")
         p.tab("Practice")
     solos = len([r for r in sheet_rows(run.sheet, "solo_sessions")])
     p.tap_scrolling("Open it again", exact=True)
@@ -2012,18 +2011,6 @@ def log_out(teacher: bool = False) -> None:
         p.tap("Settings", exact=True)
     p.tap_scrolling("Log out", exact=True)
     time.sleep(1.5)
-
-
-def set_language(to: str, now: str = "en", teacher: bool = False) -> None:
-    """Has the app, which speaks `now`, speak `to`: from the row on the student's Me tab or the teacher's Settings."""
-    said = p.words(now)
-    p.tab(said["tab_insights" if teacher else "tab_me"])
-    if teacher:
-        p.scroll_to_top()
-        p.tap(said["settings"], exact=True)
-    p.tap_scrolling(said["language"], exact=True)
-    p.tap(LANGUAGES[to], exact=True, last=True)
-    time.sleep(4)
 
 
 def open_batch(name: str) -> None:

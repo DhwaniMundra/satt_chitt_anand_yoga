@@ -24,6 +24,7 @@ TEACHER_NAME = json.loads((ROOT / "content" / "studio.json").read_text(encoding=
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 STUDENT_TABS = ("tab_today", "tab_practice", "tab_studio", "tab_ask", "tab_me")
 TEACHER_TABS = ("tab_insights", "tab_batches", "tab_students", "tab_library")
+LANGUAGES = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
 PORT = os.environ.get("PORT", "8000")  # the dev backend's port, as scripts/dev_backend.mjs reads it: set PORT when 8000 is taken
 BACKEND = f"http://localhost:{PORT}"  # the dev backend as this laptop sees it; the emulator reaches it at 10.0.2.2:<PORT>
 
@@ -290,6 +291,18 @@ def tab(name: str) -> None:
                 return
         back()
     raise TimeoutError(f"no tab '{name}' on screen")
+
+
+def set_language(to: str, now: str = "en", teacher: bool = False) -> None:
+    """Has the app, which speaks `now`, speak `to`: from the row on the student's Me tab or the teacher's Settings."""
+    said = words(now)
+    tab(said["tab_insights" if teacher else "tab_me"])
+    if teacher:
+        scroll_to_top()
+        tap(said["settings"], exact=True)
+    tap_scrolling(said["language"], exact=True)
+    tap(LANGUAGES[to], exact=True, last=True)
+    time.sleep(4)
 
 
 def tap_chip(text: str, among: str) -> None:
