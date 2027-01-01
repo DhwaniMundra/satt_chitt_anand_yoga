@@ -275,7 +275,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.verdict("no class has a sequence of its own: in each, every student follows her tag's", not any(own), str(own))
         open_class(home["sessions"][0])
         run.check("a class's page says so, 'By student's tag' first of the two ways", "By student's tag", exact=True)
-        run.check("and names what a student with no tag sees, the first sequence", f"No tag: {TAGS[home['sessions'][0]['curriculum']]}")
+        run.check_gone("and, as the batch has no students yet, no sequence", TAGS[home["sessions"][0]["curriculum"]])
         run.shot("02b_teacher_class")
 
     # 2. Each batch's everyday Meet link, on the batch's page: what is no link is refused beside its box.
@@ -595,7 +595,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tap("By student's tag", exact=True)
         by_tag = wait_for(lambda: [] if own_sequence() else ["each student's tag"])
         run.verdict("and gives the class back to each student's tag", by_tag == ["each student's tag"], str(own_sequence()))
-        run.check("its page naming what a student with no tag follows, as the batch has no students yet", f"No tag: {TAGS[first]}")
+        run.check_gone("its page naming no sequence, as the batch has no students yet", TAGS[first])
 
     # 9. Meera did not check in to a class of her batch: asked whether she was in it, she says she was, and how it went.
     with run.part("Meera says she was in class, and how it went, with no check-in"):

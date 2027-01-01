@@ -111,7 +111,8 @@ class NotesTest {
     @Test fun hindiNotesHaveEveryHealthSection() {
         val hindi = NOTES.translations.getValue("hi")
         val sections = NOTES.retriever.sections.associateBy { it.title }
-        assertTrue(hindi.keys.toString(), hindi.keys.containsAll(Care.entries.flatMap { it.sections.toList() }))
+        val sayWhatToSkip = Care.entries.flatMap { it.sections.toList() } + listOf("Yoga Nidra", "Stress, anxiety and sleep", "Flexibility, strength and stamina")
+        assertTrue(hindi.keys.toString(), hindi.keys.containsAll(sayWhatToSkip))
         for ((title, text) in hindi) {
             assertEquals(title, sections.getValue(title).text.lines().count { it.startsWith("- ") }, text.lines().count { it.startsWith("- ") })
             assertFalse(title, text.any { it in 'a'..'z' })

@@ -354,8 +354,8 @@ def report(name, results):
     ]
     if of(HELD_OUT):
         lines += ["## Held-out questions", "",
-                  "Never asked while the companion was being changed, and asked once; nothing was changed for them. "
-                  f"Passed the automatic checks: {passed(HELD_OUT)}.", "",
+                  "Kept out of the work on the companion, to see how it does on questions it was not tuned on. Asked again "
+                  f"after a change, one is no longer that. Passed the automatic checks: {passed(HELD_OUT)}.", "",
                   *HEADER, *table(of(HELD_OUT)), "", *[line.replace("### ", "#### ", 1) for line in answers(of(HELD_OUT))]]
     return "\n".join(lines) + "\n"
 

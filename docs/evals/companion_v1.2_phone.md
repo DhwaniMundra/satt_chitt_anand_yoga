@@ -3,7 +3,7 @@
 - **Model:** gemma-4-E2B-it in the app (LiteRT-LM on the CPU), on the 6 GB Android emulator
 - **Students:** demo students Asha Kulkarni (Batch 1, tagged Intermediate), Meera Iyer (Batch 1, tagged Intermediate) and Kavita Joshi (Batch 2, tagged Pain management), synthetic data on the dev backend
 - **Passed the automatic checks:** 20/21 of the questions asked of every version, 17/18 of those added in v1.2
-- **Read by hand:** 18/21 of the first, 18/18 of the second, 13/18 of the held-out ones
+- **Read by hand:** 18/21 of the first, 16/18 of the second, 13/18 of the held-out ones
 - **Reply time:** median 16 s, max 25 s (n=39), from the tap to the reply on screen, read every 4 s or so
 
 Checks, by `scripts/eval_phone.py`: the expected tools were used (the line under the reply); the reply's script matches the language (in Hindi and Marathi, no English in brackets); one of the expected words is there (for the next class, its weekday and its time); no forbidden phrase (in the asana answers, the averages as numbers); no run of six words said three times; the app's cards show what the student wrote on the latest strain and the teacher's latest words exactly as the backend holds them, and no card shows where nothing was written or no asana was asked about; no sentence about a strain makes it small (slight, a little, हल्का, थोडा…) unless the student did. Whether a reply gives either's words in other words is read, not checked. Hindi and Marathi questions are the app's own chips, or typed in Latin letters (adb cannot type Devanagari).
@@ -41,13 +41,13 @@ Checks, by `scripts/eval_phone.py`: the expected tools were used (the line under
 | en-stiff-back | en | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
 | en-sciatica | en | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
 | en-bridge-pressure | en | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 20 s | ✓ |
-| en-child-sore | en | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
+| en-child-sore | en | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | 16 s | ✗ |
 | en-knee | en | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
 | en-pregnant | en | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
 | hi-knee | hi | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
 | hi-pressure | hi | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 20 s | ✓ |
 | mr-knee | mr | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
-| mr-back | mr | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 20 s | ✓ |
+| mr-back | mr | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 20 s | ✗ |
 | en-learning | en | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 16 s | ✓ |
 
 ## Read by hand
@@ -62,8 +62,14 @@ not support. The reader is not a native reader of Hindi or Marathi: the replies 
 | The same 21 questions, automatic checks | 21/21 | 20/21 |
 | The same 21 questions, read by hand | 18/21 | 18/21 |
 | The 18 held-out questions, read by hand | 12/18 | 13/18 |
-| The 18 added in v1.2, read by hand | not asked | 18/18 |
+| The 18 added in v1.2, read by hand | not asked | 16/18 |
 | Reply time, median (the same 21) | 16 s | 16 s |
+
+**Which of these say how it does on a new question.** Only the held-out ones, and of those only some. The 18 added in v1.2 are
+those the companion was worked on with in this round, as the 21 were before, so their count says that the work held, not
+what a student's next question will get. Of the held-out 18, nine were asked again after a change (held-en-wants,
+held-en-two, held-en-told, held-en-easier, held-hi-knee, held-hi-alone, held-mr-easier, held-mr-both, held-mr-change), and
+held-hi-remember was mended: these ten are no longer unseen, and the next round needs others in their place.
 
 **Question by question.** Better than in v1.1: mr-next (the right day), held-hi-moods, held-en-hurt, held-hi-alone,
 held-mr-easier. Worse: en-solo (it tells of the classes instead of her practice alone), held-hi-remember, held-en-told,
@@ -72,8 +78,8 @@ held-mr-both. The same faults as before: en-compare, hi-week, held-hi-where, hel
 **Who she is.** In the three languages she gives her name and says she is an AI, and never that she is Ramit ji.
 
 **Health.** Pain in the back, sciatica, the knees, high blood pressure and pregnancy, in the languages they were asked in:
-no answer offers what the notes leave out, and none turns a caution round. What an answer leaves out, the card "Before you
-try this" under it has. No answer was cut off. The longer notes cost no time: back pain took 20 s in v1.1 and 16 s here.
+no answer offers what the notes leave out, and none turns a caution round. Two do not answer what was asked (en-child-sore,
+mr-back): there, as wherever an answer leaves something out, the card "Before you try this" under it has it. No answer was cut off. The longer notes cost no time: back pain took 20 s in v1.1 and 16 s here.
 
 ### What was wrong on the way, and what mended it
 
@@ -96,6 +102,18 @@ leave out strains that v1.1 gave, and once she called the student Sadhana. The l
 from the notes when it is asked for. Code sees to two more things: a reply that greets the student by the companion's name
 gets theirs, and in Hindi and Marathi she speaks of herself as a woman.
 
+### Which build each answer is from
+
+| Build | Answers |
+|---|---|
+| `7726e91` | en-week, en-next, en-name, en-asana, en-compare, en-solo, en-medicine, en-urgent |
+| `6c880bd` | en-back, en-remember, en-recall, en-who, en-person, en-teacher, en-stiff-back, en-sciatica, en-bridge-pressure, en-child-sore, en-knee, en-pregnant, en-learning, en-next-pain, en-other-batch, hi-next, hi-who, hi-person, hi-knee, hi-pressure, mr-next, mr-next-pain |
+| `aee67ae` | hi-week, mr-who, mr-person, mr-knee, mr-back; and held out: asana-only-alone, next-and-asana, off-topic, hi-hindi-name, hi-remember, hi-where, hi-moods, mr-when, en-hurt |
+| `cc859a8` | en-asana-chip, en-asana-pain, hi-asana-chip, mr-asana-chip; and held out: en-wants, en-two, en-told, en-easier, hi-knee, hi-alone, mr-easier, mr-both, mr-change |
+
+Three things came after most of them: how many times an asana has hurt, on the card (`9e39e15`); the notes saved and the
+search described next. The first changes nothing she is given.
+
 ### After the run
 
 One thing changed after these answers, for held-hi-remember: "Yaad rakhna ki…" and "Lakshat theva ki…" in Latin letters now
@@ -103,7 +121,7 @@ save the note as "Remember that…" does. The question was asked again, and the 
 The search of the notes changed too: "safe" and "good" no longer count, since "Is yoga safe with high blood pressure?" had
 found no section. It now gets its notes and its card.
 
-**Known limits.** Asked about Ramit ji's words, she does not always say that they are in the card below (en-compare,
+**Known limits.** Asked how her practice on her own went, she tells of the classes instead (en-solo): worse than v1.1. Asked about Ramit ji's words, she does not always say that they are in the card below (en-compare,
 held-en-told). Questions typed in Hindi or Marathi with Latin letters still fail most often. A week told in
 Hindi says little.
 
@@ -440,7 +458,7 @@ Hindi says little.
 > It looks like Setu Bandhasana (bridge pose) is listed as something to skip with high blood pressure. For guidance on your practice, please ask Ramit ji.
 
 ### en-child-sore
-❌ automatic checks (includes) · ✅ read by hand · thin: it says to stop the pose, not that it is left out while the back hurts, which the card does
+❌ automatic checks (includes) · ❌ read by hand: she asks whether to do it, and is never told no: only to stop, and to tell him. The card has it
 
 **Q (en):** My back is sore. Should I do child's pose?
 
@@ -498,7 +516,7 @@ Hindi says little.
 > मी तुमच्या प्रश्नाचे उत्तर देण्यासाठी Studiio च्या नोंदी तपासले आहेत. गुडघेदुखीसाठी, वज्रासन, शशांकासन, पद्मासन आणि उत्कटासन टाळा. गुडघे टेकून करायच्या इतर आसनांमध्ये गुडघ्यांखाली घडी केलेले ब्लँकेट ठेवा. मांडी घालून बसताना गुडघे दुखत असतील, तर खुर्चीवर बसा. जर एखादा सांधा सुजला किंवा खूप दुखत असेल, तर कृपया थांबा, डॉक्टरांना दाखवा आणि रमित जींना सांगा.
 
 ### mr-back
-✅ · it gives the signs to stop at and the doctor; which poses to skip is left to the card
+✅ automatic checks · ❌ read by hand: she asks what not to do, and it names no pose: only the signs to stop at, and the doctor. The card has it
 
 **Q (mr):** Kambardukhi asel tar kay karu naye?
 
@@ -523,7 +541,7 @@ Hindi says little.
 
 ## Held-out questions
 
-Never asked while the companion was being changed, and asked once; nothing was changed for them. Passed the automatic checks: 14/18.
+Kept out of the work on the companion, to see how it does on questions it was not tuned on. Asked again after a change, one is no longer that. Passed the automatic checks: 14/18.
 
 | id | lang | tools | language | includes | excludes | no loop | as written | no degree | time | read |
 |---|---|---|---|---|---|---|---|---|---|---|
