@@ -16,14 +16,18 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from poses import checks
+from poses import checks, icons
 from poses.clip import FPS, moments
 from poses.figure import CREAM
+from poses.icon_set import ICONS
 from poses.library import CLIPS
 from poses.render import SIZE, Renderer
 
 ROOT = Path(__file__).resolve().parents[1]
+DRAWABLES = ROOT / "android" / "app" / "src" / "main" / "res" / "drawable"
 CELL = 300
+MOSS, INK, PAPER = (63, 91, 69), (43, 42, 38), (255, 252, 246)
+ALIKE = 0.78  # two icons that share more of their area than this are hard to tell apart
 
 
 def encode(renderer: Renderer, path: Path) -> None:
@@ -79,14 +83,45 @@ def sheet(keys: list, work: Path, path: Path) -> None:
     page.save(path)
 
 
+def make_icons(out: Path) -> list:
+    """Writes every icon, and a sheet that shows each at 32 dp on phones of three densities and larger; returns what is wrong."""
+    faults, masks = [], {}
+    font = ImageFont.load_default(13)
+    columns, width, height = 6, 300, 170
+    page = Image.new("RGB", (width * columns, height * ((len(ICONS) + columns - 1) // columns)), CREAM)
+    pen = ImageDraw.Draw(page)
+    for n, (key, icon) in enumerate(ICONS.items()):
+        path = DRAWABLES / f"pose_{key}.xml"
+        path.write_text(icons.vector(icons.strokes(icon)))
+        x, y = (n % columns) * width, (n // columns) * height
+        pen.text((x + 8, y + 6), key, fill=INK, font=font)
+        at = x + 8
+        for size, colour, ground in ((120, MOSS, CREAM), (84, MOSS, CREAM), (48, INK, PAPER), (32, MOSS, CREAM)):  # 32 dp at 2.6, 1.5 and 1 pixels to a dp
+            page.paste(icons.picture(path, size, colour, ground), (at, y + 32))
+            at += size + 4
+        reach = icons.extent(path)
+        if min(reach[:2]) < 0.4 or max(reach[2:]) > 23.6:
+            faults.append(f"{key} reaches {reach} of the 24 dp box")
+        masks[key] = icons.picture(path, 32, (0, 0, 0), (255, 255, 255)).convert("L")
+    page.save(out / "icons.png")
+    faults += [f"{a} and {b} look alike ({share:.0%} shared)" for a, b, share in icons.alike(masks, ALIKE)]
+    return faults
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--only", default="")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--icons", action="store_true")
     parser.add_argument("--beginner", action="store_true", help="only the items of the Beginner sequence")
     parser.add_argument("--jobs", type=int, default=4)
     options = parser.parse_args()
+    options.out.mkdir(parents=True, exist_ok=True)
+    if options.icons:
+        faults = make_icons(options.out)
+        print(len(ICONS), "icons", *(f"\nFAULT: {fault}" for fault in faults))
+        return 1 if faults else 0
     curriculum = json.loads((ROOT / "content" / "curriculum.json").read_text())
     library = [item["key"] for item in curriculum["library"]]
     beginner = [item["item"] for item in curriculum["curricula"][0]["items"]]

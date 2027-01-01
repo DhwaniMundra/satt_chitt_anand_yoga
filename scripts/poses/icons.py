@@ -37,6 +37,13 @@ class Dot:
 
 
 @dataclass(frozen=True)
+class Drawn:
+    """An icon drawn shape by shape, for what a whole figure is too small to show."""
+
+    shapes: tuple
+
+
+@dataclass(frozen=True)
 class Icon:
     pose: Pose
     camera: Camera
@@ -60,7 +67,9 @@ def outline(body: Body, camera: Camera) -> dict:
     return places
 
 
-def strokes(icon: Icon) -> list:
+def strokes(icon: Icon | Drawn) -> list:
+    if isinstance(icon, Drawn):
+        return list(icon.shapes)
     body = solve([(icon.pose, 1.0)])
     places = outline(body, icon.camera)
     left, top, right, bottom = icon.spare
@@ -165,3 +174,20 @@ def extent(path: Path) -> tuple:
     """How far the drawable reaches: least x, least y, greatest x, greatest y."""
     box = picture(path, 240, (0, 0, 0), (255, 255, 255)).convert("L").point(lambda v: 255 if v < 250 else 0).getbbox()
     return tuple(v / 10 for v in box)
+
+
+def alike(masks: dict, limit: float) -> list:
+    """Pairs of icons whose dark areas overlap more than `limit`, wherever one is moved by a few pixels over the other."""
+    found = []
+    dark = {key: 1 - np.asarray(mask, float) / 255 for key, mask in masks.items()}
+    keys = list(dark)
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            best = 0.0
+            for dx in range(-3, 4):
+                for dy in range(-3, 4):
+                    moved = np.roll(dark[b], (dy, dx), (0, 1))
+                    best = max(best, float(np.minimum(dark[a], moved).sum() / np.maximum(dark[a], moved).sum()))
+            if best > limit:
+                found.append((a, b, best))
+    return found
