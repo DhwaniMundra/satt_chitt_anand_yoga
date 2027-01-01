@@ -16,7 +16,7 @@ From the class's use of v1.1.
 - The teacher makes, changes and deletes batches from the app.
 - The Library tab: the body parts, benefits and cautions of each pose, drafts until the teacher confirms them; poses added
   and deleted.
-- A student's photo, for the student and the teacher only.
+- A student's photo, kept in the studio's Google Sheet; in the app only the student and the teacher see it.
 - Students deactivated and activated again, in a list of their own.
 - The Studio tab, about the teacher and the name.
 - In the Insights tab: students in class each day, and whose each strain or pain is.

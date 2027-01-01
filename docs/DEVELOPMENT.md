@@ -58,6 +58,16 @@ scripts/release.sh --publish   # then tags v<version> and publishes the GitHub r
 It stops while the papers have a gap marked to be filled, while the library's drafts are placeholder text, and where the key
 is missing, never making a new one: an app signed with another key cannot update the one on the students' phones. It needs `gh`, signed in.
 
+**A trial of a new version on real phones**, with a web app and a Sheet of its own
+([set up](../appsscript/README.md#set-up-5-minutes) as a new, empty one):
+```bash
+scripts/build_app.sh --trial -PscaServer=<the trial web app's URL>   # android/app/build/outputs/apk/release/app-release.apk
+```
+It is the release as the class would get it, but called "SCA trial", with an application id of its own, so it installs beside
+the live app and keeps its own data. It is signed with the laptop's debug key. Gradle (`-Ptrial`) refuses to build it without
+a server, or for the live web app's address where `.local/live_backend_url.txt` says what that is. Its Ask tab downloads Gemma
+again, 2.6 GB. Uninstall it when the trial is over.
+
 To try the shrunk app against the dev backend, Gemma and its tools included (R8 must keep what LiteRT-LM reads by
 reflection), build the release for the emulator with the dev backend's address and the debug key, so it installs over
 the debug app and keeps the downloaded model:
