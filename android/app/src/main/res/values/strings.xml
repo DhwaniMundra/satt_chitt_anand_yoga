@@ -209,6 +209,44 @@
     <string name="tool_saved">Saved a note</string>
     <string name="tool_memory">Read your notes</string>
     <string name="urgent_label">Please get help now</string>
+    <string name="care_title">Before you try this</string>
+    <string-array name="care_back">
+        <item>Pavanamuktasana (knees to chest) and Setu Bandhasana (bridge): for a sore or stiff back, only in class with the teacher. Skip both if you are pregnant, or have a slipped disc, sciatica, a neck or back injury, high blood pressure, heart disease, a hernia or a stomach ulcer.</item>
+        <item>While the back hurts, also skip Surya Namaskar, Shashankasana, Trikonasana, deep forward bends, deep twists and strong backbends. Stop if anything hurts.</item>
+        <item>Severe or sudden pain, pain down a leg, numbness, tingling, weakness or fever, or pain after a fall or an injury: do no poses, and see a doctor. Weakness or numbness in both legs, or trouble passing urine or stool: go to a hospital at once or call 112.</item>
+    </string-array>
+    <string-array name="care_knees">
+        <item>With knee pain or arthritis, skip Vajrasana, Shashankasana, Padmasana and Utkatasana. Sit on a chair if sitting cross-legged hurts.</item>
+        <item>If a joint swells, hurts badly, or hurts after practice: stop, and see a doctor.</item>
+    </string-array>
+    <string-array name="care_neck">
+        <item>Shirshasana (headstand), Sarvangasana (shoulder stand) and Halasana (plough): only with the teacher, never alone. Skip them in pregnancy, during periods, and with neck or back pain, high blood pressure, heart disease or glaucoma.</item>
+        <item>With neck pain, also skip Matsyasana, deep forward bends and strong backbends, and never drop the head back. With a frozen shoulder, do not raise the arms. Stop if it hurts.</item>
+        <item>Severe or sudden neck pain, numbness, tingling or weakness in an arm, or pain after an injury: do no poses, and see a doctor.</item>
+    </string-array>
+    <string-array name="care_heart">
+        <item>With high blood pressure or heart disease, skip poses with the head down, Surya Namaskar, Setu Bandhasana, Pavanamuktasana, strong backbends, Kapalabhati and Bhastrika, and never hold the breath.</item>
+        <item>With low blood pressure, skip Ujjayi, Shitali and Dhanurasana, and ask the teacher before Shavasana or Yoga Nidra.</item>
+        <item>Ask your doctor before you start. Chest pain or pressure, fainting or severe breathlessness: stop, and call 112 at once.</item>
+    </string-array>
+    <string-array name="care_pregnancy">
+        <item>Practise only if your doctor agrees, and tell the teacher you are pregnant.</item>
+        <item>Skip poses on the belly, backbends such as Setu Bandhasana, deep forward bends, twists, upside-down poses, leg raises, Pavanamuktasana, Surya Namaskar, Kapalabhati and Bhastrika, and never hold the breath. After the third month, lie on the left side, not on the back. In the last months, skip balances.</item>
+        <item>Pain, bleeding, dizziness, fluid leaking, or the baby moving less: stop, and call your doctor at once.</item>
+    </string-array>
+    <string-array name="care_periods">
+        <item>During your period, skip Shirshasana, Sarvangasana, Halasana, Vakrasana, Kapalabhati and Bhastrika, and Surya Namaskar if it feels too much.</item>
+        <item>Stop if a pose hurts or makes you dizzy. Very heavy bleeding or severe pain: see a doctor.</item>
+    </string-array>
+    <string-array name="care_surya_namaskar">
+        <item>Skip Surya Namaskar if you are pregnant, or have high blood pressure, heart disease, back pain, a slipped disc, sciatica, a hernia, a fever, or a recent back or wrist injury. During periods, skip it if it feels too much.</item>
+        <item>Stop if you feel sharp pain, dizziness or unusual breathlessness. Chest pain or pressure, fainting or severe breathlessness: call 112 at once.</item>
+    </string-array>
+    <string-array name="care_pranayama">
+        <item>Kapalabhati and Bhastrika: only with the teacher watching. Skip both in pregnancy, during periods, after a stroke or recent belly surgery, and with high blood pressure, heart or lung disease, epilepsy, migraine, vertigo, nosebleeds, glaucoma, a brain tumour, a hernia, a stomach ulcer, a slipped disc or an ear infection.</item>
+        <item>In pregnancy, or with high blood pressure, heart or lung disease, never hold the breath. Skip Bhramari with an ear or nose infection, and with heart disease unless your doctor agrees. Skip Ujjayi and Shitali with low blood pressure.</item>
+        <item>Stop if you feel dizzy, anxious or short of breath, and breathe normally. Chest pain or pressure, fainting or severe breathlessness: call 112 at once.</item>
+    </string-array>
 
     <!-- Me -->
     <string name="classes_joined">Classes</string>

@@ -1,0 +1,96 @@
+package com.sattchittanand.yoga.companion
+
+import com.sattchittanand.yoga.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.w3c.dom.Element
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+
+/** The app's own card of what to take care of, under a reply made from a health topic of the notes. */
+class CareTest {
+    private val companion = PracticeCompanion(NOTES, "Lotus Yoga", mapOf("en" to "Teacher One", "hi" to "शिक्षक एक", "mr" to "शिक्षक एक"))
+
+    /** A student with nothing of their own yet. */
+    private object Nothing : StudentData {
+        override fun practice(days: Int, lang: String) = emptyMap<String, Any?>()
+        override fun upcoming(lang: String) = emptyList<UpcomingClass>()
+        override fun saveNote(text: String) = Unit
+        override fun notes() = emptyList<KeptNote>()
+        override fun library() = emptyList<ItemName>()
+        override fun itemProgress(key: String) = emptyMap<String, Any?>()
+    }
+
+    /** The card for [message], after the searches Gemma makes of her own ([searches]), if any. */
+    private fun care(message: String, lang: String = "en", vararg searches: String): Care? {
+        val tools = companion.tools(Nothing, lang)
+        companion.system("Asha", message, lang, tools)
+        searches.forEach(tools::searchStudioNotes)
+        return companion.care(message, tools)
+    }
+
+    @Test fun eachTopicGivesItsCardInEachLanguage() {
+        val asked = mapOf(
+            Care.BACK to listOf("My back is stiff. What can I do?", "कमर दर्द के लिए योग?", "मला पाठदुखी आहे"),
+            Care.KNEES to listOf("Which poses are good for knee pain?", "घुटने का दर्द है, क्या करूँ?", "गुडघेदुखीसाठी काय करू?"),
+            Care.NECK to listOf("My neck is stiff from the laptop", "गर्दन दर्द में क्या करूँ?", "मानदुखीसाठी काय करू?"),
+            Care.HEART to listOf("Is yoga safe with high BP?", "उच्च रक्तचाप में योग?", "उच्च रक्तदाबात योग चालेल का?"),
+            Care.PREGNANCY to listOf("I am pregnant, can I join?", "गर्भावस्था में योग?", "गरोदरपणात योग करू शकते का?"),
+            Care.PERIODS to listOf("Can I practise during my periods?", "मासिक धर्म में योग?", "मासिक पाळीत योग करू का?"),
+            Care.SURYA_NAMASKAR to listOf("How many rounds of Surya Namaskar?", "सूर्य नमस्कार कैसे करें?", "सूर्य नमस्कार कसे करू?"),
+            Care.PRANAYAMA to listOf("How do I do Anulom Vilom?", "अनुलोम विलोम कैसे करें?", "भ्रामरी कशी करू?"),
+        )
+        assertEquals(Care.entries.toSet(), asked.keys)
+        asked.forEach { (care, messages) -> messages.zip(listOf("en", "hi", "mr")).forEach { (message, lang) -> assertEquals(message, care, care(message, lang)) } }
+    }
+
+    @Test fun anOrdinaryQuestionGivesNone() {
+        for (message in listOf("Hello", "Which class tomorrow?", "What time is the class?", "How was my practice this week?", "What does sat chit ananda mean?",
+            "What should I eat before class?", "How do I add my classes to my calendar?", "कल कौन सी कक्षा है?", "वर्गापूर्वी काय खावे?")) {
+            assertNull(message, care(message))
+            assertNull(message, care(message, "en", message))
+        }
+    }
+
+    @Test fun notesGemmaLooksUpHerselfGiveItToo() = assertEquals(Care.BACK, care("Something for after sitting all day?", "en", "lower back pain"))
+
+    @Test fun ofSeveralTopicsTheCardIsForTheOneTheQuestionIsMostAbout() {
+        val searches = arrayOf("knee pain arthritis", "pregnancy")
+        assertEquals(Care.PREGNANCY, care("I am pregnant", "en", *searches))
+        assertEquals("with no word of either, the first found", Care.KNEES, care("Is that fine for me?", "en", *searches))
+    }
+
+    /** A title changed in the notes would lose its card without a word. */
+    @Test fun eachTopicIsASectionOfTheNotes() {
+        for (care in Care.entries) {
+            assertNotNull(care.section, NOTES.retriever.sections.firstOrNull { Care.of(it) == care })
+            assertTrue("${care.section} in Marathi", care.section in NOTES.translations.getValue("mr"))
+        }
+    }
+
+    @Test fun eachCardHasOneToThreeLinesInEachLanguage() {
+        val names = R.array::class.java.fields.associate { it.getInt(null) to it.name }
+        val (en, hi, mr) = listOf("values", "values-hi", "values-mr").map(::arrays)
+        for (care in Care.entries) {
+            val name = "care_${care.name.lowercase()}"
+            assertEquals(name, names[care.lines])
+            assertTrue(name, en.getValue(name).size in 1..3)
+            for (other in listOf(hi, mr)) {
+                assertEquals(name, en.getValue(name).size, other.getValue(name).size)
+                for (line in other.getValue(name)) assertTrue(line, line.any { it in 'ऀ'..'ॿ' } && line.none { it in 'a'..'z' })
+            }
+        }
+    }
+
+    /** The lists of words in one language's strings.xml (tests run in android/app). */
+    private fun arrays(folder: String): Map<String, List<String>> {
+        val found = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$folder/strings.xml")).getElementsByTagName("string-array")
+        return (0 until found.length).map { found.item(it) as Element }.associate { array ->
+            val items = array.getElementsByTagName("item")
+            array.getAttribute("name") to (0 until items.length).map { items.item(it).textContent }
+        }
+    }
+}

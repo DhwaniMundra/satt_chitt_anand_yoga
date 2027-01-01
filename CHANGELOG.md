@@ -17,6 +17,8 @@ From the class's use of v1.1.
 - The Library tab: the body parts, benefits and cautions of each pose, drafts until the teacher confirms them; poses added
   and deleted.
 - A student's photo, kept in the studio's Google Sheet; in the app only the student and the teacher see it.
+- Under Sadhana's answers on back pain, knees, neck, blood pressure, pregnancy, periods, Surya Namaskar and pranayama: the
+  app's own lines on who should skip what, when to stop and when to see a doctor.
 - Students deactivated and activated again, in a list of their own.
 - The Studio tab, about the teacher and the name.
 - In the Insights tab: students in class each day, and whose each strain or pain is.
