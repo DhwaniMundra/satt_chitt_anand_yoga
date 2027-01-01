@@ -354,8 +354,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Shows a day from the server ([dayRead]) on the Today tab, with what this phone has sent laid over it: the
      *  check-ins shown as done, those not confirmed yet and those that are, until their class ends, in case the day was
-     *  read before the check-in; and what was said after class, waiting for the server or landed, until it can no longer
-     *  be changed, for the same reason. */
+     *  read before the check-in; and what was said after a class ([RecentClass.with]), waiting for the server or landed,
+     *  until it can no longer be changed, for the same reason. */
     private fun showDay(day: Home? = dayRead) {
         dayRead = day
         if (day == null) return
@@ -363,12 +363,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         confirmed.values.removeAll { it < now }
         outbox.drop { it.landed && it.kind != PendingWrite.SOLO && JSONObject(it.shown).optLong("until") < now.toEpochMilli() }
         val checkedIn = (pending.map { it.sessionId } + confirmed.keys).fold(day) { h, id -> h.checkedIn(id, true) }
-        val after = checkedIn.afterClass
-        val waiting = outbox.writes.filter { it.kind != PendingWrite.SOLO && it.refused == null && it.key == after?.id?.toString() }
-        val mood = waiting.lastOrNull { it.kind == PendingWrite.AFTER_MOOD }?.let { JSONObject(it.body).intOrNull("mood") }
-        val items = waiting.lastOrNull { it.kind == PendingWrite.AFTER_ITEMS }?.let { JSONObject(it.body).getJSONArray("entries").map(ItemFeedback::from) }
-        home = if (mood == null && items == null) checkedIn
-        else checkedIn.copy(afterSaid = Said(mood ?: checkedIn.afterSaid?.mood, items ?: checkedIn.afterSaid?.items.orEmpty()))
+        val sent = outbox.writes.filter { it.kind != PendingWrite.SOLO }
+        home = checkedIn.copy(recent = checkedIn.recent.map { it.with(sent) })
     }
 
     /** The student's Today tab from the server, kept on the phone too; the reminders and the calendar then follow it. */
@@ -583,6 +579,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun openStore(account: User) {
         detailsCardClosed = account.id.toString() in prefs.closedDetailsCard
+        classesAside = prefs.classesAside.filter { it.startsWith("${account.id}:") }.mapNotNull { it.substringAfter(':').toIntOrNull() }.toSet()
         store = LocalStore(getApplication<Application>().filesDir, account.id).also {
             chat.clear()
             chat.addAll(it.chat())
@@ -714,12 +711,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** How many poses the teacher has added to this class since the student said on this phone how it went. */
     fun posesAdded(session: ClassSession): Int {
-        val answered = outbox.writes.lastOrNull { it.kind != PendingWrite.SOLO && it.key == "${session.id}" } ?: return 0
+        val answered = outbox.writes.lastOrNull { it.kind in setOf(PendingWrite.AFTER_MOOD, PendingWrite.AFTER_ITEMS) && it.key == "${session.id}" } ?: return 0
         return posesAdded(curricula?.planOf(session)?.items.orEmpty().map { it.item }, JSONObject(answered.shown).optJSONArray("poses")?.strings())
     }
 
-    /** A class on the Today tab, coming or to say how it went. */
-    private fun classOf(sessionId: Int) = home?.let { h -> h.sessions.firstOrNull { it.id == sessionId } ?: h.afterClass?.takeIf { it.id == sessionId } }
+    /** A class on the Today tab, coming or over. */
+    private fun classOf(sessionId: Int) = home?.let { h -> (h.sessions + h.recent.map { it.session }).firstOrNull { it.id == sessionId } }
+
+    // ---------- classes that are over ----------
+
+    /** The classes this student has put aside on the Today tab, whose card asks about them no more. */
+    var classesAside by mutableStateOf<Set<Int>>(emptySet()); private set
+
+    /** Puts a class aside. Nothing is sent: that a student was not there is theirs to know. */
+    fun putAside(sessionId: Int) {
+        val id = user?.id ?: return
+        classesAside = (classesAside + sessionId).filter { aside -> aside == sessionId || home?.recent.orEmpty().any { it.id == aside } }.toSet()
+        prefs.classesAside = prefs.classesAside.filterNot { it.startsWith("$id:") }.toSet() + classesAside.map { "$id:$it" }
+    }
+
+    /** The student was in a class that is over ([yes]), or takes that back: shown at once, and sent in the background as what
+     *  is said after class is ([sendPending]). */
+    fun cameTo(recent: RecentClass, yes: Boolean) {
+        val token = prefs.token ?: return
+        val shown = JSONObject().put("until", recent.closesAt.toEpochMilli()).toString()
+        outbox.add(PendingWrite(PendingWrite.CAME, "${recent.id}", "/sessions/${recent.id}/came", JSONObject().put("came", yes).toString(), newRequestId(), token, shown))
+        sendError = null
+        showDay()
+        sendPending()
+    }
+
+    /** Whether the student may still take back that they were in this class: said on this phone, and nothing else of it. */
+    fun canTakeBack(recent: RecentClass) = recent.said == null && recent.session.checkedIn &&
+        outbox.writes.any { it.kind == PendingWrite.CAME && it.key == "${recent.id}" && JSONObject(it.body).getBoolean("came") }
 
     fun loadPractice() = launchCall { readPractice() }
 
@@ -826,15 +850,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** When the phone started, on the wall clock. */
     private fun bootedAt() = System.currentTimeMillis() - SystemClock.elapsedRealtime()
 
-    /** After class: the mood, if picked, and how each item went, if anything was said or what was said before is changed.
-     *  Saved on the phone and shown on the Today tab at once, and sent in the background ([sendPending]); [done] runs at
-     *  once, and the student goes on. The poses the form showed are kept with it, for [posesAdded]. */
-    fun sendAfterClass(sessionId: Int, mood: Int?, answers: ClassAnswers, done: () -> Unit) {
+    /** After a class ([recent]): the mood, if picked while the faces are asked, and how each item went, if anything was said
+     *  or what was said before is changed. Saved on the phone and shown on the Today tab at once, and sent in the background
+     *  ([sendPending]); [done] runs at once, and the student goes on. The poses the form showed are kept with it, for
+     *  [posesAdded]. */
+    fun sendAfterClass(recent: RecentClass, mood: Int?, answers: ClassAnswers, done: () -> Unit) {
         val token = prefs.token ?: return
+        val sessionId = recent.id
         // Kept shown, once landed, until it can no longer be changed.
-        val until = ((classOf(sessionId)?.endsAt ?: Instant.now()).plusSeconds(AFTER_CLASS_S)).toEpochMilli()
-        val shown = JSONObject().put("until", until).put("poses", JSONArray(answers.poses + answers.gone)).toString()
-        if (mood != null) {
+        val shown = JSONObject().put("until", recent.closesAt.toEpochMilli()).put("poses", JSONArray(answers.poses + answers.gone)).toString()
+        if (mood != null && recent.asksFaces(Instant.now())) {
             val body = JSONObject().put("phase", "after").put("mood", mood)
             outbox.add(PendingWrite(PendingWrite.AFTER_MOOD, sessionId.toString(), "/sessions/$sessionId/checkin", body.toString(), newRequestId(), token,
                 shown))
@@ -867,7 +892,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     } else {
                         unsent -= w.requestId
                         when (w.kind) {
-                            PendingWrite.AFTER_MOOD -> stats = Stats.from(reply.getJSONObject("stats"))
+                            PendingWrite.AFTER_MOOD, PendingWrite.CAME -> stats = Stats.from(reply.getJSONObject("stats"))
                             PendingWrite.SOLO -> {
                                 reply.intOrNull("id")?.let { id -> outbox.change(w.copy(landed = true)) { it.copy(shown = JSONObject(it.shown).put("id", id).toString()) } }
                                 quietly { readPractice(); readItems(null) }
@@ -882,7 +907,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         outbox.add(w.copy(refused = e.code))
                         showSolo()
                     } else {
-                        sendError = if (e.code == "checkin_closed") "after_closed" else e.code
+                        val closed = e.code == "checkin_closed" || e.code == "after_closed"
+                        sendError = if (!closed) e.code else if (w.kind == PendingWrite.AFTER_MOOD) "faces_closed" else "after_closed"
                         showDay()
                     }
                 } catch (_: JSONException) {

@@ -419,6 +419,13 @@
     </plurals>
     <string name="phone_hint">भारत से बाहर हैं? + और अपने देश के कोड से शुरू करें।</string>
     <string name="were_you_in_class">क्या आप कक्षा में थे?</string>
+    <string name="i_was_there">हाँ, मैंने कक्षा की</string>
+    <string name="not_this_time">इस बार नहीं</string>
+    <string name="later">बाद में</string>
+    <string name="earlier_classes">पिछली कक्षाएँ</string>
+    <string name="last_days">पिछले 7 दिन</string>
+    <string name="you_were_there">आपने यह कक्षा की ✓</string>
+    <string name="undo">वापस लें</string>
     <string name="range_hint">%1$d से %2$d</string>
     <string name="change_password">पासवर्ड बदलें</string>
     <string name="current_password">अभी का पासवर्ड</string>
@@ -433,7 +440,9 @@
     <string name="copied">कॉपी हो गया</string>
     <string name="former_student">एक पूर्व विद्यार्थी</string>
     <string name="err_bad_password">यह आपका अभी का पासवर्ड नहीं है।</string>
-    <string name="err_after_closed">इस कक्षा के बारे में बताने का समय निकल गया: यह कक्षा के 12 घंटे बाद बंद हो जाता है।</string>
+    <string name="err_after_closed">इस कक्षा के बारे में बताने का समय निकल गया: यह कक्षा के 7 दिन बाद बंद हो जाता है।</string>
+    <string name="err_faces_closed">आपको कैसा लगा, यह बताने का समय निकल गया: यह कक्षा के 12 घंटे बाद बंद हो जाता है।</string>
+    <string name="err_already_said">यह कक्षा आपकी कक्षाओं में बनी रहेगी: आप इसमें चेक-इन कर चुके हैं या बता चुके हैं कि यह कैसी रही।</string>
     <string name="err_other_batch">यह कक्षा दूसरे बैच की है। ‘आज’ टैब पर अब आपकी अपनी कक्षाएँ हैं।</string>
     <string name="err_needs_batch">पहले इस विद्यार्थी को किसी बैच में रखें।</string>
     <string name="err_no_link">इस कक्षा का अभी कोई लिंक नहीं है। पहले लिंक डालें।</string>

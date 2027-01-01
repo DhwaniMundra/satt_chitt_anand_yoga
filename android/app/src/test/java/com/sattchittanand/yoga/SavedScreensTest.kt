@@ -61,10 +61,8 @@ class SavedScreensTest {
         val thursdayNoon = Instant.parse("2026-11-19T06:30:00Z") // noon in India: class 5 ended, class 6 is tomorrow
         val now = home.at(thursdayNoon)
         assertEquals(listOf(6), now.sessions.map { it.id })
-        assertNull("Wednesday's class closed 12 hours after it", now.afterClass)
-        assertNull(now.afterSaid)
+        assertEquals("Wednesday's class closed 12 hours after it", emptyList<RecentClass>(), now.recent)
         val wednesdayEvening = Instant.parse("2026-11-18T12:00:00Z")
-        assertEquals(4, home.at(wednesdayEvening).afterClass!!.id)
-        assertTrue(home.at(wednesdayEvening).afterSaid != null)
+        assertEquals(listOf(4 to Said(4, emptyList())), home.at(wednesdayEvening).recent.map { it.id to it.said })
     }
 }

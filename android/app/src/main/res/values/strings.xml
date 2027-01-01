@@ -428,6 +428,13 @@
     </plurals>
     <string name="phone_hint">Outside India? Start with + and your country code.</string>
     <string name="were_you_in_class">Were you in class?</string>
+    <string name="i_was_there">I was there</string>
+    <string name="not_this_time">Not this time</string>
+    <string name="later">Later</string>
+    <string name="earlier_classes">Earlier classes</string>
+    <string name="last_days">The last 7 days</string>
+    <string name="you_were_there">You were there ✓</string>
+    <string name="undo">Undo</string>
     <string name="range_hint">%1$d to %2$d</string>
     <string name="change_password">Change password</string>
     <string name="current_password">Current password</string>
@@ -442,7 +449,9 @@
     <string name="copied">Copied</string>
     <string name="former_student">A former student</string>
     <string name="err_bad_password">That is not your current password.</string>
-    <string name="err_after_closed">It\'s too late to say how this class went: that closes 12 hours after class.</string>
+    <string name="err_after_closed">It\'s too late to say how this class went: that closes 7 days after class.</string>
+    <string name="err_faces_closed">It\'s too late to say how you felt: that closes 12 hours after class.</string>
+    <string name="err_already_said">This class stays among those you came to: you have checked in to it, or said how it went.</string>
     <string name="err_other_batch">That class is for another batch. The Today tab now shows your own.</string>
     <string name="err_needs_batch">Place this student in a batch first.</string>
     <string name="err_no_link">This class has no link yet. Paste one first.</string>

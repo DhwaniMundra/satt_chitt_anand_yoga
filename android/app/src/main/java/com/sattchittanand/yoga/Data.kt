@@ -80,6 +80,12 @@ class Prefs(context: Context) : SignupMemory, OutboxMemory {
         get() = store.getBoolean("asked_notifications", false)
         set(value) = store.edit().putBoolean("asked_notifications", value).apply()
 
+    /** The classes put aside on the Today tab ("Not this time", "Later"), each as its student's id and its own: the card asks
+     *  about them no more. Only this phone knows. */
+    var classesAside: Set<String>
+        get() = store.getStringSet("classes_aside", null).orEmpty()
+        set(value) = store.edit().putStringSet("classes_aside", value).apply()
+
     /** The students (by id) who closed the card on the Today tab that reminds of a photo and details: kept through signing
      *  out, so that it stays closed. */
     var closedDetailsCard: Set<String>
@@ -465,39 +471,35 @@ data class StudioWords(
     }
 }
 
-/** How long after a class what was said about it can still be said or changed, as the server allows. */
-const val AFTER_CLASS_S = 12 * 3600L
-
-/** [batch]: the student's batch, once placed; [sessions]: its coming classes. [afterClass]: the class whose after-class
- *  window is open, whether or not the student checked in to it (its `checkedIn`); [afterSaid]: what the student said
- *  about it, if anything. */
-data class Home(val user: User, val batch: BatchInfo?, val studio: Studio, val sessions: List<ClassSession>, val afterClass: ClassSession?,
-    val afterSaid: Said?, val groupLink: String?) {
-    /** This home as it is once the student has checked in to [sessionId], or not: the class coming, or the one to say
-     *  how it went. */
+/** [batch]: the student's batch, once placed; [sessions]: its coming classes. [recent]: the classes that are over and can
+ *  still be said something of, newest first; [later]: the server takes that for a week, and not for twelve hours only. */
+data class Home(val user: User, val batch: BatchInfo?, val studio: Studio, val sessions: List<ClassSession>, val recent: List<RecentClass>,
+    val groupLink: String?, val later: Boolean = false) {
+    /** This home as it is once the student has checked in to [sessionId], or not: a class coming, or one that is over. */
     fun checkedIn(sessionId: Int, yes: Boolean): Home {
         fun mark(s: ClassSession) = if (s.id == sessionId) s.copy(checkedIn = yes) else s
-        return copy(sessions = sessions.map(::mark), afterClass = afterClass?.let(::mark))
+        return copy(sessions = sessions.map(::mark), recent = recent.map { it.copy(session = mark(it.session)) })
     }
 
     /** This home as it stands at [now], for one kept on the phone and shown before it is read again: without the
-     *  classes that have ended, nor a class to say how it went once that has closed (12 hours after it). */
-    fun at(now: Instant): Home {
-        val open = afterClass?.takeIf { now < it.endsAt.plusSeconds(AFTER_CLASS_S) }
-        return copy(sessions = sessions.filter { it.endsAt > now }, afterClass = open, afterSaid = afterSaid.takeIf { open != null })
-    }
+     *  classes that have ended, nor those nothing more can be said of. */
+    fun at(now: Instant): Home = copy(sessions = sessions.filter { it.endsAt > now }, recent = recent.filter { now < it.closesAt })
 
     companion object {
         fun from(o: JSONObject): Home {
-            // after_class is the class to say how it went, checked in to or not, as its checked_in says; a reply with
-            // only after_checkin gives a class checked in to.
+            // after_class is the latest class to say how it went, checked in to or not, as its checked_in says, from its last
+            // minutes on; a reply with only after_checkin gives a class checked in to. `recent` has those that have ended.
+            val later = o.has("recent")
             val any = o.has("after_class")
-            val after = o.optJSONObject(if (any) "after_class" else "after_checkin")
+            val after = o.optJSONObject(if (any) "after_class" else "after_checkin")?.let { a ->
+                val session = ClassSession.from(a).let { if (any) it else it.copy(checkedIn = true) }
+                RecentClass(session, a.optJSONObject("said")?.let(Said::from), faces = true, session.endsAt.plusSeconds(if (later) SAY_S else FACES_S))
+            }
             return Home(
                 User.from(o.getJSONObject("user")), o.optJSONObject("batch")?.let(BatchInfo::from),
                 Studio.from(o.getJSONObject("studio")), o.list("sessions").map(ClassSession::from),
-                after?.let(ClassSession::from)?.let { if (any) it else it.copy(checkedIn = true) },
-                after?.optJSONObject("said")?.let(Said::from), o.str("group_link"),
+                (o.list("recent").map(RecentClass::from) + listOfNotNull(after)).distinctBy { it.id }.sortedByDescending { it.session.startsAt },
+                o.str("group_link"), later,
             )
         }
     }
