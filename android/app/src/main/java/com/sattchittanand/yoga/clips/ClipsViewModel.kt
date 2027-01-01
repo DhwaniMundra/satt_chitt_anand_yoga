@@ -11,18 +11,30 @@ import androidx.lifecycle.viewModelScope
 import com.sattchittanand.yoga.Api
 import com.sattchittanand.yoga.ApiError
 import com.sattchittanand.yoga.HttpExchange
+import com.sattchittanand.yoga.InOrder
 import com.sattchittanand.yoga.Prefs
 import com.sattchittanand.yoga.newRequestId
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 
 enum class UploadStep { MAKING, SENDING, FINISHING }
 
 /** The teacher's new clip for [item] on its way: where it stands, how large the file is once it is made ([bytes]), and why
  *  it stopped, if it did. */
-data class Upload(val item: String, val step: UploadStep, val fraction: Float = 0f, val bytes: Long = 0, val error: String? = null)
+data class Upload(val item: String, val step: UploadStep, val fraction: Float = 0f, val bytes: Long = 0, val error: String? = null) {
+    /** Whether it can still be cancelled: not while the server is putting the clip in its place. */
+    val canCancel get() = step != UploadStep.FINISHING || error != null
+}
+
+/** The video the teacher picked for [item] and has not sent yet. */
+data class Picked(val item: String, val video: PickedVideo)
 
 /** The clips for the screens: what there is to play, the copies kept on this phone, and the teacher's uploads. */
 class ClipsViewModel(app: Application) : AndroidViewModel(app) {
@@ -37,8 +49,7 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     /** The copies on this phone by clip: 1 when whole, else how much of it has come. */
     val kept = mutableStateMapOf<Int, Float>()
     var error by mutableStateOf<String?>(null); private set
-    /** The video the teacher picked and has not sent yet. */
-    var picked by mutableStateOf<PickedVideo?>(null); private set
+    var picked by mutableStateOf<Picked?>(null); private set
     var upload by mutableStateOf<Upload?>(null); private set
     /** The teacher is deleting a video. */
     var deleting by mutableStateOf(false); private set
@@ -46,6 +57,10 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     private val downloads = mutableMapOf<Int, Job>()
     private var sending: Job? = null
     private var draft: Draft? = null
+    private val reads = InOrder()
+    private val picks = InOrder()
+    /** What is under way for this sign-in, cancelled when signing out. */
+    private val work = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext[Job]))
 
     /** What an upload has behind it, so that trying again goes on from there. */
     private class Draft(val item: String, val video: PickedVideo, val startMs: Long) {
@@ -55,9 +70,22 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         listKept()
+        viewModelScope.launch { files.cleared.collect { forget() } }
     }
 
-    fun refresh() = attempt { show(api.get("/clips")) }
+    fun refresh() = attempt { readClips() }
+
+    private suspend fun readClips() = reads.read({ api.get("/clips") }, ::show)
+
+    /** Signed out: the clips, the video picked and the one on its way go from the screens too. */
+    private fun forget() {
+        work.coroutineContext.cancelChildren()
+        discard()
+        picked = null
+        clips = emptyMap()
+        kept.clear()
+        error = null
+    }
 
     private fun show(reply: JSONObject) {
         clips = files.update(reply).associateBy { it.item }
@@ -91,14 +119,15 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- the teacher's video ----------
 
-    fun pick(uri: Uri) = attempt { picked = maker.look(uri) }
+    fun pick(item: String, uri: Uri) = attempt { picks.read({ Picked(item, maker.look(uri)) }) { picked = it } }
 
     fun unpick() {
         picked = null
     }
 
-    fun send(item: String, startMs: Long) {
-        draft = Draft(item, picked ?: return, startMs)
+    fun send(startMs: Long) {
+        val (item, video) = picked ?: return
+        draft = Draft(item, video, startMs)
         picked = null
         retry()
     }
@@ -107,20 +136,21 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     fun retry() {
         val now = draft ?: return
         if (sending?.isActive == true) return
-        sending = viewModelScope.launch {
-            try {
+        sending = work.launch {
+            val problem = problemOf {
                 carry(now)
                 discard()
-            } catch (e: ApiError) {
-                if (e.code == "clip_expired") now.opened = null
-                upload = upload?.copy(error = e.code)
-            }
+            } ?: return@launch
+            if (problem == "clip_expired") now.opened = null
+            upload = upload?.copy(error = problem)
         }
     }
 
     fun cancelUpload() {
+        val last = upload?.step == UploadStep.FINISHING
         sending?.cancel()
         discard()
+        if (last) refresh() // that step may have gone through, its answer alone being lost
     }
 
     private fun discard() {
@@ -144,25 +174,33 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
         transfer.upload(file, address) { at(UploadStep.SENDING, it.toFloat() / file.length()) }
         at(UploadStep.FINISHING)
         api.post("/teacher/clips/$id/finish", requestId = newRequestId())
-        show(api.get("/clips"))
+        readClips()
     }
 
     fun delete(clip: Clip) = attempt {
         deleting = true
         try {
             api.delete("/teacher/clips/${clip.id}")
-            show(api.get("/clips"))
+            readClips()
         } finally {
             deleting = false
         }
     }
 
-    private fun attempt(work: suspend () -> Unit): Job = viewModelScope.launch {
+    private fun attempt(what: suspend () -> Unit): Job = work.launch {
         error = null
-        try {
-            work()
-        } catch (e: ApiError) {
-            error = e.code
-        }
+        problemOf(what)?.let { error = it }
+    }
+
+    /** Why [what] failed, as a code to word; null when it did not. */
+    private suspend fun problemOf(what: suspend () -> Unit): String? = try {
+        what()
+        null
+    } catch (e: ApiError) {
+        e.code
+    } catch (e: IOException) { // no room left on the phone, say
+        "generic"
+    } catch (e: JSONException) { // a reply missing a field the app expects
+        "generic"
     }
 }
