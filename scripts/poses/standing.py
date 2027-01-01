@@ -57,10 +57,10 @@ HALF_FOLD = pose(STAND, at=(-0.10, 0.888, 0.0), pitch=56, low=6, high=8, neck=0,
 FOLDING = pose(HALF_FOLD, at=(-0.17, 0.830, 0.0), pitch=84, low=16, high=12, neck=10, nod=4, arms=reach(("floor", 0.330, 0.400, 0.120),
                                                                                                         (-0.5, 0.2, 1),
                                                                                                         palm((-0.1, -1, 0), (-1, 0.1, 0))))
-# The knees bend enough for the trunk to rest on the thighs; the hands lie on the shins and the head hangs.
-HANGING = pose(STAND, at=(-0.195, 0.765, 0.0), pitch=112, low=30, high=20, neck=20, nod=10, legs=reach(("floor", 0.0, SOLE, 0.07),
-                                                                                                       (1, 0.1, 0.05), flat(4)),
-               arms=reach(("own_shin", 0.064, -0.030, 0.050), (-0.2, 0.2, 1), palm((-0.45, -0.75, -0.5), (-0.5, 0.1, -0.8))))
+# The knees bend until the chest rests on the thighs, and the fold stops there: hands on the shins, the head hanging clear.
+HANGING = pose(STAND, at=(-0.195, 0.765, 0.0), pitch=90, low=18, high=14, neck=22, nod=18,
+               legs=reach(("floor", 0.0, SOLE, 0.07), (1, 0.1, 0.05), flat(4)),
+               arms=reach(("own_shin", 0.070, 0.020, 0.015), (0.2, 0.3, 1), palm((-0.35, -0.9, -0.2), (-0.9, 0.3, -0.1))))
 PADAHASTASANA = Clip("padahastasana", SIDE, STAND, (
     Step(REACH_UP, 1.7, 0.2), Step(HALF_FOLD, 1.1), Step(FOLDING, 1.0), Step(HANGING, 0.9, 4.1, 1), Step(FOLDING, 1.0),
     Step(HALF_FOLD, 0.9), Step(REACH_UP, 1.2, 0.2),

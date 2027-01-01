@@ -62,11 +62,6 @@ def halo(at: dict) -> list:
     return [arc(at["head"], 3.9, -28, 208, 1.0), arc(at["head"], 5.8, 20, 160, 1.0)]
 
 
-def angle(at: dict) -> list:
-    """The angle between the raised leg and the other."""
-    return [arc(at["leg_l"][0], 7.6, 3, 24, 1.0)]
-
-
 def mat(at: dict) -> list:
     """The edge of the mat round someone who lies on it."""
     (l, t, r, b), c = (4.2, 0.9, 19.8, 23.1), 1.6
@@ -122,10 +117,10 @@ HANDS_TO_FEET = pose(shown("padahastasana"), at=(-0.17, 0.86, 0.0), pitch=100, l
 FISH = (line((13.4, 16.4), (21.4, 16.4), (22.2, 14.4), width=2.0), line((13.4, 16.2), (11.4, 12.9), (9.2, 11.0), (7.2, 11.0), (5.9, 12.4),
                                                                         width=2.7),
         Dot((3.5, 15.3), 1.85), line((7.4, 12.2), (7.8, 17.2), (11.2, 17.4), width=1.4))
-# Seated from the side: one elbow up behind the head, the other down, and the two thighs one over the other.
-COW_FACE = (Dot((9.6, 4.6), 1.95), line((9.4, 9.0), (9.2, 17.0), width=2.8), line((8.8, 9.2), (5.6, 5.0), (5.2, 11.2), width=1.6),
-            line((8.8, 9.4), (4.4, 16.0), (5.6, 12.6), width=1.6), line((9.4, 16.8), (20.2, 14.4), width=2.1),
-            line((9.4, 20.6), (20.6, 19.0), width=2.1))
+# Seated from the side: one elbow up behind the head, the other down; each leg folds back on itself, one knee on the other.
+COW_FACE = (Dot((10.6, 3.9), 1.85), line((10.2, 7.9), (10.0, 14.2), width=2.7), line((9.6, 8.2), (6.5, 4.0), (6.0, 10.2), width=1.5),
+            line((9.6, 8.4), (5.2, 14.4), (6.4, 11.4), width=1.5),
+            line((10.0, 14.6), (20.2, 15.0), (10.0, 18.0), (20.6, 19.4), (9.0, 21.6), width=1.8))
 
 ICONS = {
     "generic": Icon(pose(CROSSED, arms=swing(0, 132, 4)), FRONT, even=True, feet=False),
@@ -169,7 +164,7 @@ ICONS = {
     "paschimottanasana": Icon(shown("paschimottanasana"), SIDE),
     "gomukhasana": Drawn(COW_FACE),
     "dhanurasana": Icon(shown("dhanurasana"), SIDE),
-    "uttanapadasana": Icon(shown("uttanapadasana"), SIDE, angle),
+    "uttanapadasana": Icon(pose(SUPINE, leg_r=swing(52, 0, 0)), SIDE),
     "ardha_halasana": Icon(shown("ardha_halasana"), SIDE),
     "sarvangasana": Icon(shown("sarvangasana"), SIDE),
     "matsyasana": Drawn(FISH),

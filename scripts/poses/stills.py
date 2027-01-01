@@ -22,6 +22,8 @@ VIEWS = {"vakrasana": Camera(60, 16), "ardha_matsyendrasana": Camera(66, 16), "m
          "nadi_shodhana__pain_management": Camera(62, 12), "vakrasana__pain_management": Camera(64, 12)}
 # When the sound, the air or the light that tells a practice apart is plainest, in seconds.
 MOMENTS = {"omkar": 5.5, "nadi_shodhana": 2.6, "bhramari": 5.0, "trataka": 2.0}
+# The step whose pose is shown, where it is not the one the icon shows: the lunge hides its front leg behind the arms.
+STEPS = {"surya_namaskar": 1}
 FULL = {"sectional_breathing": Breath(1.0, 0.75, 0.25)}
 PROPS = {"trataka"}
 # Lying figures seen from above look tilted, or like another pose, unless the mat shows how they lie.
@@ -103,7 +105,7 @@ def scene(key: str) -> Scene:
     if key == "generic":
         return Scene(pose(CROSSED, arms=swing(0, 140, 6)), Camera(90, 12))
     clip = CLIPS[key]
-    held = (clip.start, *(step.pose for step in clip.steps))[clip.icon]
+    held = (clip.start, *(step.pose for step in clip.steps))[STEPS.get(key, clip.icon)]
     return Scene(held, VIEWS.get(key, clip.camera), clip)
 
 

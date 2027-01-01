@@ -84,7 +84,7 @@ FOREARMS_DOWN, SPHINX = on_forearms(0), on_forearms(22)
 BHUJANGASANA = Clip(name("bhujangasana"), SIDE, PRONE, (
     Step(ARMS_OUT, 1.0), Step(FOREARMS_DOWN, 1.0, 0.2), Step(on_forearms(11), 0.9), Step(SPHINX, 0.9, 4.8, 1),
     Step(on_forearms(11), 0.9), Step(FOREARMS_DOWN, 0.9, 0.2), Step(ARMS_OUT, 1.0), Step(PRONE, 1.0, 0.3),
-), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), behind=True, icon=4)
+), mat=(1.10, 0.36), mat_at=(0.05, 0.0), behind=True, icon=4)
 
 # ------------------------------------------------------------------------------------------- shalabhasana, a small lift
 SMALL_LIFT = pose(PALMS_UP, leg_r=swing(-5.5, 2, 0, 0, pointed(70)))
