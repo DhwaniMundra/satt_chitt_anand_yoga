@@ -30,6 +30,8 @@ object Palette {
     val line = Color(0xFFE5DDCF)
     val edge = Color(0xFFBDB5A6) // round what can be tapped or typed in
     val danger = Color(0xFFB3261E)
+    val dangerLight = Color(0xFFF7DEDB)
+    val dangerDeep = Color(0xFF8E1B14) // for words on it
 }
 
 private val colors = lightColorScheme(

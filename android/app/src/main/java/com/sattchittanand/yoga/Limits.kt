@@ -14,11 +14,14 @@ object Limits {
     const val BATCH_NOTE = 600
     const val ITEM_FEEDBACK = 1000
     const val FEEDBACK = 2000
+    /** An item's body parts, benefits or cautions: how many, and how long each. */
+    const val ENTRIES = 12
+    const val ENTRY = 200
     const val PASSWORD_MIN = 6
     val AGE = 5..100
     val HEIGHT_CM = 80..230
     val WEIGHT_KG = 15..250
-    /** A class's length, when the teacher gives it a time of its own. */
+    /** A class's length, a batch's or one class's own. */
     val CLASS_MINUTES = 10..180
 }
 

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The teacher's screens. -->
+<resources>
+    <!-- Insights -->
+    <string name="settings">Settings</string>
+    <string name="two_weeks">Last two weeks</string>
+    <plurals name="students_waiting">
+        <item quantity="one">%d student waiting for a batch</item>
+        <item quantity="other">%d students waiting for a batch</item>
+    </plurals>
+    <plurals name="mood_lift_from">
+        <item quantity="one">Mood lift %1$s, from %2$d check-in before and after class</item>
+        <item quantity="other">Mood lift %1$s, from %2$d check-ins before and after class</item>
+    </plurals>
+    <string name="each_day">Students in class each day</string>
+    <string name="last_week">Last week</string>
+    <string name="this_week">This week</string>
+    <string name="nobody_came">No one in class yet.</string>
+    <string name="todays_classes">Today\'s classes</string>
+    <string name="classes_on">Classes: %1$s</string>
+    <string name="no_classes">No classes coming.</string>
+    <string name="class_done">Done</string>
+    <plurals name="joined_count">
+        <item quantity="one">%d joined</item>
+        <item quantity="other">%d joined</item>
+    </plurals>
+    <plurals name="checked_in_count">
+        <item quantity="one">%d checked in</item>
+        <item quantity="other">%d checked in</item>
+    </plurals>
+    <string name="no_link_yet">No link yet</string>
+    <string name="classes_went">How classes went</string>
+    <string name="students_wrote">What students wrote</string>
+    <string name="no_data">No check-ins yet.</string>
+    <string name="nothing_written">Nothing yet.</string>
+    <string name="no_strain">No strain or pain in these two weeks.</string>
+    <string name="mood_before_after">Before %1$s · after %2$s</string>
+
+    <!-- A class -->
+    <string name="everyday_link">%1$s\'s everyday link</string>
+    <string name="meet" translatable="false">Google Meet</string>
+    <string name="meet_link">Google Meet link</string>
+    <string name="link_only_here">For this class only.</string>
+    <string name="save_and_share">Save and share</string>
+    <string name="share_with_class">Share with the class</string>
+    <string name="share_class">Share %1$s with the class</string>
+    <string name="class_follows">Sequence</string>
+    <string name="by_tag">By student\'s tag</string>
+    <string name="one_for_all">One for all</string>
+    <string name="no_tag_sees">No tag: %1$s</string>
+    <plurals name="students_count">
+        <item quantity="one">%d student</item>
+        <item quantity="other">%d students</item>
+    </plurals>
+    <string name="no_students_in_batch">No students in this batch yet.</string>
+    <string name="checked_in_of">%1$d of %2$d checked in</string>
+    <string name="joined_of">%1$d of %2$d joined</string>
+    <string name="has_checked_in">Checked in</string>
+    <string name="change_time">Change time</string>
+    <string name="change_link">Change the link</string>
+    <string name="starts_india">Starts, India time</string>
+    <string name="length">Length</string>
+    <string name="choose_time">Choose a time</string>
+    <string name="in_five_minutes">In 5 minutes</string>
+    <string name="time_saved">Class time changed</string>
+    <string name="time_set_by_you">time set by you</string>
+
+    <!-- Batches -->
+    <string name="new_batch">New batch</string>
+    <string name="no_batches">No batches yet.</string>
+    <string name="batch_name">Name</string>
+    <string name="days">Days</string>
+    <string name="batch_change_help">Classes to come and the students\' calendars follow a new day or time. A class within the hour, or with someone checked in, stays as it is.</string>
+    <string name="batch_added">Batch added</string>
+    <string name="delete_batch">Delete batch</string>
+    <string name="only_batch">The only batch cannot be deleted.</string>
+    <string name="delete_ask">Delete %1$s?</string>
+    <plurals name="where_to">
+        <item quantity="one">First, where does its %d student go?</item>
+        <item quantity="other">First, where do its %d students go?</item>
+    </plurals>
+    <string name="each_their_own">Choose for each student</string>
+    <string name="choose_batch">Choose a batch</string>
+    <string name="delete_batch_keeps">Its classes to come go. Past classes and everyone\'s practice are kept.</string>
+    <string name="class_soon">Class today at %1$s, %2$s</string>
+    <string name="class_on_now">Class on now, until %1$s</string>
+    <string name="better_after">If you delete now, its students no longer see this class. Better after it.</string>
+    <plurals name="move_and_delete">
+        <item quantity="one">Move %d student and delete</item>
+        <item quantity="other">Move %d students and delete</item>
+    </plurals>
+    <string name="batch_deleted">Batch deleted</string>
+    <string name="group_link">Class group link</string>
+    <string name="group_link_help">Students open the class group with it, from the Today tab. Optional.</string>
+    <string name="not_set">None</string>
+    <string name="err_last_batch">This is the only batch, so it stays. Add another first.</string>
+    <string name="err_batch_has_students">A student was placed in this batch meanwhile. Please choose where they go too.</string>
+    <string name="err_empty_name">Please type a name.</string>
+
+    <!-- Students -->
+    <string name="active_count">Active %1$d</string>
+    <string name="deactivated_count">Deactivated %1$d</string>
+    <string name="search_students">Search by name or number</string>
+    <string name="no_student_found">No student by that name or number.</string>
+    <string name="no_students">No students yet. Invite them.</string>
+    <string name="no_deactivated">No one is deactivated.</string>
+    <string name="deactivated_help">They no longer see classes. Their practice is kept, and you can activate them again.</string>
+    <string name="asked_for">Asked for %1$s</string>
+    <string name="asked_for_none">Waiting for a batch</string>
+    <string name="place">Place</string>
+    <string name="place_student">Place %1$s</string>
+    <string name="move_student">Move %1$s</string>
+    <string name="activate_student">Activate %1$s</string>
+    <string name="place_in">Place in %1$s</string>
+    <string name="move_to">Move to %1$s</string>
+    <string name="batch_note">Note for yourself (optional)</string>
+    <string name="invite_students">Invite students</string>
+    <string name="group_code_label">Group code</string>
+    <string name="group_code_teacher">Students sign up with it.</string>
+    <string name="new_code">New code</string>
+    <string name="new_code_ask">Make a new group code?</string>
+    <string name="new_code_why">Students who have the old code won\'t be able to sign up with it.</string>
+    <string name="send_invite">Send the invite</string>
+
+    <!-- A student's profile -->
+    <string name="student">Student</string>
+    <plurals name="classes_count">
+        <item quantity="one">%d class</item>
+        <item quantity="other">%d classes</item>
+    </plurals>
+    <string name="call_student">Call %1$s</string>
+    <string name="batch">Batch</string>
+    <string name="tag">Tag</string>
+    <string name="no_tag">No tag</string>
+    <string name="give_suggested">Give %1$s</string>
+    <string name="suggested_why">Suggested by their answers</string>
+    <string name="tag_sets">It sets the sequence they see in class.</string>
+    <string name="about_student">About %1$s</string>
+    <string name="intake_none">Nothing told yet.</string>
+    <string name="intake_age">%1$d yrs</string>
+    <string name="intake_height">%1$d cm</string>
+    <string name="intake_weight">%1$d kg</string>
+    <string name="intake_meals">Meals: %1$s</string>
+    <string name="knee_pain">Knee pain</string>
+    <string name="back_pain">Back pain</string>
+    <string name="neck_pain">Neck pain</string>
+    <string name="shoulder_pain">Shoulder pain</string>
+    <string name="hip_pain">Hip pain</string>
+    <string name="other_pain">Other pain</string>
+    <string name="see_all">See all</string>
+    <string name="health_note_shared">Health note shared with you</string>
+    <string name="give_password">Give a new password</string>
+    <string name="new_password">New password</string>
+    <string name="new_password_ask">New password for %1$s?</string>
+    <string name="new_password_why">It signs %1$s out on every phone. Give them the new password.</string>
+    <string name="new_password_is">New password for %1$s: %2$s</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="deactivate_student">Deactivate student</string>
+    <string name="deactivate">Deactivate</string>
+    <string name="deactivate_ask">Deactivate %1$s?</string>
+    <string name="deactivate_why">%1$s will no longer see classes. Their practice is kept, and you can activate them again.</string>
+    <string name="activate">Activate</string>
+    <string name="deactivated_since">Deactivated since %1$s</string>
+    <string name="former_student">A former student</string>
+
+    <!-- Library -->
+    <string name="new_pose">New pose</string>
+    <string name="search_poses">Search %1$d poses and breaths</string>
+    <string name="your_video">Your video</string>
+    <string name="body_parts">Body parts</string>
+    <string name="draft_hidden">Draft: students do not see it yet</string>
+    <string name="confirm">Confirm</string>
+    <string name="confirmed">Students see it now</string>
+    <string name="students_see">Students see this</string>
+    <string name="one_a_line">One on each line</string>
+    <string name="entries_limit">%1$d lines at most, %2$d letters each.</string>
+    <string name="saved_as_draft">Students see it once you confirm the pose.</string>
+    <string name="seen_at_once">Students see the change at once.</string>
+    <string name="in_every_language">Everyone reads it as you type it, in all three languages.</string>
+    <string name="nothing_here">Nothing here yet</string>
+    <string name="edit_what">Change: %1$s</string>
+    <string name="pose_name">Name</string>
+    <string name="english_name">English name (optional)</string>
+    <string name="sanskrit_name">Name in Devanagari (optional)</string>
+    <string name="add_to_library">Add to the library</string>
+    <string name="pose_added">Pose added</string>
+    <string name="delete_pose">Delete this pose</string>
+    <string name="delete_pose_from">It is in: %1$s. It leaves them and the classes to come.</string>
+    <string name="delete_pose_unused">It is in no sequence.</string>
+    <string name="delete_pose_video">Your video of it goes too.</string>
+    <string name="delete_pose_keeps">Past practice keeps its name.</string>
+    <string name="delete">Delete</string>
+    <string name="pose_deleted">Pose deleted</string>
+    <string name="err_no_item">This pose is not in the library any more.</string>
+
+    <!-- A video of the teacher's -->
+    <string name="replace_with_video">Replace with your video</string>
+    <string name="add_video">Add your video</string>
+    <string name="another_video">Choose another video</string>
+    <string name="replaces_animation">Replaces the animation</string>
+    <string name="replaces_video">Replaces your earlier video</string>
+    <plurals name="seconds_long">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="at_most">%1$d at most</string>
+    <string name="uploading">Uploading</string>
+    <string name="preparing">Preparing</string>
+    <string name="mb_of">%1$s of %2$s MB</string>
+    <string name="percent" translatable="false">%1$d%%</string>
+    <string name="to_drive">To the studio\'s Google Drive</string>
+    <string name="plays_in_app">It plays inside the app. Anyone who has its link can open it too.</string>
+    <string name="see_upload">See the upload</string>
+    <string name="cancel_upload">Cancel upload</string>
+    <string name="other_upload">Another video is uploading: %1$s</string>
+    <string name="delete_video">Delete your video</string>
+</resources>

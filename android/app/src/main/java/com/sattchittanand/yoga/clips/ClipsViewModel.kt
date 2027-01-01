@@ -20,8 +20,9 @@ import java.io.File
 
 enum class UploadStep { MAKING, SENDING, FINISHING }
 
-/** The teacher's new clip for [item] on its way: where it stands, and why it stopped, if it did. */
-data class Upload(val item: String, val step: UploadStep, val fraction: Float = 0f, val error: String? = null)
+/** The teacher's new clip for [item] on its way: where it stands, how large the file is once it is made ([bytes]), and why
+ *  it stopped, if it did. */
+data class Upload(val item: String, val step: UploadStep, val fraction: Float = 0f, val bytes: Long = 0, val error: String? = null)
 
 /** The clips for the screens: what there is to play, the copies kept on this phone, and the teacher's uploads. */
 class ClipsViewModel(app: Application) : AndroidViewModel(app) {
@@ -39,6 +40,8 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     /** The video the teacher picked and has not sent yet. */
     var picked by mutableStateOf<PickedVideo?>(null); private set
     var upload by mutableStateOf<Upload?>(null); private set
+    /** The teacher is deleting a video. */
+    var deleting by mutableStateOf(false); private set
 
     private val downloads = mutableMapOf<Int, Job>()
     private var sending: Job? = null
@@ -128,7 +131,7 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun carry(draft: Draft) {
         fun at(step: UploadStep, fraction: Float = 0f) {
-            upload = Upload(draft.item, step, fraction)
+            upload = Upload(draft.item, step, fraction, draft.made?.length() ?: 0)
         }
         val file = draft.made ?: File(getApplication<Application>().cacheDir, "clip_to_send.mp4").also { to ->
             at(UploadStep.MAKING)
@@ -145,8 +148,13 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(clip: Clip) = attempt {
-        api.delete("/teacher/clips/${clip.id}")
-        show(api.get("/clips"))
+        deleting = true
+        try {
+            api.delete("/teacher/clips/${clip.id}")
+            show(api.get("/clips"))
+        } finally {
+            deleting = false
+        }
     }
 
     private fun attempt(work: suspend () -> Unit): Job = viewModelScope.launch {

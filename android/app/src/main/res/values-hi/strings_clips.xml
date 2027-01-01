@@ -16,16 +16,10 @@
     <string name="clip_downloading">डाउनलोड हो रहा है: %1$d%%</string>
     <string name="clip_kept">इस फ़ोन पर है: इंटरनेट के बिना भी चलेगा</string>
     <string name="clip_remove">इस फ़ोन से हटाएँ</string>
-    <string name="clip_choose">वीडियो चुनें</string>
-    <string name="clip_replace">वीडियो बदलें</string>
-    <string name="clip_delete">हटाएँ</string>
     <string name="clip_delete_title">यह वीडियो हटाएँ?</string>
     <string name="clip_delete_body">विद्यार्थियों को यह अब नहीं दिखेगा। फ़ाइल 30 दिन तक स्टूडियो की Google Drive के ट्रैश में रहेगी।</string>
-    <string name="clip_limit">वीडियो ज़्यादा से ज़्यादा 20 सेकंड का हो सकता है। चुनें कि वह कहाँ से शुरू हो।</string>
     <string name="clip_starts">%1$s से शुरू</string>
     <string name="clip_upload">अपलोड करें</string>
-    <string name="clip_making">वीडियो तैयार हो रहा है: %1$d%%</string>
-    <string name="clip_sending">अपलोड हो रहा है: %1$d%%</string>
     <string name="clip_finishing">बस हो ही गया</string>
     <string name="err_drive_full">स्टूडियो की Google Drive भर गई है। वहाँ जगह बनाएँ, फिर कोशिश करें।</string>
     <string name="err_drive_failed">Google Drive से सही जवाब नहीं आया। कृपया एक मिनट में फिर कोशिश करें।</string>

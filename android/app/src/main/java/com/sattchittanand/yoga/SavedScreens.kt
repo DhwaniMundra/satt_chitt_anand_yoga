@@ -8,24 +8,24 @@ import java.security.MessageDigest
 
 /**
  * What the first screens showed, kept on the phone for one sign-in, so the app opens on it at once and reads it afresh
- * behind it: the account and its stats (/me), the day (/home or /teacher/home) and the curricula, each as the server
- * sent it, in one language. Kept under a hash of the login token, so another sign-in never opens on it; [clear] at
+ * behind it: the account and its stats (/me), the day (/home or /teacher/home), the curricula and, for the teacher, the
+ * Insights, each as the server sent it, in one language. Kept under a hash of the login token, so another sign-in never opens on it; [clear] at
  * sign-out. One small JSON file in the app's private storage.
  */
 class SavedScreens(private val file: File) {
 
     /** What was kept: when the day was read (epoch ms), and each part as the server sent it, or null. */
-    class Saved(val at: Long, val me: JSONObject?, val day: JSONObject?, val curricula: JSONObject?)
+    class Saved(val at: Long, val me: JSONObject?, val day: JSONObject?, val curricula: JSONObject?, val insights: JSONObject?)
 
     /** What was kept for this login token and language, or null. */
     @Synchronized
     fun read(token: String, lang: String): Saved? {
         val o = load() ?: return null
         if (o.optString("login") != hash(token) || o.optString("lang") != lang) return null
-        return Saved(o.optLong("at"), o.optJSONObject(ME), o.optJSONObject(DAY), o.optJSONObject(CURRICULA))
+        return Saved(o.optLong("at"), o.optJSONObject(ME), o.optJSONObject(DAY), o.optJSONObject(CURRICULA), o.optJSONObject(INSIGHTS))
     }
 
-    /** Keeps one part ([ME], [DAY] or [CURRICULA]) for this login and language, read at [at]; what was kept for another
+    /** Keeps one part ([ME], [DAY], [CURRICULA] or [INSIGHTS]) for this login and language, read at [at]; what was kept for another
      *  login or language goes. */
     @Synchronized
     fun keep(token: String, lang: String, part: String, json: JSONObject, at: Long) = try {
@@ -64,5 +64,6 @@ class SavedScreens(private val file: File) {
         const val ME = "me"
         const val DAY = "day"
         const val CURRICULA = "curricula"
+        const val INSIGHTS = "insights"
     }
 }

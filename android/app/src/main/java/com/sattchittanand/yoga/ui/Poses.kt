@@ -65,10 +65,10 @@ fun PosePicture(item: String, modifier: Modifier = Modifier, sequence: String? =
 }
 
 /** An item as a tile to tap: its still, its name and one line under it. [chosen]: picked among others, with a tick; null
- *  for a tile that only opens something. */
+ *  for a tile that only opens something. [mark]: what stands in its corner. */
 @Composable
 fun PoseTile(item: String, name: String, modifier: Modifier = Modifier, line: String = "", sequence: String? = null, chosen: Boolean? = null,
-    onClick: () -> Unit) {
+    mark: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val tap = if (chosen == null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.toggleable(chosen, role = Role.Checkbox) { onClick() }
     Column(
         modifier.clip(MaterialTheme.shapes.medium).then(tap).padding(bottom = 4.dp),
@@ -81,6 +81,7 @@ fun PoseTile(item: String, name: String, modifier: Modifier = Modifier, line: St
                     Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = Color.White)
                 }
             }
+            if (mark != null) Box(Modifier.align(Alignment.TopEnd)) { mark() }
         }
         WholeWords(name, Modifier.fillMaxWidth(), MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
             textAlign = TextAlign.Center)

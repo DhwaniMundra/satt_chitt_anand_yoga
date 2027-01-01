@@ -116,6 +116,7 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     val tabs = if (teacher) TEACHER_TABS else STUDENT_TABS
     var tab by rememberSaveable(teacher) { mutableStateOf(tabs.first().key) }
     var again by rememberSaveable { mutableIntStateOf(0) } // a tab tapped again goes back to its first screen
+    val pages = rememberSaveable(saver = Pages.Saver) { Pages() } // the teacher's, opened over a tab
     val snackbar = remember { SnackbarHostState() }
     val error = vm.error?.let { errorText(it) }
 
@@ -140,7 +141,7 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (!practising) NavigationBar(containerColor = Palette.paper) {
+            if (!practising && pages.top == null) NavigationBar(containerColor = Palette.paper) {
                 tabs.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t.key,
@@ -169,10 +170,14 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
                             "ask" -> AskScreen(vm)
                             "me" -> MeScreen(vm, onLanguage)
                             "studio" -> StudioScreen(vm)
-                            "insights" -> InsightsScreen(vm)
-                            "batches" -> TeacherTodayScreen(vm, onLanguage) { tab = "students" }
-                            "students" -> StudentsScreen(vm)
-                            "library" -> LibraryScreen(vm)
+                            else -> OverTab(pages, { TeacherPage(vm, pages, it, onLanguage) }) {
+                                when (tab) {
+                                    "insights" -> InsightsTab(vm, pages) { tab = "students" }
+                                    "batches" -> BatchesTab(vm, pages)
+                                    "students" -> StudentsTab(vm, pages)
+                                    "library" -> LibraryTab(vm, pages)
+                                }
+                            }
                         }
                     }
                 }

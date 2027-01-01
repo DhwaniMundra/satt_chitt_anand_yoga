@@ -295,8 +295,9 @@ fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean =
 }
 
 /** One number of [StatTiles]: its [value] and [label] under a mark, an [icon] or [faces]. [spoken]: for a screen reader, where
- *  the label alone does not say it all. */
-data class Stat(val value: String, val label: String, val icon: ImageVector? = null, val faces: String? = null, val spoken: String? = null)
+ *  the label alone does not say it all. [alarm]: in red. [open]: what a tap on it opens, if anything. */
+data class Stat(val value: String, val label: String, val icon: ImageVector? = null, val faces: String? = null, val spoken: String? = null,
+    val alarm: Boolean = false, val open: (() -> Unit)? = null)
 
 /** Stat tiles side by side; one under another with a large font, so the labels keep whole words. */
 @Composable
@@ -310,11 +311,13 @@ fun StatTiles(vararg stats: Stat) {
 
 @Composable
 private fun StatTile(stat: Stat, modifier: Modifier) {
-    Surface(modifier.semantics(mergeDescendants = true) { }, color = Palette.mossLight, shape = MaterialTheme.shapes.medium) {
-        Column(Modifier.padding(horizontal = 6.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            stat.icon?.let { Icon(it, null, Modifier.size(22.dp), tint = Palette.moss) }
+    val color = if (stat.alarm) Palette.dangerDeep else Palette.moss
+    val tap = stat.open?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
+    Surface(modifier.semantics(mergeDescendants = true) { }, color = if (stat.alarm) Palette.dangerLight else Palette.mossLight, shape = MaterialTheme.shapes.medium) {
+        Column(tap.padding(horizontal = 6.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            stat.icon?.let { Icon(it, null, Modifier.size(22.dp), tint = color) }
             stat.faces?.let { Text(it, Modifier.clearAndSetSemantics { }, fontSize = 17.sp, lineHeight = 22.sp) }
-            Text(stat.value, style = MaterialTheme.typography.headlineSmall, color = Palette.moss)
+            Text(stat.value, style = MaterialTheme.typography.headlineSmall, color = color)
             val spoken = stat.spoken
             WholeWords(stat.label, if (spoken == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken },
                 MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), Palette.muted, TextAlign.Center)
@@ -584,7 +587,8 @@ private val FIELDS = mapOf(
     "name" to R.string.name, "age" to R.string.age, "height_cm" to R.string.height_cm, "weight_kg" to R.string.weight_kg,
     "password" to R.string.field_password, "new_password" to R.string.field_password, "current_password" to R.string.field_password,
     "meals" to R.string.field_meals, "pain_note" to R.string.field_pain_note, "note" to R.string.field_note,
-    "duration_min" to R.string.class_length, "time" to R.string.class_starts,
+    "duration_min" to R.string.length, "time" to R.string.starts_india, "body_parts" to R.string.body_parts, "benefits" to R.string.benefits,
+    "cautions" to R.string.cautions,
 )
 
 @Composable
@@ -625,6 +629,10 @@ fun errorText(code: String): String {
             "nothing_said" -> R.string.err_nothing_said
             "empty_note" -> R.string.err_empty_note
             "unknown_item" -> R.string.err_unknown_item
+            "no_item" -> R.string.err_no_item
+            "last_batch" -> R.string.err_last_batch
+            "batch_has_students" -> R.string.err_batch_has_students
+            "empty_name" -> R.string.err_empty_name
             "gave_up" -> R.string.err_gave_up
             "bad_time" -> R.string.err_bad_time
             "class_past" -> R.string.err_class_past

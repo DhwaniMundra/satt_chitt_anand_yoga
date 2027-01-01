@@ -24,6 +24,7 @@ class SavedScreensTest {
         assertEquals(2, kept.me!!.getJSONObject("user").getInt("id"))
         assertEquals(0, kept.day!!.getJSONArray("sessions").length())
         assertNull(kept.curricula)
+        assertNull(kept.insights)
         assertEquals("when the day was read", 2_000L, kept.at)
         assertNull("another sign-in", saved.read("token-b", "en"))
         assertNull("another language", saved.read("token-a", "hi"))
