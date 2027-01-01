@@ -113,4 +113,14 @@ class RecentClassesTest {
         assertEquals("the mood the server has stays", 4, before.with(listOf(items)).said!!.mood)
         assertNull("refused: as the server has it", c.with(listOf(items.copy(refused = "after_closed"))).said)
     }
+
+    @Test fun whatIsSaidOnAnotherPhoneShowsOnceTheServerHadThisOnes() {
+        val here = write(PendingWrite.AFTER_ITEMS, 8, """{"entries": [{"item": "vajrasana", "reaction": 1, "pain": 0, "note": null}]}""").copy(landed = true)
+        val other = """{"mood": null, "items": [{"item": "vajrasana", "reaction": 4, "pain": 0, "note": null}]}"""
+        val day = home(recent(8, thursday, checkedIn = true, said = other)).recent.single()
+        assertEquals("a day perhaps asked for before it landed", 1, day.with(listOf(here)).said!!.items.single().reaction)
+        assertEquals("one asked for after", 4, day.with(listOf(here.copy(known = true))).said!!.items.single().reaction)
+        val undone = home(recent(8, thursday)).recent.single() // taken back on the other phone
+        assertFalse(undone.with(listOf(write(PendingWrite.CAME, 8, """{"came": true}""").copy(landed = true, known = true))).session.checkedIn)
+    }
 }
