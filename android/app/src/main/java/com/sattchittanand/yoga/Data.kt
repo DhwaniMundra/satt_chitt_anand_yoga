@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import com.sattchittanand.yoga.companion.Quote
 import com.sattchittanand.yoga.companion.Strain
+import com.sattchittanand.yoga.ui.IST
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -201,6 +202,8 @@ data class ClassSession(
     val sequence: List<PlanItem>? = null,
     /** The server knows such lists, so the teacher may change this class's. */
     val changeable: Boolean = false,
+    /** For the teacher: the students counted in [joined]. */
+    val joinedIds: List<Int> = emptyList(),
 ) {
     val endsAt: Instant get() = startsAt.plusSeconds(minutes * 60L)
 
@@ -210,8 +213,18 @@ data class ClassSession(
             o.str("meet_link"), o.optBoolean("has_link"), o.optBoolean("checked_in"), o.optBoolean("own_link"), o.optInt("joined"),
             o.str("curriculum")?.ifEmpty { null }, o.optBoolean("time_set"), o.key("own_curriculum"), o.has("own_curriculum"),
             o.optJSONArray("sequence")?.map(PlanItem::from)?.ifEmpty { null }, o.has("sequence"),
+            o.list("joined_ids").let { a -> List(a.length()) { a.getInt(it) } },
         )
     }
+}
+
+/** Whether a word of one of [names] starts as [query] does, accents and case aside. */
+fun startsAWord(query: String, names: List<String>): Boolean {
+    fun fold(text: String) = Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+    val q = fold(query)
+    if (q.isEmpty()) return false
+    val atWordStart = Regex("(?<![\\p{L}\\p{M}])" + Regex.escape(q))
+    return names.any { atWordStart.containsMatchIn(fold(it)) }
 }
 
 /** An asana, pranayama or meditation of the studio's library. What it does for the body ([bodyParts], [benefits]) and when
@@ -226,14 +239,7 @@ data class LibraryItem(val key: String, val type: String, val sanskrit: String, 
     fun short(lang: String) = if (lang == "en") name else sanskrit
 
     /** Whether a search finds it: one of its names or aliases with a word starting as typed, accents and case aside. */
-    fun matches(query: String): Boolean {
-        val q = fold(query)
-        if (q.isEmpty()) return false
-        val atWordStart = Regex("(?<![\\p{L}\\p{M}])" + Regex.escape(q))
-        return (listOf(sanskrit, name, english) + aliases).any { atWordStart.containsMatchIn(fold(it)) }
-    }
-
-    private fun fold(text: String) = Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+    fun matches(query: String): Boolean = startsAWord(query, listOf(sanskrit, name, english) + aliases)
 
     companion object {
         fun from(o: JSONObject) = LibraryItem(o.text("key"), o.text("type"), o.text("sanskrit"), o.text("name"), o.text("english"), o.lines("aliases"),
@@ -559,8 +565,15 @@ data class TeacherHome(val sessions: List<ClassSession>, val batches: List<Batch
     val earlier: List<ClassSession> = emptyList()) {
     fun batch(key: String?) = batches.firstOrNull { it.info.key == key }
 
-    /** This day as it stands at [now], for one kept on the phone: without the classes that have ended. */
-    fun at(now: Instant) = copy(sessions = sessions.filter { it.endsAt > now })
+    /** Every class of the day, those over too, in order. */
+    val classes: List<ClassSession> get() = (earlier + sessions).sortedBy { it.startsAt }
+
+    /** This day as it stands at [now], for one kept on the phone: the classes that have ended are [earlier] ones, those of
+     *  another day in India gone. */
+    fun at(now: Instant): TeacherHome {
+        fun day(at: Instant) = at.atZone(IST).toLocalDate()
+        return copy(sessions = sessions.filter { it.endsAt > now }, earlier = classes.filter { it.endsAt <= now && day(it.startsAt) == day(now) })
+    }
 
     companion object {
         fun from(o: JSONObject): TeacherHome {
@@ -624,8 +637,9 @@ data class DayJoined(val date: LocalDate, val joined: Int)
 /** An answer with strain or pain: whose, about which item (its key), when, and their note, if any. */
 data class StrainReport(val studentId: Int, val name: String, val item: String, val at: Instant, val note: String?)
 
-/** The teacher's Insights (GET /teacher/insights). [days]: the last 14, those with no class too; [strains]: every strain or
- *  pain in them, newest first; both null from a server that does not give them. */
+/** The teacher's Insights (GET /teacher/insights), of the last 14 days. [moodChange]: how much better the students felt after
+ *  class, on average of [moodPairs] check-ins before and after one; null without any. [days]: those with no class too;
+ *  [strains]: every strain or pain, newest first; both null from a server that does not give them. */
 data class Insights(
     val approved: Int,
     val moodChange: Double?,
@@ -637,7 +651,7 @@ data class Insights(
 ) {
     companion object {
         fun from(o: JSONObject) = Insights(
-            o.getJSONObject("students").getInt("approved"), o.dbl("mood_change"), o.getInt("mood_pairs"),
+            o.getJSONObject("students").getInt("approved"), o.dbl("mood_change_14d"), o.intOrNull("mood_pairs_14d") ?: 0,
             o.getJSONArray("sessions").map {
                 SessionInsight(it.getInt("id"), Instant.parse(it.getString("starts_at")), it.text("class"), it.optInt("joined"), it.dbl("mood_before"), it.dbl("mood_after"))
             },

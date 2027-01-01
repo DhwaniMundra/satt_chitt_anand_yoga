@@ -28,7 +28,7 @@ import java.time.Instant
 /** All screen state, and every call to the server. Errors land in [error] as the server's code. */
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val prefs = Prefs(app)
-    private val api = Api({ prefs.token }, HttpExchange { prefs.server })
+    internal val api = Api({ prefs.token }, HttpExchange { prefs.server })
     private val accounts = Accounts(api, prefs)
     private val studioFile = JSONObject(app.assets.open("studio/studio.json").bufferedReader().use { it.readText() })
     private val companion = PhoneCompanion(app, api, studioFile)
@@ -86,6 +86,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var teacherHome by mutableStateOf<TeacherHome?>(null); private set
     var students by mutableStateOf<List<Student>>(emptyList()); private set
     var insights by mutableStateOf<Insights?>(null); private set
+    /** The teacher's library, drafts too, read when its tab or one of its items opens ([loadLibrary]). */
+    var library by mutableStateOf<List<LibraryEntry>?>(null); internal set
     /** The studio's library and curricula, in the chosen language: read once a start (shown till then as kept). */
     var curricula by mutableStateOf<Curricula?>(null); private set
     private var curriculaRead = false
@@ -196,13 +198,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (account.isTeacher) teacherHome = TeacherHome.from(day).at(now) else showDay(Home.from(day).at(now))
             stats = Stats.from(me.getJSONObject("stats"))
             kept.curricula?.let { curricula = Curricula.from(it) }
+            if (account.isTeacher) kept.insights?.let { insights = Insights.from(it) }
             openStore(account)
             user = account
             readOwnPhoto(account)
             readAt = kept.at
             true
         } catch (e: Exception) {
-            teacherHome = null; home = null; dayRead = null; stats = null; curricula = null
+            teacherHome = null; home = null; dayRead = null; stats = null; curricula = null; insights = null
             clearSaved()
             false
         }
@@ -222,7 +225,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Runs a call to the server: [busy] meanwhile ([signingIn] too, for a login or a sign-up, and [saving] the write's
      *  key), its error in [error]. */
-    private fun launchCall(signIn: Boolean = false, saving: String? = null, block: suspend () -> Unit) {
+    internal fun launchCall(signIn: Boolean = false, saving: String? = null, block: suspend () -> Unit) {
         signedInScope.launch {
             saving?.let { savingKeys += it }
             if (signIn || user == null && signedIn && !busy) waitSince = SystemClock.elapsedRealtime()
@@ -247,9 +250,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when (e.code) {
             "signed_out" -> signOutLocally()
             "other_batch" -> { error = e.code; refreshHome() } // moved to another batch since the Today tab was read
-            // The batch chosen has closed, or the tag is no longer among the sequences, since the screen was read: the
-            // choices are read again.
-            "no_batch" -> { error = e.code; if (signedIn) refresh() else readStudio() }
+            // The batches, the students in one or the sequences have changed since the screen was read: read again.
+            "no_batch", "batch_has_students", "last_batch" -> { error = e.code; if (signedIn) refresh() else readStudio() }
             "no_tag" -> { error = e.code; curriculaRead = false; refresh() }
             else -> error = e.code
         }
@@ -260,7 +262,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // the target goes through, every id kept for it goes, so a later action, even the same one, is new.
     private val requestIds = mutableMapOf<String, String>()
 
-    private suspend fun <T> once(target: String, action: String, send: suspend (String) -> T): T {
+    internal suspend fun <T> once(target: String, action: String, send: suspend (String) -> T): T {
         val reply = send(requestIds.getOrPut("$target|$action") { newRequestId() })
         requestIds.keys.removeAll { it.startsWith("$target|") }
         return reply
@@ -312,13 +314,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         user = account
         readOwnPhoto(account)
         if (account.status == "rejected") leaveClasses(account.id) // removed by the teacher: no classes to remind of or to keep in the calendar
-        lists?.let {
-            val read = it.await().getOrThrow()
-            curricula = Curricula.from(read)
-            curriculaRead = true
-            keep(SavedScreens.CURRICULA, read)
-        }
+        if (account.isTeacher) readBehindDay()
+        lists?.let { showCurricula(it.await().getOrThrow()) }
         refreshedAt = SystemClock.elapsedRealtime()
+    }
+
+    private fun showCurricula(read: JSONObject) {
+        curricula = Curricula.from(read)
+        curriculaRead = true
+        keep(SavedScreens.CURRICULA, read)
     }
 
     private suspend fun readDay(teacher: Boolean) = if (teacher) readTeacherHome() else readHome()
@@ -569,7 +573,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         Reminders.schedule(getApplication())
         calendarChoices = null
         signedIn = false
-        user = null; home = null; stats = null; teacherHome = null; insights = null; review = null
+        user = null; home = null; stats = null; teacherHome = null; insights = null; library = null; review = null
         classesRead = null; soloSessions = emptyList(); solo = null; students = emptyList(); notes = emptyList(); sharedNotes = emptyList()
         items = emptyList(); itemHistory = null; intake = null; intakeRead = false; pending = emptyList(); sendError = null; soloRead = emptyList()
         refusedPractice = emptyList()
@@ -961,12 +965,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- teacher ----------
 
     /** The teacher's day from the server, kept on the phone too. */
-    private suspend fun readTeacherHome() {
+    internal suspend fun readTeacherHome() {
         val read = api.get("/teacher/home?lang=${prefs.lang}")
         teacherHome = TeacherHome.from(read)
         keep(SavedScreens.DAY, read)
         readAt = System.currentTimeMillis()
         shownFrom = null
+    }
+
+    /** The teacher's day read again quietly, for the check-ins as a class comes near. */
+    fun refreshDay() = quietly { readTeacherHome() }
+
+    /** What the teacher's screens show beside the day, read after it so that the classes come first: the numbers of
+     *  Insights and the students. What is here already stays if this fails. */
+    private fun readBehindDay() {
+        if (insights == null) loadInsights() else quietly { readInsights() }
+        if (students.isEmpty()) loadStudents() else quietly { readStudents(); loadSharedNotes() }
+    }
+
+    /** The curricula read again after the teacher has changed the library, with the day, whose classes may have a list of
+     *  their own. */
+    internal fun readCurriculaAgain() {
+        curriculaRead = false
+        quietly {
+            showCurricula(api.get("/curricula?lang=${prefs.lang}"))
+            readTeacherHome()
+        }
     }
 
     /** Saves one class's own link; [done] runs once it is saved and the classes read again. Then [share], if given,
@@ -982,29 +1006,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         share(api.get("/teacher/sessions/$sessionId/share?lang=${prefs.lang}").getString("text"))
     }
 
-    /** Saves the links the teacher changed, each on its own, so one refused leaves the others saved: the class group's
-     *  ([group], null when unchanged; empty removes it) and each batch's everyday Meet link ([links], by batch key;
-     *  empty removes it). [done] gets the fields saved (the group's as [GROUP_FIELD]) and those refused, each with the
-     *  reason, to show beside it. */
-    fun saveLinks(group: String?, links: Map<String, String>, saved: String, done: (Set<String>, Map<String, String>) -> Unit) = launchCall(saving = "links") {
-        val sends = listOfNotNull(group?.let { g -> GROUP_FIELD to suspend { api.put("/teacher/settings", JSONObject().put("group_link", g)) } }) +
-            links.map { (key, link) -> key to suspend { api.put("/teacher/batches/$key", JSONObject().put("meet_link", link)) } }
-        val ok = mutableSetOf<String>()
-        val refused = mutableMapOf<String, String>()
-        var failure: ApiError? = null
-        for ((field, send) in sends) {
-            try {
-                send()
-                ok += field
-            } catch (e: ApiError) {
-                if (e.code in FIELD_ERRORS || e.code.startsWith("too_long:")) refused[field] = e.code else failure = e
-            }
-            if (failure != null) break
-        }
-        if (ok.isNotEmpty()) readTeacherHome()
-        done(ok, refused)
-        failure?.let { throw it }
-        if (refused.isEmpty() && ok.isNotEmpty()) notice = saved
+    /** Saves the class group's link; an empty one removes it. */
+    fun saveGroupLink(link: String, saved: String, done: () -> Unit) = launchCall(saving = "group-link") {
+        api.put("/teacher/settings", JSONObject().put("group_link", link.trim()))
+        readTeacherHome()
+        done()
+        notice = saved
     }
 
     fun newGroupCode() = launchCall(saving = "group-code") {
@@ -1012,7 +1019,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         readTeacherHome()
     }
 
-    fun shareInvite(share: (String) -> Unit) = launchCall {
+    fun shareInvite(share: (String) -> Unit) = launchCall(saving = "invite") {
         share(api.get("/teacher/invite?lang=${prefs.lang}").getString("text"))
     }
 
@@ -1022,7 +1029,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The students, then, behind the list, the photos this phone does not have yet. */
-    private suspend fun readStudents() {
+    internal suspend fun readStudents() {
         students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
         quietly { photos.read(students.map { it.user }, own = false) }
     }
@@ -1145,9 +1152,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         review = ClassReview.from(api.get("/teacher/sessions/$sessionId/practice?lang=${prefs.lang}"))
     }
 
-    fun loadInsights() = launchCall {
-        insights = Insights.from(api.get("/teacher/insights?lang=${prefs.lang}"))
-        loadSharedNotes() // the "Notes shared" tile
+    fun loadInsights() = launchCall { readInsights() }
+
+    private suspend fun readInsights() {
+        val read = api.get("/teacher/insights?lang=${prefs.lang}")
+        insights = Insights.from(read)
+        keep(SavedScreens.INSIGHTS, read)
     }
 
     /** Coming back to the app (from Meet, say) sends what is still waiting, and reloads, so the after-class
@@ -1162,11 +1172,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         gemma.refresh(loadModel = false) // a download that went on, or finished, while the app was away
     }
 
-    companion object {
-        /** The class group's link, among the fields [saveLinks] saves. */
-        const val GROUP_FIELD = "group_link"
-        /** Errors that belong to one field and are shown beside it. */
-        val FIELD_ERRORS = setOf("bad_meet_link", "bad_group_link")
-        private const val RESUME_REFRESH_MS = 30_000L
+    private companion object {
+        const val RESUME_REFRESH_MS = 30_000L
     }
 }
