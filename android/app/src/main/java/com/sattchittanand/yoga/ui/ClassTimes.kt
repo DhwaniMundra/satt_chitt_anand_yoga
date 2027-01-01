@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -129,7 +128,7 @@ fun ReminderSheet(vm: AppViewModel, close: () -> Unit) {
         }
         if (!notices.allowed && vm.reminderLead > 0) {
             Text(stringResource(R.string.reminders_blocked), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = { notices.ask(true) }) { Text(stringResource(R.string.allow_notifications)) }
+            LesserButton(stringResource(R.string.allow_notifications)) { notices.ask(true) }
         }
     }
 }
@@ -162,7 +161,7 @@ fun CalendarSheet(vm: AppViewModel, close: () -> Unit) {
                 Icon(Icons.Filled.CheckCircle, null, tint = Palette.moss)
                 Text(stringResource(R.string.in_calendar), style = MaterialTheme.typography.bodyLarge, color = Palette.moss)
             }
-            OutlinedButton(onClick = { vm.removeFromCalendar(); close() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.remove_from_calendar)) }
+            LesserButton(stringResource(R.string.remove_from_calendar)) { vm.removeFromCalendar(); close() }
         } else if (vm.canAddToCalendar) {
             Text(stringResource(R.string.calendar_help), style = MaterialTheme.typography.bodyMedium)
             Button(

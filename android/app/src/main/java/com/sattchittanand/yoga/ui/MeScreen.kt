@@ -215,7 +215,7 @@ private fun ChangePassword(vm: AppViewModel, back: () -> Unit) {
 @Composable
 private fun PasswordField(value: String, onChange: (String) -> Unit, label: Int, problem: Int? = null) {
     OutlinedTextField(
-        value, onChange, label = { Text(stringResource(label)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), isError = problem != null,
+        value, onChange, label = { Text(stringResource(label)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), isError = problem != null, colors = fieldColors(),
         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         supportingText = if (problem == null) null else ({ Text(stringResource(problem)) }),
     )

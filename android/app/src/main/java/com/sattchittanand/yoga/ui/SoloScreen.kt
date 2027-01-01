@@ -2,6 +2,7 @@ package com.sattchittanand.yoga.ui
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -149,7 +150,7 @@ fun SoloPractise(vm: AppViewModel, run: SoloRun) {
         }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (run.at > 0) {
-                OutlinedIconButton(onClick = { go(run.at - 1) }, Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.pose_before), tint = Palette.moss) }
+                OutlinedIconButton(onClick = { go(run.at - 1) }, Modifier.size(52.dp), border = BorderStroke(1.5.dp, Palette.edge)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.pose_before), tint = Palette.moss) }
             }
             Button(onClick = { if (last) vm.finishSolo(saved) else go(run.at + 1) }, Modifier.weight(1f).heightIn(min = 52.dp)) {
                 Text(stringResource(if (last) R.string.finish else R.string.next_pose))

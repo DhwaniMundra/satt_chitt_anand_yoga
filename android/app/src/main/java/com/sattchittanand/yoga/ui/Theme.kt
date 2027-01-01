@@ -47,9 +47,13 @@ private val colors = lightColorScheme(
     onSurface = Palette.ink,
     surfaceVariant = Palette.cream,
     onSurfaceVariant = Palette.muted,
+    surfaceContainerLowest = Palette.paper,
+    surfaceContainerLow = Palette.paper,
     surfaceContainer = Palette.paper,
+    surfaceContainerHigh = Palette.paper, // dialogs
+    surfaceContainerHighest = Palette.line,
     outline = Palette.line,
-    outlineVariant = Palette.line,
+    outlineVariant = Palette.edge,
     error = Palette.danger,
 )
 

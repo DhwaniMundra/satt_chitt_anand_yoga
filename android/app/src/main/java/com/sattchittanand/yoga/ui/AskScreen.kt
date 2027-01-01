@@ -44,9 +44,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -75,6 +74,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
@@ -109,7 +109,7 @@ fun AskScreen(vm: AppViewModel) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         vm.gemma.refresh()
-        vm.loadItems()
+        if (vm.user?.isApproved == true) vm.loadItems() // for the question about a pose of their own
     }
     LaunchedEffect(gemma) { if (gemma == GemmaState.Ready) CompanionNotice.clear(context) }
     val starting = gemma is GemmaState.Checking || gemma == GemmaState.OnPhone || gemma == GemmaState.Loading
@@ -146,8 +146,8 @@ private fun BeforeChat(gemma: GemmaOnPhone, state: GemmaState) {
                 SectionCard(tint = Palette.mossLight) {
                     Fact(Icons.Filled.CheckCircle, stringResource(if (notices.allowed) R.string.download_continues_tell else R.string.download_continues))
                 }
-                if (!notices.allowed) Wide(stringResource(R.string.tell_when_ready)) { notices.ask(true) }
-                if (state.waiting == Waiting.WIFI) Wide(stringResource(R.string.use_mobile_data), gemma::useMobileData)
+                if (!notices.allowed) LesserButton(stringResource(R.string.tell_when_ready)) { notices.ask(true) }
+                if (state.waiting == Waiting.WIFI) LesserButton(stringResource(R.string.use_mobile_data), onClick = gemma::useMobileData)
                 TextButton(onClick = gemma::cancel, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
             }
         }
@@ -172,6 +172,11 @@ private fun BeforeChat(gemma: GemmaOnPhone, state: GemmaState) {
     }
 }
 
+/** Her face, with her eyes closed when [resting]; her name or her words stand beside it. */
+@Composable
+private fun Sadhana(size: Dp, resting: Boolean = false) =
+    Image(painterResource(if (resting) R.drawable.sadhana_resting else R.drawable.sadhana), null, Modifier.size(size).clip(CircleShape))
+
 /** A ring that turns without saying how far it is. */
 private const val NO_END = -1f
 
@@ -184,7 +189,7 @@ private fun Portrait(title: String, line: String, progress: Float? = null, resti
             Text(stringResource(R.string.ask_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(Modifier.size(if (progress == null) 176.dp else 216.dp), contentAlignment = Alignment.Center) {
-                    Image(painterResource(if (resting) R.drawable.sadhana_resting else R.drawable.sadhana), null, Modifier.size(176.dp))
+                    Sadhana(176.dp, resting)
                     if (progress == NO_END) CircularProgressIndicator(Modifier.fillMaxSize(), color = Palette.moss, trackColor = Palette.line, strokeWidth = 8.dp)
                     else if (progress != null) CircularProgressIndicator({ progress.coerceIn(0f, 1f) }, Modifier.fillMaxSize(), color = Palette.moss, trackColor = Palette.line, strokeWidth = 8.dp, gapSize = 0.dp)
                 }
@@ -205,10 +210,6 @@ private fun Fact(icon: ImageVector, words: String) {
         Text(words, style = MaterialTheme.typography.bodyMedium)
     }
 }
-
-@Composable
-private fun Wide(words: String, onClick: () -> Unit) =
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(words, textAlign = TextAlign.Center) }
 
 /** "2.6 GB", or without its [unit]. */
 private fun gb(bytes: Long, unit: Boolean = true) = String.format(Locale.US, if (unit) "%.1f GB" else "%.1f", bytes / 1e9)
@@ -231,7 +232,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
         scrolled = true
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Image(painterResource(R.drawable.sadhana), null, Modifier.size(52.dp))
+        Sadhana(52.dp)
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.sadhana), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp))
             Text(stringResource(if (ready) R.string.sadhana_is else R.string.sadhana_starting), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
@@ -244,7 +245,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
     if (vm.chat.isEmpty()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-            Image(painterResource(R.drawable.sadhana), null, Modifier.size(144.dp))
+            Sadhana(144.dp)
             Text(stringResource(R.string.sadhana_hello), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text(stringResource(R.string.sadhana_who), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         }
@@ -272,8 +273,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             question, { question = it }, placeholder = { Text(stringResource(R.string.ask_hint)) }, modifier = Modifier.weight(1f), enabled = open && ready, maxLines = 4,
-            shape = RoundedCornerShape(28.dp),
-            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Palette.paper, focusedContainerColor = Palette.paper, unfocusedBorderColor = Palette.edge),
+            shape = RoundedCornerShape(28.dp), colors = fieldColors(),
         )
         FilledIconButton(onClick = { vm.ask(question); question = "" }, enabled = open && ready && question.isNotBlank() && !vm.asking, modifier = Modifier.size(52.dp)) {
             Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.ask_send))
@@ -328,7 +328,7 @@ private fun Mine(text: String) {
 @Composable
 private fun Hers(border: BorderStroke, content: @Composable ColumnScope.() -> Unit) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Image(painterResource(R.drawable.sadhana), null, Modifier.size(36.dp))
+        Sadhana(36.dp)
         Surface(color = Palette.paper, border = border, shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp), modifier = Modifier.weight(1f, fill = false)) {
             Column(Modifier.padding(horizontal = 15.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
         }

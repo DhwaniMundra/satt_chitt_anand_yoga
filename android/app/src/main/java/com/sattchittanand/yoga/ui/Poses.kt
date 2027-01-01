@@ -140,7 +140,7 @@ fun StrainAndNote(f: ItemFeedback, change: (ItemFeedback) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StrainToggle(f.pain, Modifier.weight(1f).fillMaxHeight()) { change(f.copy(pain = !f.pain)) }
-            Toggle(stringResource(R.string.add_note), noting, Palette.moss, Modifier.weight(1f).fillMaxHeight(), Icons.Filled.EditNote) { noting = !noting || f.note.isNotEmpty() }
+            Toggle(stringResource(R.string.add_note), f.note.isNotBlank(), Palette.moss, Modifier.weight(1f).fillMaxHeight(), Icons.Filled.EditNote) { noting = !noting || f.note.isNotEmpty() }
         }
         if (noting) LimitedField(f.note, { change(f.copy(note = it)) }, Limits.NOTE, minLines = 2)
     }

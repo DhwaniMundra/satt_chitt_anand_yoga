@@ -66,7 +66,6 @@
     <string name="tomorrow_mid">कल</string>
     <string name="minutes">%1$d मिनट</string>
     <string name="live_now">अभी लाइव</string>
-    <string name="starts_in">%1$s में शुरू</string>
     <string name="join_class">कक्षा में जुड़ें</string>
     <string name="link_soon">कक्षा का लिंक कक्षा से पहले यहाँ दिखेगा।</string>
     <string name="checked_in">आपने चेक-इन कर लिया ✓</string>
@@ -106,15 +105,14 @@
     <string name="pain_other">अन्य</string>
     <string name="pain_note_hint">क्या दर्द होता है, और कब (वैकल्पिक)</string>
     <string name="assessment_title">कुछ आसन आज़माएँ</string>
-    <string name="assessment_help">हर आसन धीरे से, दीवार या कुर्सी के पास करें। दर्द हो तो रुकें, और जो न हो सके उसे छोड़ दें।</string>
-    <string name="intake_consent">ये जवाब %1$s के पास जाते हैं। हर जवाब वैकल्पिक है: जो चाहें बताएँ, अभी या बाद में।</string>
+    <string name="assessment_help">आराम से, दीवार या कुर्सी के पास। दर्द हो तो रुकें, और जो न हो सके छोड़ दें।</string>
+    <string name="intake_consent">ये जवाब %1$s के पास जाते हैं। हर जवाब वैकल्पिक है।</string>
     <string name="send_to">%1$s को भेजें</string>
     <string name="intake_thanks">धन्यवाद। %1$s अब आपके जवाब देख सकते हैं।</string>
     <string name="intake_pain">दर्द: %1$s</string>
     <string name="intake_none">अभी अपने बारे में कोई जवाब नहीं</string>
     <string name="intake_meals">खाना: %1$s</string>
     <string name="see_all">सब देखें</string>
-    <string name="open_group">कक्षा का ग्रुप खोलें</string>
     <string name="how_feel_before">अभी आप कैसा महसूस कर रहे हैं?</string>
     <string name="how_feel_after">कक्षा पूरी! अब आप कैसा महसूस कर रहे हैं?</string>
     <string name="how_did_it_go">कैसा रहा?</string>
@@ -130,7 +128,6 @@
     <string name="pain_flag">खिंचाव या दर्द हुआ</string>
     <string name="add_note">नोट जोड़ें</string>
     <string name="done">हो गया</string>
-    <string name="sequence">क्रम</string>
     <string name="sequence_today">आज का क्रम</string>
     <string name="sequence_next">अगली कक्षा का क्रम</string>
     <plurals name="steps">
@@ -504,7 +501,6 @@
     </plurals>
     <string name="class_times_title">आपकी कक्षाओं का समय</string>
     <string name="calendar_help">फिर हर कक्षा आपके यहाँ के सही समय पर दिखेगी।</string>
-    <string name="class_times_help">कक्षाएँ भारत के समय से चलती हैं। आपका कैलेंडर और रिमाइंडर हर कक्षा को इस फ़ोन पर सही समय पर रखते हैं, आपके यहाँ घड़ियाँ बदलने पर भी।</string>
     <string name="add_to_calendar">मेरे कैलेंडर में जोड़ें</string>
     <string name="in_calendar">आपके कैलेंडर में है</string>
     <string name="remove_from_calendar">कैलेंडर से हटाएँ</string>

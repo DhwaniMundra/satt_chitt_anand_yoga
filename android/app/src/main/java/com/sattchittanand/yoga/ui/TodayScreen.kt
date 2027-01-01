@@ -39,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -195,7 +194,7 @@ private fun NextClassCard(vm: AppViewModel, s: ClassSession, now: Instant) {
     val link = s.meetLink
     Surface(color = Palette.moss, contentColor = Color.White, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
         Box {
-            if (!largeFont()) Image(painterResource(R.drawable.figure_seated), null, Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 2.dp).size(128.dp))
+            if (!largeFont()) Image(painterResource(R.drawable.figure_seated), null, Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = 2.dp).size(128.dp))
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(Modifier.heightIn(min = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.next_class), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Palette.mossLight)
@@ -414,6 +413,6 @@ fun WaitingCard(vm: AppViewModel, tellAbout: () -> Unit) {
         }
         // Once answered, the answers can be changed or added to.
         val words = if (vm.intake != null) R.string.change_about_you else R.string.tell_about_you
-        OutlinedButton(onClick = tellAbout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(words, LocalTeacher.current)) }
+        LesserButton(stringResource(words, LocalTeacher.current), onClick = tellAbout)
     }
 }
