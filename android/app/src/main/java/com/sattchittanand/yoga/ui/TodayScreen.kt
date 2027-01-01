@@ -194,7 +194,7 @@ private fun NextClassCard(vm: AppViewModel, s: ClassSession, now: Instant) {
     val link = s.meetLink
     Surface(color = Palette.moss, contentColor = Color.White, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
         Box {
-            if (!largeFont()) Image(painterResource(R.drawable.figure_seated), null, Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = 2.dp).size(128.dp))
+            if (!largeFont()) Image(painterResource(R.drawable.figure_seated), null, Modifier.align(Alignment.TopEnd).padding(top = 12.dp).size(128.dp))
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(Modifier.heightIn(min = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.next_class), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Palette.mossLight)

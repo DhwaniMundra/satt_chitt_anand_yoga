@@ -126,12 +126,13 @@ def make_icons(out: Path) -> list:
 
 
 def make_stills(out: Path, jobs: int) -> list:
-    """Writes the coloured still of every item, and a sheet of them on the app's tile at 64 dp, on a phone of 2.6 pixels to a dp
-    and on one of 1; returns what is wrong."""
+    """Writes the coloured still of every item, the figure of the next class's card, and a sheet of the stills on the app's tile
+    at 64 dp, on a phone of 2.6 pixels to a dp and on one of 1; returns what is wrong."""
     keys = ["generic", *library_keys()]
     with Pool(jobs) as pool:
         pictures = pool.map(stills.still, keys, chunksize=1)
     STILLS_IN.mkdir(exist_ok=True)
+    stills.seated().save(STILLS_IN / "figure_seated.webp", "WEBP", quality=82, alpha_quality=90, method=6)
     font = ImageFont.load_default(13)
     columns, width, height, faults = 6, 262, 204, []
     page = Image.new("RGB", (width * columns, height * ((len(keys) + columns - 1) // columns)), CREAM)

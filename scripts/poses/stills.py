@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image, ImageDraw
 
+from poses import figure
 from poses.body import Body, Pose, pose, solve, swing
 from poses.breathing import AIR_OUT, TONGUE, stroke
 from poses.clip import Box, Clip
@@ -29,6 +30,7 @@ PROPS = {"trataka"}
 # Lying figures seen from above look tilted, or like another pose, unless the mat shows how they lie.
 ON_MAT = {"makarasana", "shavasana", "yoga_nidra"}
 MAT_COLOURS = ((250, 246, 238), (214, 204, 184))
+PALE = ((221, 230, 216), (246, 241, 231))  # a shirt and trousers that stand out on the app's moss card
 
 
 # The air and the sound that are fine lines in a clip are drawn larger here; offsets are metres from the middle of the head.
@@ -136,7 +138,7 @@ def cut_out(view: View, shown: Scene, body: Body, boxes: tuple) -> np.ndarray:
     return np.concatenate([dark, cover], axis=2)
 
 
-def still(key: str) -> Image.Image:
+def still(key: str, side: int = SIDE) -> Image.Image:
     shown = scene(key)
     body = solve([(shown.pose, 1.0)])
     boxes: tuple[Box, ...] = shown.clip.props if key in PROPS or "__" in key else ()
@@ -148,9 +150,19 @@ def still(key: str) -> Image.Image:
     rows, columns = np.nonzero(cut_out(wide, shown, body, boxes)[:, :, 3] > 0.04)
     left, high, far, low = columns.min(), rows.min(), columns.max() + 1, rows.max() + 1
     centre = (middle[0] + ((left + far) / 2 - 750) / 300, middle[1] - ((high + low) / 2 - 750) / 300)
-    scale = min(LARGEST, (SIDE - 2 * PAD) * 300 / max(far - left, low - high))
-    view = View(shown.camera, scale * FINE, centre, SIDE * FINE)
-    fine = cut_out(view, shown, body, boxes).reshape(SIDE, FINE, SIDE, FINE, 4).mean(axis=(1, 3))
+    scale = min(LARGEST, (SIDE - 2 * PAD) * 300 / max(far - left, low - high)) * side / SIDE
+    view = View(shown.camera, scale * FINE, centre, side * FINE)
+    fine = cut_out(view, shown, body, boxes).reshape(side, FINE, side, FINE, 4).mean(axis=(1, 3))
     cover = fine[:, :, 3:]
     colour = np.divide(fine[:, :, :3], cover, out=np.zeros_like(fine[:, :, :3]), where=cover > 0)
     return Image.fromarray((np.concatenate([colour, cover], axis=2).clip(0, 1) * 255).round().astype(np.uint8), "RGBA")
+
+
+def seated() -> Image.Image:
+    """Someone sitting as in dhyana, in pale clothes: larger than a still, for the app's card of the next class."""
+    worn = figure.SHIRT, figure.TROUSERS
+    figure.SHIRT, figure.TROUSERS = PALE
+    try:
+        return still("dhyana", SIDE * 2)
+    finally:
+        figure.SHIRT, figure.TROUSERS = worn
