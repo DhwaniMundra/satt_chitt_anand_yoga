@@ -59,10 +59,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.repeatOnLifecycle
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.clips.ClipsViewModel
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -109,7 +112,7 @@ fun App(vm: AppViewModel, onLanguage: (String) -> Unit) {
 }
 
 @Composable
-private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Unit) {
+private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Unit, clips: ClipsViewModel = viewModel()) {
     val tabs = if (teacher) TEACHER_TABS else STUDENT_TABS
     var tab by rememberSaveable(teacher) { mutableStateOf(tabs.first().key) }
     var again by rememberSaveable { mutableIntStateOf(0) } // a tab tapped again goes back to its first screen
@@ -121,6 +124,7 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
         vm.openTab = null
     }
     LaunchedEffect(vm.notice) { vm.notice?.let { snackbar.showSnackbar(it); vm.notice = null } }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { clips.refresh() } // the teacher may have given a pose a video since
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) { // what this phone has yet to send, every two minutes while the app is in front
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

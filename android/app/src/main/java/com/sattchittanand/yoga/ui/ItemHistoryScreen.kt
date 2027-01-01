@@ -37,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -144,7 +146,7 @@ private fun FromTo(trend: Trend) {
 fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: () -> Unit) {
     LaunchedEffect(item, student) { vm.loadItem(item, student?.user?.id) }
     val h = vm.itemHistory?.takeIf { it.item == item }
-    val title = vm.curricula?.library?.get(item)?.title(vm.prefs.lang) ?: item
+    val title = vm.curricula?.library?.get(item)?.short(vm.prefs.lang) ?: item
     var draft by rememberSaveable(item) { mutableStateOf("") }
     val sent = stringResource(R.string.feedback_sent)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -154,13 +156,18 @@ fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: (
             Waiting(vm, { vm.loadItem(item, student?.user?.id) }, Modifier.fillMaxWidth())
             return@Column
         }
-        Text(listOfNotNull(timesLine(h.inClass, h.solo).ifEmpty { null }, h.entries.lastOrNull()?.at?.let { stringResource(R.string.since, dayLabel(it)) })
-            .joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            PosePicture(item, Modifier.size(96.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(listOfNotNull(timesLine(h.inClass, h.solo).ifEmpty { null }, h.entries.lastOrNull()?.at?.let { stringResource(R.string.since, dayLabel(it)) })
+                    .joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                h.holds?.let { Text(stringResource(R.string.holds_line, stopwatch(it.longest), stopwatch(it.recent)), style = MaterialTheme.typography.bodyMedium) }
+                if (h.painTimes > 0) Text(pluralStringResource(R.plurals.pain_times, h.painTimes, h.painTimes), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
+            }
+        }
         h.trend?.let { FromTo(it) }
-        h.holds?.let { Text(stringResource(R.string.holds_line, stopwatch(it.longest), stopwatch(it.recent)), style = MaterialTheme.typography.bodyLarge) }
-        if (h.painTimes > 0) Text(pluralStringResource(R.plurals.pain_times, h.painTimes, h.painTimes), color = Palette.danger)
         if (h.feedback.isNotEmpty()) {
-            Label(wroteLabel(student != null))
+            Text(wroteLabel(student != null), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             h.feedback.forEach { (at, text) ->
                 SectionCard(tint = Palette.mossLight) {
                     Text("“$text”", style = MaterialTheme.typography.bodyLarge)
@@ -178,7 +185,7 @@ fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: (
             }
         }
         if (h.entries.isNotEmpty()) {
-            Label(stringResource(R.string.each_time))
+            Text(stringResource(R.string.each_time), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             SectionCard {
                 h.entries.forEachIndexed { i, e ->
                     if (i > 0) HorizontalDivider(color = Palette.line)
