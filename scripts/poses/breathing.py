@@ -177,7 +177,8 @@ def closed_in_hum(painter: Painter, body: Body, breath: Breath, t: float) -> Non
 
 
 BHRAMARI = Clip("bhramari", FRONT, CROSSED, (Step(CLOSED_IN, 1.4, 2 * HUM), Step(CROSSED, 1.4, 0.2)), rest=0.3,
-                mat=SEAT_MAT, mat_at=SEAT_AT, breathing=hum, glow=0.6, hands={"hand_r": SHANMUKHI, "hand_l": SHANMUKHI}, marks=closed_in_hum,
+                mat=SEAT_MAT, mat_at=SEAT_AT, breathing=hum, glow=0.6, hands={"hand_r": SHANMUKHI, "hand_l": SHANMUKHI},
+                marks=closed_in_hum,
                 room=(0.17, 0.0),
                 lifts={"hand_r": 0.3, "hand_l": 0.3}, icon=1)
 

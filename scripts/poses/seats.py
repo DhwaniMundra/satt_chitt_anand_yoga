@@ -44,9 +44,11 @@ PRONE = pose(at=(0.0, 0.098, 0.0), pitch=90, low=0, high=-2, neck=-14, nod=22, l
 LONG = pose(at=(0.0, 0.112, 0.0), pitch=-3, low=-2, high=8, legs=reach(("floor", 0.828, 0.085, 0.075), (0, 1, 0), pointed(12)),
             arms=reach(("floor", 0.0, 0.03, 0.24), (-1, 0.1, 0.5), PALM_DOWN))
 
-CROSSED = pose(at=(0.0, 0.105, 0.0), pitch=-2, low=-4, high=8,
-               legs=reach(("floor", 0.27, 0.074, -0.13), (0.45, 0.10, 1), palm((0.42, -0.04, -1), (-1, -0.7, 0))),
-               arms=reach(("own_knee", -0.075, 0.088, -0.065), (-0.7, -0.5, 0.8), palm((0.62, -0.22, 0.72), (0.15, 1, 0.1))))
+# Cross-legged: the right shin in front of the left, each foot under the other knee.
+ON_KNEES = reach(("own_knee", -0.075, 0.090, -0.050), (-0.7, -0.5, 0.8), palm((0.66, -0.25, 0.65), (0.15, 1, 0.1)))
+CROSSED = pose(at=(0.0, 0.105, 0.0), pitch=-2, low=-4, high=8, arms=ON_KNEES,
+               leg_r=reach(("floor", 0.345, 0.074, -0.125), (0.45, 0.30, 1), palm((0.25, -0.04, -1), (-1, -0.7, 0))),
+               leg_l=reach(("floor", 0.215, 0.074, -0.125), (0.45, 0.30, 1), palm((0.25, -0.04, -1), (-1, -0.7, 0))))
 
 
 def tiptoe(ball: float, out: float, heel: float, bend: tuple = (1, 0, 0.05)) -> Reach:

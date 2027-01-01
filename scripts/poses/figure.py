@@ -340,12 +340,12 @@ class Painter:
         self.figure_draw.polygon([self.view.xy(p) for p in points], fill=255)
 
 
-def draw_mat(image: Image.Image, view: View, half: tuple, centre: tuple = (0.0, 0.0)) -> None:
-    """A mat on the floor, `half` its size along x and z."""
+def draw_mat(image: Image.Image, view: View, half: tuple, centre: tuple = (0.0, 0.0), colours: tuple = (MAT, MAT_EDGE)) -> None:
+    """A mat on the floor, `half` its size along x and z, its `colours` above and at the edge."""
     pen = ImageDraw.Draw(image)
     cx, cz = centre
     corners = [(-half[0], -half[1]), (half[0], -half[1]), (half[0], half[1]), (-half[0], half[1])]
-    for drop, colour in ((-0.018, MAT_EDGE), (0.0, MAT)):
+    for drop, colour in ((-0.018, colours[1]), (0.0, colours[0])):
         balls = [(np.array([cx + x * 0.985, drop, cz + z * 0.97]), 0.008, 0.0) for x, z in corners]
         pen.polygon(view.shape(balls), fill=colour)
 
