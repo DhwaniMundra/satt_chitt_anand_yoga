@@ -16,7 +16,7 @@ CRAWL = pose(ON_HANDS, high=-14, neck=-6, nod=6, legs=swing(3.4, 7, 0, 0, toes_d
 ELBOWS = pose(ON_HANDS, high=-20, neck=-8, nod=0)
 MAKARASANA = Clip("makarasana", Camera(24, 26), PRONE, (
     Step(CRAWL, 1.1), Step(ELBOWS, 1.0), Step(ON_HANDS, 0.7, 7.4, 2), Step(ELBOWS, 0.7), Step(CRAWL, 1.0), Step(PRONE, 1.1, 0.3),
-), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), behind=True, icon=3)
+), mat=(0.98, 0.42), mat_at=(-0.05, 0.0), behind=True, icon=3)
 
 # ---------------------------------------------------------------------------------------------------- bhujangasana
 PALMS_BY_CHEST = reach(("floor", 0.33, 0.034, 0.185), (-1, 0.7, 0.12), PALM_DOWN)
@@ -59,11 +59,11 @@ BOTH_KNEES = pose(SUPINE, legs=HUGGED, arms=HUG)
 PAVANAMUKTASANA = Clip("pavanamuktasana", SIDE, SUPINE, (
     Step(ONE_KNEE, 1.4, 2.4, 1), Step(SUPINE, 1.2, 0.1), Step(mirror(ONE_KNEE), 1.4, 2.4, 1), Step(SUPINE, 1.2, 0.1),
     Step(BOTH_KNEES, 1.3, 2.0, 1), Step(SUPINE, 1.2, 0.15),
-), rest=0.15, mat=(0.98, 0.36), icon=1)
+), rest=0.15, mat=(0.98, 0.36), lifts={"hand_r": -0.4, "hand_l": -0.4}, icon=1)
 
 # ------------------------------------------------------------------------------------------------------- shavasana
-CLOSED = pose(SUPINE, legs=swing(-0.6, 1, 0, 0, pointed(18, 4)), arms=swing(-5, 8, 4, 0, ("joint", 0, 80)))
-AT_REST = pose(SUPINE, legs=swing(-1.2, 13, 2, 30, pointed(30, 24)), arms=swing(-3, 26, 10, 0, ("joint", 8, 0)))
+CLOSED = pose(SUPINE, legs=swing(-0.6, 1, 0, 0, pointed(18, 4)), arms=reach(("floor", 0.045, 0.040, 0.235), (0, 0.1, 1), palm((1, 0, 0), (0, 0, -1))))
+AT_REST = pose(SUPINE, legs=swing(-1.2, 13, 2, 30, pointed(30, 24)), arms=reach(("floor", 0.000, 0.032, 0.385), (-0.3, 0, 1), palm((0.93, 0, 0.36), (0, 1, 0))))
 SHAVASANA = Clip("shavasana", Camera(28, 42), CLOSED, (
     Step(AT_REST, 2.0, 9.6, 2), Step(CLOSED, 2.0, 0.3),
 ), mat=(0.98, 0.50), icon=1)

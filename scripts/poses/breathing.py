@@ -306,8 +306,8 @@ def attention(painter: Painter, body: Body, breath: Breath, t: float) -> None:
         near = max(0.0, 1 - abs((at - k - 0.5 + len(ROUTE) / 2) % len(ROUTE) - len(ROUTE) / 2) / 0.95)
         if near:
             x, y = painter.view.xy(getattr(body.limbs[limb], joint))
-            for size, strength in ((0.105, 0.20), (0.075, 0.25), (0.045, 0.30)):
-                stroke(painter, [(x - 0.5, y), (x + 0.5, y)], 2 * size, (255, 226, 160), strength * ease(near))
+            for size, strength in ((0.105, 0.16), (0.090, 0.18), (0.072, 0.22), (0.052, 0.28), (0.032, 0.35)):
+                stroke(painter, [(x - 0.5, y), (x + 0.5, y)], 2 * size, (255, 236, 176), strength * ease(near))
 
 
 YOGA_NIDRA = Clip("yoga_nidra", Camera(28, 42), AT_REST, (Step(AT_REST, 0.5, PASSING - 0.5),), rest=0.0, mat=(0.98, 0.50),

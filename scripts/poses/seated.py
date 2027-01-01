@@ -115,10 +115,10 @@ AROUND = pose(STACKED, arm_r=reach(("chest", 0.160, 0.130, 0.240), (0, 0.15, 1),
               arm_l=reach(("pelvis", -0.060, 0.130, 0.270), (-0.5, -0.3, 1), palm((-0.4, -1, 0), (-1, 0.3, 0))))
 ONE_UNDER = pose(LONG, leg_l=UNDER)
 GOMUKHASANA = Clip("gomukhasana", Camera(-28, 16), LONG, (
-    Step(ONE_UNDER, 0.7), Step(STACKED, 0.65), Step(AROUND, 0.55), Step(COW_FACE, 0.65, 2.35, 1), Step(AROUND, 0.55), Step(STACKED, 0.45), Step(ONE_UNDER, 0.6),
-    Step(LONG, 0.85),
-    Step(mirror(ONE_UNDER), 0.7), Step(mirror(STACKED), 0.65), Step(mirror(AROUND), 0.55), Step(mirror(COW_FACE), 0.65, 2.35, 1), Step(mirror(AROUND), 0.55),
-    Step(mirror(STACKED), 0.45), Step(mirror(ONE_UNDER), 0.6), Step(LONG, 0.85, 0.15),
+    Step(ONE_UNDER, 0.7), Step(STACKED, 0.65), Step(AROUND, 0.55), Step(COW_FACE, 0.65, 2.3, 1), Step(AROUND, 0.55), Step(STACKED, 0.45), Step(ONE_UNDER, 0.75),
+    Step(LONG, 0.72),
+    Step(mirror(ONE_UNDER), 0.7), Step(mirror(STACKED), 0.65), Step(mirror(AROUND), 0.55), Step(mirror(COW_FACE), 0.65, 2.3, 1), Step(mirror(AROUND), 0.55),
+    Step(mirror(STACKED), 0.45), Step(mirror(ONE_UNDER), 0.75), Step(LONG, 0.72, 0.15),
 ), rest=0.15, mat=(0.62, 0.42), mat_at=(0.30, 0.0), icon=4)
 
 CLIPS = (VAJRASANA, SHASHANKASANA, VAKRASANA, SUKHASANA, SIDDHASANA, PADMASANA, BHADRASANA, ARDHA_USHTRASANA, USHTRASANA, ARDHA_MATSYENDRASANA,
