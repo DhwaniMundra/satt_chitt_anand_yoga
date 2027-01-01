@@ -23,6 +23,8 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+[[ $publish == 0 ]] || node appsscript/scripts/build.mjs --live || stop "the backend's code is not fit for the live Sheet. Not published."
+
 version="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)"
 tag="v$version"
 notes="docs/releases/$tag.md"

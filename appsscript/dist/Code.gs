@@ -4987,7 +4987,7 @@ function teacherHome_(ctx) {
   const batches = batches_(ctx);
   const joined = {};
   ctx.db.t('checkins').rows.forEach((c) => {
-    if (c.phase === 'before') joined[c.session_id] = (joined[c.session_id] || 0) + 1;
+    if (c.phase === 'before') (joined[c.session_id] || (joined[c.session_id] = [])).push(c.user_id);
   });
   const plan = sessionCurricula_(ctx);
   const day = ahead.length ? istDay_(ahead[0].starts_at) : null;
@@ -5042,14 +5042,16 @@ function setTime_(ctx) {
   return teacherSession_(ctx, row, query.lang, batches_(ctx));
 }
 
-/** A class as the teacher's day shows it: with whether it has its own link, how many checked in, the sequence the
+/** A class as the teacher's day shows it: with whether it has its own link, who checked in and how many, the sequence the
  * teacher chose for it (`own_curriculum`; null while each student follows their tag), the class's own list once the
  * teacher made one (`sequence`), `curriculum` for an app that shows only one (the one that list came from; else the one
  * chosen; else the one a student with no tag gets), and whether the teacher gave it a time of its own. */
 function teacherSession_(ctx, row, lang, batches, joined, plan) {
   const s = sessionJson_(row, lang, true, batches);
   s.own_link = row.meet_link !== null && row.meet_link !== '';
-  s.joined = joined ? joined[row.id] || 0 : ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before').length;
+  const ids = joined ? joined[row.id] || []
+    : ctx.db.t('checkins').rows.filter((c) => c.session_id === row.id && c.phase === 'before').map((c) => c.user_id);
+  Object.assign(s, { joined: ids.length, joined_ids: ids });
   s.curriculum = (plan || sessionCurricula_(ctx))[row.id];
   s.own_curriculum = ownCurriculum_(ctx, row);
   s.sequence = ownSequence_(ctx, row, lang);
@@ -5150,9 +5152,10 @@ function resetPassword_(ctx) {
   });
 }
 
-/** How the last two weeks went: each class, the mood before and after, how many students were in class each day in India
- * (`days`, the oldest first, those with no class too), each answer with strain or pain, after class or on one's own
- * (`strains`, the newest first), and what students wrote about the app. */
+/** How the last two weeks went: each class, and the mood before and after (`mood_change_14d`; `mood_change`, of every class
+ * so far, is for an app that shows that one); how many students were in class each day in India (`days`, the oldest first,
+ * those with no class too); each answer with strain or pain, after class or on one's own (`strains`, the newest first); and
+ * what students wrote about the app. */
 function insights_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -5183,6 +5186,8 @@ function insights_(ctx) {
   const days = Array.from({ length: 14 }, (_, i) => istDay_(now) - 13 + i)
     .map((day) => ({ date: istDate_(istMidnight_(day)), joined: came[day] ? came[day].size : 0 }));
   const [change, pairs] = moodChange_(checkins);
+  const recent = new Set(sessions.map((s) => s.id));
+  const [change14, pairs14] = moodChange_(checkins.filter((c) => recent.has(c.session_id)));
   const users = ctx.db.t('users').rows;
   const count = (status) => users.filter((u) => u.role === 'student' && u.status === status).length;
   const names = {};
@@ -5203,6 +5208,8 @@ function insights_(ctx) {
     students: { approved: count('approved') },
     mood_change: change,
     mood_pairs: pairs,
+    mood_change_14d: change14,
+    mood_pairs_14d: pairs14,
     sessions: sessions,
     days: days,
     strains: strains,
