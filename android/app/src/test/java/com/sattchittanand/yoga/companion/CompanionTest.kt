@@ -256,8 +256,8 @@ class CompanionTest {
         assertEquals("6 times, last on Tuesday 10 November", p["strain or pain"])
         assertEquals(listOf(mapOf("date" to "Saturday 14 November", "text" to "Cushion helped")), p["student_wrote"])
         assertEquals(listOf("asana_progress"), t.used)
-        assertEquals("the latest four, in the order given", t.steps.sortedBy { it.at }, t.steps)
-        assertEquals(setOf("vajrasana"), t.steps.map { it.item }.toSet())
+        assertEquals("the latest four, the oldest of them first", listOf(2, 2, 4, 4), t.steps.map { it.reaction })
+        assertEquals(Step("vajrasana", Instant.parse("2026-11-07T01:30:00Z"), 2), t.steps.first())
         val hindi = tools(lang = "hi").asanaProgress("bridge")
         assertEquals(listOf("1 time, on Tuesday 17 November", "शिक्षक एक के शब्द नीचे हैं।"), listOf(hindi["खिंचाव या दर्द"], hindi["say_of_the_teachers_words"]))
         val quiet = tools().asanaProgress("dhyana") // no strain, no note, nothing from the teacher
