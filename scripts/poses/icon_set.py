@@ -10,7 +10,7 @@ from poses.seats import CROSSED, PRONE, STAND, SUPINE
 
 SIDE, FRONT = Camera(0, 0), Camera(90, 0)
 FROM_FRONT_ABOVE = Camera(90, 24)
-ABOVE = Camera(0, 88)
+ABOVE, ABOVE_TURNED = Camera(0, 88), Camera(90, 88)
 
 
 def shown(key: str) -> Pose:
@@ -48,10 +48,29 @@ def heels(at: dict) -> list:
     return [Dot((x, max(y, z) + 1.1), 1.0)]
 
 
-def lotus(at: dict) -> list:
-    """Three petals under the seat."""
-    x, y = 12.0, 22.0
-    return [line((x - 3.4, y - 0.9), (x, y), (x + 3.4, y - 0.9), width=1.0)]
+def flower(at: dict) -> list:
+    """A lotus under the seat."""
+    x, y = 12.0, 22.3
+    petals = [((x, y), (x - 1.9, y - 2.6), (x, y - 5.0), (x + 1.9, y - 2.6), (x, y)),
+              ((x, y), (x - 3.9, y - 1.4), (x - 4.9, y - 4.3)), ((x, y), (x + 3.9, y - 1.4), (x + 4.9, y - 4.3)),
+              ((x, y), (x - 5.4, y - 0.1), (x - 8.2, y - 2.4)), ((x, y), (x + 5.4, y - 0.1), (x + 8.2, y - 2.4))]
+    return [line(*petal, width=1.0) for petal in petals]
+
+
+def halo(at: dict) -> list:
+    """Stillness: two rings, open below, round the head."""
+    return [arc(at["head"], 3.9, -28, 208, 1.0), arc(at["head"], 5.8, 20, 160, 1.0)]
+
+
+def angle(at: dict) -> list:
+    """The angle between the raised leg and the other."""
+    return [arc(at["leg_l"][0], 7.6, 3, 24, 1.0)]
+
+
+def mat(at: dict) -> list:
+    """The edge of the mat round someone who lies on it."""
+    (l, t, r, b), c = (4.2, 0.9, 19.8, 23.1), 1.6
+    return [line((l + c, t), (r - c, t), (r, t + c), (r, b - c), (r - c, b), (l + c, b), (l, b - c), (l, t + c), (l + c, t), width=0.9)]
 
 
 def quick_breath(at: dict) -> list:
@@ -99,6 +118,15 @@ SPREAD = pose(SUPINE, legs=swing(0, 17, 0, 0, palm((0.9, 0, 0.5), (0, -1, 0))), 
 HANDS_TO_FEET = pose(shown("padahastasana"), at=(-0.17, 0.86, 0.0), pitch=100, low=14, high=10, neck=10, nod=10,
                      arms=reach(("floor", 0.33, 0.04, 0.1), (-1, 0, 0)))
 
+# The chest high, the crown of the head and the forearms down.
+FISH = (line((13.4, 16.4), (21.4, 16.4), (22.2, 14.4), width=2.0), line((13.4, 16.2), (11.4, 12.9), (9.2, 11.0), (7.2, 11.0), (5.9, 12.4),
+                                                                        width=2.7),
+        Dot((3.5, 15.3), 1.85), line((7.4, 12.2), (7.8, 17.2), (11.2, 17.4), width=1.4))
+# Seated from the side: one elbow up behind the head, the other down, and the two thighs one over the other.
+COW_FACE = (Dot((9.6, 4.6), 1.95), line((9.4, 9.0), (9.2, 17.0), width=2.8), line((8.8, 9.2), (5.6, 5.0), (5.2, 11.2), width=1.6),
+            line((8.8, 9.4), (4.4, 16.0), (5.6, 12.6), width=1.6), line((9.4, 16.8), (20.2, 14.4), width=2.1),
+            line((9.4, 20.6), (20.6, 19.0), width=2.1))
+
 ICONS = {
     "generic": Icon(pose(CROSSED, arms=swing(0, 132, 4)), FRONT, even=True, feet=False),
     "sectional_breathing": Icon(pose(shown("sectional_breathing"), arms=swing(-8, 8, 4)), SIDE, over_body),
@@ -121,9 +149,9 @@ ICONS = {
                                arm_l=HANDS_ON_KNEES.arm_l), FRONT, one_side, even=True, feet=False),
     "bhramari": Icon(shown("bhramari"), FRONT, lambda at: [arc(at["head"], r, 90 - w, 90 + w) for r, w in ((3.9, 42), (5.8, 36))],
                      spare=(0, 4.2, 0, 0), even=True, feet=False),
-    "shavasana": Icon(SPREAD, ABOVE, even=True),
-    "dhyana": Icon(pose(CROSSED, arms=reach(("pelvis", 0.17, 0.05, 0.03), (-0.2, -0.3, 1))), FRONT,
-                   lambda at: [arc(at["head"], 4.1, -20, 200, 1.0)], spare=(0, 2.4, 0, 0), even=True, feet=False),
+    "shavasana": Icon(SPREAD, ABOVE_TURNED, mat, spare=(2.6, 1.6, 2.6, 1.6), even=True),
+    "dhyana": Icon(pose(CROSSED, arms=reach(("pelvis", 0.17, 0.05, 0.03), (-0.2, -0.3, 1))), FRONT, halo, spare=(0, 3.6, 0, 0), even=True,
+                   feet=False),
     "virabhadrasana": Icon(shown("virabhadrasana"), FRONT, even=True),
     "utkatasana": Icon(shown("utkatasana"), SIDE),
     "adho_mukha_svanasana": Icon(shown("adho_mukha_svanasana"), SIDE),
@@ -131,25 +159,20 @@ ICONS = {
     "sukhasana": Icon(HANDS_ON_KNEES, FRONT, even=True, feet=False),
     "siddhasana": Icon(pose(CLIPS["siddhasana"].steps[2].pose, arms=reach(("own_ham", 0.0, 0.05, 0.0), (-0.5, 0.1, 1))), FROM_FRONT_ABOVE,
                        heels, even=True, feet=False),
-    "padmasana": Icon(pose(CLIPS["padmasana"].steps[2].pose, arms=reach(("own_knee", -0.02, 0.05, -0.02), (-0.5, -0.3, 1))),
-                      FROM_FRONT_ABOVE, lotus, even=True, feet=False),
+    "padmasana": Icon(pose(CROSSED, arms=reach(("own_knee", -0.02, 0.05, -0.02), (-0.5, -0.3, 1))), FRONT, flower, spare=(0, 0, 0, 6.0),
+                      even=True, feet=False),
     "bhadrasana": Icon(pose(shown("bhadrasana"), arms=reach(("own_ankle", 0.0, 0.05, 0.02), (-0.2, -0.3, 1))), FROM_FRONT_ABOVE, even=True,
                        feet=False),
     "ardha_ushtrasana": Icon(shown("ardha_ushtrasana"), SIDE),
     "ushtrasana": Icon(shown("ushtrasana"), SIDE),
     "ardha_matsyendrasana": Icon(shown("ardha_matsyendrasana"), Camera(34, 9), even=True),
     "paschimottanasana": Icon(shown("paschimottanasana"), SIDE),
-    "gomukhasana": Icon(pose(shown("gomukhasana"), arm_r=reach(("chest", -0.10, 0.06, 0.03), (0, 1, 0.75)),
-                             arm_l=reach(("chest", -0.10, -0.26, 0.03), (0, -0.6, 1)),
-                             leg_r=reach(("floor", 0.10, 0.10, -0.34), (1, 0.2, 0.1)), leg_l=reach(("floor", 0.10, 0.02, -0.34),
-                                                                                                   (1, -0.2, 0.1))), Camera(90, 24),
-                                                                                                   even=True,
-                        feet=False),
+    "gomukhasana": Drawn(COW_FACE),
     "dhanurasana": Icon(shown("dhanurasana"), SIDE),
-    "uttanapadasana": Icon(shown("uttanapadasana"), SIDE),
+    "uttanapadasana": Icon(shown("uttanapadasana"), SIDE, angle),
     "ardha_halasana": Icon(shown("ardha_halasana"), SIDE),
     "sarvangasana": Icon(shown("sarvangasana"), SIDE),
-    "matsyasana": Icon(shown("matsyasana"), SIDE),
+    "matsyasana": Drawn(FISH),
     "halasana": Icon(shown("halasana"), SIDE),
     "shirshasana": Icon(pose(shown("shirshasana"), legs=swing(0, 5), arms=reach(("head", -0.04, 0.10, 0.03), (0, 0.1, 1))), Camera(-90, 0),
                         even=True),

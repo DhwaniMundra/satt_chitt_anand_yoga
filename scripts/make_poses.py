@@ -40,7 +40,8 @@ def encode(renderer: Renderer, path: Path, quality: int = 25) -> None:
     colours = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
     command = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{SIZE}x{SIZE}", "-r", str(FPS), "-i", "-",
                "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "slow",
-               "-crf", str(quality), "-tune", "animation", "-profile:v", "main", "-level", "3.1", "-refs", str(checks.REFERENCES), "-bf", "2",
+               "-crf", str(quality), "-tune", "animation", "-profile:v", "main", "-level", "3.1", "-refs", str(checks.REFERENCES), "-bf",
+               "2",
                "-pix_fmt", "yuv420p", *colours, "-threads", "1", "-movflags", "+faststart", str(path)]
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
     for k in range(clip.frames):

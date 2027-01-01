@@ -98,9 +98,11 @@ def rods(body: Body) -> dict:
     return found
 
 
-PAIRS = [(a + " " + p, b + " " + q) for a in ("upper arm", "forearm", "hand") for p in "rl" for b in ("thigh", "shin", "foot") for q in "rl"]
+PAIRS = [(a + " " + p, b + " " + q) for a in ("upper arm", "forearm", "hand") for p in "rl" for b in ("thigh", "shin",
+                                                                                                      "foot") for q in "rl"]
 PAIRS += [(a + " " + p, "trunk") for a in ("forearm", "hand", "shin", "foot") for p in "rl"]
-PAIRS += [("foot r", "thigh l"), ("foot l", "thigh r"), ("foot r", "shin l"), ("foot l", "shin r"), ("shin r", "shin l"), ("foot r", "foot l"),
+PAIRS += [("foot r", "thigh l"), ("foot l", "thigh r"), ("foot r", "shin l"), ("foot l", "shin r"), ("shin r", "shin l"),
+          ("foot r", "foot l"),
           ("shin r", "thigh l"), ("shin l", "thigh r"), ("forearm r", "forearm l")]
 
 

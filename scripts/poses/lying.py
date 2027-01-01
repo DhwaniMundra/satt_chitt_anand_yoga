@@ -12,11 +12,13 @@ ON_HANDS = pose(PRONE, low=-4, high=-10, neck=2, nod=2, legs=swing(3.4, 13, 0, 0
                 arm_r=reach(("floor", 0.70, 0.085, 0.035), (0.1, -0.1, 1), palm((0.15, 0, -1), (0, -1, 0))),
                 arm_l=reach(("floor", 0.70, 0.036, 0.035), (0.1, -0.1, 1), palm((0.15, 0, -1), (0, -1, 0))))
 # The arms slide along the floor, out to the sides and then forward; only then do the hands go under the forehead.
-SWEEP = pose(PRONE, high=-4, legs=swing(3.4, 7, 0, 0, toes_down(25)), arms=reach(("floor", 0.240, 0.036, 0.590), (-0.3, 0, 1), palm((-0.2, 0, 1), (0, -1, 0))))
+SWEEP = pose(PRONE, high=-4, legs=swing(3.4, 7, 0, 0, toes_down(25)), arms=reach(("floor", 0.240, 0.036, 0.590), (-0.3, 0, 1),
+                                                                                 palm((-0.2, 0, 1), (0, -1, 0))))
 AHEAD = pose(ON_HANDS, high=-12, neck=-8, nod=10, arms=reach(("floor", 0.640, 0.036, 0.520), (-0.4, 0, 1), palm((0.9, 0, 0.3), (0, -1, 0))))
 ELBOWS = pose(ON_HANDS, high=-20, neck=-8, nod=0)
 MAKARASANA = Clip("makarasana", Camera(24, 26), PRONE, (
-    Step(SWEEP, 1.0), Step(AHEAD, 0.9), Step(ELBOWS, 0.9), Step(ON_HANDS, 0.6, 6.4, 1), Step(ELBOWS, 0.6), Step(AHEAD, 0.9), Step(SWEEP, 0.9), Step(PRONE, 1.0, 0.3),
+    Step(SWEEP, 1.0), Step(AHEAD, 0.9), Step(ELBOWS, 0.9), Step(ON_HANDS, 0.6, 6.4, 1), Step(ELBOWS, 0.6), Step(AHEAD, 0.9),
+    Step(SWEEP, 0.9), Step(PRONE, 1.0, 0.3),
 ), mat=(0.98, 0.46), mat_at=(-0.05, 0.0), behind=True, icon=4)
 
 # ---------------------------------------------------------------------------------------------------- bhujangasana
@@ -72,8 +74,10 @@ HEELS_SLIDING = pose(SUPINE, legs=reach(("floor", 0.735, 0.090, 0.110), (0.1, 1,
 PAVANAMUKTASANA = Clip("pavanamuktasana", SIDE, SUPINE, (
     Step(LIFTING_ONE, 0.75), Step(ONE_KNEE, 0.45, 1.8, 1), Step(LIFTING_ONE, 0.45), Step(SUPINE, 0.65),
     Step(mirror(LIFTING_ONE), 0.75), Step(mirror(ONE_KNEE), 0.45, 1.8, 1), Step(mirror(LIFTING_ONE), 0.45), Step(SUPINE, 0.65),
-    Step(HEELS_SLIDING, 0.4), Step(BENT, 0.45), Step(BENT_LIFTING, 0.45), Step(BENT_KNEE, 0.35), Step(SECOND_LIFTING, 0.45), Step(BOTH_KNEES, 0.35, 1.7, 1),
-    Step(mirror(SECOND_LIFTING), 0.35), Step(mirror(BENT_KNEE), 0.4), Step(mirror(BENT_LIFTING), 0.35), Step(BENT, 0.4), Step(HEELS_SLIDING, 0.4), Step(SUPINE, 0.4, 0.13),
+    Step(HEELS_SLIDING, 0.4), Step(BENT, 0.45), Step(BENT_LIFTING, 0.45), Step(BENT_KNEE, 0.35), Step(SECOND_LIFTING, 0.45),
+    Step(BOTH_KNEES, 0.35, 1.7, 1),
+    Step(mirror(SECOND_LIFTING), 0.35), Step(mirror(BENT_KNEE), 0.4), Step(mirror(BENT_LIFTING), 0.35), Step(BENT, 0.4),
+    Step(HEELS_SLIDING, 0.4), Step(SUPINE, 0.4, 0.13),
 ), rest=0.13, mat=(0.98, 0.36), lifts={"hand_r": -0.4, "hand_l": -0.4}, icon=2)
 
 # ------------------------------------------------------------------------------------------------------- shavasana
@@ -93,7 +97,8 @@ BOW = pose(ANKLES_HELD, at=(0.0, 0.094, 0.0), pitch=86, low=-40, high=-32, neck=
            legs=reach(("floor", -0.160, 0.590, 0.110), (-1, -0.3, 0.18), pointed(35)))
 SHINS_UP = pose(PRONE, pitch=89, low=-3, high=-8, neck=-10, nod=14, legs=swing(3, 9, 100, 0, pointed(40)))
 DHANURASANA = Clip("dhanurasana", SIDE, PRONE, (
-    Step(SHINS_UP, 1.2), Step(ANKLES_HELD, 1.1, 0.3), Step(BOW, 1.8, 4.4, 1), Step(ANKLES_HELD, 1.8, 0.3), Step(SHINS_UP, 1.0), Step(PRONE, 1.2, 0.3),
+    Step(SHINS_UP, 1.2), Step(ANKLES_HELD, 1.1, 0.3), Step(BOW, 1.8, 4.4, 1), Step(ANKLES_HELD, 1.8, 0.3), Step(SHINS_UP, 1.0),
+    Step(PRONE, 1.2, 0.3),
 ), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), icon=3)
 
 # ---------------------------------------------------------------------------- uttanapadasana and ardha halasana
@@ -101,9 +106,11 @@ DHANURASANA = Clip("dhanurasana", SIDE, PRONE, (
 RAISED = pose(SUPINE, leg_r=swing(30, 2, 1, 0, pointed(25)))
 UPRIGHT = pose(SUPINE, leg_r=swing(88, 2, 1, 0, pointed(15)))
 UTTANAPADASANA = Clip("uttanapadasana", SIDE, SUPINE, (
-    Step(RAISED, 1.6, 3.8, 1), Step(SUPINE, 1.6, 0.2), Step(mirror(RAISED), 1.6, 3.8, 1), Step(SUPINE, 1.6, 0.2)), rest=0.3, mat=(0.98, 0.36), icon=1)
+    Step(RAISED, 1.6, 3.8, 1), Step(SUPINE, 1.6, 0.2), Step(mirror(RAISED), 1.6, 3.8, 1), Step(SUPINE, 1.6, 0.2)), rest=0.3,
+    mat=(0.98, 0.36), icon=1)
 ARDHA_HALASANA = Clip("ardha_halasana", SIDE, SUPINE, (
-    Step(UPRIGHT, 2.1, 3.0, 1), Step(SUPINE, 2.1, 0.1), Step(mirror(UPRIGHT), 2.1, 3.0, 1), Step(SUPINE, 2.1, 0.15)), rest=0.2, mat=(0.98, 0.36), icon=1)
+    Step(UPRIGHT, 2.1, 3.0, 1), Step(SUPINE, 2.1, 0.1), Step(mirror(UPRIGHT), 2.1, 3.0, 1), Step(SUPINE, 2.1, 0.15)), rest=0.2,
+    mat=(0.98, 0.36), icon=1)
 
 # ------------------------------------------------------------------------------------- sarvangasana and halasana
 # The shoulders lie on a folded blanket, the head on the mat; neck and head do not move.

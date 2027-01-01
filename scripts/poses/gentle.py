@@ -8,7 +8,7 @@ from poses.breathing import BOTH_JNANA, NOSE, PHASE, RAISE, hum_sound, nadi_air,
 from poses.clip import Box, Clip, Step
 from poses.figure import JNANA, LIGHT, Camera, Grip
 from poses.lying import AT_REST, BENT, BENT_LIFTING, CLOSED, HUG, HUG_ACROSS, PALMS_UP, SIDE, SWEEP, bridge
-from poses.seats import ARMS_DOWN, PRONE, STAND, SUPINE
+from poses.seats import PRONE, STAND
 
 SEQUENCE = "pain_management"
 WOOD, WOOD_TOP, CLOTH, CLOTH_TOP = (176, 146, 116), (206, 178, 150), (206, 178, 150), LIGHT
@@ -42,7 +42,8 @@ SEATED_MAT, SEATED_AT = (0.46, 0.46), (0.16, 0.0)
 # ------------------------------------------------------------------------------------------------- tadasana, a chair beside
 SOFT = pose(STAND, at=(0.0, 0.893, 0.0), legs=reach(("floor", 0.0, SOLE, 0.085), (1, 0, 0.05), flat(4)))
 HELD = pose(SOFT, arm_l=reach(("floor", 0.045, BACK + 0.034, 0.262), (-0.6, -0.2, 1), palm((0.86, -0.06, 0.50), (0, -1, -0.08))))
-ON_RAIL = Grip(index=(48, 46, 0), middle=(50, 48, 0), ring=(52, 48, 0), little=(54, 48, 0), thumb=(0.070, 0.040, 0.030))  # fingers closed over the rail
+# Fingers closed over the rail.
+ON_RAIL = Grip(index=(48, 46, 0), middle=(50, 48, 0), ring=(52, 48, 0), little=(54, 48, 0), thumb=(0.070, 0.040, 0.030))
 OVER_BACK = pose(SOFT, arm_l=reach(("floor", 0.110, BACK + 0.120, 0.225), (-0.6, -0.2, 1), palm((1, 0.1, 0.05), (0.1, -1, 0))))
 TADASANA = Clip(name("tadasana"), Camera(58, 10), SOFT, (
     Step(OVER_BACK, 1.1), Step(HELD, 0.7, 8.4, 2), Step(OVER_BACK, 0.7), Step(SOFT, 1.1, 0.3),
@@ -50,7 +51,8 @@ TADASANA = Clip(name("tadasana"), Camera(58, 10), SOFT, (
 
 # ------------------------------------------------------------------------------------ vakrasana, seated on the chair
 AT_SEAT = reach(("floor", -0.080, SEAT + 0.045, 0.240), (-1, 0.1, 0.5), palm((0.12, -1, 0.05), (0, -0.05, -1)))
-ACROSS = reach(("other_knee", -0.125, 0.082, 0.045), (0.2, -0.4, 1), palm((0.92, -0.15, -0.35), (-0.15, -1, 0)))  # the hand on the other knee
+# The hand on the other knee.
+ACROSS = reach(("other_knee", -0.125, 0.082, 0.045), (0.2, -0.4, 1), palm((0.92, -0.15, -0.35), (-0.15, -1, 0)))
 REACHING = pose(ON_CHAIR, twist=12,
                 arm_r=reach(("floor", 0.050, SEAT + 0.190, 0.300), (-1, 0.1, 0.5), palm((0.5, -0.8, 0.1), (-0.3, -0.3, -1))),
                 arm_l=reach(("own_ham", 0.0, 0.130, -0.100), (-0.3, -0.4, 1), palm((0.8, -0.2, -0.5), (-0.1, -1, 0))))
