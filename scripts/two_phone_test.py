@@ -557,7 +557,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.type_text(MOVED_LINK)
         p.hide_keyboard()
         p.tap("Save", exact=True)
-        run.check("the teacher gives a coming class its own link", "https://" + MOVED_LINK)
+        run.check("the teacher gives a coming class its own link", MOVED_LINK)
         batch, new_start = last["batch"]["key"], moment(last["starts_at"]) + timedelta(minutes=45)
         first = last["curriculum"]  # with no sequence of its own, a class's is what a student with no tag follows: the first
         backend.stop()
@@ -576,7 +576,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         moved = last["id"]
         open_class({**last, "starts_at": iso(new_start)})
         run.check("its page shows the new time", f" · {clock(iso(new_start))}")
-        run.check("and its own link", "https://" + MOVED_LINK)
+        run.check("and its own link", MOVED_LINK)
         run.shot("12a_teacher_class_moved")
 
         def own_sequence() -> str | None:
@@ -663,7 +663,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         session = next(s for s in teacher_home(token)["sessions"] if s["id"] == staged)
         run.verdict("the pasted link is accepted and kept in its plain form, as the class's own", session["own_link"]
                     and session["meet_link"] == CLASS_LINK, str(session["meet_link"]))
-        run.check("and shows on the class's page", CLASS_LINK, scroll=True)
+        run.check("and shows on the class's page", CLASS_LINK.removeprefix("https://"), scroll=True)
         run.shot("16_teacher_link_saved")
         p.tab("Insights")
         p.tap_scrolling(f"Share {batch_name(ASHA_BATCH)} with the class", exact=True)
@@ -1046,7 +1046,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("the new student waits for him", "1 student waiting for a batch")
         run.check("and the day's classes are there", batch_name(ASHA_BATCH), exact=True, scroll=True)
         open_batch(batch_name(ASHA_BATCH))
-        run.check("the everyday links are still set", "https://" + LINKS[ASHA_BATCH])
+        run.check("the everyday links are still set", LINKS[ASHA_BATCH])
         p.tab("Students")
         for name in ("Kavya (test)", "Meera (test)", "Asha (test)"):
             run.check(f"{name.split()[0]} is still on the Students tab", name, scroll=True)
@@ -1466,7 +1466,8 @@ def told_days_later(run: Run, backend: p.DevBackend, token: str) -> None:
     p.tab("Insights")
     come_back()
     open_review(joined, token)
-    run.check("the teacher sees that she came, and what she said", "1 joined · 1 said how it went")
+    run.check("the teacher sees that she came, that she said so after class, and that she said how it went",
+              "1 joined · 1 said how it went · 1 said so after class")
     run.check("pose by pose", "Omkar", exact=True)
     run.shot("40o_teacher_review_days_later")
 
@@ -1725,7 +1726,7 @@ def class_changed_live(run: Run, token: str) -> None:
 
     on(TEACHER)
     on_its_page("Back to the set format")
-    run.check("Back to the set format asks first, naming what the class followed before", "Back to By student's tag?")
+    run.check("Back to the set format asks first, naming what the class followed before", "Back to each student's tag?")
     p.tap("Back to the set format", exact=True, last=True)
     back = wait_for(lambda: ["back"] if class_now()["sequence"] is None else [])
     run.verdict("and puts the class back on it", back == ["back"] and class_now()["own_curriculum"] is None, str(class_now()["own_curriculum"]))
