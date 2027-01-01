@@ -137,12 +137,12 @@ private fun JSONObject.key(key: String): String? = str(key)?.trim()?.ifEmpty { n
 /** A moment, null when it is null, missing or not one. */
 private fun JSONObject.moment(key: String): Instant? = str(key)?.let { runCatching { Instant.parse(it) }.getOrNull() }
 
-/** A user. A student's [batch] (a key) and since when, once the teacher has placed them; until then, the batch they
- *  asked for ([preferredBatch]), if any. [tag]: the level the teacher has noted for them (a key of the curricula),
+/** A user. A student's [batch] (a key), once the teacher has placed them; until then, the batch they asked for
+ *  ([preferredBatch]), if any. [tag]: the level the teacher has noted for them (a key of the curricula),
  *  which sets the sequence they see and rate, and since when. A server that knows no tags gives none, and no batch
  *  asked for. [photoAt]: when their photo was set, null without one; [canHavePhoto]: the server keeps photos.
  *  [statusSince]: since when [status] is what it is, where the server says. */
-data class User(val id: Int, val name: String, val phone: String, val role: String, val status: String, val batch: String?, val batchSince: Instant?,
+data class User(val id: Int, val name: String, val phone: String, val role: String, val status: String, val batch: String?,
     val tag: String? = null, val tagSince: Instant? = null, val preferredBatch: String? = null, val photoAt: Instant? = null,
     val canHavePhoto: Boolean = false, val statusSince: Instant? = null) {
     val isTeacher get() = role == "teacher"
@@ -154,7 +154,7 @@ data class User(val id: Int, val name: String, val phone: String, val role: Stri
 
     companion object {
         fun from(o: JSONObject) = User(o.getInt("id"), o.text("name"), o.text("phone"), o.text("role"), o.text("status"),
-            o.key("batch"), o.str("batch_since")?.let(Instant::parse), o.key("tag"), o.moment("tag_since"), o.key("preferred_batch"),
+            o.key("batch"), o.key("tag"), o.moment("tag_since"), o.key("preferred_batch"),
             o.moment("photo_at"), o.has("photo_at"), o.moment("status_since"))
     }
 }
@@ -442,14 +442,14 @@ data class ItemReview(val item: String, val reactions: List<Int>, val pain: List
 
 /** The studio in the chosen language (GET /studio, and within /home): its words, its teacher, its [name] and the
  *  [batches] a student may ask for, none from a server that does not offer them. */
-data class Studio(val tagline: String, val teacherName: String, val teacherTitle: String, val teacherBio: String, val name: String = "",
+data class Studio(val tagline: String, val teacherName: String, val teacherTitle: String, val name: String = "",
     val batches: List<BatchInfo> = emptyList()) {
     fun batch(key: String?) = batches.firstOrNull { it.key == key }
 
     companion object {
         fun from(o: JSONObject): Studio {
             val t = o.optJSONObject("teacher") ?: JSONObject()
-            return Studio(o.text("tagline"), t.text("name"), t.text("title"), t.text("bio"), (o.opt("name") as? String).orEmpty(),
+            return Studio(o.text("tagline"), t.text("name"), t.text("title"), (o.opt("name") as? String).orEmpty(),
                 o.list("batches").map(BatchInfo::from).filter { it.key.isNotEmpty() })
         }
     }

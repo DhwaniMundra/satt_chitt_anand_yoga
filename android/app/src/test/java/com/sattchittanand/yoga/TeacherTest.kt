@@ -22,7 +22,7 @@ class TeacherTest {
         TeacherHome(sessions, emptyList(), TeacherSettings(null, null), 0, earlier)
 
     private fun student(id: Int, batch: String?, tag: String? = null, status: String = "approved", name: String = "Student $id", phone: String = "+919800000001") =
-        Student(User(id, name, phone, "student", status, batch, null, tag), 0, null)
+        Student(User(id, name, phone, "student", status, batch, tag), 0, null)
 
     private fun plan(key: String, vararg items: String) = Curriculum(key, key, "", items.map { PlanItem(it, 5, "breaths", "") })
 
