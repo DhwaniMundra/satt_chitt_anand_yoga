@@ -7,7 +7,7 @@ from PIL import Image
 
 from poses.body import Body
 from poses.clip import FPS, Clip, body_at, breath_at, moments, runs
-from poses.figure import CREAM, Breath, View, draw_body, draw_box, draw_mat, draw_shadow, every_ball
+from poses.figure import CREAM, Breath, View, draw_body, draw_mat, draw_props, draw_shadow, every_ball
 
 SIZE = 720
 DETAIL = 2  # drawn this many times larger, then reduced, for smooth edges
@@ -38,6 +38,11 @@ class Renderer:
             corner = np.array([self.clip.mat_at[0] + x * self.clip.mat[0], 0.0, self.clip.mat_at[1] + z * self.clip.mat[1]])
             at = np.array([corner @ right, corner @ up])
             low, high = np.minimum(low, at + spare), np.maximum(high, at - spare)
+        for box in self.clip.props:
+            for corner in np.ndindex(2, 2, 2):
+                p = np.array([(box.low, box.high)[side][axis] for axis, side in enumerate(corner)])
+                at = np.array([p @ right, p @ up])
+                low, high = np.minimum(low, at), np.maximum(high, at)
         return low, high
 
     @cached_property
@@ -56,8 +61,7 @@ class Renderer:
     def ground(self) -> Image.Image:
         image = Image.new("RGB", (SIZE * DETAIL, SIZE * DETAIL), CREAM)
         draw_mat(image, self.view, self.clip.mat, self.clip.mat_at)
-        for box in self.clip.props:
-            draw_box(image, self.view, box.low, box.high, box.side, box.top)
+        draw_props(image, self.view, self.clip.props)
         return image
 
     def still(self, body: Body, breath: Breath, t: float | None = None) -> Image.Image:

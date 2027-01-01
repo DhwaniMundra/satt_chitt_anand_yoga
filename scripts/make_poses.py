@@ -51,6 +51,12 @@ def encode(renderer: Renderer, path: Path, quality: int = 25) -> None:
         encode(renderer, path, quality + 2)
 
 
+def library_keys() -> list:
+    """The items of the library, then the versions made for one sequence."""
+    items = [item["key"] for item in json.loads(CURRICULUM.read_text())["library"]]
+    return items + [key for key in CLIPS if "__" in key]
+
+
 def four_stills(clip_key: str, path: Path, work: Path) -> None:
     """Four frames of the finished file side by side: start, entering, hold, leaving."""
     row = Image.new("RGB", (SIZE * 4, SIZE), CREAM)
@@ -120,7 +126,7 @@ def make_icons(out: Path) -> list:
 def make_stills(out: Path, jobs: int) -> list:
     """Writes the coloured still of every item, and a sheet of them on the app's tile at 64 dp, on a phone of 2.6 pixels to a dp
     and on one of 1; returns what is wrong."""
-    keys = ["generic", *(item["key"] for item in json.loads(CURRICULUM.read_text())["library"])]
+    keys = ["generic", *library_keys()]
     with Pool(jobs) as pool:
         pictures = pool.map(stills.still, keys, chunksize=1)
     STILLS_IN.mkdir(exist_ok=True)
@@ -173,7 +179,7 @@ def main() -> int:
               *(f"\nFAULT: {fault}" for fault in faults))
         return 1 if faults else 0
     curriculum = json.loads(CURRICULUM.read_text())
-    library = [item["key"] for item in curriculum["library"]]
+    library = library_keys()
     beginner = [item["item"] for item in curriculum["curricula"][0]["items"]]
     asked = beginner if options.beginner else [key for key in options.only.split(",") if key]
     keys = [key for key in asked or library if key in CLIPS]
@@ -187,7 +193,7 @@ def main() -> int:
         for fault in report.faults:
             print(f"{'':22} FAULT: {fault}")
     drawn = {path.stem for path in work.glob("*.png")}
-    for name, wanted in (("beginner", beginner), ("all", library)):
+    for name, wanted in (("beginner", beginner), ("all", library), ("pain_management", [key for key in library if "__" in key])):
         if all(key in drawn for key in wanted) and not options.check:
             sheet(wanted, work, options.out / f"{name}.png")
     missing = [key for key in asked or library if key not in CLIPS]
