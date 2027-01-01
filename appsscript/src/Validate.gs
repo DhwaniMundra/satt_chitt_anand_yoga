@@ -19,8 +19,6 @@ const F_ = {
 };
 const REQUIRED_ = { required: true };
 const ITEM_TYPES_ = ['asana', 'pranayama', 'meditation'];
-/** A list of an item of the library, such as its benefits, as typed in one language. */
-const ENTRIES_ = (def) => F_.listOf(F_.str({ max: 200 }), { nullable: def === null, def: def, max: 12 });
 
 const BODY_ = {
   signup: {
@@ -112,9 +110,9 @@ const BODY_ = {
     name: F_.str({ required: true, min: 1, max: 80 }),
     english: F_.str({ def: '', max: 80 }),
     sanskrit: F_.str({ def: '', max: 80 }),
-    body_parts: ENTRIES_([]),
-    benefits: ENTRIES_([]),
-    cautions: ENTRIES_([]),
+    body_parts: entriesField_([]),
+    benefits: entriesField_([]),
+    cautions: entriesField_([]),
   },
   // What is left out stays as it is.
   itemChanges: {
@@ -122,9 +120,9 @@ const BODY_ = {
     name: F_.str({ nullable: true, def: null, min: 1, max: 80 }),
     english: F_.str({ nullable: true, def: null, max: 80 }),
     sanskrit: F_.str({ nullable: true, def: null, max: 80 }),
-    body_parts: ENTRIES_(null),
-    benefits: ENTRIES_(null),
-    cautions: ENTRIES_(null),
+    body_parts: entriesField_(null),
+    benefits: entriesField_(null),
+    cautions: entriesField_(null),
   },
   itemFeedback: { item: F_.str({ required: true, min: 1, max: 40 }), text: F_.str({ required: true, min: 1, max: 1000 }) },
   practice: {
@@ -158,6 +156,11 @@ const PATH_USER_ = { user_id: F_.int(REQUIRED_) };
 const PATH_KEY_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
 const PATH_CLIP_ = { clip_id: F_.int(REQUIRED_) };
 const PATH_ITEM_ = { item: F_.str({ required: true, min: 1, max: 40 }) };
+
+/** One of the lists of an item of the library (its benefits, say), as typed in one language; `def` when it is left out. */
+function entriesField_(def) {
+  return F_.listOf(F_.str({ max: 200 }), { nullable: def === null, def: def, max: 12 });
+}
 
 function validateBody_(fields, body, errors) {
   if (body === null || body === undefined) {
