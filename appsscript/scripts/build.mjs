@@ -3,6 +3,8 @@
 //
 //   node appsscript/scripts/build.mjs          write the bundle
 //   node appsscript/scripts/build.mjs --check  exit 1 if the committed bundle is out of date
+//   node appsscript/scripts/build.mjs --live   exit 1 if it is not fit for the live Sheet: out of date, or with drafts that
+//                                              are still placeholder text
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +20,9 @@ function contentConstant(name, file) {
   return '// ---------- generated from content/' + file + ' ----------\n\n' +
     'const ' + name + ' = ' + JSON.stringify(content, null, 2) + ';\n';
 }
+
+/** Whether a content file holds text that stands in for what is still to be written, in any of the three languages. */
+export const isPlaceholder = (text) => /placeholder|नमूना|नमुना/i.test(text);
 
 export function bundle() {
   const header = [
@@ -41,7 +46,8 @@ export function bundle() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { code, manifest } = bundle();
   const outputs = [[CODE_PATH, code], [MANIFEST_PATH, manifest]];
-  if (process.argv.includes('--check')) {
+  const live = process.argv.includes('--live');
+  if (live || process.argv.includes('--check')) {
     const stale = outputs.filter(([path, text]) => {
       try {
         return readFileSync(path, 'utf8') !== text;
@@ -51,6 +57,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     });
     if (stale.length) {
       console.error('Out of date: ' + stale.map(([path]) => path).join(', ') + '. Run node appsscript/scripts/build.mjs');
+      process.exit(1);
+    }
+    if (live && isPlaceholder(readFileSync(join(ROOT, '..', 'content', 'pose_info.json'), 'utf8'))) {
+      console.error('Not for the live Sheet: content/pose_info.json still holds placeholder text');
       process.exit(1);
     }
     console.log('dist/ is up to date');
