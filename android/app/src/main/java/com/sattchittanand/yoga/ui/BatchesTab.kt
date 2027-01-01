@@ -195,7 +195,7 @@ fun BatchPage(vm: AppViewModel, batch: BatchLink?, pages: Pages) {
         }
     }) {
         OutlinedTextField(form.name, { change(form.copy(name = it.limitedTo(Limits.NAME))) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.batch_name)) },
-            singleLine = true, shape = MaterialTheme.shapes.small)
+            singleLine = true, shape = MaterialTheme.shapes.small, colors = fieldColors())
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PartTitle(stringResource(R.string.days))
             WeekDays(form.days, 42) { change(form.toggled(it)) }

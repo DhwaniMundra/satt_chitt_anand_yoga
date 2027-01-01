@@ -40,6 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -51,6 +52,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -178,6 +180,14 @@ fun SavingLabel(text: String, saving: Boolean, what: String? = stringResource(R.
     }
 }
 
+/** A button for the lesser of a screen's actions, as wide as it is given room. */
+@Composable
+fun LesserButton(words: String, modifier: Modifier = Modifier.fillMaxWidth(), onClick: () -> Unit) {
+    OutlinedButton(onClick, modifier.heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.moss), border = BorderStroke(1.5.dp, Palette.moss.copy(alpha = 0.4f))) {
+        Text(words, textAlign = TextAlign.Center)
+    }
+}
+
 /** A stopwatch's time: "1:05". */
 fun stopwatch(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
@@ -236,10 +246,10 @@ fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRo
                         enabled = enabled,
                         shape = MaterialTheme.shapes.small,
                         color = if (on) Palette.moss else Color.Transparent,
-                        border = BorderStroke(1.dp, if (on) Palette.moss else Palette.line),
+                        border = BorderStroke(1.dp, if (on) Palette.moss else Palette.edge),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Box(contentAlignment = Alignment.Center) { // [saving]: a small spinner in the room the words take
+                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { // [saving]: a small spinner in the room the words take
                             FitText(labels[i], Modifier.padding(vertical = 10.dp, horizontal = 4.dp).alpha(if (saving == i) 0f else 1f),
                                 MaterialTheme.typography.labelMedium, if (on) Color.White else Palette.ink, TextAlign.Center)
                             if (saving == i) CircularProgressIndicator(Modifier.size(16.dp), color = if (on) Color.White else Palette.moss, strokeWidth = 2.dp)
@@ -266,7 +276,7 @@ fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean =
                 enabled = enabled,
                 shape = MaterialTheme.shapes.small,
                 color = if (on) Palette.moss else Color.Transparent,
-                border = BorderStroke(1.dp, if (on) Palette.moss else Palette.line),
+                border = BorderStroke(1.dp, if (on) Palette.moss else Palette.edge),
                 modifier = Modifier.fillMaxWidth().semantics { this.selected = on },
             ) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -364,6 +374,11 @@ fun Segments(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
     }
 }
 
+/** A field stands out from the page it is on. */
+@Composable
+fun fieldColors() = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Palette.paper, focusedContainerColor = Palette.paper,
+    disabledContainerColor = Color.Transparent, unfocusedBorderColor = Palette.edge)
+
 /** A search, with a cross to empty it. */
 @Composable
 fun SearchField(query: String, onChange: (String) -> Unit, hint: String) {
@@ -371,7 +386,7 @@ fun SearchField(query: String, onChange: (String) -> Unit, hint: String) {
         query, onChange, Modifier.fillMaxWidth(), placeholder = { Text(hint) }, singleLine = true, shape = CircleShape,
         leadingIcon = { Icon(Icons.Filled.Search, null, tint = Palette.muted) },
         trailingIcon = if (query.isEmpty()) null else ({ IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Close, stringResource(R.string.search_clear)) } }),
-        colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Palette.paper, focusedContainerColor = Palette.paper, unfocusedBorderColor = Palette.edge),
+        colors = fieldColors(),
     )
 }
 
@@ -654,6 +669,7 @@ fun LimitedField(
     OutlinedTextField(
         value, { onChange(it.limitedTo(limit)) }, modifier = modifier, label = label, placeholder = placeholder, minLines = minLines, maxLines = maxLines,
         supportingText = if (near) ({ Text("$count / $limit", Modifier.fillMaxWidth(), textAlign = TextAlign.End) }) else null,
+        shape = MaterialTheme.shapes.small, colors = fieldColors(),
     )
 }
 

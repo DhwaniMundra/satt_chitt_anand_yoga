@@ -71,7 +71,6 @@
     <string name="tomorrow_mid">tomorrow</string>
     <string name="minutes">%1$d min</string>
     <string name="live_now">Live now</string>
-    <string name="starts_in">Starts in %1$s</string>
     <string name="join_class">Join class</string>
     <string name="link_soon">The class link will appear here before class.</string>
     <string name="checked_in">You checked in ✓</string>
@@ -104,11 +103,10 @@
     <string name="pain_other">Other</string>
     <string name="pain_note_hint">What hurts, and when (optional)</string>
     <string name="assessment_title">Try a few poses</string>
-    <string name="assessment_help">Try each gently, near a wall or a chair. Stop at any pain, and skip any you cannot do.</string>
-    <string name="intake_consent">These answers go to %1$s. Each one is optional: give what you like, now or later.</string>
+    <string name="assessment_help">Gently, near a wall or a chair. Stop at any pain, and skip any you cannot do.</string>
+    <string name="intake_consent">These answers go to %1$s. Each one is optional.</string>
     <string name="send_to">Send to %1$s</string>
     <string name="intake_thanks">Thank you. %1$s can see your answers now.</string>
-    <string name="open_group">Open the class group</string>
     <string name="how_feel_before">How do you feel right now?</string>
     <string name="how_feel_after">Class done! How do you feel now?</string>
     <string name="how_did_it_go">How did it go?</string>
@@ -124,7 +122,6 @@
     <string name="pain_flag">Felt strain or pain</string>
     <string name="add_note">Add a note</string>
     <string name="done">Done</string>
-    <string name="sequence">Sequence</string>
     <string name="sequence_today">Today\'s sequence</string>
     <string name="sequence_next">Next class\'s sequence</string>
     <plurals name="steps">
@@ -432,7 +429,6 @@
     </plurals>
     <string name="class_times_title">Your class times</string>
     <string name="calendar_help">Each class then shows at the right time for where you are.</string>
-    <string name="class_times_help">Classes run on India time. Your calendar and the reminder keep each class at the right time on this phone, also when the clocks change where you are.</string>
     <string name="add_to_calendar">Add to my calendar</string>
     <string name="in_calendar">In your calendar</string>
     <string name="remove_from_calendar">Remove from calendar</string>

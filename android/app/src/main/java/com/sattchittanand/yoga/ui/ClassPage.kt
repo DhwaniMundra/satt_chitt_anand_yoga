@@ -176,7 +176,7 @@ private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Studen
     val saving = (listOf("") + curricula.curricula.map { it.key }).firstOrNull { vm.saving("curriculum:${s.id}:$it") }
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PartTitle(stringResource(R.string.sequence), Modifier.weight(1f))
+            PartTitle(stringResource(R.string.class_follows), Modifier.weight(1f))
             if (saving != null) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             if (s.changeable) {
                 TextButton(onClick = { (if (s.sequence != null) s.curriculum else s.ownCurriculum)?.let(change) ?: run { startFrom = true } }) {
@@ -311,7 +311,7 @@ const val MEET_EXAMPLE = "meet.google.com/abc-defg-hij"
 @Composable
 fun LinkField(link: String, onChange: (String) -> Unit, label: String, example: String?, error: String?) {
     OutlinedTextField(
-        link, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null, shape = MaterialTheme.shapes.small,
+        link, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), placeholder = if (example == null) null else ({ Text(example) }),
         supportingText = if (error == null) null else ({ Text(errorText(error), color = Palette.danger) }),
     )

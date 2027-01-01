@@ -8,13 +8,21 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cake
+import androidx.compose.material.icons.filled.Healing
+import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,9 +37,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sattchittanand.yoga.AppViewModel
@@ -87,37 +98,34 @@ private fun IntakeForm(vm: AppViewModel, before: Intake?, close: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BackHeader(stringResource(R.string.intake_title), close)
         // Who sees these answers, and what for, before any is given.
-        Text(stringResource(R.string.intake_consent, teacher), style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NumberField(age, { age = it }, R.string.age, Limits.AGE, Modifier.weight(1f))
-            NumberField(height, { height = it }, R.string.height_cm, Limits.HEIGHT_CM, Modifier.weight(1f))
-            NumberField(weight, { weight = it }, R.string.weight_kg, Limits.WEIGHT_KG, Modifier.weight(1f))
-        }
-        Label(stringResource(R.string.food_title))
+        Text(stringResource(R.string.intake_consent, teacher), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        NumberField(age, { age = it }, Icons.Filled.Cake, R.string.age, Limits.AGE)
+        NumberField(height, { height = it }, Icons.Filled.Straighten, R.string.height_cm, Limits.HEIGHT_CM)
+        NumberField(weight, { weight = it }, Icons.Filled.MonitorWeight, R.string.weight_kg, Limits.WEIGHT_KG)
+        Heading(Icons.Filled.Restaurant, R.string.food_title)
         Choices(FOODS.map { stringResource(it.second) }, FOODS.indexOfFirst { it.first == food }.takeIf { it >= 0 }, perRow = 2) { i ->
             food = FOODS[i].first.takeIf { it != food } // a second tap takes the answer back
         }
         LimitedField(meals, { meals = it }, Limits.MEALS, placeholder = { Text(stringResource(R.string.meals_hint)) })
-        Label(stringResource(R.string.pain_title))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PAIN_AREAS.forEach { (key, label) ->
-                FilterChip(selected = key in pain, onClick = { if (key in pain) pain.remove(key) else pain.add(key) }, label = { Text(stringResource(label)) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.danger, selectedLabelColor = Color.White))
-            }
+        Heading(Icons.Filled.Healing, R.string.pain_title)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PAIN_AREAS.forEach { (key, label) -> Toggle(stringResource(label), key in pain, Palette.danger) { if (key in pain) pain.remove(key) else pain.add(key) } }
         }
         LimitedField(painNote, { painNote = it }, Limits.PAIN_NOTE, placeholder = { Text(stringResource(R.string.pain_note_hint)) })
-        Label(stringResource(R.string.assessment_title))
+        Heading(Icons.Filled.SelfImprovement, R.string.assessment_title)
         Text(stringResource(R.string.assessment_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         assessment.forEachIndexed { i, (item, how) ->
             val r = ratings[i]
             SectionCard {
-                Text(curricula?.library?.get(item)?.title(vm.prefs.lang) ?: item, style = MaterialTheme.typography.titleMedium)
-                Text(how, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-                Choices(REACTIONS.map { stringResource(it) }, r.reaction?.minus(1)) { j ->
-                    ratings[i] = r.copy(reaction = if (r.reaction == j + 1) null else j + 1)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PosePicture(item, Modifier.size(64.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(curricula?.library?.get(item)?.short(vm.prefs.lang) ?: item, style = MaterialTheme.typography.titleMedium)
+                        Text(how, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                    }
                 }
-                FilterChip(selected = r.pain, onClick = { ratings[i] = r.copy(pain = !r.pain) }, label = { Text(stringResource(R.string.pain_flag)) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.danger, selectedLabelColor = Color.White))
+                Answers(r.reaction) { ratings[i] = r.copy(reaction = it) }
+                StrainToggle(r.pain) { ratings[i] = r.copy(pain = !r.pain) }
             }
         }
         // A number may be left empty; one typed is checked as the server checks it.
@@ -133,18 +141,26 @@ private fun IntakeForm(vm: AppViewModel, before: Intake?, close: () -> Unit) {
         val saving = vm.saving("intake")
         Button(
             onClick = { if (!saving) vm.saveIntake(intake, thanks, close) },
-            enabled = ready, modifier = Modifier.fillMaxWidth(),
+            enabled = ready, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { SavingLabel(stringResource(R.string.send_to, teacher), saving) }
+    }
+}
+
+@Composable
+private fun Heading(icon: ImageVector, words: Int) {
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(icon, null, tint = Palette.rust)
+        Text(stringResource(words), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
     }
 }
 
 /** A whole number checked as the server checks it: outside [range], the field says the range. */
 @Composable
-private fun NumberField(typed: String, set: (String) -> Unit, label: Int, range: IntRange, modifier: Modifier) {
+private fun NumberField(typed: String, set: (String) -> Unit, icon: ImageVector, label: Int, range: IntRange) {
     val outside = typed.toIntOrNull()?.let { it !in range } == true
     OutlinedTextField(
-        typed, { set(it.filter(Char::isDigit).take(3)) }, label = { Text(stringResource(label)) }, singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = modifier, isError = outside,
+        typed, { set(it.filter(Char::isDigit).take(3)) }, label = { Text(stringResource(label)) }, singleLine = true, leadingIcon = { Icon(icon, null, tint = Palette.rust) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), isError = outside, colors = fieldColors(),
         supportingText = if (outside) ({ Text(stringResource(R.string.range_hint, range.first, range.last)) }) else null,
     )
 }

@@ -43,6 +43,7 @@
     <string name="save_and_share">सेव्ह करून शेअर करा</string>
     <string name="share_with_class">वर्गाशी शेअर करा</string>
     <string name="share_class">%1$s वर्गाशी शेअर करा</string>
+    <string name="class_follows">क्रम</string>
     <string name="by_tag">विद्यार्थ्याच्या टॅगनुसार</string>
     <string name="one_for_all">सर्वांसाठी एक</string>
     <string name="no_tag_sees">टॅग नाही: %1$s</string>

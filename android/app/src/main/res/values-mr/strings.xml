@@ -66,7 +66,6 @@
     <string name="tomorrow_mid">उद्या</string>
     <string name="minutes">%1$d मिनिटे</string>
     <string name="live_now">आता लाइव्ह</string>
-    <string name="starts_in">सुरू होण्यास %1$s</string>
     <string name="join_class">वर्गात सामील व्हा</string>
     <string name="link_soon">वर्गाची लिंक वर्गापूर्वी इथे दिसेल.</string>
     <string name="checked_in">तुम्ही चेक-इन केले ✓</string>
@@ -99,11 +98,10 @@
     <string name="pain_other">इतर</string>
     <string name="pain_note_hint">काय दुखते, आणि केव्हा (ऐच्छिक)</string>
     <string name="assessment_title">काही आसने करून पाहा</string>
-    <string name="assessment_help">प्रत्येक आसन हळूहळू, भिंतीजवळ किंवा खुर्चीजवळ करा. वेदना झाल्यास थांबा, आणि जे जमत नाही ते सोडा.</string>
-    <string name="intake_consent">ही उत्तरे %1$s यांच्याकडे जातात. प्रत्येक उत्तर ऐच्छिक आहे: हवे ते सांगा, आत्ता किंवा नंतर.</string>
+    <string name="assessment_help">सावकाश, भिंतीजवळ किंवा खुर्चीजवळ. वेदना झाल्यास थांबा, आणि जे जमत नाही ते सोडा.</string>
+    <string name="intake_consent">ही उत्तरे %1$s यांच्याकडे जातात. प्रत्येक उत्तर ऐच्छिक आहे.</string>
     <string name="send_to">%1$s यांना पाठवा</string>
     <string name="intake_thanks">धन्यवाद. %1$s आता तुमची उत्तरे पाहू शकतात.</string>
-    <string name="open_group">वर्गाचा ग्रुप उघडा</string>
     <string name="how_feel_before">आत्ता तुम्हाला कसे वाटते?</string>
     <string name="how_feel_after">वर्ग संपला! आता तुम्हाला कसे वाटते?</string>
     <string name="how_did_it_go">कसे झाले?</string>
@@ -119,7 +117,6 @@
     <string name="pain_flag">ताण किंवा वेदना जाणवली</string>
     <string name="add_note">नोंद जोडा</string>
     <string name="done">झाले</string>
-    <string name="sequence">क्रम</string>
     <string name="sequence_today">आजचा क्रम</string>
     <string name="sequence_next">पुढच्या वर्गाचा क्रम</string>
     <plurals name="steps">
@@ -423,7 +420,6 @@
     </plurals>
     <string name="class_times_title">तुमच्या वर्गांच्या वेळा</string>
     <string name="calendar_help">मग प्रत्येक वर्ग तुमच्या इथल्या योग्य वेळी दिसेल.</string>
-    <string name="class_times_help">वर्ग भारतीय वेळेनुसार चालतात. तुमचे कॅलेंडर आणि रिमाइंडर प्रत्येक वर्ग या फोनवर योग्य वेळी ठेवतात, तुमच्याकडे घड्याळे बदलली तरीही.</string>
     <string name="add_to_calendar">माझ्या कॅलेंडरमध्ये जोडा</string>
     <string name="in_calendar">तुमच्या कॅलेंडरमध्ये आहे</string>
     <string name="remove_from_calendar">कॅलेंडरमधून काढा</string>

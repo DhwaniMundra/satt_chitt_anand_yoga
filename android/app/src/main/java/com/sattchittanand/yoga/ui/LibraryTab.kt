@@ -210,7 +210,7 @@ private fun EntriesSheet(vm: AppViewModel, entry: LibraryEntry, which: String, c
     LaunchedEffect(Unit) { vm.error = null }
     Sheet(stringResource(TITLES.getValue(which)), { if (!saving) close() }) {
         OutlinedTextField(text, { text = it; vm.error = null }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.one_a_line)) }, minLines = 4, isError = !fits,
-            shape = MaterialTheme.shapes.small,
+            shape = MaterialTheme.shapes.small, colors = fieldColors(),
             supportingText = if (fits) null else ({ Text(stringResource(R.string.entries_limit, Limits.ENTRIES, Limits.ENTRY), color = Palette.danger) }))
         Hint(if (entry.confirmed) Icons.Filled.Visibility else Icons.Filled.VisibilityOff, stringResource(if (entry.confirmed) R.string.seen_at_once else R.string.saved_as_draft))
         Hint(Icons.Filled.Info, stringResource(R.string.in_every_language))
@@ -222,7 +222,8 @@ private fun EntriesSheet(vm: AppViewModel, entry: LibraryEntry, which: String, c
 
 @Composable
 private fun NameField(value: String, label: Int, onChange: (String) -> Unit) {
-    OutlinedTextField(value, { onChange(it.limitedTo(Limits.NAME)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(label)) }, singleLine = true, shape = MaterialTheme.shapes.small)
+    OutlinedTextField(value, { onChange(it.limitedTo(Limits.NAME)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(label)) }, singleLine = true, shape = MaterialTheme.shapes.small,
+        colors = fieldColors())
 }
 
 /** An item's names, to change. */

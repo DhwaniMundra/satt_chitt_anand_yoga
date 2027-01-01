@@ -24,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -110,7 +109,7 @@ fun VideoPage(vm: AppViewModel, clips: ClipsViewModel, item: LibraryItem, name: 
             WideTextButton(stringResource(R.string.cancel), clips::unpick)
         } else if (upload != null) {
             if (upload.error != null) WideButton(stringResource(R.string.try_again), clips::retry)
-            OutlinedButton(onClick = clips::cancelUpload, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.cancel_upload)) }
+            LesserButton(stringResource(R.string.cancel_upload), onClick = clips::cancelUpload)
         }
     }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
