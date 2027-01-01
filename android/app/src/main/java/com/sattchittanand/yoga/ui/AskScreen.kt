@@ -111,7 +111,7 @@ fun AskScreen(vm: AppViewModel) {
         vm.gemma.refresh()
         if (vm.user?.isApproved == true) vm.loadItems() // for the question about a pose of their own
     }
-    LaunchedEffect(gemma) { if (gemma == GemmaState.Ready) CompanionNotice.clear(context) }
+    LaunchedEffect(gemma) { if (gemma !is GemmaState.Downloading) CompanionNotice.clear(context) } // the student sees for themselves
     val starting = gemma is GemmaState.Checking || gemma == GemmaState.OnPhone || gemma == GemmaState.Loading
     if (gemma == GemmaState.Ready || starting && vm.chat.isNotEmpty()) Column(Modifier.fillMaxSize()) { Conversation(vm, ready = !starting) } else BeforeChat(vm.gemma, gemma)
 }

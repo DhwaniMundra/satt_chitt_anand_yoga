@@ -40,7 +40,6 @@ import com.sattchittanand.yoga.JoinedClass
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.RefusedPractice
 import com.sattchittanand.yoga.SoloSession
-import java.util.Locale
 
 /** The student's practice: practice on one's own, the totals, the month ([MonthCard]), and how each pose has gone, the
  *  first few here and all of them on a page of their own; each opens its history. */
@@ -86,11 +85,13 @@ fun PracticeScreen(vm: AppViewModel) {
         SendError(vm)
         vm.refusedPractice.forEach { Refused(vm, it) }
         PractiseCard { choosing = true }
-        if (vm.soloSessions.any { it.notSent }) NotSent()
+        if (vm.soloSessions.any { it.notSent }) {
+            Text(stringResource(R.string.solo_not_sent), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        }
         StatTiles(
-            Stat(stats.classesJoined.toString(), stringResource(R.string.classes_joined), Icons.Filled.Videocam),
-            Stat(stats.streakDays.toString(), stringResource(R.string.streak), Icons.Filled.Repeat, spoken = stringResource(R.string.streak_spoken)),
-            Stat(stats.moodChange?.let { String.format(Locale.US, "%+.1f", it) } ?: "–", stringResource(R.string.mood_lift), faces = "😐 → 🙂",
+            Stat("%d".format(locale(), stats.classesJoined), stringResource(R.string.classes_joined), Icons.Filled.Videocam),
+            Stat("%d".format(locale(), stats.streakDays), stringResource(R.string.streak), Icons.Filled.Repeat, spoken = stringResource(R.string.streak_spoken)),
+            Stat(stats.moodChange?.let { "%+.1f".format(locale(), it) } ?: "–", stringResource(R.string.mood_lift), faces = "😐 → 🙂",
                 spoken = stringResource(R.string.mood_lift_spoken)),
         )
         MonthCard(vm)

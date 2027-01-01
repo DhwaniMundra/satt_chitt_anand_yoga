@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- To say that the companion's download waits for Wi-Fi, or for the internet. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- The student's batch in the phone's own calendar, asked for when they tap "Add to my calendar": read to find a
          calendar and to see that the entry is still there, write to enter, change and remove it. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />

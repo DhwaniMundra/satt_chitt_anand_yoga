@@ -67,7 +67,7 @@
     <string name="minutes">%1$d मिनिटे</string>
     <string name="live_now">आता लाइव्ह</string>
     <string name="join_class">वर्गात सामील व्हा</string>
-    <string name="link_soon">वर्गाची लिंक वर्गापूर्वी इथे दिसेल.</string>
+    <string name="link_soon">वर्गाची लिंक इथे दिसेल.</string>
     <string name="checked_in">तुम्ही चेक-इन केले ✓</string>
     <string name="pending_title">%1$s यांची प्रतीक्षा</string>
     <string name="intake_title">तुमच्याबद्दल</string>
@@ -137,7 +137,7 @@
     <string name="mood_4">छान</string>
     <string name="mood_5">खूप छान</string>
     <string name="skip">वगळा</string>
-    <string name="next_days">तुमचे पुढचे 7 दिवस</string>
+    <string name="next_days">तुमचे पुढचे ७ दिवस</string>
     <string name="class_group">वर्गाचा ग्रुप</string>
     <string name="calendar">कॅलेंडर</string>
     <string name="reminder">रिमाइंडर</string>
@@ -235,6 +235,7 @@
     <string name="saved">सेव्ह झाले</string>
     <string name="saving">सेव्ह होत आहे…</string>
     <string name="not_sent">अजून पाठवले नाही: ऑनलाइन आल्यावर आपोआप जाईल.</string>
+    <string name="solo_not_sent">तुमचा सराव इथे जतन आहे, आणि ऑनलाइन येताच जाईल.</string>
     <string name="students_title">विद्यार्थी</string>
     <string name="before">आधी</string>
     <string name="after">नंतर</string>

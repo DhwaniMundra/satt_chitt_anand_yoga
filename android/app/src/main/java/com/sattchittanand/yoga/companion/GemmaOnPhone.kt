@@ -3,6 +3,7 @@ package com.sattchittanand.yoga.companion
 import android.app.ActivityManager
 import android.app.DownloadManager
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.StatFs
@@ -85,6 +86,7 @@ class GemmaOnPhone private constructor(private val context: Context) {
 
     private val prefs = context.getSharedPreferences("gemma", Context.MODE_PRIVATE)
     private val downloads = context.getSystemService(DownloadManager::class.java)
+    private val network = context.getSystemService(ConnectivityManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val thread = Executors.newSingleThreadExecutor { Thread(it, "gemma") }.asCoroutineDispatcher()
     private val dir: File get() = context.getExternalFilesDir("models")!!.apply { mkdirs() }
@@ -211,11 +213,18 @@ class GemmaOnPhone private constructor(private val context: Context) {
                     }
                     DownloadManager.STATUS_PAUSED -> _state.value = GemmaState.Downloading(bytes.first, total,
                         if (reason == DownloadManager.PAUSED_QUEUED_FOR_WIFI) Waiting.WIFI else Waiting.NETWORK)
-                    else -> _state.value = GemmaState.Downloading(bytes.first, total, null)
+                    else -> _state.value = GemmaState.Downloading(bytes.first, total, if (code == DownloadManager.STATUS_PENDING) waitingToStart() else null)
                 }
                 delay(1000)
             }
         }
+    }
+
+    /** What a download that has not started is waiting for: Android calls it pending, and does not say why. */
+    private fun waitingToStart(): Waiting? = when {
+        network.activeNetwork == null -> Waiting.NETWORK
+        network.isActiveNetworkMetered && !prefs.getBoolean("mobile", false) -> Waiting.WIFI
+        else -> null
     }
 
     /** The file is Gemma only if it has the right size and SHA-256 (a Drive link without confirm=t sends a web page). */

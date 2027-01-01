@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from poses.body import Body, Pose, pose, solve, swing
 from poses.breathing import AIR_OUT, TONGUE, stroke
 from poses.clip import Box, Clip
-from poses.figure import FLAME, SHIRT, Breath, Camera, Painter, View, draw_body, draw_props, every_ball
+from poses.figure import FLAME, SHIRT, Breath, Camera, Painter, View, draw_body, draw_mat, draw_props, every_ball
 from poses.library import CLIPS
 from poses.seats import CROSSED
 
@@ -22,8 +22,13 @@ VIEWS = {"vakrasana": Camera(60, 16), "ardha_matsyendrasana": Camera(66, 16), "m
          "nadi_shodhana__pain_management": Camera(62, 12), "vakrasana__pain_management": Camera(64, 12)}
 # When the sound, the air or the light that tells a practice apart is plainest, in seconds.
 MOMENTS = {"omkar": 5.5, "nadi_shodhana": 2.6, "bhramari": 5.0, "trataka": 2.0}
+# The step whose pose is shown, where it is not the one the icon shows: the lunge hides its front leg behind the arms.
+STEPS = {"surya_namaskar": 1}
 FULL = {"sectional_breathing": Breath(1.0, 0.75, 0.25)}
 PROPS = {"trataka"}
+# Lying figures seen from above look tilted, or like another pose, unless the mat shows how they lie.
+ON_MAT = {"makarasana", "shavasana", "yoga_nidra"}
+MAT_COLOURS = ((250, 246, 238), (214, 204, 184))
 
 
 # The air and the sound that are fine lines in a clip are drawn larger here; offsets are metres from the middle of the head.
@@ -100,11 +105,13 @@ def scene(key: str) -> Scene:
     if key == "generic":
         return Scene(pose(CROSSED, arms=swing(0, 140, 6)), Camera(90, 12))
     clip = CLIPS[key]
-    held = (clip.start, *(step.pose for step in clip.steps))[clip.icon]
+    held = (clip.start, *(step.pose for step in clip.steps))[STEPS.get(key, clip.icon)]
     return Scene(held, VIEWS.get(key, clip.camera), clip)
 
 
 def paint(image: Image.Image, view: View, shown: Scene, body: Body, boxes: tuple) -> None:
+    if shown.key in ON_MAT:
+        draw_mat(image, view, shown.clip.mat, shown.clip.mat_at, MAT_COLOURS)
     draw_props(image, view, boxes)
     clip, t = shown.clip, MOMENTS.get(shown.key, 0.0)
     breath = FULL.get(shown.key, Breath())
@@ -137,10 +144,10 @@ def still(key: str) -> Image.Image:
     points = np.array([(p @ right, p @ up) for p, _ in every_ball(body, Breath())])
     middle = (points.min(axis=0) + points.max(axis=0)) / 2
     # A wide view finds how far the figure and its marks reach; the second fits them to the square.
-    wide = View(shown.camera, 300, tuple(middle), 1200)
+    wide = View(shown.camera, 300, tuple(middle), 1500)
     rows, columns = np.nonzero(cut_out(wide, shown, body, boxes)[:, :, 3] > 0.04)
     left, high, far, low = columns.min(), rows.min(), columns.max() + 1, rows.max() + 1
-    centre = (middle[0] + ((left + far) / 2 - 600) / 300, middle[1] - ((high + low) / 2 - 600) / 300)
+    centre = (middle[0] + ((left + far) / 2 - 750) / 300, middle[1] - ((high + low) / 2 - 750) / 300)
     scale = min(LARGEST, (SIDE - 2 * PAD) * 300 / max(far - left, low - high))
     view = View(shown.camera, scale * FINE, centre, SIDE * FINE)
     fine = cut_out(view, shown, body, boxes).reshape(SIDE, FINE, SIDE, FINE, 4).mean(axis=(1, 3))
