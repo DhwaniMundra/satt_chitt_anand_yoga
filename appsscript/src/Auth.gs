@@ -236,15 +236,23 @@ function signIn_(ctx, user) {
 }
 
 /** A person for the app. A student's `batch` is null until the teacher places them (`preferred_batch` is the one they
- * asked for meanwhile); `tag` is the level the teacher noted for them, a key of the curricula, or null. */
+ * asked for meanwhile); `tag` is the level the teacher noted for them, a key of the curricula, or null; `status_since` is
+ * null while their first status has not changed, or when it did before the Sheet kept it; `photo_at` is null without a
+ * photo (Photos.gs). */
 function userJson_(u) {
   return { id: u.id, name: u.name, phone: u.phone, role: u.role, status: u.status, lang: u.lang, batch: u.batch || null,
     batch_since: u.batch_since ? isoTime_(u.batch_since) : null, preferred_batch: u.preferred_batch || null, tag: u.tag || null,
-    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null };
+    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null, status_since: u.status_since ? isoTime_(u.status_since) : null,
+    photo_at: u.photo_at ? isoTime_(u.photo_at) : null };
+}
+
+/** A student of the studio: approved, neither waiting nor deactivated (`rejected`). */
+function isActive_(u) {
+  return u.role === 'student' && u.status === 'approved';
 }
 
 /** A student the teacher has still to place in a batch: one who signed up and waits, or one approved whose batch is
  * empty (their batch closed: updateTo11_). */
 function toPlace_(u) {
-  return u.role === 'student' && (u.status === 'pending' || (u.status === 'approved' && !u.batch));
+  return u.role === 'student' && (u.status === 'pending' || (isActive_(u) && !u.batch));
 }

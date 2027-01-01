@@ -5,14 +5,14 @@ import test from 'node:test';
 import { addRow, classStarted, freshBackend, setting, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const PERSON_TABS = [['tokens', 'user_id'], ['checkins', 'user_id'], ['feedback', 'user_id'], ['shared_notes', 'user_id'], ['intake', 'user_id'],
-  ['intake_ratings', 'user_id'], ['batch_changes', 'student_id'], ['practice', 'user_id'], ['solo_sessions', 'user_id'], ['asana_feedback', 'student_id']];
+  ['intake_ratings', 'user_id'], ['photos', 'user_id'], ['batch_changes', 'student_id'], ['practice', 'user_id'], ['solo_sessions', 'user_id'], ['asana_feedback', 'student_id']];
 const KEPT_TABS = ['class_sessions', 'batches', 'library', 'curricula', 'curriculum_items', 'settings', 'Dashboard'];
 
 const intake = { age: 40, height_cm: 160, weight_kg: 60, food: 'vegetarian', meals: 'dal, rice', pain: 'knee', pain_note: null,
   ratings: [{ item: 'tadasana', reaction: 3 }, { item: 'vajrasana', reaction: 1, pain: 1 }] };
 
 /** One person doing everything a person can: a class (checked in, said how it went), practice on their own, the
- * intake, feedback, a shared note, a second sign-in; and the teacher's feedback to them and a move to another batch. */
+ * intake, a photo, feedback, a shared note, a second sign-in; and the teacher's feedback to them and a move to another batch. */
 function busy(b, t, s, session) {
   const ok = (r) => assert.equal(r.status, 200, JSON.stringify(r));
   const as = (method, path, body) => ok(b.call(method, path, { token: s.token, body }));
@@ -21,6 +21,7 @@ function busy(b, t, s, session) {
   as('POST', '/sessions/' + session + '/practice', { entries: [{ item: 'tadasana', reaction: 2 }, { item: 'vajrasana', pain: 1, note: 'knee' }] });
   as('POST', '/me/solo', { minutes: 10, entries: [{ item: 'vajrasana', hold_s: 60, reaction: 3 }] });
   as('PUT', '/me/intake', intake);
+  as('PUT', '/me/photo', { jpeg: '/9j/4AAQ' });
   as('POST', '/feedback', { screen: 'today', text: 'Lovely class' });
   as('POST', '/me/shared', { text: 'My knee felt better' });
   ok(b.call('POST', '/auth/login', { body: { phone: s.user.phone, password: 'secret1' } }));

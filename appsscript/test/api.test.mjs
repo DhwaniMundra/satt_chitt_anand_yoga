@@ -203,7 +203,7 @@ test('the call links people paste are taken, made plain', () => {
   ];
   for (const [pasted, kept] of cases) {
     const r = b.call('PUT', '/teacher/batches/beginner', { token: t.token, body: { meet_link: pasted } });
-    assert.deepEqual(r, { status: 200, body: { ok: true, meet_link: kept } }, pasted);
+    assert.deepEqual([r.status, r.body.ok, r.body.meet_link], [200, true, kept], pasted);
   }
 });
 
@@ -240,9 +240,9 @@ test('a batch\'s everyday link can be removed', () => {
   const { t } = teacherAndCode(b);
   const set = (meet_link) => b.call('PUT', '/teacher/batches/beginner', { token: t.token, body: { meet_link } });
   set('meet.google.com/abc-defg-hij');
-  assert.deepEqual(set('').body, { ok: true, meet_link: null });
+  assert.equal(set('').body.meet_link, null);
   set('meet.google.com/abc-defg-hij');
-  assert.deepEqual(set(null).body, { ok: true, meet_link: null });
+  assert.equal(set(null).body.meet_link, null);
   assert.equal(b.call('GET', '/teacher/home', { token: t.token }).body.batches[0].meet_link, null);
 });
 
@@ -250,7 +250,7 @@ test('a batch\'s everyday link serves its classes without their own; a class\'s 
   const b = freshBackend();
   const { t, code } = teacherAndCode(b);
   const set = b.call('PUT', '/teacher/batches/beginner', { token: t.token, body: { meet_link: 'meet.google.com/xyz-abcd-efg' } });
-  assert.deepEqual(set.body, { ok: true, meet_link: 'https://meet.google.com/xyz-abcd-efg' });
+  assert.equal(set.body.meet_link, 'https://meet.google.com/xyz-abcd-efg');
   const s = signup(b, '9000000002', { code });
   const sessions = () => b.call('GET', '/home', { token: s.token }).body.sessions;
   assert.ok(sessions().every((x) => x.meet_link === 'https://meet.google.com/xyz-abcd-efg'));
@@ -487,7 +487,7 @@ test('the teacher sees students, pending first, then the newest', () => {
   assert.deepEqual(list.map((x) => x.id), [p.user.id, c.user.id, a.user.id]);
   assert.deepEqual(list.map((x) => x.joined), [0, 0, 1]);
   assert.deepEqual(Object.keys(list[0]), ['id', 'name', 'phone', 'role', 'status', 'lang', 'batch', 'batch_since', 'preferred_batch', 'tag',
-    'tag_since', 'joined', 'intake']);
+    'tag_since', 'status_since', 'photo_at', 'joined', 'intake']);
   assert.equal(b.call('GET', '/teacher/home', { token: t.token }).body.pending_students, 1);
   assert.deepEqual(b.call('POST', '/teacher/students/' + t.user.id + '/status', { token: t.token, body: { status: 'approved' } }),
     { status: 404, body: { detail: 'no_student' } });

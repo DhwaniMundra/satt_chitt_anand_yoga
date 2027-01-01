@@ -3,8 +3,8 @@
 //
 //   node scripts/seed_demo.mjs data/demo.json
 //
-// Logins (password demo123): teacher 9800000001; students 9800000002 to 9800000008, each in a batch but 9800000007
-// (Neha), who asked for Batch 2 and waits for the teacher to place her.
+// Logins (password demo123): teacher 9800000001; students 9800000002 to 9800000010, each in a batch but 9800000007
+// (Neha), who asked for Batch 2 and waits for the teacher to place her; the last two (Jaya, Vikram) are deactivated.
 // People sign up through the API, as in the app; the past classes, check-ins and practice on one's own, which the API
 // cannot date in the past, are written straight into the Sheet's tabs.
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,10 +21,14 @@ const EARLIER = 62;
 const ASHA_MISSED = [1, 6, 7, 8, 12];
 const ASHA_HAMSTRINGS = 4;
 // Numbers 9800000002 on, in this order; Neha (9800000007) waits to be placed, in the batch she asked for.
-const STUDENTS = ['Asha Kulkarni', 'Meera Iyer', 'Rohan Desai', 'Kavita Joshi', 'Sunil Patil', 'Neha Rao', 'Priya Menon'];
+const STUDENTS = ['Asha Kulkarni', 'Meera Iyer', 'Rohan Desai', 'Kavita Joshi', 'Sunil Patil', 'Neha Rao', 'Priya Menon', 'Jaya Bhat', 'Vikram Rao'];
+// The students the teacher deactivated, by index in STUDENTS, and how many days ago: before the last SPAN days.
+const DEACTIVATED = new Map([[7, 24], [8, 33]]);
+// Those with a photo, by index in STUDENTS: drawn portraits without a face, in scripts/demo_photos/.
+const PHOTOS = new Map([[0, 'asha_kulkarni'], [1, 'meera_iyer'], [2, 'rohan_desai'], [3, 'kavita_joshi'], [8, 'vikram_rao']]);
 // Each student's intake, by index in STUDENTS: [age, cm, kg, food, meals, pain areas, pain note, self-assessment as
-// tadasana, vrikshasana, trikonasana, vajrasana, bhujangasana, paschimottanasana, each a reaction (1 not yet to 4 at
-// ease, a trailing ! for strain or pain)]. Every answer is optional: Rohan gave his age and food and tried three of the
+// tadasana, vrikshasana, trikonasana, vajrasana, bhujangasana, paschimottanasana, each a reaction (1 still learning to 4
+// at ease, a trailing ! for strain or pain)]. Every answer is optional: Rohan gave his age and food and tried three of the
 // poses, and Sunil has said nothing yet (null). Neha, still waiting, names a knee: her answers point to the Pain
 // management tag.
 const INTAKES = [
@@ -47,6 +51,8 @@ const PLACEMENTS = [
   [3, 20, 'batch_2', 'Mid-morning: her knees are stiff early in the day.'],
   [4, 20, 'batch_3', null],
   [6, 20, 'batch_1', null],
+  [7, 62, 'batch_1', null],
+  [8, 62, 'batch_1', null],
   [2, 8, 'batch_3', 'Evenings suit his shifts better.'],
 ];
 // A day in Asha's story is given in days ago, or as 'c3': the day of her class three before her latest (c0), so that the
@@ -86,7 +92,8 @@ const TEACHER_FEEDBACK = [
   [2, 'vakrasana', 2, 'Twist from the belly, not the shoulders; less is more for now.'],
   [3, 'pavanamuktasana', 2, 'Hands under the thigh worked well; keep it gentle, one knee at a time.'],
 ];
-// How an item goes for a student over the two weeks, as [first reaction, latest reaction] (1 not yet to 4 at ease):
+// How an item goes for a student over the two weeks, as [first reaction, latest reaction] (1 still learning to 4 at
+// ease):
 // most improve, some are steady from the start, some are still an effort, and a few dip. Asha's and Kavita's are fixed,
 // for the tour.
 const SHAPES = [[2, 4], [2, 3], [3, 4], [2, 4], [3, 3], [4, 4], [3, 3], [2, 2], [1, 2], [3, 2]];
@@ -117,6 +124,10 @@ const SHARED = [
   [3, 'Left knee aches after climbing stairs; the supported variations help.'],
   [1, 'Lower back is stiff on cold mornings, better after the first rounds.'],
 ];
+// The pose the teacher added to the library, and the one whose drafts they confirmed.
+const ADDED_POSE = { type: 'asana', name: 'Ashtanga Namaskara', english: 'Eight-limbed pose', sanskrit: 'अष्टांग नमस्कार',
+  body_parts: ['Arms', 'Chest', 'Knees'], benefits: ['Demo text: prepares the arms for Bhujangasana'], cautions: ['Demo text: a folded mat under the knees'] };
+const CONFIRMED_POSE = 'bhujangasana';
 // Practice on one's own: (student by index, days ago, minutes, [item, seconds held, reaction, pain, note]).
 const SOLO = [
   [0, 11, 15, [['vajrasana', 45, 2], ['tadasana', 60, 3], ['bhujangasana', 20, 2]]],
@@ -192,6 +203,12 @@ function main(file) {
     s.batch = to;
     s.since = evening(ago);
   });
+  PHOTOS.forEach((file, i) => {
+    const jpeg = readFileSync(new URL('demo_photos/' + file + '.jpg', import.meta.url)).toString('base64');
+    ok(b.call('PUT', '/me/photo', { token: students[i].token, body: { jpeg } }));
+  });
+  ok(b.call('POST', '/teacher/library', { token: teacher.token, body: ADDED_POSE }));
+  ok(b.call('POST', '/teacher/library/' + CONFIRMED_POSE + '/confirm', { token: teacher.token }));
   const users = b.ss.getSheetByName('users');
   const header = users.rows()[0];
   students.filter((s) => s.batch).forEach((s) => {
@@ -200,14 +217,20 @@ function main(file) {
     users.getRange(row, header.indexOf('batch') + 1).setValue("'" + s.batch);
     users.getRange(row, header.indexOf('batch_since') + 1).setValue(new Date(s.since));
   });
+  DEACTIVATED.forEach((ago, who) => {
+    const row = users.rows().findIndex((r) => r[0] === students[who].user.id) + 1;
+    users.getRange(row, header.indexOf('status') + 1).setValue("'rejected");
+    users.getRange(row, header.indexOf('status_since') + 1).setValue(new Date(evening(ago)));
+  });
   TAGS.forEach(([who, steps]) => {
     const [tag, ago] = steps[steps.length - 1];
     const row = users.rows().findIndex((r) => r[0] === students[who].user.id) + 1;
     users.getRange(row, header.indexOf('tag') + 1).setValue("'" + tag);
     users.getRange(row, header.indexOf('tag_since') + 1).setValue(new Date(evening(ago)));
   });
-  /** The batch a student was in `ago` days ago, at class time. */
-  const batchOn = (s, ago) => PLACEMENTS.filter(([who, when]) => students[who] === s && when > ago).map(([, , to]) => to).pop();
+  /** The batch a student was in `ago` days ago, at class time; none once deactivated. */
+  const batchOn = (s, ago) => (ago <= DEACTIVATED.get(students.indexOf(s)) ? undefined
+    : PLACEMENTS.filter(([who, when]) => students[who] === s && when > ago).map(([, , to]) => to).pop());
   /** The sequence a student followed `ago` days ago: their tag's then; with no tag, the first. */
   const sequenceOn = (s, ago) => {
     const steps = (TAGS.find(([who]) => students[who] === s) || [0, []])[1];
@@ -293,6 +316,7 @@ function main(file) {
   });
   const morning = studio.batches.find((batch) => batch.key === TODAY_BATCH);
   const mood = random(11);
+  const theirs = random(13); // the moods of those deactivated since
   let nth = 0;
   for (let ago = SPAN + 1; ago <= EARLIER; ago++) {
     if (ashaDays.indexOf(weekday(ago)) < 0) continue;
@@ -300,12 +324,14 @@ function main(file) {
     const [hour, minute] = morning.time.split(':').map(Number);
     const start = day * DAY - IST_MS + (hour * 60 + minute) * MIN;
     addRow(b, 'class_sessions', { id, batch: morning.key, starts_at: start, duration_min: morning.duration_min, updated_at: start });
-    [asha, students[1]].filter((s) => s !== asha || !ASHA_MISSED.includes(nth)).forEach((s) => {
+    const came = (s, next) => {
       const row = { user_id: s.user.id, session_id: id, class: morning.name.en, class_date: day * DAY - IST_MS };
-      const before = 2 + Math.floor(mood() * 3);
+      const before = 2 + Math.floor(next() * 3);
       addRow(b, 'checkins', { ...row, phase: 'before', mood: before, created_at: start - 3 * MIN });
-      addRow(b, 'checkins', { ...row, phase: 'after', mood: Math.min(5, before + Math.floor(mood() * 3)), created_at: start + 60 * MIN });
-    });
+      addRow(b, 'checkins', { ...row, phase: 'after', mood: Math.min(5, before + Math.floor(next() * 3)), created_at: start + 60 * MIN });
+    };
+    [asha, students[1]].filter((s) => s !== asha || !ASHA_MISSED.includes(nth)).forEach((s) => came(s, mood));
+    [...DEACTIVATED.keys()].map((i) => students[i]).filter((s) => batchOn(s, ago) === morning.key).forEach((s) => came(s, theirs));
     if (nth === ASHA_HAMSTRINGS) {
       addRow(b, 'practice', { id: entry++, user_id: asha.user.id, session_id: id, item: 'padahastasana', reaction: 1, pain: 1,
         note: 'Hamstrings, both sides', created_at: start + 60 * MIN, item_name: names.padahastasana, week: new Date((day - ((day + 3) % 7)) * DAY - IST_MS) });

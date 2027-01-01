@@ -1,0 +1,17 @@
+{
+  "about": "PLACEHOLDER TEXT, not advice: two items, to build the Library with. Drafts for the teacher to confirm; students never see one.",
+  "items": {
+    "tadasana": {
+      "body_parts": {"en": ["Placeholder body part"], "hi": ["नमूना अंग"], "mr": ["नमुना अवयव"]},
+      "benefits": {"en": ["Placeholder benefit one", "Placeholder benefit two"], "hi": ["नमूना लाभ एक", "नमूना लाभ दो"], "mr": ["नमुना फायदा एक", "नमुना फायदा दोन"]},
+      "cautions": {"en": ["Placeholder caution"], "hi": ["नमूना सावधानी"], "mr": ["नमुना सावधगिरी"]},
+      "sources": ["Placeholder source"]
+    },
+    "bhujangasana": {
+      "body_parts": {"en": ["Placeholder body part one", "Placeholder body part two"], "hi": ["नमूना अंग एक", "नमूना अंग दो"], "mr": ["नमुना अवयव एक", "नमुना अवयव दोन"]},
+      "benefits": {"en": ["Placeholder benefit"], "hi": ["नमूना लाभ"], "mr": ["नमुना फायदा"]},
+      "cautions": {"en": ["Placeholder caution one", "Placeholder caution two"], "hi": ["नमूना सावधानी एक", "नमूना सावधानी दो"], "mr": ["नमुना सावधगिरी एक", "नमुना सावधगिरी दोन"]},
+      "sources": ["Placeholder source"]
+    }
+  }
+}

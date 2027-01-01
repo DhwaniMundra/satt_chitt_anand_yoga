@@ -99,7 +99,7 @@ test('the teacher tags a student with their level, changes it whenever, and remo
   assert.equal(as(b, t, 'PUT', '/teacher/students/' + s.user.id + '/tag', {}).status, 422);
   assert.deepEqual(as(b, s, 'PUT', '/teacher/students/' + s.user.id + '/tag', { tag: 'advanced' }), { status: 403, body: { detail: 'teacher_only' } });
   assert.deepEqual(tag({ user: { id: t.user.id } }, 'advanced'), { status: 404, body: { detail: 'no_student' } });
-  assert.deepEqual(b.ss.getSheetByName('users').rows()[0].slice(-4), ['preferred_batch', 'tag', 'tag_since', 'tags_before']);
+  assert.deepEqual(b.ss.getSheetByName('users').rows()[0].slice(10, 14), ['preferred_batch', 'tag', 'tag_since', 'tags_before']);
 });
 
 test('in class each student follows the sequence of their tag; one the teacher chooses for a class is everyone\'s', () => {
@@ -253,7 +253,7 @@ test('a tag given once a class has begun changes nothing in that class: she is a
   assert.deepEqual(as(b, t, 'GET', '/teacher/sessions/' + today.id + '/practice').body.curricula, ['beginner'], 'the review covers what she did');
   tag(null);
   assert.deepEqual(plan(), ['beginner', 'beginner', 'beginner']);
-  assert.match(b.ss.getSheetByName('users').rows().find((r) => r[0] === s.user.id).at(-1),
+  assert.match(b.ss.getSheetByName('users').rows().find((r) => r[0] === s.user.id)[13],
     /^none until 2026-11-18T13:40:\d\dZ, advanced until 2026-11-18T14:35:\d\dZ, intermediate until 2026-11-18T14:35:\d\dZ$/, 'as the Sheet keeps it');
   // The next class she begins with the tag she has by then.
   tag('advanced');
