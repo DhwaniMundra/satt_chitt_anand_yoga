@@ -261,7 +261,7 @@
     <string name="breathe_out">Breathe out…</string>
     <string name="server_slow">The studio\'s server is slow right now. Still working…</string>
     <string name="not_loaded">This could not be loaded.</string>
-    <string name="no_items_teacher">Nothing said about any item yet.</string>
+    <string name="no_items_teacher">Nothing said about any pose yet.</string>
     <string name="trend_line">At first: %1$s · lately: %2$s</string>
     <string name="teacher_wrote">%1$s wrote</string>
     <string name="you_wrote">You wrote</string>

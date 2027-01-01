@@ -102,7 +102,7 @@ private fun StudentRow(vm: AppViewModel, s: Student, open: () -> Unit) {
     val number = @Composable { modifier: Modifier -> Text(formatPhone(s.user.phone), modifier, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = Palette.muted) }
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open).heightIn(min = 64.dp).padding(vertical = 6.dp).alpha(if (s.deactivated) 0.75f else 1f),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ProfilePhoto(vm.photos.of(s.user), 46.dp)
+        ProfilePhoto(vm.photos.of(s.user), 46.dp, grey = s.deactivated)
         if (largeFont()) {
             Column(Modifier.weight(1f)) {
                 Text(s.user.name, style = MaterialTheme.typography.titleMedium)

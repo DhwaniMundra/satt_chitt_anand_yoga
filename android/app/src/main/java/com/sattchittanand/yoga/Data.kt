@@ -240,10 +240,11 @@ fun startsAWord(query: String, names: List<String>): Boolean {
 data class LibraryItem(val key: String, val type: String, val sanskrit: String, val name: String, val english: String, val aliases: List<String>,
     val bodyParts: List<String> = emptyList(), val benefits: List<String> = emptyList(), val cautions: List<String> = emptyList(), val hidden: Boolean = false) {
     /** Its name as the student reads it: "Vajrasana · Thunderbolt pose" in English, "वज्रासन" in Hindi and Marathi. */
-    fun title(lang: String) = if (lang == "en") "$name · $english" else sanskrit
+    fun title(lang: String) = if (lang == "en") "$name · $english" else short(lang)
 
-    /** Its name alone, for a sentence: "Vajrasana", or "वज्रासन". */
-    fun short(lang: String) = if (lang == "en") name else sanskrit
+    /** Its name alone, for a sentence: "Vajrasana", or "वज्रासन"; for one the teacher added without a name in Devanagari, as
+     *  they typed it. */
+    fun short(lang: String) = if (lang == "en") name else sanskrit.ifEmpty { name }
 
     /** Whether a search finds it: one of its names or aliases with a word starting as typed, accents and case aside. */
     fun matches(query: String): Boolean = startsAWord(query, listOf(sanskrit, name, english) + aliases)

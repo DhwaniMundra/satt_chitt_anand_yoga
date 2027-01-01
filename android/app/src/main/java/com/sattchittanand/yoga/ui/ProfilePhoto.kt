@@ -52,6 +52,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -77,11 +79,13 @@ import com.sattchittanand.yoga.seenThrough
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** A student's photo in a circle, or a placeholder until there is one. [description] is for where no name stands beside it. */
+/** A student's photo in a circle, or a placeholder until there is one. [description] is for where no name stands beside it.
+ *  [grey]: without its colours, for a student deactivated. */
 @Composable
-fun ProfilePhoto(photo: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, description: String? = null) {
+fun ProfilePhoto(photo: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, description: String? = null, grey: Boolean = false) {
     Box(modifier.size(size).clip(CircleShape).background(Palette.mossLight), contentAlignment = Alignment.Center) {
-        if (photo != null) Image(photo, description, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (photo != null) Image(photo, description, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+            colorFilter = if (grey) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null)
         else Icon(Icons.Filled.Person, description, Modifier.size(size * 0.62f), tint = Palette.moss)
     }
 }

@@ -7,9 +7,9 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -26,11 +26,9 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -118,7 +116,7 @@ private fun dial(context: Context, phone: String) {
 @Composable
 private fun Who(vm: AppViewModel, s: Student) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        ProfilePhoto(vm.photos.of(s.user), 88.dp)
+        ProfilePhoto(vm.photos.of(s.user), 88.dp, grey = s.deactivated)
         Column(Modifier.weight(1f)) {
             Text(s.user.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             Text(formatPhone(s.user.phone), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
@@ -138,28 +136,29 @@ private fun BatchAndTag(vm: AppViewModel, s: Student, place: () -> Unit, tag: ()
     val asked = vm.teacherHome?.batch(s.user.preferredBatch)?.info?.name
     val current = curricula?.find(s.user.tag)
     val suggested = curricula?.find(s.intake?.suggestedTag).takeIf { current == null }
-    SectionCard(tint = if (s.user.isWaiting) Palette.saffronLight else Palette.paper) {
-        Given(stringResource(R.string.batch), stringResource(if (batch == null) R.string.place_student else R.string.move_student, s.user.name), place) {
-            Text(batch ?: if (asked == null) stringResource(R.string.asked_for_none) else stringResource(R.string.asked_for, asked), style = MaterialTheme.typography.titleMedium)
-        }
-        HorizontalDivider(color = Palette.line)
-        Given(stringResource(R.string.tag), stringResource(R.string.edit_what, stringResource(R.string.tag)), tag) {
-            if (current != null) Tag(current.name) else Text(stringResource(R.string.no_tag), style = MaterialTheme.typography.bodyLarge, color = Palette.muted)
-        }
-        if (suggested != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.suggested_why), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = { if (!vm.saving("tag:${s.user.id}")) vm.setTag(s.user.id, suggested.key) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    SavingLabel(stringResource(R.string.give_suggested, suggested.name), vm.saving("tag:${s.user.id}"))
-                }
+    ListCard(
+        {
+            Given(stringResource(R.string.batch), stringResource(if (batch == null) R.string.place_student else R.string.move_student, s.user.name), place) {
+                Text(batch ?: if (asked == null) stringResource(R.string.asked_for_none) else stringResource(R.string.asked_for, asked), style = MaterialTheme.typography.titleMedium)
             }
-        }
-    }
+        },
+        {
+            Given(stringResource(R.string.tag), stringResource(R.string.edit_what, stringResource(R.string.tag)), tag) {
+                if (current != null) Tag(current.name) else Text(stringResource(R.string.no_tag), style = MaterialTheme.typography.bodyLarge, color = Palette.muted)
+            }
+        },
+        if (suggested == null) null else ({
+            FlowRow(Modifier.fillMaxWidth().padding(start = 6.dp, top = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.suggested_why), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                LesserButton(stringResource(R.string.give_suggested, suggested.name), Modifier, saving = vm.saving("tag:${s.user.id}")) { vm.setTag(s.user.id, suggested.key) }
+            }
+        }),
+    )
 }
 
 @Composable
 private fun Given(what: String, edit: String, change: () -> Unit, value: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(what, Modifier.widthIn(min = 52.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         Row(Modifier.weight(1f)) { value() }
         EditButton(edit, onClick = change)
@@ -228,7 +227,7 @@ private fun AboutStudent(vm: AppViewModel, user: User, intake: Intake?) {
                 }
             }
         }
-        TextButton(onClick = { all = !all }) { Text(stringResource(if (all) R.string.show_less else R.string.see_all)) }
+        TextButton(onClick = { all = !all }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(if (all) R.string.show_less else R.string.see_all)) }
     }
 }
 
@@ -297,10 +296,7 @@ private fun Access(vm: AppViewModel, s: Student, place: () -> Unit) {
                 saving = vm.saving("status:$id"), icon = Icons.Filled.PersonAdd)
             return@Column
         }
-        OutlinedButton(onClick = { if (!vm.saving("password:$id")) asking = "password" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Icon(Icons.Filled.Key, null, Modifier.padding(end = 10.dp).size(22.dp))
-            SavingLabel(stringResource(R.string.give_password), vm.saving("password:$id"))
-        }
+        LesserButton(stringResource(R.string.give_password), icon = Icons.Filled.Key, saving = vm.saving("password:$id")) { asking = "password" }
         WideTextButton(stringResource(R.string.deactivate_student), { asking = "deactivate" }, saving = vm.saving("status:$id"), icon = Icons.Filled.PersonOff, color = Palette.danger)
     }
     when (asking) {
@@ -319,7 +315,7 @@ private fun Access(vm: AppViewModel, s: Student, place: () -> Unit) {
             confirmButton = { TextButton(onClick = { password = null }) { Text(stringResource(R.string.ok)) } },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { copyText(context, new); copied = true }) { Text(stringResource(if (copied) R.string.copied else R.string.copy)) }
+                    TextButton(onClick = { copyPassword(context, new); copied = true }) { Text(stringResource(if (copied) R.string.copied else R.string.copy)) }
                     TextButton(onClick = { shareText(context, message) }) { Text(stringResource(R.string.share)) }
                 }
             },

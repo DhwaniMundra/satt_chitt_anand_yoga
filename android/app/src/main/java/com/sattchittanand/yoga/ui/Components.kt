@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PersistableBundle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -167,7 +168,7 @@ fun Waiting(vm: AppViewModel, retry: () -> Unit, modifier: Modifier = Modifier.f
 @Composable
 fun SavingLabel(text: String, saving: Boolean, what: String? = stringResource(R.string.saving)) {
     Box(contentAlignment = Alignment.Center) {
-        Text(text, if (saving) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier)
+        Text(text, if (saving) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier, textAlign = TextAlign.Center)
         if (saving) {
             Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
@@ -182,9 +183,14 @@ fun SavingLabel(text: String, saving: Boolean, what: String? = stringResource(R.
 
 /** A button for the lesser of a screen's actions, as wide as it is given room. */
 @Composable
-fun LesserButton(words: String, modifier: Modifier = Modifier.fillMaxWidth(), onClick: () -> Unit) {
-    OutlinedButton(onClick, modifier.heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.moss), border = BorderStroke(1.5.dp, Palette.moss.copy(alpha = 0.4f))) {
-        Text(words, textAlign = TextAlign.Center)
+fun LesserButton(words: String, modifier: Modifier = Modifier.fillMaxWidth(), icon: ImageVector? = null, saving: Boolean = false, onClick: () -> Unit) {
+    OutlinedButton({ if (!saving) onClick() }, modifier.heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.moss),
+        border = BorderStroke(1.5.dp, Palette.moss.copy(alpha = 0.4f))) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+        }
+        SavingLabel(words, saving)
     }
 }
 
@@ -569,9 +575,11 @@ fun shareText(context: Context, text: String) {
     context.startActivity(Intent.createChooser(send, null))
 }
 
-/** Puts [text] on the clipboard. */
-fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+/** Puts a password on the clipboard, marked so that the phone does not show it. */
+fun copyPassword(context: Context, password: String) {
+    val clip = ClipData.newPlainText(null, password)
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
 }
 
 /** Opens a call's or a group's link in its app, or the browser. */

@@ -150,8 +150,8 @@ fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: (
     var draft by rememberSaveable(item) { mutableStateOf("") }
     val sent = stringResource(R.string.feedback_sent)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        student?.let { Label(it.user.name) }
         BackHeader(title, back)
+        student?.let { Text(it.user.name, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
         if (h == null) {
             Waiting(vm, { vm.loadItem(item, student?.user?.id) }, Modifier.fillMaxWidth())
             return@Column

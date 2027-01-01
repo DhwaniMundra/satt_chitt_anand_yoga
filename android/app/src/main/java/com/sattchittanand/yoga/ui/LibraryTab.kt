@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -85,15 +84,15 @@ fun LibraryTab(vm: AppViewModel, pages: Pages, clips: ClipsViewModel = viewModel
         },
         mark = { item ->
             val own = item in clips.clips
-            if (own || PoseArt.animation(context, item, null) != null) Mark(own, stringResource(if (own) R.string.your_video else R.string.animation), 28.dp, Modifier.offset(4.dp, (-4).dp))
+            if (own || PoseArt.animation(context, item, null) != null) Mark(own, stringResource(if (own) R.string.your_video else R.string.animation), 28.dp)
         },
     ) { pages.open(What.POSE, key = it) }
 }
 
 /** What moves: the teacher's [own] video, or the app's animation. */
 @Composable
-private fun Mark(own: Boolean, words: String?, size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).background(Palette.cream, CircleShape).padding(2.dp).background(if (own) Palette.rust else Palette.muted, CircleShape), contentAlignment = Alignment.Center) {
+private fun Mark(own: Boolean, words: String?, size: Dp) {
+    Box(Modifier.size(size).background(Palette.cream, CircleShape).padding(2.dp).background(if (own) Palette.rust else Palette.muted, CircleShape), contentAlignment = Alignment.Center) {
         Icon(if (own) Icons.Filled.Videocam else Icons.Filled.SlowMotionVideo, words, Modifier.size(15.dp), tint = Color.White)
     }
 }
@@ -202,7 +201,8 @@ private val TITLES = mapOf("body_parts" to R.string.body_parts, "benefits" to R.
 @Composable
 private fun EntriesSheet(vm: AppViewModel, entry: LibraryEntry, which: String, close: () -> Unit) {
     val before = entry.item.lists.getValue(which)
-    var text by rememberSaveable { mutableStateOf(before.joinToString("\n")) }
+    // An empty line between those that are sentences, which may take several lines each.
+    var text by rememberSaveable { mutableStateOf(before.joinToString(if (which == "body_parts") "\n" else "\n\n")) }
     val saving = vm.saving("item")
     val saved = stringResource(R.string.saved)
     val fits = entriesFit(text)
