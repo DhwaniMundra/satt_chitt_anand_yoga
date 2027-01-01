@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -190,17 +189,6 @@ private fun EntriesCard(title: Int, lines: List<String>, edit: () -> Unit, show:
             EditButton(stringResource(R.string.edit_what, stringResource(title)), edit)
         }
         if (lines.isEmpty()) Text(stringResource(R.string.nothing_here), style = MaterialTheme.typography.bodyMedium, color = Palette.muted) else show(lines)
-    }
-}
-
-/** Lines of text, each after its icon. */
-@Composable
-fun Lines(lines: List<String>, icon: ImageVector, color: Color) {
-    lines.forEach {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(icon, null, Modifier.padding(top = 2.dp).size(20.dp), tint = color)
-            Text(it, style = MaterialTheme.typography.bodyLarge)
-        }
     }
 }
 

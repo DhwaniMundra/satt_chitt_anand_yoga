@@ -123,11 +123,17 @@ private fun Points(title: String, lines: List<String>, icon: ImageVector, color:
     if (lines.isEmpty()) return
     SectionCard {
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        lines.forEach {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(icon, null, Modifier.padding(top = 2.dp).size(20.dp), tint = color)
-                Text(it, style = MaterialTheme.typography.bodyLarge)
-            }
+        Lines(lines, icon, color)
+    }
+}
+
+/** Lines of text, each after its icon. */
+@Composable
+fun Lines(lines: List<String>, icon: ImageVector, color: Color) {
+    lines.forEach {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(icon, null, Modifier.padding(top = 2.dp).size(20.dp), tint = color)
+            Text(it, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

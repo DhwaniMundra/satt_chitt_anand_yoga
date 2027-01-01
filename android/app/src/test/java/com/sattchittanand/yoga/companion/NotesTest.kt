@@ -91,15 +91,15 @@ class NotesTest {
 
     @Test fun suggestedQuestionsFindTheirSection() = check(*SUGGESTIONS.toTypedArray())
 
-    /** The Ask screen's suggestions 2 and 4 are answered from the notes and must be among the questions tested above
-     *  (1 and 3 ask about the student's own practice). */
+    /** The Ask screen's suggestion about a sore knee is answered from the notes and must be among the questions tested above
+     *  (the others ask about the student's own practice and classes). */
     @Test fun noteSuggestionsInTheAppAreTested() {
         val res = File("src/main/res")
         val shown = listOf("values", "values-hi", "values-mr").flatMap { folder ->
-            File(res, "$folder/strings.xml").readLines().filter { "name=\"sugg_2\"" in it || "name=\"sugg_4\"" in it }
+            File(res, "$folder/strings.xml").readLines().filter { "name=\"sugg_knee_ask\"" in it }
                 .map { it.substringAfter(">").substringBefore("<").replace("\\'", "'") }
         }.toSet()
-        assertEquals(6, shown.size)
+        assertEquals(3, shown.size)
         assertTrue(shown.toString(), SUGGESTIONS.map { it.first }.containsAll(shown))
     }
 
@@ -141,6 +141,9 @@ class NotesTest {
             "Yoga for back pain?" to "Back pain",
             "कमर दर्द के लिए योग?" to "Back pain",
             "पाठदुखीसाठी योग?" to "Back pain",
+            "Yoga for knee pain?" to "Knees and joints",
+            "घुटने के दर्द के लिए योग?" to "Knees and joints",
+            "गुडघेदुखीसाठी योग?" to "Knees and joints",
             "What should I eat before class?" to "Food and water around practice",
             "कक्षा से पहले क्या खाएँ?" to "Food and water around practice",
             "वर्गापूर्वी काय खावे?" to "Food and water around practice",

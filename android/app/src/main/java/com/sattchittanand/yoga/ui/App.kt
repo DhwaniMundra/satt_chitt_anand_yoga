@@ -117,6 +117,10 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     val snackbar = remember { SnackbarHostState() }
     val error = vm.error?.let { errorText(it) }
 
+    LaunchedEffect(vm.openTab) {
+        vm.openTab?.let { wanted -> if (tabs.any { it.key == wanted }) tab = wanted }
+        vm.openTab = null
+    }
     LaunchedEffect(vm.notice) { vm.notice?.let { snackbar.showSnackbar(it); vm.notice = null } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) { // what this phone has yet to send, every two minutes while the app is in front
@@ -129,10 +133,11 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     }
     LaunchedEffect(vm.error, tab) { if (error != null && vm.error !in FORM_ERRORS) snackbar.showSnackbar(error) }
 
+    val practising = tab == "practice" && vm.solo != null // one pose at a time takes the whole screen
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (pages.top == null) NavigationBar(containerColor = Palette.paper) {
+            if (!practising && pages.top == null) NavigationBar(containerColor = Palette.paper) {
                 tabs.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t.key,

@@ -572,7 +572,8 @@ private val FIELDS = mapOf(
     "name" to R.string.name, "age" to R.string.age, "height_cm" to R.string.height_cm, "weight_kg" to R.string.weight_kg,
     "password" to R.string.field_password, "new_password" to R.string.field_password, "current_password" to R.string.field_password,
     "meals" to R.string.field_meals, "pain_note" to R.string.field_pain_note, "note" to R.string.field_note,
-    "duration_min" to R.string.class_length, "time" to R.string.class_starts,
+    "duration_min" to R.string.length, "time" to R.string.starts_india, "body_parts" to R.string.body_parts, "benefits" to R.string.benefits,
+    "cautions" to R.string.cautions,
 )
 
 @Composable

@@ -123,6 +123,10 @@
 
     <!-- A student's profile -->
     <string name="student">Student</string>
+    <plurals name="classes_count">
+        <item quantity="one">%d class</item>
+        <item quantity="other">%d classes</item>
+    </plurals>
     <string name="call_student">Call %1$s</string>
     <string name="batch">Batch</string>
     <string name="tag">Tag</string>
@@ -144,12 +148,6 @@
     <string name="other_pain">Other pain</string>
     <string name="see_all">See all</string>
     <string name="health_note_shared">Health note shared with you</string>
-    <string name="how_poses_went">How each pose went</string>
-    <string name="all">All</string>
-    <plurals name="pain_count">
-        <item quantity="one">Pain once</item>
-        <item quantity="other">Pain %d times</item>
-    </plurals>
     <string name="give_password">Give a new password</string>
     <string name="new_password">New password</string>
     <string name="new_password_ask">New password for %1$s?</string>
@@ -181,7 +179,6 @@
     <string name="in_every_language">Everyone reads it as you type it, in all three languages.</string>
     <string name="nothing_here">Nothing here yet</string>
     <string name="edit_what">Change: %1$s</string>
-    <string name="names">Name</string>
     <string name="pose_name">Name</string>
     <string name="english_name">English name (optional)</string>
     <string name="sanskrit_name">Name in Devanagari (optional)</string>

@@ -26,12 +26,9 @@ fun practiceDays(classes: List<JoinedClass>, alone: List<SoloSession>, zone: Zon
     return (came.keys + own.keys).associateWith { PracticeDay(came[it].orEmpty(), own[it].orEmpty()) }
 }
 
-/** One [month] of [practiceDays]: its days with something done, how much was done in all, and its weeks to draw. */
+/** One [month] of [practiceDays]: its days with something done, and its weeks to draw. */
 class PracticeMonth(val month: YearMonth, practised: Map<LocalDate, PracticeDay>) {
     val days: Map<LocalDate, PracticeDay> = practised.filterKeys { YearMonth.from(it) == month }
-    val classes: Int = days.values.sumOf { it.classes.size }
-    val alone: Int = days.values.sumOf { it.alone.size }
-    val strainDays: Int = days.values.count { it.strain }
 
     /** The month's weeks, each Monday to Sunday; null where the day is another month's. */
     val weeks: List<List<LocalDate?>> =

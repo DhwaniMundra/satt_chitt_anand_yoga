@@ -76,11 +76,6 @@
     <string name="link_soon">The class link will appear here before class.</string>
     <string name="checked_in">You checked in ✓</string>
     <string name="pending_title">Waiting for %1$s</string>
-    <string name="batch_since">%1$s · since %2$s</string>
-    <string name="place_in_batch">Place in a batch</string>
-    <string name="approve_into">Approve into %1$s</string>
-    <string name="move_batch">Move to batch</string>
-    <string name="take_back">Take back</string>
     <string name="intake_title">About you</string>
     <string name="about_short">Age, food, pain</string>
     <string name="about_you_help">For %1$s. Every answer is optional.</string>
@@ -113,7 +108,6 @@
     <string name="intake_consent">These answers go to %1$s. Each one is optional: give what you like, now or later.</string>
     <string name="send_to">Send to %1$s</string>
     <string name="intake_thanks">Thank you. %1$s can see your answers now.</string>
-    <string name="intake_pain">Pain: %1$s</string>
     <string name="open_group">Open the class group</string>
     <string name="how_feel_before">How do you feel right now?</string>
     <string name="how_feel_after">Class done! How do you feel now?</string>
@@ -166,15 +160,54 @@
 
     <!-- Ask -->
     <string name="ask_title">Practice companion</string>
-    <string name="ask_hint">Type your question…</string>
+    <string name="sadhana">Sadhana</string>
+    <string name="sadhana_hello">Namaste, I\'m Sadhana.</string>
+    <string name="sadhana_who">I\'m an AI that runs on your phone. Ask me about your practice.</string>
+    <string name="sadhana_is">AI on your phone</string>
+    <string name="sadhana_download">Download on Wi-Fi</string>
+    <string name="sadhana_size">2.6 GB, one time</string>
+    <string name="chat_stays">Your chat stays on this phone</string>
+    <string name="not_medical">General guidance, not medical advice</string>
+    <string name="sadhana_downloading">Sadhana is downloading</string>
+    <string name="download_so_far">%1$s of %2$s</string>
+    <string name="download_continues_tell">You can close the app. The download continues, and we\'ll tell you when it\'s ready.</string>
+    <string name="download_continues">You can close the app. The download continues.</string>
+    <string name="tell_when_ready">Tell me when it\'s ready</string>
+    <string name="waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="waiting_network">Waiting for the internet</string>
+    <string name="use_mobile_data">Use mobile data</string>
+    <string name="download_checking">Checking the download</string>
+    <string name="sadhana_almost">Almost there</string>
+    <string name="sadhana_starting">Sadhana is getting ready</string>
+    <string name="sadhana_starting_help">The first time takes a minute or two.</string>
+    <string name="sadhana_memory">Sadhana needs more memory</string>
+    <string name="sadhana_memory_help">She is an AI that runs on the phone itself, which takes 6 GB of memory. This phone has %1$s.</string>
+    <string name="sadhana_cloud">Support for phones like this one is coming.</string>
+    <string name="no_space">Not enough space</string>
+    <string name="no_space_help">Sadhana needs about 3.6 GB free on this phone.</string>
+    <string name="download_wrong">The download went wrong</string>
+    <string name="download_wrong_help">Another file came in its place. Please try again later.</string>
+    <string name="download_stopped">The download stopped</string>
+    <string name="download_stopped_help">Check the internet, then try again.</string>
+    <string name="sadhana_no_start">Sadhana could not start</string>
+    <string name="sadhana_no_start_help">Close the app and open it again.</string>
+    <string name="sadhana_ready">Sadhana is ready</string>
+    <string name="sadhana_ready_help">Ask her about your practice.</string>
+    <string name="sadhana_download_title">Sadhana, your practice companion</string>
+    <string name="sadhana_download_note">For your phone, one time</string>
+    <string name="ask_hint">Ask Sadhana…</string>
     <string name="ask_send">Send</string>
-    <string name="ask_disclaimer">Knows your classes and how you felt, and what you ask it to remember. General guidance from the studio\'s notes, not medical advice.</string>
-    <string name="sugg_1">How was my practice this week?</string>
-    <string name="sugg_2">Yoga for back pain?</string>
-    <string name="sugg_3">When is my next class?</string>
-    <string name="sugg_4">What does Satt Chitt Anand mean?</string>
+    <string name="ask_disclaimer">Not medical advice. For pain, ask %1$s or a doctor.</string>
+    <string name="sugg_class">My next class?</string>
+    <string name="sugg_class_ask">When is my next class?</string>
+    <string name="sugg_knee">Knee hurts?</string>
+    <string name="sugg_knee_ask">Yoga for knee pain?</string>
+    <string name="sugg_week">My week?</string>
+    <string name="sugg_week_ask">How was my practice this week?</string>
     <string name="sugg_asana">How is my %1$s going?</string>
     <string name="chat_clear">Clear</string>
+    <string name="chat_clear_ask">Clear this chat?</string>
+    <string name="chat_clear_help">It is only on this phone and cannot be brought back.</string>
     <string name="tool_practice">Looked at your practice</string>
     <string name="tool_progress">Looked at that asana</string>
     <string name="tool_schedule">Checked the schedule</string>
@@ -184,12 +217,11 @@
     <string name="urgent_label">Please get help now</string>
 
     <!-- Me -->
-    <string name="my_practice">My practice</string>
     <string name="classes_joined">Classes</string>
-    <string name="streak">Classes in a row</string>
+    <string name="streak">In a row</string>
+    <string name="streak_spoken">Classes in a row</string>
     <string name="mood_lift">Mood lift</string>
-    <string name="mood_lift_help">How much better you feel after class, on average (−4 to +4).</string>
-    <string name="my_month">My month</string>
+    <string name="mood_lift_spoken">Mood lift: how much better you feel after class, from −4 to +4</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
     <string name="month_empty">Nothing recorded this month.</string>
@@ -197,18 +229,6 @@
     <string name="mark_alone">On your own</string>
     <string name="mark_strain">Strain or pain</string>
     <string name="strain_in">Strain or pain: %1$s</string>
-    <plurals name="month_classes">
-        <item quantity="one">%d class</item>
-        <item quantity="other">%d classes</item>
-    </plurals>
-    <plurals name="month_alone">
-        <item quantity="one">%d on your own</item>
-        <item quantity="other">%d on your own</item>
-    </plurals>
-    <plurals name="month_strain">
-        <item quantity="one">strain or pain on %d day</item>
-        <item quantity="other">strain or pain on %d days</item>
-    </plurals>
     <string name="memory_title">Health notes</string>
     <string name="notes_help">Only on this phone, until you share one with %1$s.</string>
     <string name="privacy">%1$s sees your details, photo and practice, kept in the studio\'s Google Sheet. Chats stay on this phone; so do health notes, until you share one.</string>
@@ -224,35 +244,17 @@
     <string name="logout">Log out</string>
 
     <!-- Teacher -->
-    <string name="classes_title">Your classes</string>
-    <string name="uses_standing_link">Using the batch\'s everyday link</string>
-    <string name="settings_title">Class links and group</string>
-    <string name="standing_link">Each batch\'s everyday Meet link</string>
-    <string name="standing_link_help">Used for the batch\'s classes without a link of their own.</string>
     <string name="saved">Saved</string>
     <string name="saving">Saving…</string>
     <string name="not_sent">Not sent yet: it will go when you\'re online.</string>
     <string name="students_title">Students</string>
-    <string name="waiting">Waiting</string>
-    <string name="approved">Approved</string>
-    <string name="removed">Removed</string>
-    <string name="remove">Remove</string>
-    <string name="insights_title">How classes are going</string>
-    <string name="avg_lift">Average mood lift</string>
-    <plurals name="pairs">
-        <item quantity="one">from %d before-and-after check-in</item>
-        <item quantity="other">from %d before-and-after check-ins</item>
-    </plurals>
-    <string name="last_two_weeks">Last two weeks</string>
     <string name="before">Before</string>
     <string name="after">After</string>
-    <string name="what_students_said">What students said</string>
-    <string name="curriculum">Curriculum</string>
     <string name="review_title">How the class went</string>
-    <string name="review_open">How each item went</string>
     <string name="review_counts">%1$d joined · %2$d said how it went</string>
     <string name="review_empty">No one has said how it went yet.</string>
-    <string name="each_item">How each item has gone</string>
+    <string name="each_item">How each pose went</string>
+    <string name="all">All</string>
     <string name="no_items">After class, say how each item went; it shows here.</string>
     <string name="loading">Loading…</string>
     <string name="signing_in">Signing in…</string>
@@ -272,10 +274,8 @@
     <string name="since">since %1$s</string>
     <string name="each_time">Each time</string>
     <string name="practise_alone">Practise on your own</string>
-    <string name="solo_help">Choose what to practise, then take one at a time: time it with the stopwatch and say how it went. It is saved when you finish.</string>
-    <string name="repeat_last">Repeat your last class: %1$s</string>
-    <string name="repeat_sequence">Or a whole sequence</string>
-    <string name="choose_items">Or choose items</string>
+    <string name="practise_alone_help">Choose poses and start</string>
+    <string name="last_class">Last class</string>
     <string name="search_library">Search by name</string>
     <string name="search_clear">Clear the search</string>
     <string name="search_none">No other pose by that name.</string>
@@ -283,11 +283,11 @@
     <string name="type_pranayama">Pranayama</string>
     <string name="type_meditation">Meditation</string>
     <string name="start_count">Start (%1$d)</string>
-    <string name="your_list">Your list</string>
     <string name="item_of">%1$d of %2$d</string>
     <string name="watch_start">Start the stopwatch</string>
-    <string name="watch_stop">Stop</string>
-    <string name="next">Next</string>
+    <string name="watch_stop">Pause the stopwatch</string>
+    <string name="next_pose">Next pose</string>
+    <string name="pose_before">The pose before</string>
     <string name="finish">Finish</string>
     <string name="finish_here">Finish here</string>
     <string name="leave_title">Leave this practice?</string>
@@ -304,29 +304,9 @@
     <string name="solo">Solo</string>
     <string name="solo_held">Solo · held %1$s</string>
     <string name="holds_line">Longest hold %1$s · latest %2$s</string>
-    <!-- Gemma on the phone -->
+    <!-- More of the Ask tab -->
     <string name="ask_thinking_phone">Thinking on your phone…</string>
-    <string name="gemma_title">Gemma on your phone</string>
-    <string name="gemma_offer">Chat with Gemma, an AI model that runs on this phone. It needs a one-time download of 2.6 GB; Wi-Fi recommended. The download goes on if you close the app.</string>
-    <string name="gemma_download">Download on Wi-Fi (2.6 GB)</string>
-    <string name="gemma_downloading">Downloading Gemma: %1$s of %2$s</string>
-    <string name="gemma_keeps_going">It goes on if you close the app.</string>
-    <string name="gemma_waiting_wifi">Waiting for Wi-Fi.</string>
-    <string name="gemma_waiting_network">Waiting for the internet.</string>
-    <string name="gemma_use_mobile">Use mobile data</string>
     <string name="cancel">Cancel</string>
-    <string name="class_starts">Starts at (India time, 24-hour)</string>
-    <string name="class_length">Length in minutes</string>
-    <string name="class_length_help">10 to 180 minutes. A 10-minute class lets students say how it went as soon as it starts.</string>
-    <string name="earlier_today">Earlier today</string>
-    <string name="gemma_checking">Checking the download…</string>
-    <string name="gemma_loading">Starting Gemma on your phone… The first start takes a minute or two.</string>
-    <string name="chat_needs_memory">Chat needs a phone with more memory</string>
-    <string name="gemma_too_little_memory">Gemma runs on the phone itself and needs a phone with 6 GB of memory; this one has %1$s. Cloud model support coming soon.</string>
-    <string name="gemma_no_space">Not enough space: Gemma needs about 3.6 GB free.</string>
-    <string name="gemma_wrong_file">The file that came was not Gemma. Please try again later.</string>
-    <string name="gemma_download_failed">The download stopped. Check the internet and try again.</string>
-    <string name="gemma_start_failed">Gemma could not start on this phone.</string>
     <string name="try_again">Try again</string>
     <string name="ok">OK</string>
     <string name="closed_account">%1$s has closed this account.</string>
@@ -334,16 +314,11 @@
     <string name="unreachable_help">Check the internet, then try again. You stay signed in.</string>
     <string name="shown_from">Couldn\'t reach the studio. Showing what you saw at %1$s.</string>
     <string name="updating">Updating…</string>
-    <string name="gemma_download_title">Gemma for Satt Chitt Anand</string>
-    <string name="gemma_download_note">The practice companion, for your phone (one time)</string>
     <string name="share_note">Share with %1$s</string>
     <string name="shared_note">Shared with %1$s</string>
     <string name="share_confirm_title">Share with %1$s?</string>
     <string name="share_confirm_body">%1$s will see this note on the Students screen. Forgetting it here later does not take it back.</string>
     <string name="share">Share</string>
-    <string name="shared_title">Shared with you</string>
-    <string name="shared_help">Health notes students chose to share with you.</string>
-    <string name="notes_shared">Notes shared</string>
     <plurals name="until_days">
         <item quantity="one">%d d</item>
         <item quantity="other">%d d</item>
@@ -384,6 +359,10 @@
         <item quantity="one">Strain or pain: %d time</item>
         <item quantity="other">Strain or pain: %d times</item>
     </plurals>
+    <plurals name="pain_short">
+        <item quantity="one">Pain once</item>
+        <item quantity="other">Pain %d times</item>
+    </plurals>
     <plurals name="times_solo">
         <item quantity="one">%d solo</item>
         <item quantity="other">%d solo</item>
@@ -396,8 +375,6 @@
     <string name="new_password_again">New password again</string>
     <string name="passwords_differ">The two new passwords are not the same.</string>
     <string name="password_changed">Password changed</string>
-    <string name="remove_ask">Remove %1$s?</string>
-    <string name="remove_why">%1$s will no longer see the classes. You can take them back later.</string>
     <string name="err_bad_password">That is not your current password.</string>
     <string name="err_after_closed">It\'s too late to say how this class went: that closes 12 hours after class.</string>
     <string name="err_other_batch">That class is for another batch. The Today tab now shows your own.</string>
@@ -429,11 +406,7 @@
     <string name="waiting_body">%1$s will confirm it, or place you in another batch. Then your classes show here.</string>
     <string name="waiting_choose">Choose the batch you would like. %1$s will confirm it, and then your classes show here.</string>
     <string name="change_batch">Ask for another batch</string>
-    <string name="give_tag">Give a tag</string>
-    <string name="change_tag">Change tag</string>
-    <string name="suggested_tag">Suggested tag: %1$s</string>
     <string name="each_students_tag">Each student\'s tag</string>
-    <string name="by_tag_help">Each student sees the sequence of their own tag. A student with no tag sees %1$s.</string>
     <string name="change_sequence">Change this class\'s sequence</string>
     <string name="class_sequence">This class\'s sequence</string>
     <string name="sequence_help">Everyone in this class sees this list, whatever their tag. A student with the app open taps Refresh to see a change.</string>

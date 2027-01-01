@@ -45,7 +45,8 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
     suspend fun answer(user: User, store: LocalStore, message: String, lang: String, history: List<ChatLine>, batch: String?, level: String?): ChatLine {
         if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
         val tools = companion.tools(Data(api, store), lang)
-        fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains)
+        fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains,
+            steps = tools.steps.toList())
         return try {
             val firstName = user.name.trim().split(Regex("\\s+")).first()
             val (answered, system) = withContext(Dispatchers.IO) {
@@ -68,9 +69,9 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
 }
 
 private val NO_ANSWER = mapOf(
-    "en" to "Gemma could not answer just now. Please try again.",
-    "hi" to "Gemma अभी जवाब नहीं दे पाया। कृपया फिर से कोशिश करें।",
-    "mr" to "Gemma ला आत्ता उत्तर देता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+    "en" to "I could not answer just now. Please try again.",
+    "hi" to "मैं अभी जवाब नहीं दे पाई। कृपया फिर से कोशिश करें।",
+    "mr" to "मला आत्ता उत्तर देता आले नाही. कृपया पुन्हा प्रयत्न करा.",
 )
 
 /** What the tools read: the server for the student's practice and the classes, this phone for the notes. */

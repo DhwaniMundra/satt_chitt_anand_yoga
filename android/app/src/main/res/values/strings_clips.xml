@@ -16,16 +16,10 @@
     <string name="clip_downloading">Downloading: %1$d%%</string>
     <string name="clip_kept">On this phone: plays without internet</string>
     <string name="clip_remove">Remove from this phone</string>
-    <string name="clip_choose">Choose a video</string>
-    <string name="clip_replace">Replace the video</string>
-    <string name="clip_delete">Delete</string>
     <string name="clip_delete_title">Delete this video?</string>
     <string name="clip_delete_body">Students will not see it any more. The file stays in the trash of the studio\'s Google Drive for 30 days.</string>
-    <string name="clip_limit">A video is 20 seconds at most. Choose where it starts.</string>
     <string name="clip_starts">Starts at %1$s</string>
     <string name="clip_upload">Upload</string>
-    <string name="clip_making">Preparing the video: %1$d%%</string>
-    <string name="clip_sending">Uploading: %1$d%%</string>
     <string name="clip_finishing">Almost done</string>
     <string name="err_drive_full">The studio\'s Google Drive is full. Make some room there, then try again.</string>
     <string name="err_drive_failed">Google Drive did not answer as it should. Please try again in a minute.</string>

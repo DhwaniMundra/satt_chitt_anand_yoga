@@ -125,7 +125,7 @@ fun TeacherPage(vm: AppViewModel, pages: Pages, page: Opened, onLanguage: (Strin
         What.BATCH -> vm.teacherHome?.batch(page.key).orBack(back) { BatchPage(vm, it, pages) }
         What.NEW_BATCH -> BatchPage(vm, null, pages)
         What.STUDENT -> StudentPage(vm, page.id, pages)
-        What.POSES_WENT -> PosesWentPage(vm, page.id, pages)
+        What.POSES_WENT -> vm.students.firstOrNull { it.user.id == page.id }.orBack(back) { PosesWentPage(vm, it, pages) }
         What.POSE_WENT -> vm.students.firstOrNull { it.user.id == page.id }.orBack(back) { ItemHistoryScreen(vm, page.key, it, back) }
         What.POSE -> LibraryPage(vm, page.key, pages)
         What.NEW_POSE -> NewPosePage(vm, pages)

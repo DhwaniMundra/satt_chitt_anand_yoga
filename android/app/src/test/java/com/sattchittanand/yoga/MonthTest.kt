@@ -23,12 +23,15 @@ class MonthTest {
     // ---------- the day a class falls on ----------
 
     /** Tuesday 1 December, 7:00 AM in India is Monday 30 November, 5:30 PM in California: another day, in another month. */
+    /** The month's classes, practices on one's own and days with strain or pain. */
+    private fun done(month: PracticeMonth) = month.days.values.let { days -> Triple(days.sumOf { it.classes.size }, days.sumOf { it.alone.size }, days.count { it.strain }) }
+
     @Test fun aMorningClassInIndiaIsOnTheDayBeforeInCalifornia() {
         val classes = listOf(came("2026-12-01T01:30:00Z"))
         assertEquals(setOf(date("2026-12-01")), practiceDays(classes, emptyList(), india).keys)
         assertEquals(setOf(date("2026-11-30")), practiceDays(classes, emptyList(), california).keys)
-        assertEquals(1, PracticeMonth(YearMonth.of(2026, 11), practiceDays(classes, emptyList(), california)).classes)
-        assertEquals(0, PracticeMonth(YearMonth.of(2026, 12), practiceDays(classes, emptyList(), california)).classes)
+        assertEquals(1, PracticeMonth(YearMonth.of(2026, 11), practiceDays(classes, emptyList(), california)).days.size)
+        assertEquals(0, PracticeMonth(YearMonth.of(2026, 12), practiceDays(classes, emptyList(), california)).days.size)
     }
 
     /** The day California's clocks go back has 25 hours, and the day they go forward has 23: what was done from its first
@@ -51,12 +54,12 @@ class MonthTest {
         assertTrue(tuesday.strain)
         assertFalse(days.getValue(date("2026-12-09")).strain)
         val month = PracticeMonth(YearMonth.of(2026, 12), days)
-        assertEquals(Triple(1, 3, 1), Triple(month.classes, month.alone, month.strainDays))
+        assertEquals(Triple(1, 3, 1), done(month))
     }
 
     @Test fun strainInAClassAndAloneOnOneDayIsOneDay() {
         val days = practiceDays(listOf(came("2026-12-08T01:30:00Z", "Vajrasana", "Ushtrasana")), listOf(alone("2026-12-08T13:30:00Z", "Vajrasana")), india)
-        assertEquals(1, PracticeMonth(YearMonth.of(2026, 12), days).strainDays)
+        assertEquals(1, done(PracticeMonth(YearMonth.of(2026, 12), days)).third)
     }
 
     // ---------- the month ----------
@@ -80,7 +83,7 @@ class MonthTest {
     @Test fun aMonthWithNothingInItHasNoDays() {
         val month = PracticeMonth(YearMonth.of(2026, 12), practiceDays(listOf(came("2026-11-10T01:30:00Z")), emptyList(), india))
         assertEquals(emptyMap<LocalDate, PracticeDay>(), month.days)
-        assertEquals(Triple(0, 0, 0), Triple(month.classes, month.alone, month.strainDays))
+        assertEquals(Triple(0, 0, 0), done(month))
     }
 
     // ---------- how far back ----------

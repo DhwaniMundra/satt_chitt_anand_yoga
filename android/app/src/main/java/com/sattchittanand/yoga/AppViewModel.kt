@@ -121,6 +121,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var error by mutableStateOf<String?>(null)
     /** A one-off message for a snackbar; the screen clears it once shown. */
     var notice by mutableStateOf<String?>(null)
+    /** The tab a notification opens the app on, until it shows. */
+    var openTab by mutableStateOf<String?>(null)
     /** Signed in on this phone (a saved token), whether or not the studio could be reached yet. */
     var signedIn by mutableStateOf(prefs.token != null); private set
     /** How many notes students have shared in all; the list holds the newest. */

@@ -122,7 +122,7 @@ class CompanionTest {
         assertFalse("Wednesday 25 November" in system) // the next five classes only
         assertFalse("### About the studio and classes" in system)
         assertEquals(listOf("get_upcoming_classes"), t.used)
-        assertTrue(system.startsWith("You are the practice companion in the Lotus Yoga app, talking with one student, Asha."))
+        assertTrue(system.startsWith("You are Sadhana, an AI, the practice companion in the Lotus Yoga app, talking with one student, Asha."))
         assertTrue(system.contains("tell\n   Teacher One before class") && system.contains("7. Reply only in English."))
     }
 
@@ -256,6 +256,8 @@ class CompanionTest {
         assertEquals("6 times, last on Tuesday 10 November", p["strain or pain"])
         assertEquals(listOf(mapOf("date" to "Saturday 14 November", "text" to "Cushion helped")), p["student_wrote"])
         assertEquals(listOf("asana_progress"), t.used)
+        assertEquals("the latest four, in the order given", t.steps.sortedBy { it.at }, t.steps)
+        assertEquals(setOf("vajrasana"), t.steps.map { it.item }.toSet())
         val hindi = tools(lang = "hi").asanaProgress("bridge")
         assertEquals(listOf("1 time, on Tuesday 17 November", "शिक्षक एक के शब्द नीचे हैं।"), listOf(hindi["खिंचाव या दर्द"], hindi["say_of_the_teachers_words"]))
         val quiet = tools().asanaProgress("dhyana") // no strain, no note, nothing from the teacher

@@ -1,19 +1,29 @@
 package com.sattchittanand.yoga.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,12 +34,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ItemSummary
 import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.Student
+import com.sattchittanand.yoga.Trend
 import kotlin.math.roundToInt
 
 /** The reaction word nearest an average on the 1 to 4 scale. */
@@ -48,12 +64,45 @@ private fun timesLine(inClass: Int, solo: Int) = listOfNotNull(
     pluralStringResource(R.plurals.times_solo, solo, solo).takeIf { solo > 0 },
 ).joinToString(" · ")
 
-/** Each item a student has practised: how often, the first reactions against the latest, strain or pain, whether
- *  the teacher wrote; with [collapsed], that many until "Show all". [teacherViewing] when the teacher reads it;
- *  [reload] to try loading it again. */
+/** The answers a pose has had lately, as a plant and its word; nothing for one answered less than twice. */
 @Composable
-fun ItemList(vm: AppViewModel, items: List<ItemSummary>, teacherViewing: Boolean, reload: () -> Unit, collapsed: Int = items.size,
-    open: (String) -> Unit) {
+private fun Lately(trend: Trend?) {
+    if (trend == null) return
+    Plant(trend.recent.roundToInt())
+    Text(reactionWord(trend.recent), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), color = Palette.muted, textAlign = TextAlign.Center)
+}
+
+/** The first few of the poses a student has practised, those that need a look first: each its picture, its name and how it
+ *  has gone lately, with strain or pain in red. */
+@Composable
+fun ItemTiles(vm: AppViewModel, items: List<ItemSummary>, reload: () -> Unit, open: (String) -> Unit) {
+    val curricula = vm.curricula
+    if (curricula == null || items.isEmpty()) return ItemList(vm, items, teacherViewing = false, reload = reload, open = open)
+    val shown = items.take(tilesInARow())
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        shown.forEach { s ->
+            Surface({ open(s.item) }, Modifier.weight(1f).fillMaxHeight(), color = Palette.paper, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, Palette.line)) {
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PosePicture(s.item, Modifier.size(64.dp))
+                    WholeWords(curricula.library[s.item]?.short(vm.prefs.lang) ?: s.item, Modifier.fillMaxWidth(),
+                        MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), textAlign = TextAlign.Center)
+                    if (s.trend != null) Lately(s.trend)
+                    else WholeWords(timesLine(s.inClass, s.solo), Modifier.fillMaxWidth(), MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), Palette.muted, TextAlign.Center)
+                    if (s.painTimes > 0) {
+                        WholeWords(pluralStringResource(R.plurals.pain_short, s.painTimes, s.painTimes), Modifier.fillMaxWidth(),
+                            MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), Palette.danger, TextAlign.Center)
+                    }
+                }
+            }
+        }
+        repeat(tilesInARow() - shown.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** Each item a student has practised: its picture, how often, how it has gone lately, strain or pain, and whether the
+ *  teacher wrote. [teacherViewing] when the teacher reads it; [reload] to try loading it again. */
+@Composable
+fun ItemList(vm: AppViewModel, items: List<ItemSummary>, teacherViewing: Boolean, reload: () -> Unit, open: (String) -> Unit) {
     val curricula = vm.curricula
     if (curricula == null || (items.isEmpty() && (vm.busy || vm.error != null))) return Waiting(vm, reload, Modifier.fillMaxWidth())
     if (items.isEmpty()) {
@@ -61,24 +110,31 @@ fun ItemList(vm: AppViewModel, items: List<ItemSummary>, teacherViewing: Boolean
             color = Palette.muted)
         return
     }
-    var all by rememberSaveable { mutableStateOf(false) }
-    SectionCard {
-        (if (all) items else items.take(collapsed)).forEachIndexed { i, s ->
-            if (i > 0) HorizontalDivider(color = Palette.line)
-            Column(Modifier.fillMaxWidth().clickable { open(s.item) }.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(curricula.library[s.item]?.title(vm.prefs.lang) ?: s.item, style = MaterialTheme.typography.bodyLarge)
-                Text(listOfNotNull(timesLine(s.inClass, s.solo).ifEmpty { null }, s.trend?.let { "${reactionWord(it.early)} → ${reactionWord(it.recent)}" })
-                    .joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-                if (s.painTimes > 0) Text(pluralStringResource(R.plurals.pain_times, s.painTimes, s.painTimes), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
-                if (s.teacherSaid != null) Text(wroteLabel(teacherViewing), style = MaterialTheme.typography.labelMedium, color = Palette.moss)
+    ListCard(*items.map<ItemSummary, @Composable () -> Unit> { s ->
+        {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(s.item) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PosePicture(s.item, Modifier.size(52.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(curricula.library[s.item]?.short(vm.prefs.lang) ?: s.item, style = MaterialTheme.typography.titleMedium)
+                    timesLine(s.inClass, s.solo).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+                    if (s.painTimes > 0) Text(pluralStringResource(R.plurals.pain_times, s.painTimes, s.painTimes), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
+                    if (s.teacherSaid != null) Text(wroteLabel(teacherViewing), style = MaterialTheme.typography.labelMedium, color = Palette.moss)
+                }
+                Column(Modifier.width(72.dp), horizontalAlignment = Alignment.CenterHorizontally) { Lately(s.trend) }
             }
         }
-        if (items.size > collapsed) {
-            TextButton(onClick = { all = !all }) {
-                Text(if (all) stringResource(R.string.show_less) else stringResource(R.string.show_all, items.size))
-            }
-        }
+    }.toTypedArray())
+}
+
+/** The first answers against the latest, as the plant grew. */
+@Composable
+private fun FromTo(trend: Trend) {
+    val spoken = stringResource(R.string.trend_line, reactionWord(trend.early), reactionWord(trend.recent))
+    Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { Lately(trend.copy(recent = trend.early)) }
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Palette.muted)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { Lately(trend) }
     }
 }
 
@@ -100,7 +156,7 @@ fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: (
         }
         Text(listOfNotNull(timesLine(h.inClass, h.solo).ifEmpty { null }, h.entries.lastOrNull()?.at?.let { stringResource(R.string.since, dayLabel(it)) })
             .joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
-        h.trend?.let { Text(stringResource(R.string.trend_line, reactionWord(it.early), reactionWord(it.recent)), style = MaterialTheme.typography.bodyLarge, color = Palette.moss) }
+        h.trend?.let { FromTo(it) }
         h.holds?.let { Text(stringResource(R.string.holds_line, stopwatch(it.longest), stopwatch(it.recent)), style = MaterialTheme.typography.bodyLarge) }
         if (h.painTimes > 0) Text(pluralStringResource(R.plurals.pain_times, h.painTimes, h.painTimes), color = Palette.danger)
         if (h.feedback.isNotEmpty()) {
@@ -133,7 +189,12 @@ fun ItemHistoryScreen(vm: AppViewModel, item: String, student: Student?, back: (
                                 Text(e.heldSeconds?.let { stringResource(R.string.solo_held, stopwatch(it)) } ?: stringResource(R.string.solo),
                                     style = MaterialTheme.typography.labelMedium, color = Palette.moss)
                             }
-                            e.reaction?.let { Text(stringResource(REACTIONS[it - 1]), style = MaterialTheme.typography.bodyLarge) }
+                            e.reaction?.let {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Plant(it, size = 24.dp)
+                                    Text(stringResource(REACTIONS[it - 1]), style = MaterialTheme.typography.bodyLarge)
+                                }
+                            }
                             if (e.pain) Text(stringResource(R.string.pain_flag), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
                             e.note?.let { Text("“$it”", style = MaterialTheme.typography.bodyMedium) }
                         }

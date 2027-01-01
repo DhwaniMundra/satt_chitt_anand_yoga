@@ -122,6 +122,10 @@
 
     <!-- A student's profile -->
     <string name="student">विद्यार्थी</string>
+    <plurals name="classes_count">
+        <item quantity="one">%d कक्षा</item>
+        <item quantity="other">%d कक्षाएँ</item>
+    </plurals>
     <string name="call_student">%1$s को फ़ोन करें</string>
     <string name="batch">बैच</string>
     <string name="tag">टैग</string>
@@ -143,12 +147,6 @@
     <string name="other_pain">दूसरा दर्द</string>
     <string name="see_all">सब देखें</string>
     <string name="health_note_shared">आपसे साझा किया स्वास्थ्य नोट</string>
-    <string name="how_poses_went">हर आसन कैसा रहा</string>
-    <string name="all">सभी</string>
-    <plurals name="pain_count">
-        <item quantity="one">%d बार दर्द</item>
-        <item quantity="other">%d बार दर्द</item>
-    </plurals>
     <string name="give_password">नया पासवर्ड दें</string>
     <string name="new_password">नया पासवर्ड</string>
     <string name="new_password_ask">%1$s के लिए नया पासवर्ड?</string>
@@ -180,7 +178,6 @@
     <string name="in_every_language">तीनों भाषाओं में सब इसे वैसा ही पढ़ेंगे जैसा आप लिखेंगे।</string>
     <string name="nothing_here">अभी कुछ नहीं</string>
     <string name="edit_what">बदलें: %1$s</string>
-    <string name="names">नाम</string>
     <string name="pose_name">नाम</string>
     <string name="english_name">अंग्रेज़ी नाम (वैकल्पिक)</string>
     <string name="sanskrit_name">देवनागरी में नाम (वैकल्पिक)</string>

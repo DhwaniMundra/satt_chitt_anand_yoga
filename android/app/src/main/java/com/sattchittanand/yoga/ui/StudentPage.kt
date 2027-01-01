@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -49,7 +47,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -64,7 +61,6 @@ import com.sattchittanand.yoga.Student
 import com.sattchittanand.yoga.User
 import com.sattchittanand.yoga.deactivated
 import com.sattchittanand.yoga.formatPhone
-import kotlin.math.roundToInt
 
 /** A student's profile: who they are, the batch and the tag the teacher gives them, what they told about themselves and
  *  shared, and how each pose has gone. At its foot, a new password and Deactivate, or Activate; each asks first. */
@@ -126,7 +122,7 @@ private fun Who(vm: AppViewModel, s: Student) {
         Column(Modifier.weight(1f)) {
             Text(s.user.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             Text(formatPhone(s.user.phone), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-            Text(pluralStringResource(R.plurals.month_classes, s.joined, s.joined), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+            Text(pluralStringResource(R.plurals.classes_count, s.joined, s.joined), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
             if (s.deactivated) s.user.statusSince?.let {
                 Text(stringResource(R.string.deactivated_since, shortDay(it)), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
             }
@@ -256,61 +252,30 @@ private fun Facts(facts: List<Pair<ImageVector, String>>) {
 
 // ---------- how each pose went ----------
 
-/** The first three poses the student has practised, those with strain or pain before the others, and the way to all. Each
- *  opens its history, where the teacher writes to the student about it. */
+/** The first poses the student has practised, those with strain or pain before the others, and the way to all. Each opens
+ *  its history, where the teacher writes to the student about it. */
 @Composable
 private fun PosesWent(vm: AppViewModel, s: Student, items: List<ItemSummary>, pages: Pages) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PartTitle(stringResource(R.string.how_poses_went), Modifier.weight(1f))
-            if (items.size > 3) {
-                TextButton(onClick = { pages.open(What.POSES_WENT, s.user.id) }) {
-                    Text(stringResource(R.string.all), style = MaterialTheme.typography.labelLarge)
-                    Chevron()
-                }
-            }
+            PartTitle(stringResource(R.string.each_item), Modifier.weight(1f))
+            if (items.isNotEmpty()) TextButton(onClick = { pages.open(What.POSES_WENT, s.user.id) }) { Text(stringResource(R.string.all)); Chevron() }
         }
-        if (items.isEmpty()) {
-            if (vm.busy || vm.error != null) Waiting(vm, { vm.loadItems(s.user.id) }, Modifier.fillMaxWidth())
-            else Text(stringResource(R.string.no_items_teacher), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        when {
+            items.isNotEmpty() -> ItemTiles(vm, items, { vm.loadItems(s.user.id) }) { pages.open(What.POSE_WENT, s.user.id, it) }
+            vm.busy || vm.error != null -> Waiting(vm, { vm.loadItems(s.user.id) }, Modifier.fillMaxWidth())
+            else -> Text(stringResource(R.string.no_items_teacher), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         }
-        PoseTiles(vm, items.take(3)) { pages.open(What.POSE_WENT, s.user.id, it) }
     }
 }
 
 /** Every pose a student has practised. */
 @Composable
-fun PosesWentPage(vm: AppViewModel, id: Int, pages: Pages) {
-    LaunchedEffect(id) { if (vm.items.isEmpty()) vm.loadItems(id) }
-    OpenedPage(stringResource(R.string.how_poses_went), pages::back) {
-        vm.students.firstOrNull { it.user.id == id }?.let { Text(it.user.name, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
-        if (vm.items.isEmpty()) Waiting(vm, { vm.loadItems(id) }, Modifier.fillMaxWidth())
-        PoseTiles(vm, vm.items) { pages.open(What.POSE_WENT, id, it) }
-    }
-}
-
-@Composable
-private fun PoseTiles(vm: AppViewModel, items: List<ItemSummary>, open: (String) -> Unit) {
-    val inRow = tilesInARow()
-    items.chunked(inRow).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            row.forEach { PoseWent(vm, it, Modifier.weight(1f)) { open(it.item) } }
-            repeat(inRow - row.size) { Column(Modifier.weight(1f)) { } }
-        }
-    }
-}
-
-/** A pose as it has gone lately: its picture, the plant of the answers, and its word or, in red, how often it hurt. */
-@Composable
-private fun PoseWent(vm: AppViewModel, item: ItemSummary, modifier: Modifier, open: () -> Unit) {
-    val lately = item.trend?.recent?.roundToInt()?.coerceIn(1, 4)
-    val small = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp)
-    Column(modifier.clickable(role = Role.Button, onClick = open).padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PosePicture(item.item, Modifier.width(84.dp))
-        WholeWords(vm.curricula?.library?.get(item.item)?.short(vm.prefs.lang) ?: item.item, Modifier.fillMaxWidth(), small, textAlign = TextAlign.Center)
-        if (lately != null) Plant(lately, size = 26.dp)
-        val words = if (item.painTimes > 0) pluralStringResource(R.plurals.pain_count, item.painTimes, item.painTimes) else lately?.let { stringResource(REACTIONS[it - 1]) }
-        words?.let { WholeWords(it, Modifier.fillMaxWidth(), small, if (item.painTimes > 0) Palette.danger else Palette.muted, TextAlign.Center) }
+fun PosesWentPage(vm: AppViewModel, s: Student, pages: Pages) {
+    LaunchedEffect(s.user.id) { if (vm.items.isEmpty()) vm.loadItems(s.user.id) }
+    OpenedPage(stringResource(R.string.each_item), pages::back) {
+        Text(s.user.name, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        ItemList(vm, vm.items, teacherViewing = true, reload = { vm.loadItems(s.user.id) }) { pages.open(What.POSE_WENT, s.user.id, it) }
     }
 }
 

@@ -76,7 +76,7 @@ class TeacherTest {
     @Test fun aStudentIsFoundByNameOrNumber() {
         val asha = student(1, null, name = "Asha Kulkarni", phone = "+919800012345").user
         listOf("asha", "KUL", "98000", "98000 12345", "+91 98000", "09800012345", "१२३४५").forEach { assertTrue(it, asha.matches(it)) }
-        listOf("sha", "98001", "0").forEach { assertFalse(it, asha.matches(it)) }
+        listOf("sha", "98001", "99999").forEach { assertFalse(it, asha.matches(it)) }
         assertTrue(student(2, null, name = "आशा कुलकर्णी").user.matches("कुल"))
         assertTrue("a foreign number", student(3, null, phone = "+16505550123").user.matches("650 555"))
     }
