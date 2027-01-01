@@ -664,8 +664,10 @@ def conversation() -> list[str]:
     while (above := move(down=False)) != seen:
         seen = above
     while (now := move(down=True)) != seen[-len(now):]:
-        over = next((n for n in range(min(len(seen), len(now)), 0, -1) if seen[-n:] == now[:n]), 0)
-        seen += now[over:]
+        # What was in view before and still is: the most lines that match, a line cut off at either edge apart.
+        n, lost, cut = max(((n, -lost, -cut) for lost in range(3) for cut in range(3) for n in range(1, min(len(seen) - lost, len(now) - cut) + 1)
+                            if seen[len(seen) - lost - n:len(seen) - lost] == now[cut:cut + n]), default=(0, 0, 0))
+        seen = seen[:len(seen) + lost] + now[n - cut:]
     return seen
 
 
