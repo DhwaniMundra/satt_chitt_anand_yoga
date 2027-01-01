@@ -418,7 +418,7 @@
         <item quantity="other">स्वयं %d बार</item>
     </plurals>
     <string name="phone_hint">भारत से बाहर हैं? + और अपने देश के कोड से शुरू करें।</string>
-    <string name="were_you_in_class">क्या आप कक्षा में थे?</string>
+    <string name="were_you_in_class">क्या आपने कक्षा की?</string>
     <string name="i_was_there">हाँ, मैंने कक्षा की</string>
     <string name="not_this_time">इस बार नहीं</string>
     <string name="later">बाद में</string>
