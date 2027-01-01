@@ -133,9 +133,13 @@ def moments(clip: Clip) -> dict:
     at, holds = clip.rest, []
     for step in clip.steps:
         at += step.move
-        if step.hold >= 1.0:
+        if step.hold:
             holds.append((at, at + step.hold))
         at += step.hold
+    if max(end - begin for begin, end in holds) < 1.0:  # a flow, with a short stop in every pose
+        stops = [(begin + end) / 2 for begin, end in holds]
+        return {"start": 0.0, "entering": stops[len(stops) // 4], "hold": stops[len(stops) // 2], "leaving": stops[len(stops) * 3 // 4]}
+    holds = [(begin, end) for begin, end in holds if end - begin >= 1.0]
     begin, end = max(holds, key=lambda h: h[1] - h[0])
 
     def fullness(t: float) -> float:

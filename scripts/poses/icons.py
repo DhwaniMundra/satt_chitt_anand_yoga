@@ -134,12 +134,13 @@ def vector(shapes: list) -> str:
             x, y, r = (number(v) for v in (shape.at[0] - shape.radius, shape.at[1], shape.radius))
             d = number(2 * shape.radius)
             path = f"M{x},{y}a{r},{r} 0 1,0 {d},0a{r},{r} 0 1,0 -{d},0z"
-            lines.append(f'    <path android:fillColor="#FF000000"{" android:fillAlpha=" + chr(34) + number(shape.alpha) + chr(34) if faint else ""} android:pathData="{path}" />')
+            alpha = f' android:fillAlpha="{number(shape.alpha)}"' if faint else ""
+            lines.append(f'    <path android:fillColor="#FF000000"{alpha} android:pathData="{path}" />')
             continue
         path = "M" + "L".join(f"{number(x)},{number(y)}" for x, y in shape.points)
         alpha = f' android:strokeAlpha="{number(shape.alpha)}"' if faint else ""
-        lines.append(f'    <path android:strokeColor="#FF000000"{alpha} android:strokeWidth="{number(shape.width)}" android:strokeLineCap="round" '
-                     f'android:strokeLineJoin="round" android:pathData="{path}" />')
+        lines.append(f'    <path android:strokeColor="#FF000000"{alpha} android:strokeWidth="{number(shape.width)}" '
+                     f'android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="{path}" />')
     return "\n".join([*lines, "</vector>", ""])
 
 

@@ -132,6 +132,13 @@ def check_body(clip: Clip, renderer: Renderer) -> Report:
     return report
 
 
+def still(path: Path, picked: str) -> np.ndarray:
+    """One frame of a file, by ffmpeg's `select` expression."""
+    command = ["ffmpeg", "-v", "error", "-i", str(path), "-vf", f"select='{picked}'", "-vsync", "0", "-frames:v", "1",
+               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    return np.frombuffer(subprocess.run(command, capture_output=True, check=True).stdout, np.uint8).astype(float)
+
+
 def check_file(clip: Clip, path: Path, report: Report) -> None:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], capture_output=True,
                          text=True, check=True)
@@ -144,5 +151,9 @@ def check_file(clip: Clip, path: Path, report: Report) -> None:
     report.need(video["r_frame_rate"] == f"{FPS}/1", f"runs at {video['r_frame_rate']}")
     report.need(abs(seconds - clip.seconds) < 0.05, f"the file lasts {seconds:.1f} s, the clip {clip.seconds:.1f} s")
     report.need(size <= LARGEST_FILE, f"is {size / 1000:.0f} KB")
+    first, second, last = (still(path, f"eq(n,{k})") for k in (0, 1, clip.frames - 1))
+    seam, step = float(np.abs(first - last).mean()), float(np.abs(first - second).mean())
+    report.facts["seam"] = round(seam, 2)
+    report.need(seam <= step + 0.6, f"the last frame differs from the first by {seam:.1f} of 255 on average")
     start = path.read_bytes()
     report.need(0 < start.find(b"moov") < start.find(b"mdat"), "cannot start before it is loaded whole")

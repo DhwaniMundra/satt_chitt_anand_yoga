@@ -310,8 +310,10 @@ OUTLINE = 0.72  # an edge's shade of the part's own colour
 
 
 class Painter:
-    def __init__(self, image: Image.Image, view: View) -> None:
-        self.image, self.view = image, view
+    """Paints parts onto `image`; `bold` widens the lines drawn around the figure, for a picture seen small."""
+
+    def __init__(self, image: Image.Image, view: View, bold: float = 1.0) -> None:
+        self.image, self.view, self.bold = image, view, bold
         self.draw = ImageDraw.Draw(image)
         self.figure = Image.new("L", image.size, 0)
         self.figure_draw = ImageDraw.Draw(self.figure)
@@ -371,10 +373,10 @@ def draw_shadow(image: Image.Image, view: View, body: Body, breath: Breath) -> N
 
 
 def draw_body(image: Image.Image, view: View, body: Body, breath: Breath, glow: float = 0.0,
-              hands: dict | None = None, lifts: dict | None = None) -> Painter:
+              hands: dict | None = None, lifts: dict | None = None, bold: float = 1.0) -> Painter:
     """Paints the figure. `glow` lights up the belly, ribs and chest as they fill, `hands` gives a hand its own grip,
     `lifts` moves a part (by name) towards the camera in the order of painting."""
-    painter = Painter(image, view)
+    painter = Painter(image, view, bold)
     lifts, hands = lifts or {}, hands or {}
     todo = []
     middle = float(body.spine[len(body.spine) // 2][0] @ view.towards)

@@ -127,7 +127,7 @@ ICONS = {
     "virabhadrasana": Icon(shown("virabhadrasana"), FRONT, even=True),
     "utkatasana": Icon(shown("utkatasana"), SIDE),
     "adho_mukha_svanasana": Icon(shown("adho_mukha_svanasana"), SIDE),
-    "surya_namaskar": Icon(pose(shown("surya_namaskar"), arms=swing(176, 2)), SIDE, sunrise, spare=(0, 1.0, 0, 0)),
+    "surya_namaskar": Icon(shown("surya_namaskar"), SIDE, sunrise, spare=(0, 1.0, 0, 0)),
     "sukhasana": Icon(HANDS_ON_KNEES, FRONT, even=True, feet=False),
     "siddhasana": Icon(pose(CLIPS["siddhasana"].steps[2].pose, arms=reach(("own_ham", 0.0, 0.05, 0.0), (-0.5, 0.1, 1))), FROM_FRONT_ABOVE,
                        heels, even=True, feet=False),

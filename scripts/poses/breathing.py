@@ -29,7 +29,7 @@ def whole(full: float) -> Breath:
 
 def stroke(painter: Painter, points: list, width: float, colour: tuple, strength: float = 1.0) -> None:
     """A line with round ends, `width` in metres, as strong as `strength` over what is already there."""
-    w = max(2, width * painter.view.scale)
+    w = max(2, width * painter.view.scale * painter.bold)
     left, top = int(min(x for x, _ in points) - w), int(min(y for _, y in points) - w)
     size = int(max(x for x, _ in points) + w) - left + 1, int(max(y for _, y in points) + w) - top + 1
     mask = Image.new("L", size, 0)
@@ -81,17 +81,18 @@ BOTH_JNANA = {"hand_r": JNANA, "hand_l": JNANA}
 
 
 def om(t: float) -> Breath:
-    return whole(wave(t, 0.2, 2.2, 0.3, 3.6))
+    """One breath in and one long Om out."""
+    return whole(wave(t, 0.2, 2.8, 0.3, 5.4))
 
 
 def om_sound(painter: Painter, body: Body, breath: Breath, t: float) -> None:
-    sounding = ease((t - 2.8) / 0.5) * ease((6.5 - t) / 0.7)
+    sounding = ease((t - 3.4) / 0.5) * ease((8.7 - t) / 0.8)
     mouth = body.head + body.head_frame[:, 0] * 0.06 - body.head_frame[:, 1] * 0.06
     ripples(painter, mouth, t, sounding, (0, 180), 0.19)
 
 
 OMKAR = Clip("omkar", FRONT, CROSSED, (Step(CROSSED, 0.5, 9.0),), rest=0.0, mat=SEAT_MAT, mat_at=SEAT_AT,
-             breathing=lambda t: om(t % 6.6), glow=0.9, room=(0.06, 0.06), hands=BOTH_JNANA, marks=om_sound)
+             breathing=om, glow=0.9, room=(0.06, 0.06), hands=BOTH_JNANA, marks=om_sound)
 
 DHYANA = Clip("dhyana", FRONT, CROSSED, (Step(CROSSED, 0.5, 9.5),), rest=0.0, mat=SEAT_MAT, mat_at=SEAT_AT,
               breathing=lambda t: whole(wave(t % 5.0, 0.0, 2.2, 0.2, 2.6)), glow=0.6, hands=BOTH_JNANA)
