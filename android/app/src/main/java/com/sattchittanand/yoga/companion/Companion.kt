@@ -558,7 +558,7 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
         }.orEmpty()
         val schedule = preloadedSchedule(message, tools)
         val read = if (tools.given.isNotEmpty()) "\n\nYou have looked up the studio's notes on what the student asks about. $SKIP_FIRST." // in answeredCall
-            else preloadedNotes(message, lang, tools.used, tools.given, schedule.isNotEmpty())
+            else preloadedNotes(message, lang, tools.used, tools.given, schedule.isNotEmpty(), own = "asana_progress" in tools.used)
         return base + placed + noted + progress + schedule + read
     }
 
@@ -606,11 +606,13 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
      *  than from "About the studio and classes".
      *
      *  Asked who or what it is, Gemma is given what the notes say of it; asked about a pose with an illness ("is the bridge
-     *  fine with high blood pressure?"), the illness's section and not the one on the poses, as it says which to skip. With
+     *  fine with high blood pressure?"), the illness's section and not the one on the poses, as it says which to skip; asked
+     *  how a pose of their [own] practice goes, none on the poses, as how to do it is not what they ask. With
      *  notes that leave poses out, it is told to begin with those: asked about pain, it else may only send the student to a
      *  doctor, or offer to look. Recorded as a use of search_studio_notes, and the section among those [given]. */
-    fun preloadedNotes(message: String, lang: String, used: MutableList<String>, given: MutableList<Section> = mutableListOf(), schedule: Boolean = false): String {
-        val section = sectionOn(message, schedule) ?: return ""
+    fun preloadedNotes(message: String, lang: String, used: MutableList<String>, given: MutableList<Section> = mutableListOf(), schedule: Boolean = false,
+        own: Boolean = false): String {
+        val section = sectionOn(message, schedule)?.takeUnless { own && it.title == POSES } ?: return ""
         used += "search_studio_notes"
         given += section
         val how = when {

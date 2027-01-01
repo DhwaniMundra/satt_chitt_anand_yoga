@@ -27,6 +27,12 @@ class CareTest {
         override fun itemProgress(key: String) = emptyMap<String, Any?>()
     }
 
+    /** One who practises the bridge. */
+    private object Setu : StudentData by Nothing {
+        override fun library() = listOf(ItemName("setu_bandhasana", "सेतुबन्धासन", "Setu Bandhasana", "Bridge pose", emptyList()))
+        override fun itemProgress(key: String) = mapOf("in_class" to 7, "solo" to 0, "first" to "2026-12-15", "last" to "2026-12-31", "entries" to emptyList<Any>(), "feedback" to emptyList<Any>())
+    }
+
     /** The card for [message], after the searches Gemma makes of her own ([searches]), if any. */
     private fun care(message: String, lang: String = "en", vararg searches: String): Care? {
         val tools = companion.tools(Nothing, lang)
@@ -82,6 +88,17 @@ class CareTest {
             "Is yoga safe in pregnancy?" to Care.PREGNANCY, "Is yoga good for the back?" to Care.BACK, "Which class is good for knee pain?" to Care.KNEES,
             "Is Kapalabhati safe?" to Care.PRANAYAMA, "Is headstand safe?" to Care.NECK,
         )) assertEquals(message, care, care(message))
+    }
+
+    /** How a pose of one's own goes is no question of how to do it: no notes on the poses, and no card. */
+    @Test fun aPoseOfOnesOwnPracticeGivesNone() {
+        for ((message, lang) in listOf("How is my Setu Bandhasana going?" to "en", "मेरा सेतुबन्धासन कैसा चल रहा है?" to "hi", "माझे सेतुबन्धासन कसे चालले आहे?" to "mr")) {
+            val tools = companion.tools(Setu, lang)
+            companion.answeredCall(message, lang, tools)
+            companion.system("Asha", message, lang, tools)
+            assertEquals(message, listOf("asana_progress"), tools.used)
+            assertNull(message, companion.care(message, tools))
+        }
     }
 
     @Test fun theGeneralCardGivesWayToATopicsOwn() {
