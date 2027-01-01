@@ -2153,10 +2153,12 @@ const LATER_ = 'later';
 const TABLES_ = {
   // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
   // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
-  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_).
+  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_). `status` is pending,
+  // approved or rejected, which the app calls deactivated; `status_since`, when it last changed.
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
     ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
-    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_]],
+    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_],
+    ['status_since', 'time', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
@@ -2176,7 +2178,7 @@ const TABLES_ = {
   // Dashboard only as counts. `pain` like "knee, back".
   intake: [['user_id', 'int'], ['age', 'int'], ['height_cm', 'int'], ['weight_kg', 'int'], ['food', 'text'], ['meals', 'text?'],
     ['pain', 'text?'], ['pain_note', 'text?'], ['updated_at', 'time']],
-  // The intake's self-assessment: how each assessment asana went, 1 (not yet) to 4 (at ease), pain 1 for strain or pain.
+  // The intake's self-assessment: how each assessment asana went, 1 (still learning) to 4 (at ease), pain 1 for strain or pain.
   intake_ratings: [['user_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int']],
   // Each placement of a student in a batch, and each move between batches: the review history. An empty `to` is a
   // student leaving a batch that closed (updateTo11_), to wait for a new placement.
@@ -2194,8 +2196,8 @@ const TABLES_ = {
     ['about_hi', 'text'], ['about_mr', 'text'], ['source', 'text']],
   curriculum_items: [['curriculum', 'text'], ['position', 'int'], ['item', 'text'], ['dose', 'count'], ['unit', 'text'], ['cue', 'text'],
     ['cue_hi', 'text'], ['cue_mr', 'text']],
-  // How each item went for a student, in a class (session_id) or on their own (solo_id): reaction 1 (not yet) to 4
-  // (at ease), pain 1 for strain or pain, and on their own the stopwatch's seconds (hold_s). `item_name` and `week`
+  // How each item went for a student, in a class (session_id) or on their own (solo_id): reaction 1 (still learning)
+  // to 4 (at ease), pain 1 for strain or pain, and on their own the stopwatch's seconds (hold_s). `item_name` and `week`
   // (its Monday) copy the item's name and the week, for the owner's queries.
   practice: [['id', 'int'], ['user_id', 'int'], ['session_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int'],
     ['note', 'text?'], ['created_at', 'time'], ['item_name', 'text'], ['week', 'date'], ['solo_id', 'int'], ['hold_s', 'int']],
@@ -2839,11 +2841,12 @@ function signIn_(ctx, user) {
 }
 
 /** A person for the app. A student's `batch` is null until the teacher places them (`preferred_batch` is the one they
- * asked for meanwhile); `tag` is the level the teacher noted for them, a key of the curricula, or null. */
+ * asked for meanwhile); `tag` is the level the teacher noted for them, a key of the curricula, or null; `status_since` is
+ * null while their first status has not changed, or when it did before the Sheet kept it. */
 function userJson_(u) {
   return { id: u.id, name: u.name, phone: u.phone, role: u.role, status: u.status, lang: u.lang, batch: u.batch || null,
     batch_since: u.batch_since ? isoTime_(u.batch_since) : null, preferred_batch: u.preferred_batch || null, tag: u.tag || null,
-    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null };
+    tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null, status_since: u.status_since ? isoTime_(u.status_since) : null };
 }
 
 /** A student of the studio: approved, neither waiting nor deactivated (`rejected`). */
@@ -3879,9 +3882,9 @@ function mondayOf_(ms) {
   return istMidnight_(day - ((day + 3) % 7));
 }
 
-/** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
- * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
- * deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
+/** How a class went, item by item, for the teacher: the reactions counted (still learning, with effort, steady, at
+ * ease), items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the
+ * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
  * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app
@@ -4737,13 +4740,19 @@ function students_(ctx) {
   return { students: rows.map((u) => Object.assign(userJson_(u), { joined: joined[u.id] || 0, intake: intakeOf_(ctx, u) })) };
 }
 
-/** Removes a student, or takes a removed one back into their batch; placing a new student is placeInBatch_. */
+/** What changes in a student's row when their status becomes `status`: nothing when it is that already. */
+function statusCells_(ctx, student, status) {
+  return student.status === status ? {} : { status: status, status_since: ctx.now };
+}
+
+/** Deactivates a student (`rejected`), or takes a deactivated one back into their batch; placing a new student is
+ * placeInBatch_. */
 function setStatus_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_USER_, body: BODY_.status });
   const student = studentRow_(ctx, path.user_id);
   if (body.status === 'approved' && !student.batch) throw new HttpError_(400, 'needs_batch');
-  ctx.db.t('users').update(student, { status: body.status });
+  ctx.db.t('users').update(student, statusCells_(ctx, student, body.status));
   return { ok: true };
 }
 
@@ -4758,7 +4767,8 @@ function placeInBatch_(ctx) {
   const changes = ctx.db.t('batch_changes');
   changes.insert([{ id: changes.nextId(), student_id: student.id, from: student.batch || null, to: body.batch,
     note: body.note === null ? null : body.note.trim() || null, created_at: ctx.now }]);
-  ctx.db.t('users').update(student, { batch: body.batch, batch_since: ctx.now, status: 'approved', preferred_batch: null });
+  ctx.db.t('users').update(student, Object.assign({ batch: body.batch, batch_since: ctx.now, preferred_batch: null },
+    statusCells_(ctx, student, 'approved')));
   return { ok: true, student: userJson_(student) };
 }
 
@@ -4783,7 +4793,9 @@ function resetPassword_(ctx) {
   });
 }
 
-/** How the last two weeks of classes went, from the students' one-tap check-ins and feedback. */
+/** How the last two weeks went: each class, the mood before and after, how many students were in class each day in India
+ * (`days`, the oldest first, those with no class too), each answer with strain or pain, after class or on one's own
+ * (`strains`, the newest first), and what students wrote about the app. */
 function insights_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -4795,7 +4807,8 @@ function insights_(ctx) {
     (bySession[c.session_id] || (bySession[c.session_id] = [])).push(c);
   });
   const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
-  const sessions = ctx.db.t('class_sessions').rows
+  const classes = ctx.db.t('class_sessions').rows;
+  const sessions = classes
     .filter((s) => s.starts_at >= now - 14 * DAY_MS_ && s.starts_at <= now)
     .sort((a, b) => b.starts_at - a.starts_at)
     .map((s) => {
@@ -4805,6 +4818,13 @@ function insights_(ctx) {
       return { id: s.id, starts_at: isoTime_(s.starts_at), class: batchJson_(batches[s.batch], s.batch, query.lang).name, joined: before.length,
         mood_before: mean(moods(before)), mood_after: mean(moods(list.filter((c) => c.phase === 'after'))) };
     });
+  const came = {}; // by day, the students in class
+  classes.filter((s) => s.starts_at <= now).forEach((s) => {
+    const day = istDay_(s.starts_at);
+    (bySession[s.id] || []).filter((c) => c.phase === 'before').forEach((c) => (came[day] || (came[day] = new Set())).add(c.user_id));
+  });
+  const days = Array.from({ length: 14 }, (_, i) => istDay_(now) - 13 + i)
+    .map((day) => ({ date: istDate_(istMidnight_(day)), joined: came[day] ? came[day].size : 0 }));
   const [change, pairs] = moodChange_(checkins);
   const users = ctx.db.t('users').rows;
   const count = (status) => users.filter((u) => u.role === 'student' && u.status === status).length;
@@ -4812,8 +4832,13 @@ function insights_(ctx) {
   users.forEach((u) => {
     names[u.id] = u.name;
   });
+  const known = (r) => Object.prototype.hasOwnProperty.call(names, r.user_id);
+  const strains = ctx.db.t('practice').rows
+    .filter((p) => p.pain === 1 && p.created_at >= now - 14 * DAY_MS_ && known(p))
+    .sort((a, b) => b.created_at - a.created_at || b.id - a.id)
+    .map((p) => ({ student_id: p.user_id, name: names[p.user_id], item: p.item, at: isoTime_(p.created_at), note: p.note }));
   const feedback = ctx.db.t('feedback').rows
-    .filter((f) => Object.prototype.hasOwnProperty.call(names, f.user_id))
+    .filter(known)
     .sort((a, b) => b.created_at - a.created_at || a.id - b.id) // equal times in the order written
     .slice(0, 20)
     .map((f) => ({ screen: f.screen, text: f.text, created_at: isoTime_(f.created_at), name: names[f.user_id] }));
@@ -4822,6 +4847,8 @@ function insights_(ctx) {
     mood_change: change,
     mood_pairs: pairs,
     sessions: sessions,
+    days: days,
+    strains: strains,
     feedback: feedback,
   };
 }
@@ -4838,7 +4865,7 @@ function sharedNotes_(ctx) {
     .sort((a, b) => b.created_at - a.created_at || b.id - a.id);
   // The newest 50 to read; the count is of them all.
   const shared = all.slice(0, 50)
-    .map((n) => ({ id: n.id, user_id: n.user_id, name: names[n.user_id], text: n.text, created_at: isoTime_(n.created_at) }));
+    .map((n) => ({ id: n.id, user_id: n.user_id, student_id: n.user_id, name: names[n.user_id], text: n.text, created_at: isoTime_(n.created_at) }));
   return { shared: shared, count: all.length };
 }
 
@@ -5050,7 +5077,7 @@ function dashboardBlocks_(ss) {
   const names = '{' + col('users', u.id) + ', ' + col('users', u.name) + '}';
   const nameOf = (tab, letter) => 'ARRAYFORMULA(IFERROR(VLOOKUP(' + col(tab, letter) + ', ' + names + ', 2, FALSE), ""))';
   return [
-    ['A5', 'Students by status', 'Students only, not the teacher.',
+    ['A5', 'Students by status', 'Students only, not the teacher. "rejected" is what the app calls deactivated.',
       '=IFERROR(QUERY(' + users + ', "select ' + u.status + ', count(' + u.id + ') where ' + u.role + " = 'student' group by " +
         u.status + ' label ' + u.status + " 'status', count(" + u.id + ") 'students'\", 1), \"No students yet\")", {}],
     ['H5', 'Students per batch', 'Approved students in each batch.',
@@ -5100,7 +5127,7 @@ function dashboardBlocks_(ss) {
         col('practice', p.note), col('practice', p.pain)].join(', ') + "}, \"select Col1, Col2, Col3, Col4 where Col5 = 1 and Col1 >= " +
         "datetime '\" & TEXT(TODAY() - 14, \"yyyy-mm-dd hh:mm:ss\") & \"' order by Col1 desc label Col1 'when', Col2 'student', " +
         "Col3 'item', Col4 'note'\", 0), \"No strain or pain in the last 14 days\")", { 'Z17:Z': 'yyyy-mm-dd hh:mm' }],
-    ['AE16', 'Reactions per item, week by week', 'Average reaction, after class or on their own: 1 not yet, 2 with effort, 3 steady, 4 at ease. ' +
+    ['AE16', 'Reactions per item, week by week', 'Average reaction, after class or on their own: 1 still learning, 2 with effort, 3 steady, 4 at ease. ' +
       'One column per week, headed by its Monday.',
       '=IFERROR(QUERY(practice!A1:' + p._last + ', "select ' + p.item_name + ', avg(' + p.reaction + ') where ' + p.reaction +
         ' is not null group by ' + p.item_name + ' pivot ' + p.week + '", 1), "No reactions yet")', { 'AF17:CB': '0.0', 'AF16:CB16': 'd mmm' }],

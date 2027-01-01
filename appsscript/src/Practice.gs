@@ -339,9 +339,9 @@ function mondayOf_(ms) {
   return istMidnight_(day - ((day + 3) % 7));
 }
 
-/** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
- * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
- * deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
+/** How a class went, item by item, for the teacher: the reactions counted (still learning, with effort, steady, at
+ * ease), items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the
+ * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
  * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app

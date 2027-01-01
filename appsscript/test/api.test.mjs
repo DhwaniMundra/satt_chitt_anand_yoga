@@ -487,7 +487,7 @@ test('the teacher sees students, pending first, then the newest', () => {
   assert.deepEqual(list.map((x) => x.id), [p.user.id, c.user.id, a.user.id]);
   assert.deepEqual(list.map((x) => x.joined), [0, 0, 1]);
   assert.deepEqual(Object.keys(list[0]), ['id', 'name', 'phone', 'role', 'status', 'lang', 'batch', 'batch_since', 'preferred_batch', 'tag',
-    'tag_since', 'joined', 'intake']);
+    'tag_since', 'status_since', 'joined', 'intake']);
   assert.equal(b.call('GET', '/teacher/home', { token: t.token }).body.pending_students, 1);
   assert.deepEqual(b.call('POST', '/teacher/students/' + t.user.id + '/status', { token: t.token, body: { status: 'approved' } }),
     { status: 404, body: { detail: 'no_student' } });

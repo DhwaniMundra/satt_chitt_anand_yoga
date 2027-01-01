@@ -17,10 +17,12 @@ const LATER_ = 'later';
 const TABLES_ = {
   // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
   // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
-  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_).
+  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_). `status` is pending,
+  // approved or rejected, which the app calls deactivated; `status_since`, when it last changed.
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
     ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
-    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_]],
+    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_],
+    ['status_since', 'time', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
@@ -40,7 +42,7 @@ const TABLES_ = {
   // Dashboard only as counts. `pain` like "knee, back".
   intake: [['user_id', 'int'], ['age', 'int'], ['height_cm', 'int'], ['weight_kg', 'int'], ['food', 'text'], ['meals', 'text?'],
     ['pain', 'text?'], ['pain_note', 'text?'], ['updated_at', 'time']],
-  // The intake's self-assessment: how each assessment asana went, 1 (not yet) to 4 (at ease), pain 1 for strain or pain.
+  // The intake's self-assessment: how each assessment asana went, 1 (still learning) to 4 (at ease), pain 1 for strain or pain.
   intake_ratings: [['user_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int']],
   // Each placement of a student in a batch, and each move between batches: the review history. An empty `to` is a
   // student leaving a batch that closed (updateTo11_), to wait for a new placement.
@@ -58,8 +60,8 @@ const TABLES_ = {
     ['about_hi', 'text'], ['about_mr', 'text'], ['source', 'text']],
   curriculum_items: [['curriculum', 'text'], ['position', 'int'], ['item', 'text'], ['dose', 'count'], ['unit', 'text'], ['cue', 'text'],
     ['cue_hi', 'text'], ['cue_mr', 'text']],
-  // How each item went for a student, in a class (session_id) or on their own (solo_id): reaction 1 (not yet) to 4
-  // (at ease), pain 1 for strain or pain, and on their own the stopwatch's seconds (hold_s). `item_name` and `week`
+  // How each item went for a student, in a class (session_id) or on their own (solo_id): reaction 1 (still learning)
+  // to 4 (at ease), pain 1 for strain or pain, and on their own the stopwatch's seconds (hold_s). `item_name` and `week`
   // (its Monday) copy the item's name and the week, for the owner's queries.
   practice: [['id', 'int'], ['user_id', 'int'], ['session_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int'],
     ['note', 'text?'], ['created_at', 'time'], ['item_name', 'text'], ['week', 'date'], ['solo_id', 'int'], ['hold_s', 'int']],
