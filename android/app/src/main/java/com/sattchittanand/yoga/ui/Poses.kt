@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,8 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditNote
@@ -43,18 +43,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.ItemFeedback
@@ -74,25 +73,24 @@ fun PosePicture(item: String, modifier: Modifier = Modifier, sequence: String? =
     }
 }
 
-/** Items in a sentence, after the words [before]: each as its name, as the server gives it, and what to write for it. A small
- *  icon stands before each, in place of the comma, which a screen reader still hears. */
+/** Items in a line, after the words [before]: each as its name, as the server gives it, and what to write for it. A small
+ *  icon stands before each, in place of the comma, and goes to the next line with its name; a screen reader hears commas. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PoseNames(before: String, names: List<Pair<String, String>>, curricula: Curricula?, style: TextStyle = MaterialTheme.typography.bodyMedium, color: Color = Palette.ink) {
     val context = LocalContext.current
-    val icons = names.map { (name, _) -> curricula?.keyOf(name) ?: "generic" }.distinct().associateWith { key ->
-        InlineTextContent(Placeholder(1.35.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
-            Icon(painterResource(remember(key) { PoseArt.icon(context, key) }), null, Modifier.fillMaxSize(), tint = color)
+    val icon = with(LocalDensity.current) { style.fontSize.toDp() * 1.3f }
+    FlowRow(Modifier.clearAndSetSemantics { contentDescription = before + names.joinToString(", ") { it.second } }, horizontalArrangement = Arrangement.spacedBy(7.dp),
+        itemVerticalAlignment = Alignment.CenterVertically) {
+        if (before.isNotEmpty()) Text(before.trimEnd(), style = style, color = color)
+        names.forEach { (name, written) ->
+            val key = curricula?.keyOf(name) ?: "generic"
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Icon(painterResource(remember(key) { PoseArt.icon(context, key) }), null, Modifier.size(icon), tint = color)
+                Text(written, style = style, color = color)
+            }
         }
     }
-    val words = buildAnnotatedString {
-        append(before)
-        names.forEachIndexed { i, (name, written) ->
-            if (i > 0) append(' ')
-            appendInlineContent(curricula?.keyOf(name) ?: "generic", if (i > 0) ",\u00A0" else "\u00A0") // the space holds it to its name
-            append(written)
-        }
-    }
-    Text(words, style = style, color = color, inlineContent = icons)
 }
 
 /** An item as a tile to tap: its still, its name and one line under it. [chosen]: picked among others, with a tick; null

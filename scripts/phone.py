@@ -184,8 +184,7 @@ def find(text: str, timeout: float = 15, exact: bool = False, last: bool = False
     while True:
         matches = []
         for node, tappable in nodes():
-            label = node.get("text") or node.get("content-desc") or ""
-            if (label == text) if exact else (text in label):
+            if (label(node) == text) if exact else (text in label(node)):
                 matches.append((tappable, node))
         if matches:
             best = [node for tappable, node in matches if tappable] or [node for _, node in matches]
