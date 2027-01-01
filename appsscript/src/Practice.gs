@@ -242,8 +242,8 @@ function setTag_(ctx) {
   return { ok: true, student: userJson_(student) };
 }
 
-/** After class, how each item went for this student. Open while the "after" check-in is, to one who checked in or
- * whose class it is ([ownClasses_]); a second send replaces the first. Entries with no reaction, no pain and no note
+/** After class, how each item went for this student. Open while answersOpen_, to one who checked in or whose class it
+ * is ([ownClasses_]); a second send replaces the first. Entries with no reaction, no pain and no note
  * are not kept.
  *
  * `seen` names the items whose earlier answers the student's form showed: one of those left out is taken back. An answer
@@ -259,10 +259,10 @@ function sessionPractice_(ctx) {
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.practice });
   if (user.status !== 'approved') throw new HttpError_(403, 'pending');
   const row = sessionRow_(ctx, path.session_id);
-  if (!afterOpen_(row, ctx.now)) throw new HttpError_(400, 'checkin_closed');
+  if (!answersOpen_(row, ctx.now)) throw new HttpError_(400, 'checkin_closed');
   const own = ownClasses_(ctx, user)(row);
   const library = library_(ctx);
-  const copy = checkinCopy_(ctx, row);
+  const coming = cameRow_(ctx, user, row);
   return ctx.lock(() => {
     const kept = replayed_(ctx.request); // a copy of this send, with its request id, that had the lock first
     if (kept) return kept;
@@ -271,9 +271,7 @@ function sessionPractice_(ctx) {
     if (!(joined || own)) throw new HttpError_(400, 'checkin_closed');
     const said = saidEntries_(body.entries, library);
     // Saying how it went records coming to the class, with no mood before, for one who did not check in.
-    if (!joined && said.length) {
-      checkins.insert([Object.assign({ user_id: user.id, session_id: row.id, phase: 'before', mood: null, created_at: ctx.now }, copy)]);
-    }
+    if (!joined && said.length) checkins.insert([coming]);
     const table = ctx.db.t('practice');
     const earlier = table.rows.filter((r) => r.user_id === user.id && r.session_id === row.id);
     const shown = (r) => body.seen === null || body.seen.some((s) => s.item === r.item);
@@ -359,7 +357,8 @@ function mondayOf_(ms) {
  * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
- * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app
+ * someone answered, such as a pose taken out of the class after they did. Of those who came (`joined`), `came_later` is how
+ * many said so only after the class had ended. `curriculum` is the first of them, for an app
  * that shows only one. */
 function classReview_(ctx) {
   teacher_(ctx);
@@ -419,6 +418,7 @@ function classReview_(ctx) {
     curricula: covered,
     own_sequence: own !== null,
     joined: came.length,
+    came_later: came.filter((c) => c.created_at > endOf_(row)).length,
     answered: Object.keys(answered).length,
     items: items.filter((i) => i.pain.length).concat(items.filter((i) => !i.pain.length)),
   };

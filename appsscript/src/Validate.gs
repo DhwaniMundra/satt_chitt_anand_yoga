@@ -39,6 +39,7 @@ const BODY_ = {
     preferred_batch: F_.str({ min: 1, max: 40, nullable: true, def: null }),
   },
   checkin: { phase: F_.oneOf(['before', 'after'], REQUIRED_), mood: F_.int({ required: true, ge: 1, le: 5 }) },
+  came: { came: F_.oneOf([true, false], REQUIRED_) },
   feedback: { screen: F_.str({ required: true, max: 40 }), text: F_.str({ required: true, min: 1, max: 2000 }) },
   // A new batch: its days ("tue"), its start in India ("07:00") and its classes' length.
   batch: {
