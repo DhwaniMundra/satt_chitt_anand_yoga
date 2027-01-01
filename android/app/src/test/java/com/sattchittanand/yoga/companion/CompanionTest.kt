@@ -107,7 +107,7 @@ class CompanionTest {
 
     @Test fun theNotesSectionReadsAsOnTheServer() {
         assertTrue(companion.preloadedNotes("Yoga for back pain?", "en", mutableListOf()).startsWith(
-            "\n\nThe studio's notes on what the student asks about. Answer from them:\n### Back pain\n- Gentle movement often helps every"))
+            "\n\nThe studio's notes on what the student asks about. Answer from them:\n### Back pain\n- Severe or sudden back pain, pain that runs"))
     }
 
     @Test fun aMessageAboutClassesGetsTheScheduleWithUnambiguousDays() {

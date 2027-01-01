@@ -20,7 +20,7 @@ Keywords: studio, classes, batch, schedule, timing, time, when, Ramit, teacher, 
 - Classes are live online on Google Meet, in three batches by day and time. Each batch meets on its own weekdays,
   at its own time in India, and all levels practise together in it. The app shows your batch's schedule on your
   phone's own clock, with India's time beside it when you are abroad.
-- When you sign up, you choose the batch whose schedule suits you, and the teacher confirms it. To move to another
+- When you sign up, you choose the batch whose schedule suits you, and the teacher confirms it. To change your
   batch later, ask the teacher.
 - Your level is a tag the teacher gives you: Beginner, Intermediate, Advanced, or Pain management (gentle and
   supported, for knee, back and neck pain). It sets the sequence you see for class, whatever your batch. You see it
@@ -50,14 +50,15 @@ Keywords: beginner, start, new, first time, how often, शुरुआत, न�
 - A stretch should feel like a gentle pull, never sharp pain. Ease off if anything hurts.
 - Use props. Bending the knees in forward bends is fine.
 - Progress comes from regular practice, not from pushing. Compare yourself only with yourself.
-- Rest in Balasana (child's pose) whenever you need to.
+- Rest whenever you need to: sit quietly, or lie in Shavasana.
 
 ## Flexibility, strength and stamina
 Keywords: flexibility, stiff, strength, weak, stamina, tired, लचीलापन, ताकत, थकान, लवचिकता, ताकद, दम
 
 - Flexibility grows slowly with regular practice. Warm up first and hold stretches with easy breathing.
 - Strength comes from holding standing poses, plank-like poses and balances for a few breaths.
-- Stamina builds through Surya Namaskar rounds and Vinyasa, increased gradually: add one or two rounds a week.
+- Stamina builds through Surya Namaskar rounds and Vinyasa, increased gradually: add one or two rounds a week. Skip
+  Surya Namaskar if you are pregnant, or have high blood pressure, heart disease or back pain.
 - If you are very flexible (for example after dance or gymnastics), focus on strength and control so you do not
   overstretch the joints.
 
@@ -71,18 +72,23 @@ Keywords: breath, breathing, nose, belly breathing, सांस, श्वा�
 - Stop any breathing practice that makes you dizzy, anxious or short of breath, and breathe normally.
 
 ## Pranayama practices
-Keywords: pranayama, anulom vilom, nadi shodhana, bhramari, ujjayi, kapalbhati, bhastrika, प्राणायाम, अनुलोम विलोम, भ्रामरी, कपालभाति
+Keywords: pranayama, anulom vilom, nadi shodhana, bhramari, ujjayi, kapalbhati, bhastrika, प्राणायाम, अनुलोम विलोम, भ्रामरी, कपालभाति, anulom, kapalabhati, shwas, उज्जायी, भस्त्रिका, नाडीशोधन, कपालभाती, pranayam
 
 - Anulom Vilom / Nadi Shodhana (alternate-nostril breathing): sit tall; close the right nostril with the thumb,
-  breathe in through the left; close the left, breathe out through the right; continue alternating, slow and
-  quiet. Safe for most people; keep it gentle and without breath holding unless the teacher guides you.
+  breathe in through the left; close the left, breathe out through the right; continue alternating, slow and quiet.
+  Safe for most people. Never hold the breath in pregnancy, or with high blood pressure or heart disease; others hold
+  it only as Ramit ji guides.
 - Bhramari (humming bee breath): breathe in through the nose, then hum softly like a bee as you breathe out. Many
-  people find it calming.
-- Ujjayi: a soft sound in the throat while breathing through the nose, used in Vinyasa to steady the pace.
-- Kapalabhati (forceful out-breaths) and Bhastrika are strong practices. Avoid them, unless your doctor and
-  teacher agree, if you are pregnant or have high blood pressure, heart disease, epilepsy, a hernia, glaucoma,
-  recent abdominal surgery, or are menstruating and uncomfortable. Learn them only with the teacher watching.
-- Do pranayama on an empty stomach, sitting comfortably with a straight back.
+  people find it calming. Skip it with an ear or nose infection; with heart disease, do it only if your doctor
+  agrees.
+- Ujjayi: a soft sound in the throat while breathing through the nose, used in Vinyasa to steady the pace. Never hold
+  the breath in pregnancy, or with high blood pressure, heart or lung disease. Skip it with low blood pressure; with
+  glaucoma, breathe out without the sound.
+- Kapalabhati (forceful out-breaths) and Bhastrika (forceful breaths in and out) are strong: do them only with Ramit
+  ji watching. Skip both in pregnancy, during periods, and with high blood pressure, heart or lung disease, a past
+  stroke, epilepsy, migraine, vertigo, nosebleeds, glaucoma, a brain tumour, a hernia, a stomach ulcer, a slipped
+  disc, an ear infection or recent belly surgery.
+- Do pranayama on an empty stomach, sitting comfortably with a straight back. Stop if you feel dizzy.
 
 ## Meditation (Dhyana)
 Keywords: meditation, dhyana, mind, focus, thoughts, ध्यान, मन, एकाग्रता, विचार
@@ -90,8 +96,8 @@ Keywords: meditation, dhyana, mind, focus, thoughts, ध्यान, मन, �
 - Sit comfortably on a cushion or chair with a straight, relaxed spine. Close the eyes or soften the gaze.
 - Rest attention on the breath. When the mind wanders, notice it kindly and come back. That return is the practice.
 - Start with 5 minutes a day and slowly lengthen it.
-- If meditation brings up distressing feelings, open your eyes, take a few slow breaths, and talk to the teacher or
-  a counsellor.
+- If meditation brings up distressing feelings, open your eyes, take a few slow breaths, and talk to the teacher or a
+  counsellor. With a serious mental illness, ask your doctor first.
 
 ## Yoga Nidra
 Keywords: yoga nidra, nidra, relaxation, deep rest, योग निद्रा, विश्राम, योगनिद्रा
@@ -100,67 +106,92 @@ Keywords: yoga nidra, nidra, relaxation, deep rest, योग निद्रा
 - The teacher guides attention through the body, the breath and simple images while you stay still and aware.
 - Use a blanket, as the body cools down. A pillow under the knees helps the lower back.
 - It is fine to fall asleep; with practice you stay aware for longer.
+- If you are more than three months pregnant, lie on the left side instead. With low blood pressure, ask Ramit ji
+  first. Get up slowly.
 
 ## Surya Namaskar (sun salutation)
-Keywords: surya namaskar, sun salutation, सूर्य नमस्कार, सूर्यनमस्कार
+Keywords: surya namaskar, sun salutation, सूर्य नमस्कार, सूर्यनमस्कार, suryanamaskar, surya namaskara, soorya namaskar
 
 - A sequence of 12 positions linked with the breath, practised as a warm-up or on its own.
 - Beginners: 2 to 4 slow rounds, bending the knees as needed, knees down in the plank.
-- Avoid or modify, with your doctor's advice, if you have high blood pressure, heart problems, a recent back or
-  wrist injury, or are pregnant.
+- Skip it if you are pregnant, or have high blood pressure, heart disease, back pain, a slipped disc, sciatica, a
+  hernia, a fever or a recent back or wrist injury.
+- During periods, skip it if it feels too much.
 
 ## Common poses (asanas)
-Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana, balasana, shavasana, आसन, मुद्रा, ताड़ासन, वृक्षासन, भुजंगासन, बालासन, शवासन
+Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana, balasana, shavasana, आसन, मुद्रा, ताड़ासन, वृक्षासन, भुजंगासन, बालासन, शवासन, shashankasana, shashankasan, child's pose, cat-cow, bridge, cobra, downward dog, setu bandhasana, sukhasana, शशांकासन, सेतुबन्धासन, सेतुबंधासन, त्रिकोणासन, मार्जारासन, सुखासन
 
-- Tadasana (mountain): stand tall, feet together or hip-width, weight even, arms by the sides. Teaches posture.
-- Vrikshasana (tree): balance on one leg, the other foot on the inner calf or thigh (never on the knee). Hold a
-  wall if needed.
-- Trikonasana (triangle): legs wide, reach sideways and rest the hand on the shin or a block. Keep the neck easy.
+- Tadasana (mountain): stand tall, feet together or hip-width, weight even, arms by the sides. Teaches posture. Stand
+  by a wall if unsteady.
+- Vrikshasana (tree): balance on one leg, the other foot on the inner calf or thigh (never on the knee). Hold a wall
+  if needed. Not with vertigo or arthritis; with high blood pressure, hands at the chest.
+- Trikonasana (triangle): legs wide, reach sideways and rest the hand on the shin or a block. Keep the neck easy. Not
+  with back pain, a slipped disc or sciatica.
 - Bhujangasana (cobra): lie on the belly, hands under the shoulders, lift the chest gently using the back. Keep the
-  elbows bent and the shoulders away from the ears.
-- Adho Mukha Svanasana (downward dog): hands and feet on the floor, hips lifted. Bend the knees freely.
-- Setu Bandhasana (bridge): lie on the back, knees bent, lift the hips. Do not turn the head while in the pose.
+  elbows bent and the shoulders away from the ears. Not when pregnant, or with a back injury, a hernia or a stomach
+  ulcer; with high blood pressure, only with Ramit ji.
+- Adho Mukha Svanasana (downward dog): hands and feet on the floor, hips lifted. Bend the knees freely. Not with high
+  blood pressure, heart disease or glaucoma.
+- Setu Bandhasana (bridge): lie on the back, knees bent, lift the hips. Do not turn the head while in the pose. Not
+  when pregnant, or with high blood pressure, heart disease, a hernia, or a neck or back injury.
 - Marjaryasana-Bitilasana (cat-cow): on hands and knees, round and arch the back with the breath. Good warm-up for
-  the spine.
-- Balasana (child's pose): kneel, sit back on the heels, rest the forehead down. A resting pose any time.
-- Shavasana (corpse pose): lie on the back, still and relaxed, at the end of every practice.
-- Sukhasana (easy seated pose): cross-legged, sitting on a cushion so the knees are lower than the hips.
+  the spine. Stop if it hurts.
+- Shashankasana (hare pose, like child's pose): kneel, sit back on the heels, rest the forehead down. A resting pose.
+  Not with high blood pressure, glaucoma or vertigo, or when the back, neck or knees hurt.
+- Shavasana (corpse pose): lie on the back, still and relaxed, at the end of every practice. When more than three
+  months pregnant, lie on the left side; with low blood pressure, ask Ramit ji first.
+- Sukhasana (easy seated pose): cross-legged, sitting on a cushion so the knees are lower than the hips. With knee,
+  hip or back pain, sit on a chair.
 
 ## Back pain
-Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी
+Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi
 
-- Gentle movement often helps everyday stiffness: cat-cow, knees-to-chest, gentle supine twists, bridge, and
-  child's pose, moving slowly with the breath.
-- Avoid deep forward bends with straight legs, deep twists and anything that causes sharp or shooting pain.
-- See a doctor before practising if pain spreads down a leg, comes with numbness, tingling or weakness, followed an
-  injury or fall, or comes with fever or problems passing urine.
+- Severe or sudden back pain, pain that runs down a leg, or pain with numbness, tingling, weakness or fever, or after
+  a fall or an injury: stop, do no poses, see a doctor and tell Ramit ji.
+- With weakness or numbness in both legs, or trouble passing urine or stool, go to a hospital at once or call 112.
+- For everyday stiffness only, slow and gentle movement often helps: cat-cow, lying on the back and bringing one knee
+  at a time to the chest (Pavanamuktasana), and a low bridge (Setu Bandhasana). Stop if it hurts.
+- Skip Pavanamuktasana and Setu Bandhasana if you are pregnant, or have a slipped disc, sciatica, a back injury, high
+  blood pressure, heart disease, a hernia or a stomach ulcer.
+- While the back hurts, skip Surya Namaskar, Shashankasana, Trikonasana, deep forward bends, deep twists and strong
+  backbends such as Dhanurasana.
 - Tell Ramit ji about back pain before class so he can suggest modifications.
 
 ## Knees and joints
-Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी
+Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya
 
-- Pad the knees with a folded blanket in kneeling poses.
-- Sit on a cushion or chair if cross-legged sitting hurts the knees.
-- In standing poses keep the knee in line with the second toe, and do not lock the knees straight.
-- Avoid deep kneeling poses such as Vajrasana if they hurt. Stop if a joint swells or hurts after practice and
-  ask your doctor.
+- With knee pain or arthritis, skip Vajrasana, Shashankasana, Padmasana and Utkatasana. In other kneeling poses, pad
+  the knees with a folded blanket.
+- Sit on a chair if cross-legged sitting hurts the knees.
+- In standing poses keep the knee in line with the second toe, and do not lock the knees straight. In Virabhadrasana,
+  bend the front knee only a little.
+- If a joint swells, or hurts badly or after practice, stop, see a doctor and tell Ramit ji.
 
 ## Neck, shoulders and desk work
-Keywords: neck pain, shoulder, desk, laptop, posture, गर्दन दर्द, कंधा, मानदुखी, खांदा
+Keywords: neck pain, shoulder, desk, laptop, posture, गर्दन दर्द, कंधा, मानदुखी, खांदा, neck, stiff neck, shoulders, frozen shoulder, spondylosis, spondylitis, cervical, headstand, shoulder stand, गर्दन, कंधे, सर्वाइकल, मान, मानेत, खांदे, gardan dard, mandukhi, kandha, khanda
 
-- Every hour at a desk: roll the shoulders, gently tilt the head side to side, and stretch the arms overhead.
+- Severe or sudden neck pain, or neck pain with numbness, tingling or weakness in an arm, or after an injury: stop,
+  do no poses, see a doctor and tell Ramit ji.
+- Every hour at a desk: roll the shoulders, gently tilt the head side to side, and stretch the arms overhead. Skip
+  the tilts if the neck hurts, and do not raise the arms with a frozen shoulder.
 - Keep the screen at eye level and the feet flat on the floor.
-- Avoid putting weight on the neck (such as headstand or shoulder stand) unless the teacher has taught you in person.
-- See a doctor if neck pain comes with arm numbness, tingling or weakness, or follows an injury.
+- Skip Shirshasana (headstand), Sarvangasana (shoulder stand) and Halasana (plough) if you are pregnant, or have neck
+  or back pain, high blood pressure, heart disease or glaucoma. Others do them only with Ramit ji, never alone.
+- With neck pain, also skip Matsyasana (fish), deep forward bends and strong backbends. Never drop the head back.
 
 ## High blood pressure and the heart
-Keywords: blood pressure, BP, hypertension, heart, cardiac, kapalbhati, kapalabhati, bhastrika, रक्तचाप, बीपी, दिल, हृदय, रक्तदाब
+Keywords: blood pressure, BP, hypertension, heart, cardiac, kapalbhati, kapalabhati, bhastrika, रक्तचाप, बीपी, दिल, हृदय, रक्तदाब, high bp, heart disease, उच्च रक्तचाप, कम रक्तचाप, हृदय रोग, उच्च रक्तदाब, कमी रक्तदाब, हृदयविकार, raktachap, raktadab, hriday
 
 - Gentle yoga, slow breathing and relaxation suit many people with controlled blood pressure, as a complement to
   the doctor's treatment, never instead of it.
-- Avoid head-down poses and inversions, holding the breath, Kapalabhati and Bhastrika, and straining.
+- Skip poses with the head down: Shirshasana, Sarvangasana, Halasana, Padahastasana, Adho Mukha Svanasana and
+  Shashankasana. Skip Surya Namaskar, Setu Bandhasana, Pavanamuktasana and strong backbends too (Ushtrasana,
+  Dhanurasana, Shalabhasana, Matsyasana).
+- Skip Kapalabhati and Bhastrika, never hold the breath, and do not strain. With heart disease, do Bhramari only if
+  your doctor agrees.
 - Keep the head above the heart and come up slowly from lying down.
 - Keep taking your medicine as your doctor prescribed. Ask your doctor before starting, and tell the teacher.
+- With low blood pressure, skip Ujjayi, Shitali and Dhanurasana, and ask Ramit ji before Shavasana or Yoga Nidra.
 - Stop at once and get help if you feel chest pain, pressure, or severe breathlessness.
 
 ## Diabetes
@@ -173,28 +204,32 @@ Keywords: diabetes, sugar, blood sugar, metformin, insulin, मधुमेह, 
 - Ask your doctor before starting, especially if you have eye, heart or nerve problems.
 
 ## Pregnancy
-Keywords: pregnant, pregnancy, prenatal, गर्भावस्था, गर्भवती, गरोदर, गरोदरपणा
+Keywords: pregnant, pregnancy, prenatal, गर्भावस्था, गर्भवती, गरोदर, गरोदरपणा, pregnancy yoga, prenatal pregnancy class, pregnant women, during pregnancy, expecting, trimester, गर्भ, गर्भारपण, garbhavati, garbhavastha, garodar
 
 - Practise only with your doctor's approval, and tell the teacher you are pregnant. A dedicated prenatal class is
   best.
-- Avoid lying on the belly, deep twists, strong abdominal work, Kapalabhati, Bhastrika, breath holding, jumping,
-  and overheating.
-- After the first three months, avoid lying flat on the back for long; lie on the left side instead.
+- Skip poses lying on the belly, backbends, deep forward bends, twists such as Vakrasana, upside-down poses, leg
+  raises, Pavanamuktasana and Surya Namaskar.
+- Skip Kapalabhati, Bhastrika and holding the breath. Avoid jumping and overheating.
+- After the first three months, avoid lying flat on the back for long; lie on the left side instead. In the last
+  months, skip balances such as Vrikshasana.
 - Stop and call your doctor if you feel pain, bleeding, dizziness, fluid leaking, or reduced baby movement.
 
 ## Periods
-Keywords: periods, menstruation, cramps, मासिक धर्म, पीरियड्स, पाळी, मासिक पाळी
+Keywords: periods, menstruation, cramps, मासिक धर्म, पीरियड्स, पाळी, मासिक पाळी, period, माहवारी, mahavari, masik pali
 
 - Whether to practise during a period is a personal choice. Many people prefer gentle practice, rest and
   breathing.
-- Gentle poses such as child's pose, supported bound-angle pose and gentle twists may feel comfortable.
-- Many traditions suggest avoiding inversions and strong abdominal work during the period.
+- Rest, slow breathing, or sitting in Bhadrasana with cushions under the knees may feel comfortable.
+- Skip upside-down poses (Shirshasana, Sarvangasana, Halasana), Vakrasana, Kapalabhati and Bhastrika during the
+  period, and Surya Namaskar if it feels too much.
 - See a doctor for very heavy bleeding or severe pain.
 
 ## Stress, anxiety and sleep
-Keywords: stress, anxiety, worry, sleep, insomnia, tension, तनाव, चिंता, नींद, ताण, काळजी, झोप
+Keywords: stress, anxiety, worry, sleep, insomnia, tension, तनाव, चिंता, नींद, ताण, काळजी, झोप, low mood, sad, उदास, उदासी, tanav, chinta, neend, udaas
 
-- Slow breathing with a longer out-breath, Bhramari, gentle stretching and Yoga Nidra help many people relax.
+- Slow breathing with a longer out-breath, Bhramari, gentle stretching and Yoga Nidra help many people relax. Skip
+  Bhramari with an ear or nose infection; with heart disease, do it only if your doctor agrees.
 - For sleep: a short, gentle practice and a few minutes of slow breathing before bed, screens off.
 - If stress, low mood or anxiety last for weeks or affect daily life, talk to a doctor or counsellor. Tele-MANAS,
   India's free mental-health helpline, is 14416, open all day.
