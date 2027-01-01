@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marathi: the teacher's video clips. Draft translation: to be read and corrected by a native speaker before release. -->
+<resources>
+    <string name="clip_of">व्हिडिओ: %1$s</string>
+    <string name="clip_preview">तुम्ही निवडलेला व्हिडिओ</string>
+    <string name="clip_play">चालू करा</string>
+    <string name="clip_pause">थांबवा</string>
+    <string name="clip_playing">चालू आहे</string>
+    <string name="clip_paused">थांबला आहे</string>
+    <string name="clip_sound_on">आवाज चालू करा</string>
+    <string name="clip_sound_off">आवाज बंद करा</string>
+    <string name="clip_position">व्हिडिओमधील जागा</string>
+    <string name="clip_failed">व्हिडिओ चालू झाला नाही. इंटरनेट तपासा आणि पुन्हा चालू करा.</string>
+    <string name="clip_keep">या फोनवर ठेवा</string>
+    <string name="clip_downloading">डाउनलोड होत आहे: %1$d%%</string>
+    <string name="clip_kept">या फोनवर आहे: इंटरनेटशिवायही चालेल</string>
+    <string name="clip_choose">व्हिडिओ निवडा</string>
+    <string name="clip_replace">व्हिडिओ बदला</string>
+    <string name="clip_delete">काढून टाका</string>
+    <string name="clip_delete_title">हा व्हिडिओ काढून टाकायचा?</string>
+    <string name="clip_delete_body">विद्यार्थ्यांना तो यापुढे दिसणार नाही. फाइल 30 दिवस स्टुडिओच्या Google Drive च्या ट्रॅशमध्ये राहील.</string>
+    <string name="clip_limit">व्हिडिओ जास्तीत जास्त 20 सेकंदांचा असू शकतो. तो कुठून सुरू व्हावा ते निवडा.</string>
+    <string name="clip_starts">%1$s पासून सुरू</string>
+    <string name="clip_upload">अपलोड करा</string>
+    <string name="clip_making">व्हिडिओ तयार होत आहे: %1$d%%</string>
+    <string name="clip_sending">अपलोड होत आहे: %1$d%%</string>
+    <string name="clip_finishing">झालेच आता</string>
+    <string name="err_drive_full">स्टुडिओची Google Drive भरली आहे. तिथे जागा करा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="err_drive_failed">Google Drive कडून योग्य उत्तर आले नाही. कृपया एका मिनिटाने पुन्हा प्रयत्न करा.</string>
+    <string name="err_clip_not_arrived">व्हिडिओ पूर्ण पोहोचला नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="err_clip_unreadable">हा व्हिडिओ तयार करता आला नाही. कृपया दुसरा निवडा.</string>
+    <string name="err_clip_gone">हा व्हिडिओ आता नाही.</string>
+</resources>

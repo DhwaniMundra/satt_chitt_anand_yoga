@@ -482,6 +482,11 @@ fun errorText(code: String): String {
             "class_overlap" -> R.string.err_class_overlap
             "class_answered" -> R.string.err_class_answered
             "sequence_closed" -> R.string.err_sequence_closed
+            "drive_full" -> R.string.err_drive_full
+            "drive_failed" -> R.string.err_drive_failed
+            "clip_not_arrived", "clip_expired" -> R.string.err_clip_not_arrived
+            "clip_unreadable" -> R.string.err_clip_unreadable
+            "clip_gone", "no_clip" -> R.string.err_clip_gone
             else -> R.string.err_generic
         },
         LocalTeacher.current, // for the messages that name the teacher

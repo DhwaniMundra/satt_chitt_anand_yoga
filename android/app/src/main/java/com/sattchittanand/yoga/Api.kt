@@ -145,6 +145,9 @@ class Api(private val token: () -> String?, private val exchange: Exchange, priv
     /** Each PUT replaces what it names, so each carries a request id and may be tried again. */
     suspend fun put(path: String, body: JSONObject, requestId: String = newRequestId()) = call("PUT", path, body, requestId, replays = true)
 
+    /** Each DELETE names what goes, and answers the same when it is gone already, so it may be tried again. */
+    suspend fun delete(path: String, requestId: String = newRequestId()) = call("DELETE", path, null, requestId, replays = true)
+
     /** A GET on the calling thread, for the companion's tools, which run on Gemma's own thread. */
     fun getNow(path: String): JSONObject = runBlocking { send("GET", path, null, null, false, null, null) }
 

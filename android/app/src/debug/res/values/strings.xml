@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clip_test">Clip test</string>
+    <string name="clip_test_none">No video yet</string>
+    <string name="clip_test_bhujangasana">Bhujangasana</string>
+    <string name="clip_test_tadasana">Tadasana</string>
+    <string name="clip_test_vajrasana">Vajrasana</string>
+</resources>

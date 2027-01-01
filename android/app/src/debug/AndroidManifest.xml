@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The clips on a screen of their own, to test them: adb shell am start -n com.sattchittanand.yoga/.ClipTestActivity,
+             signed in as the teacher to upload, or as a student to watch. -->
+        <activity
+            android:name=".ClipTestActivity"
+            android:exported="true" />
+    </application>
+</manifest>

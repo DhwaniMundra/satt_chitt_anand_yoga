@@ -114,6 +114,8 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.litertlm.android)
+    implementation(libs.media3.exoplayer)   // plays a clip, from Drive or from the phone
+    implementation(libs.media3.transformer) // cuts and shrinks the teacher's video before it is uploaded
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // the JVM tests parse the server's JSON: Android's org.json is a stub off the phone
 }
