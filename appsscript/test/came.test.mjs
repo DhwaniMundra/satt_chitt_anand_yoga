@@ -176,17 +176,37 @@ test('a class of a batch deleted since, and one with a list of its own, can be a
   assert.deepEqual(as(b, t, 'GET', '/teacher/sessions/' + id + '/practice').body.items.map((i) => i.item), ['halasana']);
 });
 
-test('the streak: a class checked in to late fills its own gap; one nobody had come to breaks the others\' until they say so too', () => {
+/** Three classes of Batch 3, the first and the last of which Asha and Dev both came to, and nobody yet the second. */
+function gap() {
   const { b, asha, dev } = studio();
-  const [first, second, third] = [5, 3, 1].map((days) => ended(b, days * DAY));
-  for (const who of [asha, dev]) [first, third].forEach((id) => came(b, who, id));
-  assert.deepEqual([streak(b, asha), streak(b, dev)], [2, 2], 'nobody came to the second: probably not held');
+  const classes = [5, 3, 1].map((days) => ended(b, days * DAY));
+  for (const who of [asha, dev]) [0, 2].forEach((i) => came(b, who, classes[i]));
+  return { b, asha, dev, second: classes[1], streaks: () => [streak(b, asha), streak(b, dev)] };
+}
+
+test('a class checked in to days later is in that student\'s own streak, and leaves the others\' as they are', () => {
+  const { b, asha, dev, second, streaks } = gap();
+  assert.deepEqual(streaks(), [2, 2], 'nobody came to the second: probably not held');
   assert.equal(came(b, asha, second).body.stats.streak_days, 3);
-  assert.equal(streak(b, dev), 1, 'held now, and Dev has not said they came');
-  assert.equal(came(b, dev, second).body.stats.streak_days, 3);
-  came(b, dev, second, false);
-  came(b, asha, second, false);
-  assert.deepEqual([streak(b, asha), streak(b, dev)], [2, 2], 'taken back, all is as it was');
+  assert.deepEqual(streaks(), [3, 2]);
+  assert.equal(came(b, dev, second).body.stats.streak_days, 3, 'it is in Dev\'s once Dev says so too');
+});
+
+test('a late check-in taken back leaves every streak as it was', () => {
+  const { b, asha, second, streaks } = gap();
+  came(b, asha, second);
+  assert.equal(came(b, asha, second, false).body.stats.streak_days, 2);
+  assert.deepEqual(streaks(), [2, 2]);
+});
+
+test('a class someone came to, or said so of within 12 hours after it, was held: it is in everyone\'s streak', () => {
+  for (const [late, left] of [[0, 0], [MIN, 1]]) {
+    const { b, asha, dev } = studio();
+    came(b, dev, ended(b, DAY));
+    const id = ended(b, 12 * HOUR + late);
+    came(b, asha, id);
+    assert.deepEqual([streak(b, asha), streak(b, dev)], [1, left], late ? 'a minute later: Asha\'s alone' : 'at 12 hours: held');
+  }
 });
 
 test('a send that comes again, or twice at once, is written once, and a late copy does not undo what came after', () => {

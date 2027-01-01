@@ -6033,21 +6033,22 @@ function ownClasses_(ctx, user) {
 /** Classes joined, the run of classes in a row the student came to, and the average mood change. The run goes back
  * through the classes of the batch the student was in at the time of each ([ownClasses_]; a move starts no new count), and any
  * other they joined; one checked in to counts at once. A class still to come or under way does not break it, nor
- * one nobody came to: it was probably not held. Sent as streak_days. */
+ * one nobody came to: it was probably not held. Someone who says later than afterCloses_ that they came has the class in
+ * their own run, and leaves everyone else's as it is. Sent as streak_days. */
 function practiceStats_(ctx, user) {
   const sessions = ctx.db.t('class_sessions').rows;
   const checkins = ctx.db.t('checkins').rows;
-  const held = {};
+  const first = {}; // when someone first said they came to a class
   const mine = {};
   checkins.forEach((c) => {
     if (c.phase !== 'before') return;
-    held[c.session_id] = true;
+    first[c.session_id] = c.session_id in first ? Math.min(first[c.session_id], c.created_at) : c.created_at;
     if (c.user_id === user.id) mine[c.session_id] = true;
   });
   const own = ownClasses_(ctx, user);
-  const ended = (s) => s.starts_at + s.duration_min * 60000 <= ctx.now;
+  const held = (s) => endOf_(s) <= ctx.now && first[s.id] <= afterCloses_(s);
   const run = sessions
-    .filter((s) => mine[s.id] || (held[s.id] && ended(s) && own(s)))
+    .filter((s) => mine[s.id] || (held(s) && own(s)))
     .sort((a, b) => b.starts_at - a.starts_at);
   let streak = 0;
   while (streak < run.length && mine[run[streak].id]) streak++;

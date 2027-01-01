@@ -300,8 +300,9 @@ phone app ◀──── HTTP 200 {"status": 401, "body": {...}} ────�
 - **After a class there are two limits.** For 12 hours after it ended a student can say how they feel (the mood after
   class, which days later would not be that), and the teacher can change what was in it. For 7 days a student can say
   that they came ("I was in class") and how its poses went. Coming said late is a check-in with no mood: it counts in the
-  streak, the insights and the numbers as any other, and makes a class nobody had checked in to one that was held, which a
-  classmate's streak then needs too. Nobody is noted as away, in the Sheet or in any answer: a class a student says
+  student's own streak, the insights and the numbers as any other. For everyone else's streak a class was held only when
+  someone checked in to it, or said that they came, no later than 12 hours after its end, so that nobody's falls because
+  of what a classmate says days later. Nobody is noted as away, in the Sheet or in any answer: a class a student says
   nothing of stays just that.
 - **Caching** (`CacheService`, ten minutes): the user a login token belongs to, and the settings. Each key carries a
   generation; a settings change, a logout, a password reset, or any hand edit in the Sheet (the `onEdit` trigger)
