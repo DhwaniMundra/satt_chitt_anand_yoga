@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -142,13 +144,13 @@ fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startM
                     update = { current.setVideoTextureView(it) })
             }
             if (!shown) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { poster() }
-            if (failed) {
-                Text(stringResource(R.string.clip_failed), Modifier.align(Alignment.TopCenter).padding(12.dp),
-                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            }
             if (loading) CircularProgressIndicator()
             // For TalkBack, which passes over the video's own view: the finger finds the name on top of it.
             Box(Modifier.matchParentSize().semantics { contentDescription = title; stateDescription = state })
+            if (failed) {
+                Text(stringResource(R.string.clip_failed), Modifier.align(Alignment.TopCenter).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             FilledIconButton(onClick = { player?.let { if (it.isPlaying) it.pause() else it.play() } ?: start() }, Modifier.size(48.dp)) {

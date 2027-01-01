@@ -72,9 +72,13 @@ class ClipFiles private constructor(private val context: Context) {
         return clips
     }
 
+    /** Google, but not a web page in the clip's place, which Drive sends for one when a file was downloaded too often that
+     *  day, and which the cache would keep. */
+    private val google = DefaultHttpDataSource.Factory().setContentTypePredicate { it?.startsWith("text/") != true }
+
     /** What the player reads through: a file as it is, an address by way of the cache. */
     val dataSource: DataSource.Factory = DefaultDataSource.Factory(
-        context, DataSource.Factory { CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory()).createDataSource() },
+        context, DataSource.Factory { CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(google).createDataSource() },
     )
 
     companion object {

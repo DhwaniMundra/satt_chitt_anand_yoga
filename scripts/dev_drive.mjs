@@ -7,6 +7,8 @@
 //   {"kbps": 800}                                uploads and downloads at that speed; 0 for full speed
 //   {"drop": "upload", "after_kb": 700}          the next upload breaks after that much ("download" likewise; "times": 2
 //                                                for the next two)
+//   {"pages": 2}                                 the next two downloads get a web page instead, with status 200: our guess
+//                                                at how Drive says a file was downloaded too often that day
 //   {"delay_ms": 900}                            each answer waits that long first, as Google's first byte does
 //   answer: {"uploads": [...], "downloads": [{"range", "status", "sent", "broken"}], "sent": <bytes served in all>}
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +19,7 @@ const TICK_MS = 50;
 
 export class DriveServer {
   constructor(drive, dir) {
-    Object.assign(this, { drive, dir, kbps: 0, delayMs: 0, drops: [], log: { uploads: [], downloads: [] } });
+    Object.assign(this, { drive, dir, kbps: 0, delayMs: 0, pages: 0, drops: [], log: { uploads: [], downloads: [] } });
     if (!existsSync(dir)) return;
     readdirSync(dir).filter((name) => name.endsWith('.json')).forEach((name) => {
       const file = JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -42,6 +44,7 @@ export class DriveServer {
     const asked = JSON.parse(text || '{}');
     if ('kbps' in asked) this.kbps = asked.kbps;
     if ('delay_ms' in asked) this.delayMs = asked.delay_ms;
+    if ('pages' in asked) this.pages = asked.pages;
     if (asked.drop) this.drops.push({ on: asked.drop, after: asked.after_kb * 1024, times: asked.times || 1 });
     const { log } = this;
     this.log = { uploads: [], downloads: [] };
@@ -107,7 +110,10 @@ export class DriveServer {
   }
 
   download(req, res, url) {
-    const answer = this.drive.download('https://drive.usercontent.google.com' + url.pathname + url.search, req.headers.range);
+    const answer = this.pages > 0
+      ? { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' }, body: '<html><body>Too many users have viewed or downloaded this file recently</body></html>' }
+      : this.drive.download('https://drive.usercontent.google.com' + url.pathname + url.search, req.headers.range);
+    if (this.pages > 0) this.pages -= 1;
     const entry = { range: req.headers.range || null, status: answer.status, sent: 0, broken: false };
     this.log.downloads.push(entry);
     console.log('drive: download ' + (req.headers.range || 'whole') + ' -> ' + answer.status);
