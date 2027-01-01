@@ -357,7 +357,8 @@ function mondayOf_(ms) {
  * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
- * someone answered, such as a pose taken out of the class after they did. Of those who came (`joined`), `came_later` is how
+ * someone answered, such as a pose taken out of the class after they did; an item the teacher has deleted is there only
+ * when someone answered it. Of those who came (`joined`), `came_later` is how
  * many said so only after the class had ended. `curriculum` is the first of them, for an app
  * that shows only one. */
 function classReview_(ctx) {
@@ -388,11 +389,12 @@ function classReview_(ctx) {
   }
   const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);
   if (!covered.length && plan) covered.push(plan);
-  const sequences = curriculum_(ctx).items;
+  const { library, items: sequences } = curriculum_(ctx);
+  const gone = (item) => library[item].hidden && !entries.some((e) => e.item === item);
   const order = [];
   (own ? [own] : covered.map((key) => sequences[key] || [])).forEach((list) => {
     list.forEach((i) => {
-      if (order.indexOf(i.item) < 0) order.push(i.item);
+      if (order.indexOf(i.item) < 0 && !gone(i.item)) order.push(i.item);
     });
   });
   entries.forEach((e) => {

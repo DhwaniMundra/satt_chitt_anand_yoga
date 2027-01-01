@@ -75,7 +75,7 @@ test('it can be said from the start of class, not before it', () => {
   assert.equal(home(b, asha).sessions.find((s) => s.id === id).checked_in, true);
 });
 
-test('taken back while nothing is said of the class; not once something is, nor a check-in from before it ended', () => {
+test('taken back while nothing is said of the class; not once something is, nor a check-in with a mood', () => {
   const { b, asha, dev } = studio();
   const id = ended(b, DAY);
   came(b, asha, id);
@@ -85,14 +85,31 @@ test('taken back while nothing is said of the class; not once something is, nor 
   assert.deepEqual(came(b, asha, id, false), refused(409, 'already_said'));
   as(b, asha, 'POST', '/sessions/' + id + '/practice', { entries: [] }); // what was said taken back first
   assert.equal(came(b, asha, id, false).status, 200);
-  const today = classStarted(b, 30, 'batch_3');
+  const today = classStarted(b, 50, 'batch_3'); // five minutes of it left, when the app already asks
   mood(b, asha, today, 'before');
   came(b, dev, today);
   b.state.offsetMs += 2 * HOUR;
-  for (const who of [asha, dev]) assert.deepEqual(came(b, who, today, false), refused(409, 'already_said'));
+  assert.deepEqual(came(b, asha, today, false), refused(409, 'already_said'));
+  assert.equal(came(b, dev, today, false).status, 200, '"I was there" in the last minutes of class');
+  assert.equal(recent(b, dev, today).checked_in, false);
   const evening = ended(b, HOUR);
   mood(b, asha, evening);
   assert.deepEqual(came(b, asha, evening, false), refused(409, 'already_said'), 'a mood is something said');
+});
+
+test('a class moved to later the same day after "I was there": it can still be taken back', () => {
+  const { b, t, asha } = studio();
+  const id = classStarted(b, 70, 'batch_3');
+  came(b, asha, id);
+  const moved = as(b, t, 'PUT', '/teacher/sessions/' + id + '/time', { time: '09:00', duration_min: 60 }).body;
+  assert.deepEqual(moved.joined_ids, [asha.user.id], 'a check-in moves with its class');
+  assert.equal(home(b, asha).sessions.find((s) => s.id === id).checked_in, true);
+  assert.equal(came(b, asha, id, false).status, 200, 'before the class begins again');
+  assert.equal(home(b, asha).sessions.find((s) => s.id === id).checked_in, false);
+  b.state.offsetMs += 3 * HOUR + 30 * MIN;
+  came(b, asha, id);
+  b.state.offsetMs += 2 * HOUR;
+  assert.deepEqual([came(b, asha, id, false).status, recent(b, asha, id).checked_in], [200, false], 'and after it');
 });
 
 test('"not this time" writes nothing, and no answer says who was away', () => {

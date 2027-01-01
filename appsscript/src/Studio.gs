@@ -231,7 +231,9 @@ function weekStarts_(now, batches) {
   return out;
 }
 
-/** Makes the next 7 days' classes match the batches, one class per batch per day. A day without its class gets one.
+/** Makes the next 7 days' classes match the batches, one class per batch per day. A day without its class gets one,
+ * unless that class would be over already: a day or a time the teacher gives a batch this afternoon makes no class of this
+ * morning.
  * A class whose time or length no longer matches the batch's (the owner changed it) is moved in its row, keeping its
  * id, its own link and its curriculum, when nobody has checked in to it and both its old and its new start are more
  * than an hour away (out of its check-in window, perhaps after its message was shared); otherwise it stays as it is,
@@ -269,8 +271,9 @@ function ensureWeek_(ctx) {
       want[dayOf(w)] = true;
       const rows = byDay[dayOf(w)] || [];
       const row = rows[0];
-      if (!row) todo.missing.push(w);
-      else if (rows.length === 1 && !row.time_set_by && free(row) && away(w.starts_at) &&
+      if (!row) {
+        if (endOf_(w) > ctx.now) todo.missing.push(w);
+      } else if (rows.length === 1 && !row.time_set_by && free(row) && away(w.starts_at) &&
         (row.starts_at !== w.starts_at || row.duration_min !== w.duration_min)) {
         todo.moved.push([row, w]);
       }

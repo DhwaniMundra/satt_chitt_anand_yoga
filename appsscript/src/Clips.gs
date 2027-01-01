@@ -47,25 +47,29 @@ function startClip_(ctx) {
 }
 
 /** The file has arrived: shares it by link and makes it the item's clip, in place of the one before. Asked again, it
- * answers as it did. One for an item deleted since is not shared. */
+ * answers as it did. One removed since, or whose item was deleted since, is not shown; when that happened while this was at
+ * Google, its link is closed again. */
 function finishClip_(ctx) {
   teacher_(ctx);
   const { path } = ctx.check({ path: PATH_CLIP_ });
   const clip = clipRow_(ctx, path.clip_id);
   if (clip.state === 'live') return { clip: clipJson_(clip) };
-  if (clip.state !== 'uploading' || (library_(ctx)[clip.item] || {}).hidden) throw new HttpError_(404, 'no_clip');
+  if (clip.state !== 'uploading' || isDeleted_(ctx, clip.item)) throw new HttpError_(404, 'no_clip');
   const file = drive_('get', DRIVE_FILES_ + '/' + clip.file_id + '?fields=size,mimeType,trashed', null, null, [404]);
   const arrived = file.status === 200 && !file.json.trashed && Number(file.json.size) === clip.bytes && file.json.mimeType === CLIP_TYPE_;
   if (!arrived) throw new HttpError_(409, 'clip_not_arrived');
   const link = drive_('post', DRIVE_FILES_ + '/' + clip.file_id + '/permissions?fields=id',
     { type: 'anyone', role: 'reader', allowFileDiscovery: false }).json.id;
   const shown = ctx.lock(() => {
-    takeOffClip_(ctx, clip.item);
     const row = clipRow_(ctx, path.clip_id);
-    ctx.db.t('clips').update(row, { state: 'live', link_id: link, changed_at: ctx.now });
-    return clipJson_(row);
+    if (row.state === 'live') return clipJson_(row); // another copy of this request was first
+    const wanted = row.state === 'uploading' && !isDeleted_(ctx, row.item);
+    if (wanted) takeOffClip_(ctx, row.item);
+    ctx.db.t('clips').update(row, { state: wanted ? 'live' : 'closing', link_id: link, changed_at: ctx.now });
+    return wanted ? clipJson_(row) : null;
   });
   closeClips_(ctx);
+  if (!shown) throw new HttpError_(404, 'no_clip');
   return { clip: shown };
 }
 
@@ -79,6 +83,12 @@ function removeClip_(ctx) {
   });
   closeClips_(ctx);
   return { ok: true };
+}
+
+/** Whether the teacher has deleted this item of the library (deleteItem_). */
+function isDeleted_(ctx, item) {
+  const row = library_(ctx)[item];
+  return Boolean(row && row.hidden);
 }
 
 /** Under the lock: no phone is given the item's clip from now on, if it has one. closeClips_ then closes its link. */

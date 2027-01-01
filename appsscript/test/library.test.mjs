@@ -167,6 +167,19 @@ test('a deleted item leaves the library, the sequences and the classes to come; 
   }
 });
 
+test('a class held after an item was deleted is reviewed without it; with every item of a sequence deleted, all goes on', () => {
+  const { b, t, s } = studio();
+  const [first, ...others] = curricula(b, s).curricula[0].items.map((i) => i.item);
+  remove(b, t, first);
+  const held = classStarted(b, 60, 'batch_3');
+  as(b, s, 'POST', '/sessions/' + held + '/came', { body: { came: true } });
+  const review = () => as(b, t, 'GET', '/teacher/sessions/' + held + '/practice').body.items.map((i) => i.item);
+  assert.deepEqual(review(), others);
+  others.forEach((item) => remove(b, t, item));
+  assert.deepEqual([curricula(b, s).curricula[0].items, review()], [[], []]);
+  for (const [who, path] of [[s, '/home'], [s, '/me/practice'], [t, '/teacher/home'], [t, '/teacher/library']]) assert.equal(as(b, who, 'GET', path).status, 200);
+});
+
 test('a deleted item\'s clip goes as a removed one does, also one still on its way', () => {
   const { b, t, s } = studio();
   const upload = (item) => {
