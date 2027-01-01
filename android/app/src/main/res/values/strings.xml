@@ -247,6 +247,10 @@
         <item>In pregnancy, or with high blood pressure, heart or lung disease, never hold the breath. Skip Bhramari with an ear or nose infection, and with heart disease unless your doctor agrees. Skip Ujjayi and Shitali with low blood pressure.</item>
         <item>Stop if you feel dizzy, anxious or short of breath, and breathe normally. Chest pain or pressure, fainting or severe breathlessness: call 112 at once.</item>
     </string-array>
+    <string-array name="care_any_pose">
+        <item>Pregnant, or with diabetes, high blood pressure, or a heart, back, neck or joint problem, or after a fall or surgery? Ask your doctor and the teacher before a new pose.</item>
+        <item>Stop if it hurts, or if you feel dizzy or shaky. Chest pain or pressure, fainting or severe breathlessness: call 112 at once.</item>
+    </string-array>
 
     <!-- Me -->
     <string name="classes_joined">Classes</string>

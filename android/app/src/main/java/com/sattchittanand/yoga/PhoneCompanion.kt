@@ -5,10 +5,12 @@ import android.util.Log
 import com.sattchittanand.yoga.companion.GemmaOnPhone
 import com.sattchittanand.yoga.companion.HISTORY_TURNS
 import com.sattchittanand.yoga.companion.KeptNote
+import com.sattchittanand.yoga.companion.LookedUp
 import com.sattchittanand.yoga.companion.PracticeCompanion
 import com.sattchittanand.yoga.companion.ItemName
 import com.sattchittanand.yoga.companion.StudentData
 import com.sattchittanand.yoga.companion.StudioNotes
+import com.sattchittanand.yoga.companion.Tools
 import com.sattchittanand.yoga.companion.URGENT_REPLY
 import com.sattchittanand.yoga.companion.UpcomingClass
 import com.sattchittanand.yoga.companion.isUrgent
@@ -39,32 +41,41 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
         )
     }
 
-    /** The reply to [message]; [history] holds the earlier messages, oldest first, [batch] names the student's batch
-     *  and [level] the tag the teacher has given them, if any. Emergency signs get the fixed reply first, with no model.
-     *  Never throws: if Gemma fails, the reply says so, with what was looked up by then, and the care to take, under it. */
-    suspend fun answer(user: User, store: LocalStore, message: String, lang: String, history: List<ChatLine>, batch: String?, level: String?): ChatLine {
-        if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
-        val tools = companion.tools(Data(api, store), lang)
-        fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains,
-            steps = tools.steps.toList(), care = companion.care(message, tools))
-        return try {
-            val firstName = user.name.trim().split(Regex("\\s+")).first()
-            val (answered, system) = withContext(Dispatchers.IO) {
-                companion.answeredCall(message, lang, tools) to companion.system(firstName, message, lang, tools, batch, level)
-            }
-            val earlier = history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }
-            val reply = gemma.reply(system, earlier, message, answered, tools.toolSets(), banForeign = lang == "mr")
-            val clean = if (lang == "en") reply else withoutGlosses(reply)
-            val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
-            check(text.isNotBlank()) { "empty reply" }
-            noteToSave(message, tools.used)?.let { store.addNote(it); tools.used += "save_my_note" }
-            line(text)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w("SCA-Companion", "Gemma could not answer", e)
-            line(NO_ANSWER.getValue(lang))
+    /** The reply to [message] ([PracticeCompanion.reply]). */
+    suspend fun answer(user: User, store: LocalStore, message: String, lang: String, history: List<ChatLine>, batch: String?, level: String?): ChatLine =
+        companion.reply(user, Data(api, store), message, lang, history, batch, level) { system, earlier, answered, tools ->
+            gemma.reply(system, earlier, message, answered, tools.toolSets(), banForeign = lang == "mr")
         }
+}
+
+/** The reply to [message] of the student whose [data] this is; [history] holds the earlier messages, oldest first, [batch]
+ *  names the student's batch and [level] the tag the teacher has given them, if any. Emergency signs get the fixed reply
+ *  first, with no model. Never throws: if Gemma ([ask]) fails, the reply says so, with what was looked up by then, and the
+ *  care to take, under it. */
+suspend fun PracticeCompanion.reply(
+    user: User, data: StudentData, message: String, lang: String, history: List<ChatLine>, batch: String?, level: String?,
+    ask: suspend (system: String, earlier: List<Pair<Boolean, String>>, answered: LookedUp?, tools: Tools) -> String,
+): ChatLine {
+    if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
+    val tools = tools(data, lang)
+    fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains,
+        steps = tools.steps.toList(), care = care(message, tools))
+    return try {
+        val firstName = user.name.trim().split(Regex("\\s+")).first()
+        val (answered, system) = withContext(Dispatchers.IO) {
+            answeredCall(message, lang, tools) to system(firstName, message, lang, tools, batch, level)
+        }
+        val reply = ask(system, history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }, answered, tools)
+        val clean = if (lang == "en") reply else withoutGlosses(reply)
+        val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
+        check(text.isNotBlank()) { "empty reply" }
+        noteToSave(message, tools.used)?.let { data.saveNote(it); tools.used += "save_my_note" }
+        line(text)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("SCA-Companion", "Gemma could not answer", e)
+        line(NO_ANSWER.getValue(lang))
     }
 }
 
