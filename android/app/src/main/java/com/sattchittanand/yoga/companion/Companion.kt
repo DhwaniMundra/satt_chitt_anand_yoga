@@ -594,10 +594,11 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
     }
 
     /** The care to show under the reply to [message]: of the health topics in the notes Gemma was given for it, the one that
-     *  fits the message best; null when there was none. */
+     *  fits the message best, one with lines of its own before [Care.ANY_POSE]; null when there was none. */
     fun care(message: String, tools: Tools): Care? {
         val words = tokenize(message).map(notes.retriever::expand)
-        return tools.given.filter { Care.of(it) != null }.maxByOrNull { notes.retriever.score(it, words) }?.let(Care::of)
+        val topics = tools.given.sortedByDescending { notes.retriever.score(it, words) }.mapNotNull(Care::of)
+        return topics.firstOrNull { it != Care.ANY_POSE } ?: topics.firstOrNull()
     }
 }
 

@@ -1,8 +1,11 @@
 package com.sattchittanand.yoga.companion
 
+import com.sattchittanand.yoga.ChatLine
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.User
+import com.sattchittanand.yoga.reply
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,6 +45,7 @@ class CareTest {
             Care.PERIODS to listOf("Can I practise during my periods?", "मासिक धर्म में योग?", "मासिक पाळीत योग करू का?"),
             Care.SURYA_NAMASKAR to listOf("How many rounds of Surya Namaskar?", "सूर्य नमस्कार कैसे करें?", "सूर्य नमस्कार कसे करू?"),
             Care.PRANAYAMA to listOf("How do I do Anulom Vilom?", "अनुलोम विलोम कैसे करें?", "भ्रामरी कशी करू?"),
+            Care.ANY_POSE to listOf("How do I do the bridge pose?", "मधुमेह में योग?", "ज्येष्ठांसाठी खुर्ची योग?"),
         )
         assertEquals(Care.entries.toSet(), asked.keys)
         asked.forEach { (care, messages) -> messages.zip(listOf("en", "hi", "mr")).forEach { (message, lang) -> assertEquals(message, care, care(message, lang)) } }
@@ -63,11 +67,29 @@ class CareTest {
         assertEquals("with no word of either, the first found", Care.KNEES, care("Is that fine for me?", "en", *searches))
     }
 
+    @Test fun theGeneralCardGivesWayToATopicsOwn() {
+        assertEquals(Care.ANY_POSE, care("Can I do chair yoga with diabetes?"))
+        assertEquals(Care.KNEES, care("Can I do chair yoga with diabetes?", "en", "knee pain arthritis"))
+    }
+
+    @Test fun theCardComesWhenHerReplyFailsToo() = runBlocking {
+        val asha = User(1, "Asha Patil", "", "student", "approved", null)
+        suspend fun reply(message: String, ask: () -> String) = companion.reply(asha, Nothing, message, "en", emptyList(), null, null) { _, _, _, _ -> ask() }
+        val message = "My back is stiff. What can I do?"
+        assertEquals(ChatLine("Try cat-cow.", fromStudent = false, tools = listOf("search_studio_notes"), care = Care.BACK), reply(message) { "Try cat-cow." })
+        for (failed in listOf(reply(message) { error("out of memory") }, reply(message) { " " })) {
+            assertTrue(failed.text, failed.text.startsWith("I could not answer"))
+            assertEquals(Care.BACK, failed.care)
+        }
+        val urgent = reply("My back is stiff and I have chest pain") { error("not asked") }
+        assertEquals("the urgent reply comes alone", ChatLine(URGENT_REPLY.getValue("en"), fromStudent = false, urgent = true), urgent)
+    }
+
     /** A title changed in the notes would lose its card without a word. */
     @Test fun eachTopicIsASectionOfTheNotes() {
-        for (care in Care.entries) {
-            assertNotNull(care.section, NOTES.retriever.sections.firstOrNull { Care.of(it) == care })
-            assertTrue("${care.section} in Marathi", care.section in NOTES.translations.getValue("mr"))
+        for (title in Care.entries.flatMap { it.sections.toList() }) {
+            assertTrue(title, NOTES.retriever.sections.any { it.title == title })
+            assertTrue("$title in Marathi", title in NOTES.translations.getValue("mr"))
         }
     }
 
