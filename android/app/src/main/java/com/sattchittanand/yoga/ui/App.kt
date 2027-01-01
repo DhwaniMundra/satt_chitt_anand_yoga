@@ -128,10 +128,11 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     }
     LaunchedEffect(vm.error, tab) { if (error != null && vm.error !in FORM_ERRORS) snackbar.showSnackbar(error) }
 
+    val practising = tab == "practice" && vm.solo != null // one pose at a time takes the whole screen
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            NavigationBar(containerColor = Palette.paper) {
+            if (!practising) NavigationBar(containerColor = Palette.paper) {
                 tabs.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t.key,

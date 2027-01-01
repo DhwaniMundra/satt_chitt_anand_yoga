@@ -10,14 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,9 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -37,7 +39,6 @@ import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassAnswers
 import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.ItemFeedback
-import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.Said
 import com.sattchittanand.yoga.planOf
@@ -78,11 +79,10 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
         ) {
             item {
                 Column {
-                    BackHeader(stringResource(R.string.how_did_it_go), close)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(session.batch.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = Palette.muted)
-                        TextButton(onClick = { asked = true; vm.refresh() }) { Text(stringResource(R.string.refresh)) }
+                    BackHeader(stringResource(R.string.how_did_it_go), close) {
+                        IconButton(onClick = { asked = true; vm.refresh() }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh), tint = Palette.moss) }
                     }
+                    Text("${session.batch.name} · ${momentLabel(session.startsAt)}", style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
                 }
             }
             item {
@@ -92,7 +92,7 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
                 }
             }
             if (curricula != null) {
-                fun title(item: String) = curricula.library[item]?.title(vm.prefs.lang) ?: item
+                fun title(item: String) = curricula.library[item]?.short(vm.prefs.lang) ?: item
                 if (answers.poses.isNotEmpty()) {
                     item { Text(stringResource(R.string.after_class_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
                 }
@@ -117,23 +117,15 @@ fun AfterClassScreen(vm: AppViewModel, session: ClassSession, before: Said?, clo
     }
 }
 
-/** One item: its four reactions in a row (tap again to clear), strain or pain, and a note. */
+/** One pose: its picture, the four answers, strain or pain, and a note. */
 @Composable
 private fun ItemCard(title: String, f: ItemFeedback, change: (ItemFeedback) -> Unit) {
-    var noting by rememberSaveable(f.item) { mutableStateOf(f.note.isNotEmpty()) } // open when changing a note said before
-    LaunchedEffect(f.note.isNotEmpty()) { if (f.note.isNotEmpty()) noting = true } // and when one comes with the day
     SectionCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            if (!noting) TextButton(onClick = { noting = true }) { Text(stringResource(R.string.add_note)) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PosePicture(f.item, Modifier.size(48.dp))
+            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         }
-        Choices(REACTIONS.map { stringResource(it) }, f.reaction?.minus(1)) { i ->
-            change(f.copy(reaction = if (f.reaction == i + 1) null else i + 1))
-        }
-        FilterChip(
-            selected = f.pain, onClick = { change(f.copy(pain = !f.pain)) }, label = { Text(stringResource(R.string.pain_flag)) },
-            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.danger, selectedLabelColor = Color.White),
-        )
-        if (noting) LimitedField(f.note, { change(f.copy(note = it)) }, Limits.NOTE, minLines = 2)
+        Answers(f.reaction) { change(f.copy(reaction = it)) }
+        StrainAndNote(f, change)
     }
 }

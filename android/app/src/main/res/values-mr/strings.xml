@@ -181,12 +181,11 @@
     <string name="tool_memory">तुमच्या नोंदी वाचल्या</string>
     <string name="urgent_label">कृपया लगेच मदत घ्या</string>
 
-    <string name="my_practice">माझा सराव</string>
     <string name="classes_joined">वर्ग</string>
-    <string name="streak">सलग वर्ग</string>
+    <string name="streak">सलग</string>
+    <string name="streak_spoken">सलग वर्ग</string>
     <string name="mood_lift">मूडमध्ये सुधारणा</string>
-    <string name="mood_lift_help">वर्गानंतर सरासरी तुम्हाला किती बरे वाटते (−4 ते +4).</string>
-    <string name="my_month">माझा महिना</string>
+    <string name="mood_lift_spoken">मूडमध्ये सुधारणा: वर्गानंतर तुम्हाला किती बरे वाटते, −4 ते +4</string>
     <string name="previous_month">मागील महिना</string>
     <string name="next_month">पुढील महिना</string>
     <string name="month_empty">या महिन्यात काही नोंद नाही.</string>
@@ -194,18 +193,6 @@
     <string name="mark_alone">स्वतः सराव</string>
     <string name="mark_strain">ताण किंवा वेदना</string>
     <string name="strain_in">ताण किंवा वेदना: %1$s</string>
-    <plurals name="month_classes">
-        <item quantity="one">%d वर्ग</item>
-        <item quantity="other">%d वर्ग</item>
-    </plurals>
-    <plurals name="month_alone">
-        <item quantity="one">%d वेळ स्वतः सराव</item>
-        <item quantity="other">%d वेळा स्वतः सराव</item>
-    </plurals>
-    <plurals name="month_strain">
-        <item quantity="one">%d दिवस ताण किंवा वेदना</item>
-        <item quantity="other">%d दिवस ताण किंवा वेदना</item>
-    </plurals>
     <string name="memory_title">आरोग्याच्या नोंदी</string>
     <string name="notes_help">फक्त याच फोनवर, तुम्ही %1$s यांच्याशी शेअर करेपर्यंत.</string>
     <string name="privacy">%1$s तुमची माहिती, फोटो आणि सराव पाहतात; ते स्टुडिओच्या Google Sheet मध्ये राहतात. चॅट याच फोनवर राहते; आरोग्याच्या नोंदीही, तुम्ही शेअर करेपर्यंत.</string>
@@ -262,7 +249,8 @@
     <string name="review_open">प्रत्येक आसन कसे झाले</string>
     <string name="review_counts">%1$d सामील · %2$d जणांनी सांगितले</string>
     <string name="review_empty">अजून कोणीही कसे झाले ते सांगितलेले नाही.</string>
-    <string name="each_item">प्रत्येक आसन कसे चालले आहे</string>
+    <string name="each_item">प्रत्येक आसन कसे झाले</string>
+    <string name="all">सर्व</string>
     <string name="no_items">वर्गानंतर प्रत्येक आसन कसे झाले ते सांगा; ते इथे दिसेल.</string>
     <string name="loading">लोड होत आहे…</string>
     <string name="signing_in">साइन इन होत आहे…</string>
@@ -282,10 +270,8 @@
     <string name="since">%1$s पासून</string>
     <string name="each_time">प्रत्येक वेळी</string>
     <string name="practise_alone">स्वतः सराव करा</string>
-    <string name="solo_help">काय सराव करायचा ते निवडा, मग एकेक करून करा: स्टॉपवॉचने वेळ मोजा आणि कसे झाले ते सांगा. पूर्ण केल्यावर ते जतन होते.</string>
-    <string name="repeat_last">तुमचा मागचा वर्ग पुन्हा करा: %1$s</string>
-    <string name="repeat_sequence">किंवा पूर्ण क्रम</string>
-    <string name="choose_items">किंवा आसने निवडा</string>
+    <string name="practise_alone_help">आसने निवडा आणि सुरू करा</string>
+    <string name="last_class">मागचा वर्ग</string>
     <string name="search_library">नावाने शोधा</string>
     <string name="search_clear">शोध पुसा</string>
     <string name="search_none">या नावाचे दुसरे आसन नाही.</string>
@@ -293,11 +279,11 @@
     <string name="type_pranayama">प्राणायाम</string>
     <string name="type_meditation">ध्यान</string>
     <string name="start_count">सुरू करा (%1$d)</string>
-    <string name="your_list">तुमची यादी</string>
     <string name="item_of">%2$d पैकी %1$d</string>
     <string name="watch_start">स्टॉपवॉच सुरू करा</string>
-    <string name="watch_stop">थांबवा</string>
-    <string name="next">पुढे</string>
+    <string name="watch_stop">स्टॉपवॉच थांबवा</string>
+    <string name="next_pose">पुढचे आसन</string>
+    <string name="pose_before">मागचे आसन</string>
     <string name="finish">पूर्ण करा</string>
     <string name="finish_here">इथेच पूर्ण करा</string>
     <string name="leave_title">हा सराव सोडायचा?</string>
@@ -403,6 +389,10 @@
     <plurals name="pain_times">
         <item quantity="one">ताण किंवा वेदना: %d वेळ</item>
         <item quantity="other">ताण किंवा वेदना: %d वेळा</item>
+    </plurals>
+    <plurals name="pain_short">
+        <item quantity="one">%d वेळा वेदना</item>
+        <item quantity="other">%d वेळा वेदना</item>
     </plurals>
     <plurals name="times_solo">
         <item quantity="one">स्वतः %d वेळ</item>

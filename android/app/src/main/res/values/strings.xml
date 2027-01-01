@@ -189,12 +189,11 @@
     <string name="urgent_label">Please get help now</string>
 
     <!-- Me -->
-    <string name="my_practice">My practice</string>
     <string name="classes_joined">Classes</string>
-    <string name="streak">Classes in a row</string>
+    <string name="streak">In a row</string>
+    <string name="streak_spoken">Classes in a row</string>
     <string name="mood_lift">Mood lift</string>
-    <string name="mood_lift_help">How much better you feel after class, on average (−4 to +4).</string>
-    <string name="my_month">My month</string>
+    <string name="mood_lift_spoken">Mood lift: how much better you feel after class, from −4 to +4</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
     <string name="month_empty">Nothing recorded this month.</string>
@@ -202,18 +201,6 @@
     <string name="mark_alone">On your own</string>
     <string name="mark_strain">Strain or pain</string>
     <string name="strain_in">Strain or pain: %1$s</string>
-    <plurals name="month_classes">
-        <item quantity="one">%d class</item>
-        <item quantity="other">%d classes</item>
-    </plurals>
-    <plurals name="month_alone">
-        <item quantity="one">%d on your own</item>
-        <item quantity="other">%d on your own</item>
-    </plurals>
-    <plurals name="month_strain">
-        <item quantity="one">strain or pain on %d day</item>
-        <item quantity="other">strain or pain on %d days</item>
-    </plurals>
     <string name="memory_title">Health notes</string>
     <string name="notes_help">Only on this phone, until you share one with %1$s.</string>
     <string name="privacy">%1$s sees your details, photo and practice, kept in the studio\'s Google Sheet. Chats stay on this phone; so do health notes, until you share one.</string>
@@ -271,7 +258,8 @@
     <string name="review_open">How each item went</string>
     <string name="review_counts">%1$d joined · %2$d said how it went</string>
     <string name="review_empty">No one has said how it went yet.</string>
-    <string name="each_item">How each item has gone</string>
+    <string name="each_item">How each pose went</string>
+    <string name="all">All</string>
     <string name="no_items">After class, say how each item went; it shows here.</string>
     <string name="loading">Loading…</string>
     <string name="signing_in">Signing in…</string>
@@ -291,10 +279,8 @@
     <string name="since">since %1$s</string>
     <string name="each_time">Each time</string>
     <string name="practise_alone">Practise on your own</string>
-    <string name="solo_help">Choose what to practise, then take one at a time: time it with the stopwatch and say how it went. It is saved when you finish.</string>
-    <string name="repeat_last">Repeat your last class: %1$s</string>
-    <string name="repeat_sequence">Or a whole sequence</string>
-    <string name="choose_items">Or choose items</string>
+    <string name="practise_alone_help">Choose poses and start</string>
+    <string name="last_class">Last class</string>
     <string name="search_library">Search by name</string>
     <string name="search_clear">Clear the search</string>
     <string name="search_none">No other pose by that name.</string>
@@ -302,11 +288,11 @@
     <string name="type_pranayama">Pranayama</string>
     <string name="type_meditation">Meditation</string>
     <string name="start_count">Start (%1$d)</string>
-    <string name="your_list">Your list</string>
     <string name="item_of">%1$d of %2$d</string>
     <string name="watch_start">Start the stopwatch</string>
-    <string name="watch_stop">Stop</string>
-    <string name="next">Next</string>
+    <string name="watch_stop">Pause the stopwatch</string>
+    <string name="next_pose">Next pose</string>
+    <string name="pose_before">The pose before</string>
     <string name="finish">Finish</string>
     <string name="finish_here">Finish here</string>
     <string name="leave_title">Leave this practice?</string>
@@ -412,6 +398,10 @@
     <plurals name="pain_times">
         <item quantity="one">Strain or pain: %d time</item>
         <item quantity="other">Strain or pain: %d times</item>
+    </plurals>
+    <plurals name="pain_short">
+        <item quantity="one">Pain once</item>
+        <item quantity="other">Pain %d times</item>
     </plurals>
     <plurals name="times_solo">
         <item quantity="one">%d solo</item>

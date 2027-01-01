@@ -22,15 +22,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +48,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sattchittanand.yoga.ItemFeedback
+import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.PoseArt
 import com.sattchittanand.yoga.R
 
@@ -118,6 +128,36 @@ fun Answers(reaction: Int?, pick: (Int?) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Strain or pain, felt or not, beside the way to add a note, which opens under them. */
+@Composable
+fun StrainAndNote(f: ItemFeedback, change: (ItemFeedback) -> Unit) {
+    var noting by rememberSaveable(f.item) { mutableStateOf(f.note.isNotEmpty()) } // open when changing a note said before
+    LaunchedEffect(f.note.isNotEmpty()) { if (f.note.isNotEmpty()) noting = true } // and when one comes with the day
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StrainToggle(f.pain, Modifier.weight(1f).fillMaxHeight()) { change(f.copy(pain = !f.pain)) }
+            Toggle(stringResource(R.string.add_note), noting, Palette.moss, Modifier.weight(1f).fillMaxHeight(), Icons.Filled.EditNote) { noting = !noting || f.note.isNotEmpty() }
+        }
+        if (noting) LimitedField(f.note, { change(f.copy(note = it)) }, Limits.NOTE, minLines = 2)
+    }
+}
+
+/** "Strain or pain", in red once felt. */
+@Composable
+fun StrainToggle(on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) = Toggle(stringResource(R.string.mark_strain), on, Palette.danger, modifier, Icons.Filled.Healing, onClick)
+
+/** A choice by itself, on or off: outlined in [color], and filled with it when on. */
+@Composable
+fun Toggle(words: String, on: Boolean, color: Color, modifier: Modifier = Modifier, icon: ImageVector? = null, onClick: () -> Unit) {
+    Surface(on, onClick, modifier, shape = CircleShape, color = if (on) color else Color.Transparent, border = BorderStroke(1.5.dp, if (on) color else color.copy(alpha = 0.45f))) {
+        Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            icon?.let { Icon(it, null, Modifier.size(20.dp), tint = if (on) Color.White else color) }
+            WholeWords(words, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, lineHeight = 20.sp), color = if (on) Color.White else color, textAlign = TextAlign.Center)
         }
     }
 }
