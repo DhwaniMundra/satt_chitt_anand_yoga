@@ -2,6 +2,8 @@
 # Builds the app with the JDK and Android SDK in tools/.
 #   scripts/build_app.sh             a debug APK for the dev backend: android/app/build/outputs/apk/debug/app-debug.apk
 #   scripts/build_app.sh --release   a signed release APK for the live web app, arm64-v8a: .local/release/
+#   scripts/build_app.sh --trial -PscaServer=<URL>   "SCA trial", for the phones, which installs beside the live app and talks to
+#                                    the trial web app at that address: android/app/build/outputs/apk/release/app-release.apk
 # The release reads the web app's URL from .local/live_backend_url.txt (one line) and is signed with the key in
 # .local/release/, made by the first release build; both stay out of git, and later releases need the same key.
 # Other arguments go to Gradle: -PscaServer=http://<laptop IP>:8000 for a debug build on a phone, -Pabi=x86_64 for a
@@ -10,6 +12,10 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SCA_ROOT/android"
 
+if [[ "${1:-}" == "--trial" ]]; then
+    shift
+    exec ./gradlew --console=plain assembleRelease -Ptrial "$@"
+fi
 if [[ "${1:-}" != "--release" ]]; then
     exec ./gradlew --console=plain assembleDebug "$@"
 fi

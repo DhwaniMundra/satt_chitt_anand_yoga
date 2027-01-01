@@ -105,6 +105,26 @@ test('a class someone has checked in to, or within the hour, stays when its batc
   assert.equal(home(b, other).sessions[1].starts_at, '2026-11-21T03:30:00Z');
 });
 
+test('a day or a time given to a batch once its hour has passed makes no class of that morning', () => {
+  const { b, t, code } = studio();
+  const s = signup(b, '9000000002', { code, batch: 'batch_1' });
+  at(b, '2026-11-18T15:00:00+05:30'); // a Wednesday
+  home(b, s);
+  change(b, t, 'batch_1', { days: ['tue', 'wed', 'thu', 'sat'] });
+  as(b, t, 'POST', '/teacher/batches', { name: 'New', days: ['wed'], time: '07:00', duration_min: 60 });
+  const mine = home(b, s);
+  assert.deepEqual([mine.recent, mine.after_class], [[], null], 'nobody is asked about a class that never was');
+  assert.deepEqual(day(b, t).earlier, []);
+  assert.deepEqual(starts(b, 'batch_1'), ['11-19T07:00', '11-21T07:00', '11-24T07:00']);
+  at(b, '2026-11-19T01:00:00+05:30');
+  home(b, s);
+  assert.deepEqual([starts(b, 'batch_1').at(-1), starts(b, 'batch_4')], ['11-25T07:00', ['11-25T07:00']], 'from next Wednesday on');
+  // One whose hour has come but is not over is made.
+  at(b, '2026-11-19T10:45:00+05:30');
+  change(b, t, 'batch_4', { days: ['thu'], time: '10:30' });
+  assert.ok((home(b, s), starts(b, 'batch_4')).includes('11-19T10:30'));
+});
+
 test('a name sent back as it was shown, in one language, leaves the others; a new one is every language\'s', () => {
   const { b, t } = studio();
   const names = () => ['en', 'hi', 'mr'].map((lang) => b.call('GET', '/studio', { query: { lang } }).body.batches[0].name);
@@ -112,6 +132,16 @@ test('a name sent back as it was shown, in one language, leaves the others; a ne
   assert.deepEqual(names(), ['Batch 1', 'बैच 1', 'बॅच १']);
   change(b, t, 'batch_1', { name: 'Sunrise' });
   assert.deepEqual(names(), ['Sunrise', 'Sunrise', 'Sunrise']);
+});
+
+test('a time moved to earlier than now leaves today\'s class where the students expect it', () => {
+  const { b, t, code } = studio();
+  const s = signup(b, '9000000002', { code, batch: 'batch_3' });
+  home(b, s);
+  change(b, t, 'batch_3', { time: '05:00' });
+  const mine = home(b, s);
+  assert.deepEqual(mine.sessions.map((x) => x.starts_at), ['2026-11-18T13:30:00Z', '2026-11-19T23:30:00Z', '2026-11-22T23:30:00Z']);
+  assert.deepEqual(mine.recent, []);
 });
 
 /** Batch 2 with an active, a deactivated and a waiting student, and one of Batch 1. */

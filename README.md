@@ -28,6 +28,7 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
 
 ## What it does
 
+<!-- TO FILL: the screens below are v1.1's; v1.2's tour takes their place -->
 <p>
   <img src="docs/media/screens/today.png" width="24%" alt="A student's Today tab">
   <img src="docs/media/screens/after_class.png" width="24%" alt="After class: how each item went">
@@ -37,15 +38,18 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
 
 **For a student**
 - **Joining:** a name, a phone number, the group code and the batch they prefer; the teacher confirms the batch. A
-  few questions for the teacher are optional, at any time.
-- **The Today tab:** the next class in their own time zone, with the sequence of their level and the Meet link; after
-  class, one tap per item and a flag for strain or pain.
+  photo and a few questions for the teacher are optional, at any time.
+- **The Today tab:** the next class in their own time zone with its Meet link, and its poses in pictures, in the sequence
+  of their level; each pose opens to a short animation and how to do it.
+- **After class:** one tap for each pose and a flag for strain or pain. A student who did not check in says "I was there",
+  then or up to 7 days later. Nobody is marked absent.
 - **Class times:** the batch's classes in the phone's calendar, fixed to India time, and a reminder before each
   class.
-- **The Practice tab:** how each asana has gone, in class and alone, and what the teacher wrote; My month, a calendar of
-  what was done; a stopwatch for practice on one's own.
-- **The Ask tab:** Gemma 4 on the phone, answering from their own practice and the studio's notes: "How is my Setu
-  Bandhasana going?" What they and the teacher wrote is shown under the answer, as they typed it.
+- **The Practice tab:** practice on one's own, one pose at a time, with its animation or the teacher's video above the
+  stopwatch; how each pose has gone, in class and alone, and what the teacher wrote; My month, a calendar of what was done.
+- **The Ask tab:** Sadhana, a practice companion: an AI, Gemma 4, that runs on the phone and answers from their own practice
+  and the studio's notes. "How is my Setu Bandhasana going?" What they and the teacher wrote is shown under the answer, as
+  they typed it.
 
 <p>
   <img src="docs/media/screens/class_sequence.png" width="24%" alt="The teacher changes a class's poses">
@@ -55,20 +59,22 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
 </p>
 
 **For the teacher**
-- **The Today tab:** a card per batch with the class's Meet link, to share anywhere; each student follows the sequence
-  of their own tag, or the teacher chooses one for the whole class and changes its poses, also while the class runs;
-  Change time moves one class.
-- **The Students tab:** the batch a new student asked for and their answers; placing and moving students; a tag for
-  each student's level (Beginner, Intermediate, Advanced, Pain management), which the student also sees; feedback on
-  any asana.
-- **The Insights tab:** mood before and after each class, and how each class went, strain or pain first.
+- **The Insights tab** opens first: strain or pain in the last two weeks and whose it is, mood before and after class,
+  students in class each day, and today's classes. A class opens to its link, who checked in, and its sequence, which the
+  teacher can change for that class alone, also while it runs.
+- **The Batches tab:** add, change and delete batches. Before one is deleted, each of its students gets another.
+- **The Students tab:** a directory with photos, batches and tags (Beginner, Intermediate, Advanced, Pain management); each
+  student's page has their answers, their practice pose by pose, and the teacher's feedback on it. Placing and moving
+  students; deactivating one who has left, with their practice kept.
+- **The Library tab:** each pose's body parts, benefits and cautions, as drafts that students see only once the teacher
+  confirms them; poses of the teacher's own; a 20-second video in place of an animation.
 
 ## Design decisions
 
 | Choice | Why |
 |---|---|
-| **One tap per item:** not yet, with effort, steady or at ease, plus a flag for strain or pain | Seconds after class, in words a student would use. Strain leads the class review |
-| **A privacy split.** The Gemma chat and health notes stay on the phone; check-ins, moods, reactions, notes on items, a new student's answers and the teacher's feedback go to the studio's Sheet | The teacher needs the practice record. A health note leaves the phone only if its student shares it |
+| **One tap per item:** still learning, with effort, steady or at ease, plus a flag for strain or pain | Seconds after class, in words a student would use. Strain leads the class review |
+| **A privacy split.** The Gemma chat and health notes stay on the phone; check-ins, moods, reactions, notes on items, a student's answers and photo, and the teacher's feedback go to the studio's Sheet | The teacher needs the practice record. A health note leaves the phone only if its student shares it |
 | **Gemma on the phone:** Gemma 4 E2B, a 2.6 GB opt-in download, with tools that see one student's data and do the sums in code | Questions never leave the phone. E2B matched the larger E4B. Left to add up rows itself, Gemma once got the sum wrong |
 | **A Google Sheet as the backend**, under an Apps Script web app | Free, with nothing to run, and every table is a tab the studio can read and correct |
 | **WhatsApp as one way to share.** A phone number is the account; shares go through Android's share sheet | The studio asked: a student may not use WhatsApp, and a class may keep in touch elsewhere |
@@ -77,6 +83,9 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
 | **Class times fixed to India time**, in the phone's own calendar and in a reminder from the app | A student abroad converted the time herself, missed a change of daylight saving time, and joined almost an hour late. The calendar entry moves by itself when her clocks change, and the studio needs no e-mail address |
 | **Each class has its own sequence,** started from a set format and changed from the app, also during class | No two classes are the same, and the teacher changes them while teaching. Answers go by pose, so those already given stay; one on a pose taken out is still sent |
 | **People's own words are shown, not retold** by the AI | Reading its answers showed Gemma changing the teacher's advice and calling a strain "slight". Under an answer, the app shows what each wrote |
+| **Drawn animations until there is a video of the teacher.** 42 of 45 poses, breaths and meditations move; the three inversions have a still | The class asked for pictures in place of text. Inversions are for class, with the teacher, and a clip invites copying |
+| **Health texts are drafts until the teacher confirms them,** pose by pose | They were written with AI from published texts. A student should not follow a caution the teacher has not read |
+| **Two limits after class:** 7 days to say "I was there" and how the poses went, 12 hours for the mood | Strain is still known days later. A mood remembered days later is not the mood after class |
 
 Every decision, with the options considered: [`docs/decisions.md`](docs/decisions.md).
 
@@ -93,7 +102,25 @@ v1.0 was published on 21 November 2026, and about 20 people in four batches used
 | The studio told of a student abroad who had come almost an hour late, before the app, after a change of clocks | The phone keeps the time ([24](docs/decisions.md)) | The class in the phone's calendar, fixed to India time, with a reminder |
 
 Reading the AI's answers led to one more change: what the teacher and the student wrote is shown as typed
-([29](docs/decisions.md)). Nothing a student had recorded is lost in the move to v1.1 ([27](docs/decisions.md)).
+([29](docs/decisions.md)). Nothing a student had recorded was lost in the move to v1.1 ([27](docs/decisions.md)).
+
+v1.2 comes from the use of v1.1.
+
+| What the class said | What was decided | In v1.2 |
+|---|---|---|
+| Too much text; an asana should have a picture, and a clip for practising alone | Drawn animations now, the teacher's own videos when there are any ([31, 35, 36](docs/decisions.md)) | A picture for every pose, a short animation for 42 of 45, a gentler one where the pain management sequence asks for less |
+| A student should be able to check in after class, and say later how it went | 7 days for coming and for the poses, 12 hours for the mood ([37](docs/decisions.md)) | "Were you in class?" on the Today tab, and the last week's classes behind it |
+| The teacher should run the batches, the students and the poses | From the app, with past practice always kept ([33, 34](docs/decisions.md)) | Four tabs: Insights, Batches, Students, Library |
+| "Not yet" is a strange thing to say; the companion should be more of a person | Plain words, and a name ([16](docs/decisions.md)) | "Still learning"; Sadhana, who says she is an AI on the phone |
+
+### How the animations were made
+
+A script draws them all from one set of definitions ([`scripts/make_poses.py`](scripts/make_poses.py)): a figure with bones
+of fixed length, moved from one position to the next. Code checks every frame: no part sinks into the mat or floats above it,
+hands and feet stay where they are placed, limbs do not pass through each other, the neck stays within limits. Two reviews
+compared the clips with the app's own words for each pose, the Common Yoga Protocol and other Indian texts, and their
+corrections were made. **No yoga teacher or physiotherapist has checked them yet.**
+More: [v1.2, how the animations were made](docs/iterations/v1.2.md#how-the-animations-were-made).
 
 ## How it was developed
 
@@ -120,7 +147,8 @@ The record: [iteration log](docs/iterations/README.md) · [evaluations, every an
 
 | Version | Date | What is new |
 |---|---|---|
-| **[1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1)** | 23 December 2026 | The teacher changes a class while teaching; My month; classes in the phone's calendar; batches as times, levels as tags; a shorter sign-up; people's own words under the AI's answers |
+| **[1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)** | TO FILL (date) | Pictures and short animations of the poses; checking in after class, for a week; a photo; Sadhana, the companion; the teacher runs batches, students and a library of poses from the app |
+| [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) | 23 December 2026 | The teacher changes a class while teaching; My month; classes in the phone's calendar; batches as times, levels as tags; a shorter sign-up; people's own words under the AI's answers |
 | [1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) | 21 November 2026 | The first version the class used: answers saved on the phone first, a breathing circle while connecting, one class moved to another time |
 | [0.9.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v0.9.1) | 20 November 2026 | Test release: works without WhatsApp, the streak counted in classes |
 | [0.9](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v0.9) | 19 November 2026 | First test release: batches, one tap for each asana, the teacher's feedback, Gemma on the phone |
@@ -129,12 +157,12 @@ Every change, version by version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## In class
 
-About 20 people in the four batches, the teacher and the students, have used
-[v1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) since 21 November 2026, with their consent. The studio's Sheet records what the app is for
+About 20 people, the teacher and the students, have used the app since
+[v1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) on 21 November 2026, with their consent. The studio's Sheet records what the app is for
 (attendance, moods, how each item went, strain or pain, notes on items, practice alone, the teacher's feedback). The
-Gemma chat stays on the phones, and so do health notes unless a student shares one. v1.1 is live: the
-studio's backend has run it since 24 December 2026. The class moves to the three new batches next
-([how](appsscript/README.md#update-later)), and the four level batches then become each student's tag.
+chat with the companion stays on the phones, and so do health notes unless a student shares one. The studio's backend has run
+v1.1 since 24 December 2026, and the class has moved from the four level batches to the three by day and time
+([how](appsscript/README.md#update-later)); each student's old level became their tag.
 
 ### Masked data: the first ten days
 
@@ -160,6 +188,8 @@ flowchart LR
 
 - **The backend** is an Apps Script web app over a Google Sheet in the studio's Drive
   ([`appsscript/`](appsscript/README.md)).
+- **The teacher's videos** go from the phone straight to the studio's Google Drive, and play inside the app. Not tried with a
+  real upload yet.
 - **Gemma 4 E2B runs on the phone.** Its tools hand it only that student's data, with the sums done in code. A phone
   with too little memory is told so.
 
@@ -167,12 +197,16 @@ flowchart LR
 
 - Gemma never diagnoses, promises a cure or advises on medicine. Emergency signs get a fixed reply with 112 and
   Tele-MANAS (14416) before any model runs.
-- What a student says about themselves is for them and the teacher; the Sheet's Dashboard shows it only as counts.
-- **How often Gemma is right:** read by hand, 18 of 21 answers hold, and 12 of 18 to questions it had not been tried on
-  ([every answer](docs/evals/companion_v1.1_phone.md)). Questions typed in Hindi or Marathi with Latin letters fail most.
+- What a student says about themselves, and their photo, are for them and the teacher; the Sheet's Dashboard shows the
+  answers only as counts.
+- **The benefits and cautions in the library** are drafts, written with AI from published texts, and students see a pose's only
+  once the teacher has confirmed them. **The cautions in the companion's notes** come from the same kind of texts and are
+  general guidance. No yoga teacher or doctor has read those yet.
+- **How often Gemma is right:** TO FILL (v1.2's numbers, read by hand). In v1.1, 18 of 21 answers held, and 12 of 18 to
+  questions it had not been tried on ([every answer](docs/evals/companion_v1.1_phone.md)). Questions typed in Hindi or Marathi with Latin letters fail most.
   So nothing that matters depends on it: the app itself shows every strain, and what people wrote.
-- The Marathi health notes were read by a second Marathi speaker. The app's newest Hindi and Marathi lines wait for a
-  native reader.
+- The Marathi health notes were read by a second Marathi speaker before v1.2 added its cautions to them. Those, and the
+  app's newest Hindi and Marathi lines, wait for a native reader.
 
 ## Try it
 
@@ -184,7 +218,7 @@ scripts/demo.sh         # the dev backend on demo data, the 6 GB emulator with G
 ```
 
 Password `demo123`: the teacher `9800000001`; students `9800000002` to `9800000006` and `9800000008`; `9800000007` is
-waiting to be placed. The demo's people and practice are synthetic.
+waiting to be placed, and `9800000009` and `9800000010` are deactivated. The demo's people and practice are synthetic.
 
 ## Credits
 

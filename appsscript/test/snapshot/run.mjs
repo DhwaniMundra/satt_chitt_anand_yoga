@@ -18,6 +18,10 @@ export function answers(change = () => {}) {
   change(b);
   setSetting(b, 'teacher_code', 'TEACH123');
   setSetting(b, 'group_code', 'GRP234');
+  // The week's classes are in the Sheet already, as on one in use, where they are made days ahead.
+  b.state.offsetMs = -3 * 3600000;
+  b.evaluate("ensureWeek_(new Context_({ token: '' }, {}))");
+  b.state.offsetMs = 0;
   const tokens = {};
   const out = [];
   for (const step of steps) {

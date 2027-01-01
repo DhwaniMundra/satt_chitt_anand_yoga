@@ -300,8 +300,9 @@ function checkin_(ctx) {
 }
 
 /** "I was in class": records that the student came to a class of theirs, as a check-in with no mood, from its start until
- * answersClose_; said again, it changes nothing. `came` false takes that back, while nothing is said of the class, unless
- * they had checked in before the class ended; a student who never said they came is not noted as away. */
+ * answersClose_; said again, it changes nothing. `came` false takes that back, while nothing is said of the class: also in
+ * its last minutes, or once it was moved to later that day. A check-in with a mood stays. A student who never said they
+ * came is not noted as away. */
 function came_(ctx) {
   const user = currentUser_(ctx);
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.came });
@@ -316,12 +317,12 @@ function came_(ctx) {
     const mine = checkins.rows.filter((c) => c.user_id === user.id && c.session_id === row.id);
     const joined = mine.filter((c) => c.phase === 'before')[0];
     if (!(joined || own)) throw new HttpError_(403, 'other_batch');
-    if (ctx.now < row.starts_at) throw new HttpError_(400, 'checkin_closed');
+    if (body.came && ctx.now < row.starts_at) throw new HttpError_(400, 'checkin_closed');
     if (ctx.now > answersClose_(row)) throw new HttpError_(400, 'after_closed');
     if (body.came && !joined) checkins.insert([coming]);
     if (!body.came && joined) {
       const said = mine.length > 1 || ctx.db.t('practice').rows.some((p) => p.user_id === user.id && p.session_id === row.id);
-      if (said || joined.created_at <= endOf_(row)) throw new HttpError_(409, 'already_said');
+      if (said || joined.mood !== null) throw new HttpError_(409, 'already_said');
       checkins.remove([joined]);
     }
     return keepAnswer_(ctx.request, { ok: true, stats: practiceStats_(ctx, user) });

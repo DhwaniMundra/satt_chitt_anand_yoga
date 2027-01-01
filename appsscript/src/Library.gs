@@ -2,7 +2,7 @@
 // An item of the library tab has three lists for people to read: the body parts it works on, its benefits and its
 // cautions. Drafts of them come with this code (POSE_INFO, from content/pose_info.json) for the teacher to check. Only the
 // teacher sees a draft, or a list saved on an item not confirmed yet; students are given an item's lists once the teacher
-// has confirmed it (`info_at`), so nothing unread about health reaches them.
+// has confirmed it (`info_at`), so no list of the library reaches them unread.
 //
 // A list is kept one entry a line, in a column for each language. What the teacher types is in one language: it empties
 // the other two, which then show it as typed, so the languages never say different things. A list saved empty is "-", so

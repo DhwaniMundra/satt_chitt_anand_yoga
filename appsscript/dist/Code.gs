@@ -5883,7 +5883,9 @@ function weekStarts_(now, batches) {
   return out;
 }
 
-/** Makes the next 7 days' classes match the batches, one class per batch per day. A day without its class gets one.
+/** Makes the next 7 days' classes match the batches, one class per batch per day. A day without its class gets one,
+ * unless that class would be over already: a day or a time the teacher gives a batch this afternoon makes no class of this
+ * morning.
  * A class whose time or length no longer matches the batch's (the owner changed it) is moved in its row, keeping its
  * id, its own link and its curriculum, when nobody has checked in to it and both its old and its new start are more
  * than an hour away (out of its check-in window, perhaps after its message was shared); otherwise it stays as it is,
@@ -5921,8 +5923,9 @@ function ensureWeek_(ctx) {
       want[dayOf(w)] = true;
       const rows = byDay[dayOf(w)] || [];
       const row = rows[0];
-      if (!row) todo.missing.push(w);
-      else if (rows.length === 1 && !row.time_set_by && free(row) && away(w.starts_at) &&
+      if (!row) {
+        if (endOf_(w) > ctx.now) todo.missing.push(w);
+      } else if (rows.length === 1 && !row.time_set_by && free(row) && away(w.starts_at) &&
         (row.starts_at !== w.starts_at || row.duration_min !== w.duration_min)) {
         todo.moved.push([row, w]);
       }
@@ -6715,7 +6718,8 @@ function mondayOf_(ms) {
  * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
- * someone answered, such as a pose taken out of the class after they did. Of those who came (`joined`), `came_later` is how
+ * someone answered, such as a pose taken out of the class after they did; an item the teacher has deleted is there only
+ * when someone answered it. Of those who came (`joined`), `came_later` is how
  * many said so only after the class had ended. `curriculum` is the first of them, for an app
  * that shows only one. */
 function classReview_(ctx) {
@@ -6746,11 +6750,12 @@ function classReview_(ctx) {
   }
   const covered = curriculumKeys_(ctx).filter((key) => theirs[key]);
   if (!covered.length && plan) covered.push(plan);
-  const sequences = curriculum_(ctx).items;
+  const { library, items: sequences } = curriculum_(ctx);
+  const gone = (item) => library[item].hidden && !entries.some((e) => e.item === item);
   const order = [];
   (own ? [own] : covered.map((key) => sequences[key] || [])).forEach((list) => {
     list.forEach((i) => {
-      if (order.indexOf(i.item) < 0) order.push(i.item);
+      if (order.indexOf(i.item) < 0 && !gone(i.item)) order.push(i.item);
     });
   });
   entries.forEach((e) => {
@@ -6904,7 +6909,7 @@ function itemFeedback_(ctx) {
 // An item of the library tab has three lists for people to read: the body parts it works on, its benefits and its
 // cautions. Drafts of them come with this code (POSE_INFO, from content/pose_info.json) for the teacher to check. Only the
 // teacher sees a draft, or a list saved on an item not confirmed yet; students are given an item's lists once the teacher
-// has confirmed it (`info_at`), so nothing unread about health reaches them.
+// has confirmed it (`info_at`), so no list of the library reaches them unread.
 //
 // A list is kept one entry a line, in a column for each language. What the teacher types is in one language: it empties
 // the other two, which then show it as typed, so the languages never say different things. A list saved empty is "-", so
@@ -7235,25 +7240,29 @@ function startClip_(ctx) {
 }
 
 /** The file has arrived: shares it by link and makes it the item's clip, in place of the one before. Asked again, it
- * answers as it did. One for an item deleted since is not shared. */
+ * answers as it did. One removed since, or whose item was deleted since, is not shown; when that happened while this was at
+ * Google, its link is closed again. */
 function finishClip_(ctx) {
   teacher_(ctx);
   const { path } = ctx.check({ path: PATH_CLIP_ });
   const clip = clipRow_(ctx, path.clip_id);
   if (clip.state === 'live') return { clip: clipJson_(clip) };
-  if (clip.state !== 'uploading' || (library_(ctx)[clip.item] || {}).hidden) throw new HttpError_(404, 'no_clip');
+  if (clip.state !== 'uploading' || isDeleted_(ctx, clip.item)) throw new HttpError_(404, 'no_clip');
   const file = drive_('get', DRIVE_FILES_ + '/' + clip.file_id + '?fields=size,mimeType,trashed', null, null, [404]);
   const arrived = file.status === 200 && !file.json.trashed && Number(file.json.size) === clip.bytes && file.json.mimeType === CLIP_TYPE_;
   if (!arrived) throw new HttpError_(409, 'clip_not_arrived');
   const link = drive_('post', DRIVE_FILES_ + '/' + clip.file_id + '/permissions?fields=id',
     { type: 'anyone', role: 'reader', allowFileDiscovery: false }).json.id;
   const shown = ctx.lock(() => {
-    takeOffClip_(ctx, clip.item);
     const row = clipRow_(ctx, path.clip_id);
-    ctx.db.t('clips').update(row, { state: 'live', link_id: link, changed_at: ctx.now });
-    return clipJson_(row);
+    if (row.state === 'live') return clipJson_(row); // another copy of this request was first
+    const wanted = row.state === 'uploading' && !isDeleted_(ctx, row.item);
+    if (wanted) takeOffClip_(ctx, row.item);
+    ctx.db.t('clips').update(row, { state: wanted ? 'live' : 'closing', link_id: link, changed_at: ctx.now });
+    return wanted ? clipJson_(row) : null;
   });
   closeClips_(ctx);
+  if (!shown) throw new HttpError_(404, 'no_clip');
   return { clip: shown };
 }
 
@@ -7267,6 +7276,12 @@ function removeClip_(ctx) {
   });
   closeClips_(ctx);
   return { ok: true };
+}
+
+/** Whether the teacher has deleted this item of the library (deleteItem_). */
+function isDeleted_(ctx, item) {
+  const row = library_(ctx)[item];
+  return Boolean(row && row.hidden);
 }
 
 /** Under the lock: no phone is given the item's clip from now on, if it has one. closeClips_ then closes its link. */
@@ -7636,8 +7651,9 @@ function checkin_(ctx) {
 }
 
 /** "I was in class": records that the student came to a class of theirs, as a check-in with no mood, from its start until
- * answersClose_; said again, it changes nothing. `came` false takes that back, while nothing is said of the class, unless
- * they had checked in before the class ended; a student who never said they came is not noted as away. */
+ * answersClose_; said again, it changes nothing. `came` false takes that back, while nothing is said of the class: also in
+ * its last minutes, or once it was moved to later that day. A check-in with a mood stays. A student who never said they
+ * came is not noted as away. */
 function came_(ctx) {
   const user = currentUser_(ctx);
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.came });
@@ -7652,12 +7668,12 @@ function came_(ctx) {
     const mine = checkins.rows.filter((c) => c.user_id === user.id && c.session_id === row.id);
     const joined = mine.filter((c) => c.phase === 'before')[0];
     if (!(joined || own)) throw new HttpError_(403, 'other_batch');
-    if (ctx.now < row.starts_at) throw new HttpError_(400, 'checkin_closed');
+    if (body.came && ctx.now < row.starts_at) throw new HttpError_(400, 'checkin_closed');
     if (ctx.now > answersClose_(row)) throw new HttpError_(400, 'after_closed');
     if (body.came && !joined) checkins.insert([coming]);
     if (!body.came && joined) {
       const said = mine.length > 1 || ctx.db.t('practice').rows.some((p) => p.user_id === user.id && p.session_id === row.id);
-      if (said || joined.created_at <= endOf_(row)) throw new HttpError_(409, 'already_said');
+      if (said || joined.mood !== null) throw new HttpError_(409, 'already_said');
       checkins.remove([joined]);
     }
     return keepAnswer_(ctx.request, { ok: true, stats: practiceStats_(ctx, user) });
@@ -7975,7 +7991,8 @@ function setup() {
   }
   const message = 'Set up. Teacher sign-up code: ' + codes.teacher_code + ' (for ' + STUDIO.teacher.short.en + ', used once). Group code: ' +
     codes.group_code + '. Both are kept in the hidden "settings" tab (View > Hidden sheets). ' +
-    'Next: Deploy > New deployment > Web app, Execute as Me, Who has access Anyone.';
+    'Next, the first time: Deploy > New deployment > Web app, Execute as Me, Who has access Anyone. For an update: Deploy > Manage ' +
+    'deployments > the pencil > New version, which keeps the address the app calls.';
   Logger.log(message);
   return message;
 }
