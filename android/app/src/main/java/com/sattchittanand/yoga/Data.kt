@@ -80,8 +80,8 @@ class Prefs(context: Context) : SignupMemory, OutboxMemory {
         get() = store.getBoolean("asked_notifications", false)
         set(value) = store.edit().putBoolean("asked_notifications", value).apply()
 
-    /** The classes put aside on the Today tab ("Not this time", "Later"), each as its student's id and its own: the card asks
-     *  about them no more. Only this phone knows. */
+    /** The classes put aside ("Not this time", "Later"), each as its student's id and its own: the Today tab's card asks about
+     *  them no more. Only this phone knows. */
     var classesAside: Set<String>
         get() = store.getStringSet("classes_aside", null).orEmpty()
         set(value) = store.edit().putStringSet("classes_aside", value).apply()

@@ -44,6 +44,12 @@ data class RecentClass(val session: ClassSession, val said: Said?, val faces: Bo
     }
 }
 
-/** The class the Today tab's one card is about: the newest the student has said nothing of, or has just said how it went
- *  (while the faces are asked, so that the card can say it is kept); none of those put [aside]. */
-fun Home.toAsk(now: Instant, aside: Set<Int>): RecentClass? = recent.firstOrNull { it.id !in aside && (it.said == null || it.asksFaces(now)) }
+/** The class the Today tab's one card is about: the newest, and no other, until the student has said how it went (and then
+ *  while the faces are asked, so that the card can say it is kept), unless put [aside]. */
+fun Home.toAsk(now: Instant, aside: Set<Int>): RecentClass? =
+    recent.firstOrNull()?.takeIf { it.id !in aside && (it.said == null || it.asksFaces(now)) }
+
+/** How many classes, but the one [asked] about, the student could still say something of: not those put [aside] as ones they
+ *  were not in. */
+fun Home.toTell(asked: RecentClass?, aside: Set<Int>): Int =
+    recent.count { it.id != asked?.id && it.said == null && (it.session.checkedIn || it.id !in aside) }

@@ -720,7 +720,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- classes that are over ----------
 
-    /** The classes this student has put aside on the Today tab, whose card asks about them no more. */
+    /** The classes this student has put aside: the Today tab's card asks about them no more ([toAsk], [toTell]). */
     var classesAside by mutableStateOf<Set<Int>>(emptySet()); private set
 
     /** Puts a class aside. Nothing is sent: that a student was not there is theirs to know. */

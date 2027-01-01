@@ -432,6 +432,7 @@
     <string name="not_this_time">Not this time</string>
     <string name="later">Later</string>
     <string name="earlier_classes">Earlier classes</string>
+    <string name="to_tell_about">%1$d to tell about</string>
     <string name="last_days">The last 7 days</string>
     <string name="you_were_there">You were there ✓</string>
     <string name="undo">Undo</string>
