@@ -194,7 +194,7 @@ private fun SendFeedback(vm: AppViewModel, back: () -> Unit) {
 
 /** The student's own new password: the current one, then the new one twice. */
 @Composable
-private fun ChangePassword(vm: AppViewModel, back: () -> Unit) {
+fun ChangePassword(vm: AppViewModel, back: () -> Unit) {
     var current by rememberSaveable { mutableStateOf("") }
     var new by rememberSaveable { mutableStateOf("") }
     var again by rememberSaveable { mutableStateOf("") }

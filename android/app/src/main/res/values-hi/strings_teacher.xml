@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The teacher's screens. -->
+<resources>
+    <!-- Insights -->
+    <string name="settings">सेटिंग्स</string>
+    <string name="two_weeks">पिछले दो हफ़्ते</string>
+    <plurals name="students_waiting">
+        <item quantity="one">%d विद्यार्थी बैच के इंतज़ार में</item>
+        <item quantity="other">%d विद्यार्थी बैच के इंतज़ार में</item>
+    </plurals>
+    <plurals name="mood_lift_from">
+        <item quantity="one">मूड में सुधार %1$s, कक्षा से पहले और बाद के %2$d चेक-इन से</item>
+        <item quantity="other">मूड में सुधार %1$s, कक्षा से पहले और बाद के %2$d चेक-इन से</item>
+    </plurals>
+    <string name="each_day">हर दिन कक्षा में विद्यार्थी</string>
+    <string name="last_week">पिछला हफ़्ता</string>
+    <string name="this_week">यह हफ़्ता</string>
+    <string name="nobody_came">अभी कक्षा में कोई नहीं आया।</string>
+    <string name="todays_classes">आज की कक्षाएँ</string>
+    <string name="classes_on">कक्षाएँ: %1$s</string>
+    <string name="no_classes">आगे कोई कक्षा नहीं है।</string>
+    <string name="class_done">हो गई</string>
+    <plurals name="joined_count">
+        <item quantity="one">%d जुड़े</item>
+        <item quantity="other">%d जुड़े</item>
+    </plurals>
+    <plurals name="checked_in_count">
+        <item quantity="one">%d का चेक-इन</item>
+        <item quantity="other">%d का चेक-इन</item>
+    </plurals>
+    <string name="no_link_yet">अभी लिंक नहीं</string>
+    <string name="classes_went">कक्षाएँ कैसी रहीं</string>
+    <string name="students_wrote">विद्यार्थियों ने क्या लिखा</string>
+    <string name="no_data">अभी कोई चेक-इन नहीं।</string>
+    <string name="nothing_written">अभी कुछ नहीं।</string>
+    <string name="no_strain">इन दो हफ़्तों में कोई खिंचाव या दर्द नहीं।</string>
+    <string name="mood_before_after">पहले %1$s · बाद में %2$s</string>
+
+    <!-- A class -->
+    <string name="everyday_link">%1$s का रोज़ का लिंक</string>
+    <string name="meet_link">Google Meet लिंक</string>
+    <string name="link_only_here">सिर्फ़ इस कक्षा के लिए।</string>
+    <string name="save_and_share">सेव करके शेयर करें</string>
+    <string name="share_with_class">कक्षा से शेयर करें</string>
+    <string name="share_class">%1$s कक्षा से शेयर करें</string>
+    <string name="by_tag">विद्यार्थी के टैग से</string>
+    <string name="one_for_all">सबके लिए एक</string>
+    <string name="no_tag_sees">टैग नहीं: %1$s</string>
+    <plurals name="students_count">
+        <item quantity="one">%d विद्यार्थी</item>
+        <item quantity="other">%d विद्यार्थी</item>
+    </plurals>
+    <string name="no_students_in_batch">इस बैच में अभी कोई विद्यार्थी नहीं।</string>
+    <string name="checked_in_of">%2$d में से %1$d का चेक-इन</string>
+    <string name="joined_of">%2$d में से %1$d जुड़े</string>
+    <string name="has_checked_in">चेक-इन किया</string>
+    <string name="change_time">समय बदलें</string>
+    <string name="change_link">लिंक बदलें</string>
+    <string name="starts_india">शुरू, भारत का समय</string>
+    <string name="length">अवधि</string>
+    <string name="choose_time">समय चुनें</string>
+    <string name="in_five_minutes">5 मिनट में</string>
+    <string name="time_saved">कक्षा का समय बदल गया</string>
+    <string name="time_set_by_you">समय आपने तय किया</string>
+
+    <!-- Batches -->
+    <string name="new_batch">नया बैच</string>
+    <string name="no_batches">अभी कोई बैच नहीं।</string>
+    <string name="batch_name">नाम</string>
+    <string name="days">दिन</string>
+    <string name="batch_change_help">आने वाली कक्षाएँ और विद्यार्थियों के कैलेंडर नए दिन या समय के साथ बदलते हैं। एक घंटे के भीतर की कक्षा, या जिसमें किसी ने चेक-इन किया हो, वैसी ही रहती है।</string>
+    <string name="batch_added">बैच जुड़ गया</string>
+    <string name="delete_batch">बैच हटाएँ</string>
+    <string name="only_batch">अकेला बैच हटाया नहीं जा सकता।</string>
+    <string name="delete_ask">%1$s को हटाएँ?</string>
+    <plurals name="where_to">
+        <item quantity="one">पहले, इसका %d विद्यार्थी कहाँ जाएगा?</item>
+        <item quantity="other">पहले, इसके %d विद्यार्थी कहाँ जाएँगे?</item>
+    </plurals>
+    <string name="each_their_own">हर विद्यार्थी के लिए चुनें</string>
+    <string name="choose_batch">बैच चुनें</string>
+    <string name="delete_batch_keeps">इसकी आने वाली कक्षाएँ हट जाएँगी। पिछली कक्षाएँ और सबका अभ्यास बना रहेगा।</string>
+    <string name="class_soon">आज %1$s बजे कक्षा, %2$s</string>
+    <string name="class_on_now">कक्षा चल रही है, %1$s तक</string>
+    <string name="better_after">अभी हटाने पर इसके विद्यार्थियों को यह कक्षा नहीं दिखेगी। कक्षा के बाद हटाना बेहतर है।</string>
+    <plurals name="move_and_delete">
+        <item quantity="one">%d विद्यार्थी को भेजकर हटाएँ</item>
+        <item quantity="other">%d विद्यार्थियों को भेजकर हटाएँ</item>
+    </plurals>
+    <string name="batch_deleted">बैच हट गया</string>
+    <string name="group_link">कक्षा के ग्रुप का लिंक</string>
+    <string name="group_link_help">विद्यार्थी ‘आज’ टैब से इसी लिंक से कक्षा का ग्रुप खोलते हैं। वैकल्पिक।</string>
+    <string name="not_set">नहीं है</string>
+    <string name="err_last_batch">यह अकेला बैच है, इसलिए रहेगा। पहले दूसरा जोड़ें।</string>
+    <string name="err_batch_has_students">इस बीच एक विद्यार्थी इस बैच में आया है। कृपया उनके लिए भी बैच चुनें।</string>
+    <string name="err_empty_name">कृपया नाम लिखें।</string>
+
+    <!-- Students -->
+    <string name="active_count">सक्रिय %1$d</string>
+    <string name="deactivated_count">निष्क्रिय %1$d</string>
+    <string name="search_students">नाम या नंबर से खोजें</string>
+    <string name="no_student_found">इस नाम या नंबर का कोई विद्यार्थी नहीं।</string>
+    <string name="no_students">अभी कोई विद्यार्थी नहीं। उन्हें बुलाएँ।</string>
+    <string name="no_deactivated">कोई निष्क्रिय नहीं है।</string>
+    <string name="deactivated_help">उन्हें अब कक्षाएँ नहीं दिखतीं। उनका अभ्यास बना रहता है, और आप उन्हें फिर सक्रिय कर सकते हैं।</string>
+    <string name="asked_for">%1$s माँगा है</string>
+    <string name="asked_for_none">बैच के इंतज़ार में</string>
+    <string name="place">बैच दें</string>
+    <string name="place_student">%1$s को बैच दें</string>
+    <string name="move_student">%1$s का बैच बदलें</string>
+    <string name="activate_student">%1$s को सक्रिय करें</string>
+    <string name="place_in">%1$s में रखें</string>
+    <string name="move_to">%1$s में भेजें</string>
+    <string name="batch_note">अपने लिए नोट (वैकल्पिक)</string>
+    <string name="invite_students">विद्यार्थियों को बुलाएँ</string>
+    <string name="group_code_label">ग्रुप कोड</string>
+    <string name="group_code_teacher">विद्यार्थी इसी से साइन अप करते हैं।</string>
+    <string name="new_code">नया कोड</string>
+    <string name="new_code_ask">नया ग्रुप कोड बनाएँ?</string>
+    <string name="new_code_why">जिन विद्यार्थियों के पास पुराना कोड है, वे उससे साइन अप नहीं कर पाएँगे।</string>
+    <string name="send_invite">न्योता भेजें</string>
+
+    <!-- A student's profile -->
+    <string name="student">विद्यार्थी</string>
+    <string name="call_student">%1$s को फ़ोन करें</string>
+    <string name="batch">बैच</string>
+    <string name="tag">टैग</string>
+    <string name="no_tag">कोई टैग नहीं</string>
+    <string name="give_suggested">%1$s दें</string>
+    <string name="suggested_why">उनके जवाबों से सुझाव</string>
+    <string name="tag_sets">इसी से तय होता है कि कक्षा में उन्हें कौन सा क्रम दिखे।</string>
+    <string name="about_student">%1$s के बारे में</string>
+    <string name="intake_none">अभी कुछ नहीं बताया।</string>
+    <string name="intake_age">%1$d वर्ष</string>
+    <string name="intake_height">%1$d से.मी.</string>
+    <string name="intake_weight">%1$d कि.ग्रा.</string>
+    <string name="intake_meals">खाना: %1$s</string>
+    <string name="knee_pain">घुटने में दर्द</string>
+    <string name="back_pain">पीठ में दर्द</string>
+    <string name="neck_pain">गर्दन में दर्द</string>
+    <string name="shoulder_pain">कंधे में दर्द</string>
+    <string name="hip_pain">कूल्हे में दर्द</string>
+    <string name="other_pain">दूसरा दर्द</string>
+    <string name="see_all">सब देखें</string>
+    <string name="health_note_shared">आपसे साझा किया स्वास्थ्य नोट</string>
+    <string name="how_poses_went">हर आसन कैसा रहा</string>
+    <string name="all">सभी</string>
+    <plurals name="pain_count">
+        <item quantity="one">%d बार दर्द</item>
+        <item quantity="other">%d बार दर्द</item>
+    </plurals>
+    <string name="give_password">नया पासवर्ड दें</string>
+    <string name="new_password">नया पासवर्ड</string>
+    <string name="new_password_ask">%1$s के लिए नया पासवर्ड?</string>
+    <string name="new_password_why">इससे %1$s हर फ़ोन से साइन आउट हो जाएँगे। उन्हें नया पासवर्ड दें।</string>
+    <string name="new_password_is">%1$s का नया पासवर्ड: %2$s</string>
+    <string name="copy">कॉपी करें</string>
+    <string name="copied">कॉपी हो गया</string>
+    <string name="deactivate_student">विद्यार्थी को निष्क्रिय करें</string>
+    <string name="deactivate">निष्क्रिय करें</string>
+    <string name="deactivate_ask">%1$s को निष्क्रिय करें?</string>
+    <string name="deactivate_why">%1$s को अब कक्षाएँ नहीं दिखेंगी। उनका अभ्यास बना रहेगा, और आप उन्हें फिर सक्रिय कर सकते हैं।</string>
+    <string name="activate">सक्रिय करें</string>
+    <string name="deactivated_since">%1$s से निष्क्रिय</string>
+    <string name="former_student">एक पूर्व विद्यार्थी</string>
+
+    <!-- Library -->
+    <string name="new_pose">नया आसन</string>
+    <string name="search_poses">%1$d आसन और प्राणायाम में खोजें</string>
+    <string name="your_video">आपका वीडियो</string>
+    <string name="body_parts">शरीर के अंग</string>
+    <string name="draft_hidden">मसौदा: विद्यार्थियों को अभी नहीं दिखता</string>
+    <string name="confirm">पक्का करें</string>
+    <string name="confirmed">अब विद्यार्थियों को दिखता है</string>
+    <string name="students_see">विद्यार्थियों को यह दिखता है</string>
+    <string name="one_a_line">हर पंक्ति में एक</string>
+    <string name="entries_limit">ज़्यादा से ज़्यादा %1$d पंक्तियाँ, हर एक में %2$d अक्षर।</string>
+    <string name="saved_as_draft">आसन पक्का करने पर विद्यार्थियों को दिखेगा।</string>
+    <string name="seen_at_once">विद्यार्थियों को बदलाव तुरंत दिखेगा।</string>
+    <string name="in_every_language">तीनों भाषाओं में सब इसे वैसा ही पढ़ेंगे जैसा आप लिखेंगे।</string>
+    <string name="nothing_here">अभी कुछ नहीं</string>
+    <string name="edit_what">बदलें: %1$s</string>
+    <string name="names">नाम</string>
+    <string name="pose_name">नाम</string>
+    <string name="english_name">अंग्रेज़ी नाम (वैकल्पिक)</string>
+    <string name="sanskrit_name">देवनागरी में नाम (वैकल्पिक)</string>
+    <string name="add_to_library">लाइब्रेरी में जोड़ें</string>
+    <string name="pose_added">आसन जुड़ गया</string>
+    <string name="delete_pose">यह आसन हटाएँ</string>
+    <string name="delete_pose_from">यह इनमें है: %1$s। यह उनसे और आने वाली कक्षाओं से हट जाएगा।</string>
+    <string name="delete_pose_unused">यह किसी क्रम में नहीं है।</string>
+    <string name="delete_pose_video">इसका आपका वीडियो भी हट जाएगा।</string>
+    <string name="delete_pose_keeps">पिछले अभ्यास में इसका नाम रहेगा।</string>
+    <string name="delete">हटाएँ</string>
+    <string name="pose_deleted">आसन हट गया</string>
+    <string name="err_no_item">यह आसन अब लाइब्रेरी में नहीं है।</string>
+
+    <!-- A video of the teacher's -->
+    <string name="replace_with_video">अपना वीडियो लगाएँ</string>
+    <string name="add_video">अपना वीडियो जोड़ें</string>
+    <string name="another_video">दूसरा वीडियो चुनें</string>
+    <string name="replaces_animation">ऐनिमेशन की जगह लेगा</string>
+    <string name="replaces_video">आपके पहले वीडियो की जगह लेगा</string>
+    <plurals name="seconds_long">
+        <item quantity="one">%d सेकंड</item>
+        <item quantity="other">%d सेकंड</item>
+    </plurals>
+    <string name="at_most">ज़्यादा से ज़्यादा %1$d</string>
+    <string name="uploading">अपलोड हो रहा है</string>
+    <string name="preparing">तैयार हो रहा है</string>
+    <string name="mb_of">%2$s में से %1$s MB</string>
+    <string name="to_drive">स्टूडियो की Google Drive में</string>
+    <string name="plays_in_app">यह ऐप के अंदर चलता है। जिसके पास इसका लिंक हो, वह भी इसे खोल सकता है।</string>
+    <string name="see_upload">अपलोड देखें</string>
+    <string name="cancel_upload">अपलोड रद्द करें</string>
+    <string name="other_upload">एक और वीडियो अपलोड हो रहा है: %1$s</string>
+    <string name="delete_video">अपना वीडियो हटाएँ</string>
+</resources>

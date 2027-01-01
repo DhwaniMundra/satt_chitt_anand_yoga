@@ -20,8 +20,9 @@ import java.io.File
 
 enum class UploadStep { MAKING, SENDING, FINISHING }
 
-/** The teacher's new clip for [item] on its way: where it stands, and why it stopped, if it did. */
-data class Upload(val item: String, val step: UploadStep, val fraction: Float = 0f, val error: String? = null)
+/** The teacher's new clip for [item] on its way: where it stands, how large the file is once it is made ([bytes]), and why
+ *  it stopped, if it did. */
+data class Upload(val item: String, val step: UploadStep, val fraction: Float = 0f, val bytes: Long = 0, val error: String? = null)
 
 /** The clips for the screens: what there is to play, the copies kept on this phone, and the teacher's uploads. */
 class ClipsViewModel(app: Application) : AndroidViewModel(app) {
@@ -128,7 +129,7 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun carry(draft: Draft) {
         fun at(step: UploadStep, fraction: Float = 0f) {
-            upload = Upload(draft.item, step, fraction)
+            upload = Upload(draft.item, step, fraction, draft.made?.length() ?: 0)
         }
         val file = draft.made ?: File(getApplication<Application>().cacheDir, "clip_to_send.mp4").also { to ->
             at(UploadStep.MAKING)

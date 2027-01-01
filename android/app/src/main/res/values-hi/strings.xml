@@ -75,8 +75,6 @@
     <string name="place_in_batch">बैच चुनें</string>
     <string name="approve_into">%1$s में मंज़ूर करें</string>
     <string name="move_batch">बैच बदलें</string>
-    <string name="move_to">%1$s में भेजें</string>
-    <string name="batch_note">समीक्षा के लिए नोट (वैकल्पिक)</string>
     <string name="take_back">वापस लें</string>
     <string name="intake_title">आपके बारे में</string>
     <string name="about_short">उम्र, खाना, दर्द</string>
@@ -111,9 +109,6 @@
     <string name="send_to">%1$s को भेजें</string>
     <string name="intake_thanks">धन्यवाद। %1$s अब आपके जवाब देख सकते हैं।</string>
     <string name="intake_pain">दर्द: %1$s</string>
-    <string name="intake_none">अभी अपने बारे में कोई जवाब नहीं</string>
-    <string name="intake_meals">खाना: %1$s</string>
-    <string name="see_all">सब देखें</string>
     <string name="open_group">कक्षा का ग्रुप खोलें</string>
     <string name="how_feel_before">अभी आप कैसा महसूस कर रहे हैं?</string>
     <string name="how_feel_after">कक्षा पूरी! अब आप कैसा महसूस कर रहे हैं?</string>
@@ -221,20 +216,10 @@
     <string name="logout">लॉग आउट</string>
 
     <string name="classes_title">आपकी कक्षाएँ</string>
-    <string name="meet_link">Google Meet लिंक</string>
     <string name="uses_standing_link">बैच का रोज़ का लिंक लगा है</string>
-    <string name="no_link_yet">अभी लिंक नहीं है</string>
-    <plurals name="joined_count">
-        <item quantity="one">%d जुड़ा</item>
-        <item quantity="other">%d जुड़े</item>
-    </plurals>
     <string name="settings_title">कक्षा लिंक और ग्रुप</string>
     <string name="standing_link">हर बैच का रोज़ का Meet लिंक</string>
     <string name="standing_link_help">बैच की जिस कक्षा का अपना लिंक नहीं, उसमें यही लगेगा।</string>
-    <string name="group_link">कक्षा के ग्रुप का लिंक (वैकल्पिक)</string>
-    <string name="group_code_label">ग्रुप कोड</string>
-    <string name="invite_students">विद्यार्थियों को बुलाएँ</string>
-    <string name="new_code">नया कोड</string>
     <string name="saved">सेव हो गया</string>
     <string name="saving">सेव हो रहा है…</string>
     <string name="not_sent">अभी भेजा नहीं गया: ऑनलाइन होने पर अपने आप चला जाएगा।</string>
@@ -243,9 +228,6 @@
     <string name="approved">मंज़ूर</string>
     <string name="removed">हटाए गए</string>
     <string name="remove">हटाएँ</string>
-    <string name="new_password">नया पासवर्ड</string>
-    <string name="new_password_is">%1$s का नया पासवर्ड: %2$s</string>
-    <string name="no_students">अभी कोई विद्यार्थी नहीं। उन्हें इनवाइट भेजें।</string>
     <string name="insights_title">कक्षाएँ कैसी चल रही हैं</string>
     <string name="avg_lift">औसत मूड सुधार</string>
     <plurals name="pairs">
@@ -256,7 +238,6 @@
     <string name="before">पहले</string>
     <string name="after">बाद में</string>
     <string name="what_students_said">विद्यार्थियों ने क्या कहा</string>
-    <string name="no_data">अभी कोई चेक-इन नहीं।</string>
     <string name="curriculum">पाठ्यक्रम</string>
     <string name="review_title">कक्षा कैसी रही</string>
     <string name="review_open">हर आसन कैसा रहा</string>
@@ -325,13 +306,9 @@
     <string name="gemma_waiting_network">इंटरनेट का इंतज़ार है।</string>
     <string name="gemma_use_mobile">मोबाइल डेटा से करें</string>
     <string name="cancel">रद्द करें</string>
-    <string name="change_time">समय बदलें</string>
     <string name="class_starts">शुरू होने का समय (भारत का समय, 24 घंटे)</string>
     <string name="class_length">अवधि, मिनट में</string>
     <string name="class_length_help">10 से 180 मिनट। 10 मिनट की कक्षा में छात्र शुरू होते ही बता सकते हैं कि कैसी रही।</string>
-    <string name="in_five_minutes">5 मिनट में</string>
-    <string name="time_saved">कक्षा का समय बदल गया</string>
-    <string name="time_set_by_you">समय आपने तय किया</string>
     <string name="earlier_today">आज पहले</string>
     <string name="gemma_checking">डाउनलोड की जाँच हो रही है…</string>
     <string name="gemma_loading">आपके फ़ोन पर Gemma शुरू हो रहा है… पहली बार में एक-दो मिनट लगते हैं।</string>
@@ -343,8 +320,6 @@
     <string name="gemma_start_failed">Gemma इस फ़ोन पर शुरू नहीं हो सका।</string>
     <string name="try_again">फिर कोशिश करें</string>
     <string name="ok">ठीक है</string>
-    <string name="new_password_ask">%1$s के लिए नया पासवर्ड?</string>
-    <string name="new_password_why">इससे %1$s हर फ़ोन से साइन आउट हो जाएँगे। उन्हें नया पासवर्ड दें।</string>
     <string name="closed_account">%1$s ने यह खाता बंद कर दिया है।</string>
     <string name="unreachable">स्टूडियो से जुड़ नहीं सके</string>
     <string name="unreachable_help">इंटरनेट देखें, फिर कोशिश करें। आप साइन इन रहेंगे।</string>
@@ -392,10 +367,6 @@
         <item quantity="one">%d बार</item>
         <item quantity="other">%d बार</item>
     </plurals>
-    <plurals name="students_waiting">
-        <item quantity="one">%d विद्यार्थी बैच में रखे जाने का इंतज़ार कर रहा है</item>
-        <item quantity="other">%d विद्यार्थी बैच में रखे जाने का इंतज़ार कर रहे हैं</item>
-    </plurals>
     <plurals name="times_in_class">
         <item quantity="one">कक्षा में %d बार</item>
         <item quantity="other">कक्षा में %d बार</item>
@@ -416,13 +387,8 @@
     <string name="new_password_again">नया पासवर्ड फिर से</string>
     <string name="passwords_differ">दोनों नए पासवर्ड एक जैसे नहीं हैं।</string>
     <string name="password_changed">पासवर्ड बदल गया</string>
-    <string name="new_code_ask">नया ग्रुप कोड बनाएँ?</string>
-    <string name="new_code_why">जिन विद्यार्थियों के पास पुराना कोड है, वे उससे साइन अप नहीं कर पाएँगे।</string>
     <string name="remove_ask">%1$s को हटाएँ?</string>
     <string name="remove_why">%1$s को अब कक्षाएँ नहीं दिखेंगी। आप बाद में उन्हें वापस ले सकते हैं।</string>
-    <string name="copy">कॉपी करें</string>
-    <string name="copied">कॉपी हो गया</string>
-    <string name="former_student">एक पूर्व विद्यार्थी</string>
     <string name="err_bad_password">यह आपका अभी का पासवर्ड नहीं है।</string>
     <string name="err_after_closed">इस कक्षा के बारे में बताने का समय निकल गया: यह कक्षा के 12 घंटे बाद बंद हो जाता है।</string>
     <string name="err_other_batch">यह कक्षा दूसरे बैच की है। ‘आज’ टैब पर अब आपकी अपनी कक्षाएँ हैं।</string>
@@ -454,15 +420,8 @@
     <string name="waiting_body">%1$s इसे पक्का करेंगे, या आपको किसी दूसरे बैच में रखेंगे। फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
     <string name="waiting_choose">जो बैच आप चाहते हैं, वह चुनें। %1$s उसे पक्का करेंगे, फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
     <string name="change_batch">दूसरा बैच माँगें</string>
-    <string name="asked_for">माँगा: %1$s</string>
-    <string name="place_in">%1$s में रखें</string>
-    <string name="intake_age">%1$d वर्ष</string>
-    <string name="intake_height">%1$d से.मी.</string>
-    <string name="intake_weight">%1$d कि.ग्रा.</string>
-    <string name="tag">टैग</string>
     <string name="give_tag">टैग दें</string>
     <string name="change_tag">टैग बदलें</string>
-    <string name="no_tag">कोई टैग नहीं</string>
     <string name="suggested_tag">सुझाया टैग: %1$s</string>
     <string name="each_students_tag">हर विद्यार्थी का टैग</string>
     <string name="by_tag_help">हर विद्यार्थी को अपने टैग का क्रम दिखता है। जिसका कोई टैग नहीं, उसे %1$s दिखता है।</string>

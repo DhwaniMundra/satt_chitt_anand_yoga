@@ -309,11 +309,14 @@ class DataTest {
         assertEquals(listOf("Steadies") to false, entry.item.benefits to entry.confirmed)
     }
 
-    @Test fun insightsWithAndWithoutTheDaysAndTheStrains() {
-        val before = """{"students": {"approved": 2}, "mood_change": null, "mood_pairs": 0, "sessions": [], "feedback": []"""
-        assertEquals(null to null, Insights.from(json("$before}")).let { it.days to it.strains })
-        val now = Insights.from(json("""$before, "days": [{"date": "2026-12-31", "joined": 0}, {"date": "2027-01-01", "joined": 4}],
+    @Test fun insightsWithAndWithoutTheTwoWeeks() {
+        val before = """{"students": {"approved": 2}, "mood_change": 0.4, "mood_pairs": 90, "sessions": [], "feedback": []"""
+        val old = Insights.from(json("$before}"))
+        assertEquals(null to null, old.days to old.strains)
+        assertEquals("the moods of every class so far are not shown as two weeks'", null to 0, old.moodChange to old.moodPairs)
+        val now = Insights.from(json("""$before, "mood_change_14d": 1.1, "mood_pairs_14d": 34, "days": [{"date": "2026-12-31", "joined": 0}, {"date": "2027-01-01", "joined": 4}],
             "strains": [{"student_id": 3, "name": "Asha", "item": "vajrasana", "at": "2027-01-01T04:00:00Z", "note": null}]}"""))
+        assertEquals(1.1 to 34, now.moodChange to now.moodPairs)
         assertEquals(listOf(0, 4), now.days!!.map { it.joined })
         assertEquals(StrainReport(3, "Asha", "vajrasana", Instant.parse("2027-01-01T04:00:00Z"), null), now.strains!!.single())
     }

@@ -80,8 +80,6 @@
     <string name="place_in_batch">Place in a batch</string>
     <string name="approve_into">Approve into %1$s</string>
     <string name="move_batch">Move to batch</string>
-    <string name="move_to">Move to %1$s</string>
-    <string name="batch_note">A note for the review (optional)</string>
     <string name="take_back">Take back</string>
     <string name="intake_title">About you</string>
     <string name="about_short">Age, food, pain</string>
@@ -116,9 +114,6 @@
     <string name="send_to">Send to %1$s</string>
     <string name="intake_thanks">Thank you. %1$s can see your answers now.</string>
     <string name="intake_pain">Pain: %1$s</string>
-    <string name="intake_none">No answers about themselves yet</string>
-    <string name="intake_meals">Meals: %1$s</string>
-    <string name="see_all">See all</string>
     <string name="open_group">Open the class group</string>
     <string name="how_feel_before">How do you feel right now?</string>
     <string name="how_feel_after">Class done! How do you feel now?</string>
@@ -230,20 +225,10 @@
 
     <!-- Teacher -->
     <string name="classes_title">Your classes</string>
-    <string name="meet_link">Google Meet link</string>
     <string name="uses_standing_link">Using the batch\'s everyday link</string>
-    <string name="no_link_yet">No link yet</string>
-    <plurals name="joined_count">
-        <item quantity="one">%d joined</item>
-        <item quantity="other">%d joined</item>
-    </plurals>
     <string name="settings_title">Class links and group</string>
     <string name="standing_link">Each batch\'s everyday Meet link</string>
     <string name="standing_link_help">Used for the batch\'s classes without a link of their own.</string>
-    <string name="group_link">Class group link (optional)</string>
-    <string name="group_code_label">Group code</string>
-    <string name="invite_students">Invite students</string>
-    <string name="new_code">New code</string>
     <string name="saved">Saved</string>
     <string name="saving">Saving…</string>
     <string name="not_sent">Not sent yet: it will go when you\'re online.</string>
@@ -252,9 +237,6 @@
     <string name="approved">Approved</string>
     <string name="removed">Removed</string>
     <string name="remove">Remove</string>
-    <string name="new_password">New password</string>
-    <string name="new_password_is">New password for %1$s: %2$s</string>
-    <string name="no_students">No students yet. Share the invite with them.</string>
     <string name="insights_title">How classes are going</string>
     <string name="avg_lift">Average mood lift</string>
     <plurals name="pairs">
@@ -265,7 +247,6 @@
     <string name="before">Before</string>
     <string name="after">After</string>
     <string name="what_students_said">What students said</string>
-    <string name="no_data">No check-ins yet.</string>
     <string name="curriculum">Curriculum</string>
     <string name="review_title">How the class went</string>
     <string name="review_open">How each item went</string>
@@ -334,13 +315,9 @@
     <string name="gemma_waiting_network">Waiting for the internet.</string>
     <string name="gemma_use_mobile">Use mobile data</string>
     <string name="cancel">Cancel</string>
-    <string name="change_time">Change time</string>
     <string name="class_starts">Starts at (India time, 24-hour)</string>
     <string name="class_length">Length in minutes</string>
     <string name="class_length_help">10 to 180 minutes. A 10-minute class lets students say how it went as soon as it starts.</string>
-    <string name="in_five_minutes">In 5 minutes</string>
-    <string name="time_saved">Class time changed</string>
-    <string name="time_set_by_you">time set by you</string>
     <string name="earlier_today">Earlier today</string>
     <string name="gemma_checking">Checking the download…</string>
     <string name="gemma_loading">Starting Gemma on your phone… The first start takes a minute or two.</string>
@@ -352,8 +329,6 @@
     <string name="gemma_start_failed">Gemma could not start on this phone.</string>
     <string name="try_again">Try again</string>
     <string name="ok">OK</string>
-    <string name="new_password_ask">New password for %1$s?</string>
-    <string name="new_password_why">It signs %1$s out on every phone. Give them the new password.</string>
     <string name="closed_account">%1$s has closed this account.</string>
     <string name="unreachable">Couldn\'t reach the studio</string>
     <string name="unreachable_help">Check the internet, then try again. You stay signed in.</string>
@@ -401,10 +376,6 @@
         <item quantity="one">%d stroke</item>
         <item quantity="other">%d strokes</item>
     </plurals>
-    <plurals name="students_waiting">
-        <item quantity="one">%d student waiting to be placed in a batch</item>
-        <item quantity="other">%d students waiting to be placed in a batch</item>
-    </plurals>
     <plurals name="times_in_class">
         <item quantity="one">%d time in class</item>
         <item quantity="other">%d times in class</item>
@@ -425,13 +396,8 @@
     <string name="new_password_again">New password again</string>
     <string name="passwords_differ">The two new passwords are not the same.</string>
     <string name="password_changed">Password changed</string>
-    <string name="new_code_ask">Make a new group code?</string>
-    <string name="new_code_why">Students who have the old code won\'t be able to sign up with it.</string>
     <string name="remove_ask">Remove %1$s?</string>
     <string name="remove_why">%1$s will no longer see the classes. You can take them back later.</string>
-    <string name="copy">Copy</string>
-    <string name="copied">Copied</string>
-    <string name="former_student">A former student</string>
     <string name="err_bad_password">That is not your current password.</string>
     <string name="err_after_closed">It\'s too late to say how this class went: that closes 12 hours after class.</string>
     <string name="err_other_batch">That class is for another batch. The Today tab now shows your own.</string>
@@ -463,15 +429,8 @@
     <string name="waiting_body">%1$s will confirm it, or place you in another batch. Then your classes show here.</string>
     <string name="waiting_choose">Choose the batch you would like. %1$s will confirm it, and then your classes show here.</string>
     <string name="change_batch">Ask for another batch</string>
-    <string name="asked_for">Asked for: %1$s</string>
-    <string name="place_in">Place in %1$s</string>
-    <string name="intake_age">%1$d yrs</string>
-    <string name="intake_height">%1$d cm</string>
-    <string name="intake_weight">%1$d kg</string>
-    <string name="tag">Tag</string>
     <string name="give_tag">Give a tag</string>
     <string name="change_tag">Change tag</string>
-    <string name="no_tag">No tag</string>
     <string name="suggested_tag">Suggested tag: %1$s</string>
     <string name="each_students_tag">Each student\'s tag</string>
     <string name="by_tag_help">Each student sees the sequence of their own tag. A student with no tag sees %1$s.</string>
