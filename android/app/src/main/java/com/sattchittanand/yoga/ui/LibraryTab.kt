@@ -57,7 +57,6 @@ import com.sattchittanand.yoga.deleteItem
 import com.sattchittanand.yoga.draft
 import com.sattchittanand.yoga.entries
 import com.sattchittanand.yoga.entriesFit
-import com.sattchittanand.yoga.limitedTo
 import com.sattchittanand.yoga.lists
 import com.sattchittanand.yoga.loadLibrary
 import com.sattchittanand.yoga.saveItem
@@ -218,12 +217,6 @@ private fun EntriesSheet(vm: AppViewModel, entry: LibraryEntry, which: String, c
         WideButton(stringResource(R.string.save), { vm.saveItem(entry.item.key, JSONObject().put(which, JSONArray(entries(text))), saved) { close() } },
             enabled = fits && entries(text) != before, saving = saving)
     }
-}
-
-@Composable
-private fun NameField(value: String, label: Int, onChange: (String) -> Unit) {
-    OutlinedTextField(value, { onChange(it.limitedTo(Limits.NAME)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(label)) }, singleLine = true, shape = MaterialTheme.shapes.small,
-        colors = fieldColors())
 }
 
 /** An item's names, to change. */

@@ -162,6 +162,10 @@
     <string name="deactivate_why">%1$s को अब कक्षाएँ नहीं दिखेंगी। उनका अभ्यास बना रहेगा, और आप उन्हें फिर सक्रिय कर सकते हैं।</string>
     <string name="activate">सक्रिय करें</string>
     <string name="deactivated_since">%1$s से निष्क्रिय</string>
+    <plurals name="came_later">
+        <item quantity="one">%d ने कक्षा के बाद बताया</item>
+        <item quantity="other">%d ने कक्षा के बाद बताया</item>
+    </plurals>
     <string name="former_student">एक पूर्व विद्यार्थी</string>
 
     <!-- Library -->

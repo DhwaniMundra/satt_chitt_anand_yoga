@@ -33,7 +33,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
@@ -62,14 +61,12 @@ import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.BatchForm
 import com.sattchittanand.yoga.BatchLink
 import com.sattchittanand.yoga.ClassSession
-import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.Student
 import com.sattchittanand.yoga.WEEKDAYS
 import com.sattchittanand.yoga.active
 import com.sattchittanand.yoga.classNear
 import com.sattchittanand.yoga.deleteBatch
-import com.sattchittanand.yoga.limitedTo
 import com.sattchittanand.yoga.moves
 import com.sattchittanand.yoga.saveBatch
 import java.time.Instant
@@ -113,7 +110,7 @@ private fun BatchCard(vm: AppViewModel, b: BatchLink, students: List<Student>, o
             WeekDays(b.info.days, 30)
             if (abroad()) batchTimeLines(b.info).firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Faces(vm, students)
+                if (students.isNotEmpty()) Faces(vm, students)
                 Text(studentsCount(b.students ?: students.size), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
             }
         }
@@ -194,8 +191,7 @@ fun BatchPage(vm: AppViewModel, batch: BatchLink?, pages: Pages) {
             } else Hint(Icons.Filled.Info, stringResource(R.string.only_batch))
         }
     }) {
-        OutlinedTextField(form.name, { change(form.copy(name = it.limitedTo(Limits.NAME))) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.batch_name)) },
-            singleLine = true, shape = MaterialTheme.shapes.small, colors = fieldColors())
+        NameField(form.name, R.string.batch_name) { change(form.copy(name = it)) }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PartTitle(stringResource(R.string.days))
             WeekDays(form.days, 42) { change(form.toggled(it)) }
@@ -289,7 +285,7 @@ private fun ChooseFor(vm: AppViewModel, s: Student, others: List<BatchLink>, cho
         Text(s.user.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Box {
             OutlinedButton({ open = true }, Modifier.widthIn(max = 180.dp).heightIn(min = 48.dp), border = BorderStroke(1.dp, if (chosen == null) Palette.rust else Palette.edge),
-                contentPadding = ButtonDefaults.TextButtonContentPadding) {
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.moss), contentPadding = ButtonDefaults.TextButtonContentPadding) {
                 Text(others.firstOrNull { it.info.key == chosen }?.info?.name ?: stringResource(R.string.choose_batch), Modifier.weight(1f, fill = false))
                 Icon(Icons.Filled.ExpandMore, null, Modifier.size(20.dp))
             }

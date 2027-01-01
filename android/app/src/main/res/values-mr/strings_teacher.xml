@@ -162,6 +162,10 @@
     <string name="deactivate_why">%1$s यांना यापुढे वर्ग दिसणार नाहीत. त्यांचा सराव राहील, आणि तुम्ही त्यांना पुन्हा सक्रिय करू शकता.</string>
     <string name="activate">सक्रिय करा</string>
     <string name="deactivated_since">%1$s पासून निष्क्रिय</string>
+    <plurals name="came_later">
+        <item quantity="one">%d जणांनी वर्गानंतर सांगितले</item>
+        <item quantity="other">%d जणांनी वर्गानंतर सांगितले</item>
+    </plurals>
     <string name="former_student">एक माजी विद्यार्थी</string>
 
     <!-- Library -->

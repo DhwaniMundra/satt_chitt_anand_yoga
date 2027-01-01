@@ -415,9 +415,10 @@ data class ItemEntry(val at: Instant, val solo: Boolean, val heldSeconds: Int?, 
 
 /** How a class went, item by item, for the teacher (GET /teacher/sessions/{id}/practice). [curricula]: the keys of
  *  every sequence followed in it, each student their tag's; none from a server that knows no tags, which gives the one
- *  [curriculum]. [ownSequence]: the class has a list of its own, and the items come in its order. */
+ *  [curriculum]. [ownSequence]: the class has a list of its own, and the items come in its order. [cameLater]: how many of
+ *  those who [joined] said so only after the class. */
 data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>, val curricula: List<String> = emptyList(),
-    val ownSequence: Boolean = false) {
+    val ownSequence: Boolean = false, val cameLater: Int = 0) {
     companion object {
         fun from(o: JSONObject) = ClassReview(
             o.str("curriculum"), o.getInt("joined"), o.getInt("answered"),
@@ -429,6 +430,7 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
                 )
             },
             o.list("curricula").let { a -> (0 until a.length()).map { a.optString(it) } }.filter { it.isNotEmpty() }, o.optBoolean("own_sequence"),
+            o.optInt("came_later"),
         )
     }
 }

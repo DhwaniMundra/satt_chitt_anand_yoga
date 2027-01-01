@@ -290,7 +290,7 @@ private fun ClassTimeSheet(vm: AppViewModel, s: ClassSession, close: () -> Unit)
 @Composable
 private fun ClassLinkSheet(vm: AppViewModel, s: ClassSession, close: () -> Unit) {
     val context = LocalContext.current
-    var link by rememberSaveable { mutableStateOf(if (s.ownLink) s.meetLink.orEmpty() else "") }
+    var link by rememberSaveable { mutableStateOf(if (s.ownLink) s.meetLink.orEmpty().removePrefix("https://") else "") }
     var sharing by rememberSaveable { mutableStateOf(false) }
     val saving = vm.saving("link:${s.id}")
     val saved = stringResource(R.string.saved)
