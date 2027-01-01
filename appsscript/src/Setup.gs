@@ -4,10 +4,10 @@
 // set up before v1.1, with a batch per level, moves to the batches of content/studio.json with updateTo11() (Update.gs).
 
 const DATA_TABS_ = ['users', 'class_sessions', 'checkins', 'practice', 'solo_sessions', 'asana_feedback', 'batch_changes', 'intake',
-  'intake_ratings', 'feedback', 'shared_notes', 'tokens', 'settings', 'clips'];
+  'intake_ratings', 'photos', 'feedback', 'shared_notes', 'tokens', 'settings', 'clips'];
 const CURRICULUM_TABS_ = ['library', 'curricula', 'curriculum_items'];
 const OWNER_TABS_ = ['batches'].concat(CURRICULUM_TABS_); // the owner's to edit: no warning on hand edits
-const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'tokens', 'settings']; // health answers, login-token hashes, the codes
+const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'photos', 'tokens', 'settings']; // health answers, photos, login-token hashes, the codes
 const SETTING_NOTES_ = [
   ['teacher_code', 'The one-time code the teacher signs up with. It stops working once the teacher has an account.'],
   ['group_code', 'Students sign up with this code, which the teacher gives them with the invite; the teacher then places them in a batch. The teacher can change it in the app.'],
@@ -206,7 +206,7 @@ function dashboardBlocks_(ss) {
   const names = '{' + col('users', u.id) + ', ' + col('users', u.name) + '}';
   const nameOf = (tab, letter) => 'ARRAYFORMULA(IFERROR(VLOOKUP(' + col(tab, letter) + ', ' + names + ', 2, FALSE), ""))';
   return [
-    ['A5', 'Students by status', 'Students only, not the teacher.',
+    ['A5', 'Students by status', 'Students only, not the teacher. "rejected" is what the app calls deactivated.',
       '=IFERROR(QUERY(' + users + ', "select ' + u.status + ', count(' + u.id + ') where ' + u.role + " = 'student' group by " +
         u.status + ' label ' + u.status + " 'status', count(" + u.id + ") 'students'\", 1), \"No students yet\")", {}],
     ['H5', 'Students per batch', 'Approved students in each batch.',
@@ -256,7 +256,7 @@ function dashboardBlocks_(ss) {
         col('practice', p.note), col('practice', p.pain)].join(', ') + "}, \"select Col1, Col2, Col3, Col4 where Col5 = 1 and Col1 >= " +
         "datetime '\" & TEXT(TODAY() - 14, \"yyyy-mm-dd hh:mm:ss\") & \"' order by Col1 desc label Col1 'when', Col2 'student', " +
         "Col3 'item', Col4 'note'\", 0), \"No strain or pain in the last 14 days\")", { 'Z17:Z': 'yyyy-mm-dd hh:mm' }],
-    ['AE16', 'Reactions per item, week by week', 'Average reaction, after class or on their own: 1 not yet, 2 with effort, 3 steady, 4 at ease. ' +
+    ['AE16', 'Reactions per item, week by week', 'Average reaction, after class or on their own: 1 still learning, 2 with effort, 3 steady, 4 at ease. ' +
       'One column per week, headed by its Monday.',
       '=IFERROR(QUERY(practice!A1:' + p._last + ', "select ' + p.item_name + ', avg(' + p.reaction + ') where ' + p.reaction +
         ' is not null group by ' + p.item_name + ' pivot ' + p.week + '", 1), "No reactions yet")', { 'AF17:CB': '0.0', 'AF16:CB16': 'd mmm' }],

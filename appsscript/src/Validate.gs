@@ -6,6 +6,7 @@
 // from JavaScript's length only for characters outside the BMP, such as an emoji, which is one code point.
 
 const LANGS_ = ['en', 'hi', 'mr'];
+const DAYS_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 const F_ = {
   str: (opts) => Object.assign({ type: 'str' }, opts || {}),
@@ -13,8 +14,11 @@ const F_ = {
   oneOf: (values, opts) => Object.assign({ type: 'enum', values: values }, opts || {}),
   /** A list of objects, each checked against `fields`. */
   list: (fields, opts) => Object.assign({ type: 'list', fields: fields }, opts || {}),
+  /** A list of plain values, each checked as `item`. */
+  listOf: (item, opts) => Object.assign({ type: 'list', item: item }, opts || {}),
 };
 const REQUIRED_ = { required: true };
+const ITEM_TYPES_ = ['asana', 'pranayama', 'meditation'];
 
 const BODY_ = {
   signup: {
@@ -36,7 +40,27 @@ const BODY_ = {
   },
   checkin: { phase: F_.oneOf(['before', 'after'], REQUIRED_), mood: F_.int({ required: true, ge: 1, le: 5 }) },
   feedback: { screen: F_.str({ required: true, max: 40 }), text: F_.str({ required: true, min: 1, max: 2000 }) },
-  // A batch's everyday link: empty or null removes it.
+  // A new batch: its days ("tue"), its start in India ("07:00") and its classes' length.
+  batch: {
+    name: F_.str({ required: true, min: 1, max: 80 }),
+    days: F_.listOf(F_.oneOf(DAYS_), { required: true, min: 1, max: 7 }),
+    time: F_.str({ required: true, min: 1, max: 5 }),
+    duration_min: F_.int({ required: true, ge: 10, le: 180 }),
+    meet_link: F_.str({ nullable: true, def: null, max: 500 }),
+  },
+  // What is left out stays as it is; an empty or null link removes the batch's everyday link.
+  batchChanges: {
+    name: F_.str({ nullable: true, def: null, min: 1, max: 80 }),
+    days: F_.listOf(F_.oneOf(DAYS_), { nullable: true, def: null, min: 1, max: 7 }),
+    time: F_.str({ nullable: true, def: null, min: 1, max: 5 }),
+    duration_min: F_.int({ nullable: true, def: null, ge: 10, le: 180 }),
+    meet_link: F_.str({ nullable: true, max: 500 }),
+  },
+  // Where each student of a batch about to be deleted goes.
+  batchMoves: {
+    moves: F_.list({ student_id: F_.int(REQUIRED_), to: F_.str({ required: true, min: 1, max: 40 }) }, { def: [], max: 500 }),
+  },
+  // A class's own link.
   link: { meet_link: F_.str({ required: true, nullable: true, max: 500 }) },
   // Left out, the group link stays as it is; empty or null removes it.
   settings: { group_link: F_.str({ nullable: true, max: 500 }) },
@@ -56,6 +80,8 @@ const BODY_ = {
       pain: F_.int({ def: 0, ge: 0, le: 1 }),
     }, { def: [], max: 20 }),
   },
+  // A JPEG in base64; null removes the photo. A cell of the Sheet holds 50,000 characters.
+  photo: { jpeg: F_.str({ required: true, nullable: true, max: 48000 }) },
   status: { status: F_.oneOf(['approved', 'rejected'], REQUIRED_) },
   shared: { text: F_.str({ required: true, min: 1, max: 1000 }) },
   // A class's own sequence, for everyone in it; null puts the class back to each student's tag.
@@ -78,6 +104,26 @@ const BODY_ = {
   // A clip about to be uploaded: the library item it shows and the file's size, 20 MB at most (20 seconds at 720p
   // are 6 to 8 MB).
   clip: { item: F_.str({ required: true, min: 1, max: 40 }), bytes: F_.int({ required: true, ge: 1, le: 20 * 1024 * 1024 }) },
+  // A new item of the library.
+  item: {
+    type: F_.oneOf(ITEM_TYPES_, REQUIRED_),
+    name: F_.str({ required: true, min: 1, max: 80 }),
+    english: F_.str({ def: '', max: 80 }),
+    sanskrit: F_.str({ def: '', max: 80 }),
+    body_parts: entriesField_([]),
+    benefits: entriesField_([]),
+    cautions: entriesField_([]),
+  },
+  // What is left out stays as it is.
+  itemChanges: {
+    type: F_.oneOf(ITEM_TYPES_, { nullable: true, def: null }),
+    name: F_.str({ nullable: true, def: null, min: 1, max: 80 }),
+    english: F_.str({ nullable: true, def: null, max: 80 }),
+    sanskrit: F_.str({ nullable: true, def: null, max: 80 }),
+    body_parts: entriesField_(null),
+    benefits: entriesField_(null),
+    cautions: entriesField_(null),
+  },
   itemFeedback: { item: F_.str({ required: true, min: 1, max: 40 }), text: F_.str({ required: true, min: 1, max: 1000 }) },
   practice: {
     entries: F_.list({
@@ -107,9 +153,14 @@ const QUERY_LANG_ = { lang: F_.oneOf(LANGS_, { def: 'en' }) };
 // A 422 names the parameter, so they carry their names.
 const PATH_SESSION_ = { session_id: F_.int(REQUIRED_) };
 const PATH_USER_ = { user_id: F_.int(REQUIRED_) };
-const PATH_BATCH_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
+const PATH_KEY_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
 const PATH_CLIP_ = { clip_id: F_.int(REQUIRED_) };
 const PATH_ITEM_ = { item: F_.str({ required: true, min: 1, max: 40 }) };
+
+/** One of the lists of an item of the library (its benefits, say), as typed in one language; `def` when it is left out. */
+function entriesField_(def) {
+  return F_.listOf(F_.str({ max: 200 }), { nullable: def === null, def: def, max: 12 });
+}
 
 function validateBody_(fields, body, errors) {
   if (body === null || body === undefined) {
@@ -160,7 +211,16 @@ function validateList_(field, value, loc, errors) {
     errors.push({ type: 'too_long', loc: loc, msg: 'List should have at most ' + plural_(field.max, 'item'), input: value, ctx: { max_length: field.max } });
     return null;
   }
+  if (field.min !== undefined && value.length < field.min) {
+    errors.push({ type: 'too_short', loc: loc, msg: 'List should have at least ' + plural_(field.min, 'item'), input: value, ctx: { min_length: field.min } });
+    return null;
+  }
   return value.map((item, i) => {
+    if (field.item) {
+      const result = coerce_(field.item, item, false);
+      if (result.error) errors.push(Object.assign({ loc: loc.concat([i]), input: item }, result.error));
+      return result.value;
+    }
     if (item === null || typeof item !== 'object' || Array.isArray(item)) {
       errors.push({ type: 'model_type', loc: loc.concat([i]), msg: 'Input should be an object', input: item });
       return null;

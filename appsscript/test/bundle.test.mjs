@@ -14,11 +14,12 @@ test('dist/ is the build of src/ and studio.json', () => {
   assert.equal(readFileSync(MANIFEST_PATH, 'utf8'), manifest);
 });
 
-test('the studio and curriculum constants are their content files, in a fresh build too', () => {
+test('the studio, curriculum and pose constants are their content files, in a fresh build too', () => {
   const b = testBackend({ code: bundle().code });
   const content = (file) => JSON.parse(readFileSync(join(ROOT, '..', 'content', file), 'utf8'));
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(STUDIO)')), content('studio.json'));
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(CURRICULUM)')), content('curriculum.json'));
+  assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(POSE_INFO)')), content('pose_info.json'));
 });
 
 test('the bundle asks for this spreadsheet, the Drive files it makes itself, and calls to Google\'s Drive alone', () => {
@@ -46,7 +47,7 @@ test('setup builds the tabs, makes the codes once, and can run again', () => {
   assert.equal(b.ss.timeZone, 'Asia/Kolkata');
   assert.deepEqual(b.ss.getSheetByName('users').rows()[0],
     ['id', 'name', 'phone', 'role', 'status', 'pw_hash', 'lang', 'created_at', 'batch', 'batch_since', 'preferred_batch', 'tag', 'tag_since',
-      'tags_before']);
+      'tags_before', 'status_since', 'photo_at']);
   // The batches of content/studio.json: a time of the week each, an hour long, with no curriculum of their own.
   assert.deepEqual(b.ss.getSheetByName('batches').rows().slice(1).map((r) => [r[0], r[1], r[4], r[5], r[6], r[7]]), [
     ['batch_1', 'Batch 1', '', 'tue, thu, sat', '07:00', 60], ['batch_2', 'Batch 2', '', 'tue, thu, sat', '10:30', 60],

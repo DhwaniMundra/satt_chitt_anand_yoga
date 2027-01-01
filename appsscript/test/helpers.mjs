@@ -46,6 +46,26 @@ export function levelBatches(b) {
   b.context.onEdit({});
 }
 
+/** The tabs and columns that came after v1.1. */
+const AFTER_V11 = {
+  tabs: ['clips', 'photos'],
+  columns: {
+    users: ['status_since', 'photo_at'],
+    library: ['body_parts', 'body_parts_hi', 'body_parts_mr', 'benefits', 'benefits_hi', 'benefits_mr', 'cautions', 'cautions_hi',
+      'cautions_mr', 'info_at', 'hidden'],
+  },
+};
+
+/** The Sheet as setup() of v1.1 left it, before any row is added to the columns taken away. */
+export function sheetOfV11(b) {
+  AFTER_V11.tabs.forEach((name) => b.ss.deleteSheet(b.ss.getSheetByName(name)));
+  Object.entries(AFTER_V11.columns).forEach(([name, columns]) => {
+    const sheet = b.ss.getSheetByName(name);
+    assert.deepEqual(sheet.data[0].slice(-columns.length), columns, name + ': they are its last columns');
+    sheet.data.forEach((line) => line.splice(sheet.data[0].length - columns.length));
+  });
+}
+
 export function settingsRows(b) {
   return b.ss.getSheetByName('settings').rows();
 }

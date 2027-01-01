@@ -4,8 +4,8 @@ The app's server is a Google Apps Script web app bound to one Google Sheet in th
 every route the app uses, and the Sheet it keeps its data in doubles as a database the owner can read, query and
 extend. It costs nothing, needs no computer left running, and keeps the studio's data in the studio's own Drive.
 
-- [`dist/Code.gs`](dist/Code.gs): the one file to paste, built from [`src/`](src/) and `content/studio.json`.
-- [`dist/appsscript.json`](dist/appsscript.json): the manifest (see step 3).
+- [`dist/Code.gs`](dist/Code.gs): the code to paste, built from [`src/`](src/) and three files of `content/`.
+- [`dist/appsscript.json`](dist/appsscript.json): the manifest, which goes with it (see step 3).
 
 Contents: [Set up](#set-up-5-minutes) ·
 [Clearing test data or starting again](#clearing-test-data-or-starting-again) ·
@@ -32,7 +32,7 @@ Contents: [Set up](#set-up-5-minutes) ·
    to an external service (Google Drive). If Google shows "Google hasn't verified this app", that is expected for a script
    of one's own: click **Advanced** → **Go to … (unsafe)** → Allow. The execution log then shows the **teacher
    sign-up code** (give it to the teacher; it works once) and the group code. Both stay in the hidden `settings` tab.
-5. **Deploy.** Deploy → New deployment → the gear next to "Select type" → **Web app**. Description: "v1.1".
+5. **Deploy.** Deploy → New deployment → the gear next to "Select type" → **Web app**. Description: "v1.2".
    Execute as: **Me**. Who has access: **Anyone**. Click Deploy (allow again if asked) and copy the **Web app URL**
    (it ends in `/exec`). Opening it in a browser shows `{"status":200,"body":{"ok":true,...}}`.
 
@@ -43,9 +43,32 @@ repository included): anyone who has it can try to sign up, as a pending student
 ### Update later
 
 Open the Sheet → Extensions → Apps Script, select everything in `Code.gs`, paste the new
-[`dist/Code.gs`](dist/Code.gs), Save. Then Deploy → **Manage deployments** → the pencil (Edit) → Version: **New
-version** → Deploy. The URL stays the same. Running `setup` again is always safe: it adds what is missing and leaves
-the data, the codes, the batches, the curriculum and an existing Dashboard alone.
+[`dist/Code.gs`](dist/Code.gs), and do the same with `appsscript.json` and the new
+[`dist/appsscript.json`](dist/appsscript.json) (step 3 above says how to show it), Save. Then Deploy → **Manage
+deployments** → the pencil (Edit) → Version: **New version** → Deploy. The URL stays the same. Running `setup` again is
+always safe: it adds what is missing and leaves the data, the codes, the batches, the curriculum and an existing Dashboard
+alone.
+
+**To v1.2**, from v1.1, in this order, when no class is on or about to begin. The teacher's clips need two permissions that
+v1.1 did not ask for. **Give them before you deploy**: a new version whose permissions have not been given may fail every
+call, and with it everyone's app.
+
+1. *Paste both files and Save*: `Code.gs` and `appsscript.json`. The manifest is required from this version on. The app is
+   not touched: a deployed web app goes on running the version it was deployed with.
+2. *Run `setup`* from the editor's function menu. Google asks for the permissions: **Review permissions** → your account →
+   **Advanced** → **Go to … (unsafe)** → **Allow**, as at the first set-up. Wait for "Set up." in the execution log. It adds
+   the tabs `clips` and `photos` (hidden) and the new columns of `users` (`status_since`, `photo_at`) and `library` (the
+   lists of each pose, `info_at`, `hidden`), all at the end of their header rows, and changes nothing that is there. v1.1
+   goes on working on the Sheet with them.
+3. *Deploy*: Deploy → **Manage deployments** → the pencil (Edit) → Version: **New version** → Deploy. The URL stays the same.
+   Open it in a browser: `{"status":200,"body":{"ok":true,...}}`. Then open the app and see that it shows the next class.
+4. *Then* the apps of v1.2 may be installed, in any order and over days: the app of v1.1 is served as before (the snapshot
+   test checks it: every answer equal once the new fields are left out).
+5. *Optional:* the Dashboard's notes call the first reaction "still learning" once you delete that tab and run `setup`
+   again. Blocks you added to it yourself go with it.
+
+If something is wrong after step 3, go back at once: Manage deployments → the pencil → Version: the one before → Deploy.
+v1.1 reads the Sheet as v1.2 leaves it; a batch deleted meanwhile stays closed, and a deleted pose is back.
 
 **To v1.1**, from v1.0, in two steps, so the class is never without a working backend.
 
@@ -127,8 +150,8 @@ removed row is gone (File → Version history can only bring back the whole Shee
 
 - **Remove test people…** removes everyone whose name starts with TEST (in capitals or not), and every row of theirs
   in every tab: their sign-ins, intake answers, check-ins, what they said after class about each item, practice on
-  their own, shared notes, feedback sent from the app, the teacher's feedback to them on items, and their batch
-  placements and moves. The dialog lists them by name and phone number and counts their rows. Everyone else and their
+  their own, their photo, shared notes, feedback sent from the app, the teacher's feedback to them on items, and their
+  batch placements and moves. The dialog lists them by name and phone number and counts their rows. Everyone else and their
   rows stay, as do the batches, the curriculum, the classes and the settings. A phone signed in as one of them is
   signed out at its next request. A teacher whose name starts with TEST goes too, and the teacher code then works
   again.
@@ -205,12 +228,16 @@ phone app ◀──── HTTP 200 {"status": 401, "body": {...}} ────�
   practice entries, a shared note and feedback their own tab. An intake save holds it for two reads and two or three
   writes, no row deleted.
   `/home` and `/teacher/home` take it only to make the week (below). Writes are flushed before the lock is let go.
+- **Deleting a batch is done whole or not at all.** Its students' moves, their log and the closing of the batch are
+  written together (`writeAll_`): when a write fails, or the flush that saves them, what was written is put back and the
+  app is told it failed. If Google stops the script itself half way, the log is written first and the batch closed last, so
+  sending the deletion again finishes it.
 - **A write sent twice is written once.** The app sends a `request_id`, the same for each try of the same action,
   with every write it makes: sign-up and login; the check-in before class and saying how it went (the mood, and each
   item's answers); a practice on one's own (`/me/solo`); the intake (`PUT /me/intake`); a shared note (`/me/shared`);
   feedback (`/feedback`); a password change (`/me/password`); the language (`POST /me`); and the teacher's links,
-  settings and curricula (every `PUT`), feedback on an item, batch moves and placements, removing a student or taking
-  one back, a new group code, and new passwords for a student. Logout alone goes without one. The answer is kept for
+  settings and curricula (every `PUT`), feedback on an item, batches and poses made, changed and deleted, batch moves and
+  placements, deactivating a student or taking one back, a new group code, and new passwords for a student. Logout alone goes without one. The answer is kept for
   ten minutes in `CacheService`, by the login token's hash and the id (for sign-up and login, which carry no token,
   by the hash of the phone number, normalised, and the id), and a repeat gets it back instead of writing again. Only
   answers that succeeded are kept, but for sign-up and login, whose refusals are kept too (not `too_many_attempts`,
@@ -218,7 +245,8 @@ phone app ◀──── HTTP 200 {"status": 401, "body": {...}} ────�
   Two copies that arrive together write once: a route that holds the lock throughout looks for the other's answer
   inside it, and those that take it only around their writes (sign-up, login, a password change, a new password for a
   student, saying how class went, a practice on one's own, a shared note, feedback) look again under it and keep
-  their answer before letting it go.
+  their answer before letting it go. What a second tap would send under another id is harmless too: a batch or a pose
+  just like one there already is not added again, and deleting one again changes nothing.
 - **Ids** are the largest id + 1, worked out under the lock. A person's and a class's, which other rows point at, come
   from a counter in the script properties that never goes back (the larger of it and the largest id, + 1), so an id
   is never given twice: not after the Sheet's menu removes someone, nor when a read misses a row just written. Two
@@ -234,7 +262,8 @@ phone app ◀──── HTTP 200 {"status": 401, "body": {...}} ────�
   at sign-up (`preferred_batch`) and the teacher places them, in that one or another; a student who misses a class
   is moved by the teacher, for a day or for good, as before. A batch with no days is **closed**: it gets no classes,
   is not offered at sign-up or to the teacher, and takes no students (`no_batch`); its row stays for its past
-  classes. The level batches of before v1.1 end that way ([Update later](#update-later)). The
+  classes. The teacher makes, changes and deletes batches from the app; one deleted is closed so, as the level batches of
+  before v1.1 are ([Update later](#update-later)), once each of its students has another. At least one stays open. The
   week is made on demand: a visit to `/home` or `/teacher/home` makes the next 7 days' classes match the batches,
   one class per batch per day: it adds each one missing, moves a class whose batch's time or length changed in its
   row (keeping its id, link and curriculum), and removes one from a day its batch no longer meets; it moves or
@@ -253,6 +282,15 @@ phone app ◀──── HTTP 200 {"status": 401, "body": {...}} ────�
   goes by the tag the student had as it began, so a tag given after class, or while it runs, changes nothing in what
   they are asked about it. When only a later tag is known (one dated by hand, say), the practice summary leaves a past
   class's sequence null.
+- **The library's three lists**: an item has the body parts it works on, its benefits and its cautions. Drafts come with the
+  code, from [`content/pose_info.json`](../content/pose_info.json); only the teacher sees them, and what the teacher has
+  typed over them, until they confirm the item. Confirming writes all three to the `library` tab as they stand, in every
+  language, with the moment (`info_at`); students see them from then, and any later change at once. A list typed in one
+  language empties the other two, which then show it as typed, so the languages never disagree. A deleted item is hidden:
+  it leaves the library, the sequences and the classes to come, and keeps its name in past practice.
+- **Photos**: a student's own, a JPEG of up to 48,000 characters in base64, in the hidden `photos` tab, for the student and
+  the teacher alone. Only the photo routes read that tab, so its weight slows no other; every other answer says by
+  `photo_at` whether there is a photo and since when, and the app asks only for those it has not kept.
 - **Waiting to be placed**: a student who is pending (new), or approved with no batch (after the move to v1.1). The
   teacher's Today counts them and Students lists them first.
 - **Whose class it is**: a class is a student's when they were in its batch at some moment while it ran, by their
@@ -325,7 +363,7 @@ curl -sL "$URL" -H 'Content-Type: text/plain' \
 |---|---|---|---|
 | `GET /health` | anyone | | `{ok, assistant: "off", model: null}` |
 | `GET /studio?lang=` | anyone | | the studio in `en`, `hi` or `mr`: name, tagline, teacher, `batches: [{key, name, about, days, time, duration_min}]`: the open batches, each with its days (`["tue", "thu", "sat"]`), its start (`"07:00"`, null while it has none) and its length in minutes, all in India time, for the phone to show in its own time zone, put in its calendar and remind before |
-| `POST /auth/signup` | anyone | yes | `{name, phone, password, role, code, lang, preferred_batch?}` → `{token, user}`. `preferred_batch` is the open batch a student asks for (`no_batch` for another; the app of v1.0 sends none), kept until the teacher places them. The phone is normalised (a bare 10-digit number is Indian, "+91 0…" is the same as "0…", a number from abroad starts with + and its country code). One teacher, with the teacher code (any case; 5 wrong in 15 minutes lock it). A student needs the group code, which the teacher gives with the invite (any case, and spaces, stars or a full stop around it ignored; 5 wrong for a number in 15 minutes lock it), and waits, pending, until the teacher places them in a batch. Errors: `bad_phone`, `teacher_exists`, `bad_teacher_code`, `too_many_attempts`, `bad_group_code`, `no_batch`, `phone_taken`. `user` is `{id, name, phone, role, status, lang, batch, batch_since, preferred_batch, tag, tag_since}` here and everywhere: `tag` a key of the `curricula` tab or null, `tag_since` when it was given |
+| `POST /auth/signup` | anyone | yes | `{name, phone, password, role, code, lang, preferred_batch?}` → `{token, user}`. `preferred_batch` is the open batch a student asks for (`no_batch` for another; the app of v1.0 sends none), kept until the teacher places them. The phone is normalised (a bare 10-digit number is Indian, "+91 0…" is the same as "0…", a number from abroad starts with + and its country code). One teacher, with the teacher code (any case; 5 wrong in 15 minutes lock it). A student needs the group code, which the teacher gives with the invite (any case, and spaces, stars or a full stop around it ignored; 5 wrong for a number in 15 minutes lock it), and waits, pending, until the teacher places them in a batch. Errors: `bad_phone`, `teacher_exists`, `bad_teacher_code`, `too_many_attempts`, `bad_group_code`, `no_batch`, `phone_taken`. `user` is `{id, name, phone, role, status, lang, batch, batch_since, preferred_batch, tag, tag_since, status_since, photo_at}` here and everywhere: `tag` a key of the `curricula` tab or null, `tag_since` when it was given; `status` is `rejected` for a student the app calls deactivated, `status_since` when it last changed (null while it has not); `photo_at` when their photo was set, null without one |
 | `POST /auth/login` | anyone | yes (a token) | `{phone, password}` → `{token, user}`: the account stored with the number exactly as typed, else the one whose number reads the same; `bad_login`; 5 failures for a number in 15 minutes → `too_many_attempts` |
 | `POST /auth/logout` | anyone | yes | ends this token → `{ok: true}` |
 | `GET /me` | signed in | | `{user, stats: {classes_joined, streak_days, mood_change, mood_pairs}}`. `streak_days` is the run of classes in a row the student came to: the classes of the batch they were in at the time of each, and any other they joined; a class still to come or under way does not break it, nor one nobody came to |
@@ -333,40 +371,50 @@ curl -sL "$URL" -H 'Content-Type: text/plain' \
 | `POST /me/password` | signed in | yes | `{current_password, new_password}` (6 to 200) → `{ok}`: the current password is checked under the login's brake (5 wrong in 15 minutes, counted with the logins); this login stays signed in and every other is signed out; `bad_password`, `too_many_attempts` |
 | `GET /me/intake` | signed in | | `{intake}`: the student's own answers about themselves, or null before they fill them |
 | `PUT /me/intake` | student | yes | `{age?, height_cm?, weight_kg?, food?, meals?, pain?, pain_note?, ratings?: [{item, reaction, pain}]}` → `{intake}`: every answer optional (left out or null, it is kept empty and comes back null), filled whenever the student wishes; age 5 to 100, height 80 to 230 cm, weight 15 to 250 kg, meals and the pain note up to 600; a second send replaces the first, so the app sends what stands. `food` one of `vegetarian`, `eggetarian`, `non_vegetarian`, `vegan`; `pain` areas like `knee, back` from knee, back, neck, shoulder, hip, other (`bad_pain_area`); `ratings` for the assessment asanas of `content/studio.json` only (`unknown_item`); `students_only`. The intake comes back with `suggested_tag`, for the teacher to give or not: any pain, Pain management; four or more poses of the self-assessment steady or at ease, Intermediate; else Beginner, never Advanced; null when the student said nothing of pain or of the poses. `suggested_batch` is for the app of v1.0, which preselects it: the level batch of that name while the Sheet has one open, else the batch the student asked for, else the first open one |
-| `GET /me/practice?days=&lang=` | approved student, teacher | | the student's classes over the last `days` (1 to 90, default 7) with the sums done: `{period_days, classes_joined, average_mood_before, average_mood_after, by_class, classes, solo, items_in_class, items_on_own}`, moods from 1 (very low) to 5 (great), each class's `date` its India date (`2026-11-16`), `at` its start (ISO time, for the phone to name the day in its own time zone), its `curriculum` (the sequence the student followed, null when the Sheet no longer says: above) `strain`, the names of the items the student flagged for strain or pain, and `sequence`, the keys on the class's own list, if it had one; `solo` lists the sessions on one's own, `[{id, date, at, minutes, items, strain}]`, the item names in `lang`; `items_in_class` and `items_on_own` the five items practised most in the period in class and on one's own, kept apart, `[{asana, times, average_reaction, pain_times}]`, each average reaction from 1 (not yet) to 4 (at ease); `pending` |
+| `GET /me/photo` | signed in | | `{jpeg, photo_at}`: one's own photo in base64, both null without one |
+| `PUT /me/photo` | student | yes | `{jpeg}` → `{photo_at}`: a JPEG in base64 with no line breaks, 48,000 characters at most (422); null removes it; `bad_photo`, `students_only` |
+| `GET /me/practice?days=&lang=` | approved student, teacher | | the student's classes over the last `days` (1 to 90, default 7) with the sums done: `{period_days, classes_joined, average_mood_before, average_mood_after, by_class, classes, solo, items_in_class, items_on_own}`, moods from 1 (very low) to 5 (great), each class's `date` its India date (`2026-11-16`), `at` its start (ISO time, for the phone to name the day in its own time zone), its `curriculum` (the sequence the student followed, null when the Sheet no longer says: above) `strain`, the names of the items the student flagged for strain or pain, and `sequence`, the keys on the class's own list, if it had one; `solo` lists the sessions on one's own, `[{id, date, at, minutes, items, strain}]`, the item names in `lang`; `items_in_class` and `items_on_own` the five items practised most in the period in class and on one's own, kept apart, `[{asana, times, average_reaction, pain_times}]`, each average reaction from 1 (still learning) to 4 (at ease); `pending` |
 | `POST /me/solo` | approved student | yes | practice on one's own: `{minutes, ended_at, entries: [{item, hold_s, reaction, pain, note}]}` → `{ok, id, saved}`. It ended at `ended_at` (ISO time, by the phone's clock; a send that waited for a connection keeps its day) when that is no more than 5 minutes ahead of the server's clock nor older than 3 days, else now, and began `minutes` before (up to 240). A send with a request id is written once however late it is sent again: the row keeps the id; `hold_s` is the stopwatch's seconds (a longer hold than 3600 is kept as 3600); a note is up to 1000; an item with nothing timed or said is not kept; `nothing_said` when none is left, `unknown_item` |
 | `GET /me/asanas` | approved student, teacher | | `{items: [{item, in_class, solo, last, reaction_trend, pain_times, teacher_said}]}`: each item the student practised, in class or on their own, or had feedback on: those with strain or pain first, then those with the teacher's feedback (the latest first), then the most practised; `teacher_said` is the date of the latest feedback |
 | `GET /me/asanas/{item}` | approved student, teacher | | one item's history, worked out in code: `{item, in_class, solo, first, last, reaction_trend: {early_average, recent_average, each}, holds: {recent_seconds, longest_seconds}, strain_or_pain: {times, last}, teacher_said: {date, text}, your_notes: [{date, text}], entries: [{date, at, kind, hold_s, reaction, pain, note}], feedback: [{date, at, text}]}`, `kind` being `class` or `solo`, `date` the India date and `at` the moment. The trend sets the first `each` reactions against the latest `each` (up to three), in class and on one's own together; `holds` are the stopwatch's, on one's own |
 | `POST /me/shared` | approved student | yes | `{text}` (1 to 1000) → `{ok, id}`; the same words again return the same id; `pending`, `empty_note` |
 | `GET /home?lang=` | signed in | the day's classes, once | `{user, batch, studio, sessions, after_checkin, after_class, group_link}`: `sessions` are the student's batch's coming classes (none before they are placed), each `{id, starts_at, duration_min, batch: {key, name, about, days, time, duration_min}, meet_link, has_link, checked_in, curriculum, sequence}`, `curriculum` the student's sequence for that class (above), `sequence` the class's own list once the teacher has changed that one for this class, else null (`[{item, dose, unit, cue}]`, as in `/curricula`), links only for approved students. `batch` (the student's own, null before they are placed) has the same shape. `after_class` is the latest class that is the student's (above; none from before they were placed), or one they checked in to, whose after-class window is open (from 10 minutes before its end to 12 hours after), with `checked_in`, `sequence` and `said`: null before the student answers, then `{mood, items: [{item, reaction, pain, note}]}`, so the app can change it (a second send replaces the first). `after_checkin` is the same for the classes checked in to only, for the app of v0.9. `group_link` is the class group's, if the teacher gave one |
-| `GET /curricula?lang=` | signed in | | `{library: [{key, type, level, sanskrit, name, english, aliases}], curricula: [{key, name, level, about, items: [{item, dose, unit, cue}]}]}`, from the curriculum tabs, names, about and cues in `lang`; `dose` is always a whole number, rounded down: "5 breaths" in the cell is 5, 2.5 is 2, and an empty or worded cell is 0; a count that is not whole comes as written in `dose_label` too ("2.5") |
+| `GET /curricula?lang=` | signed in | | `{library: [{key, type, level, sanskrit, name, english, aliases}], curricula: [{key, name, level, about, items: [{item, dose, unit, cue}]}]}`, from the curriculum tabs, names, about and cues in `lang`; `dose` is always a whole number, rounded down: "5 breaths" in the cell is 5, 2.5 is 2, and an empty or worded cell is 0; a count that is not whole comes as written in `dose_label` too ("2.5"). A library item also has `body_parts`, `benefits` and `cautions`, lists in `lang`, once the teacher has confirmed them, and never before, for the teacher either; and `hidden: true` when the teacher deleted it: it is then in no sequence, and here for its name in past practice |
 | `POST /sessions/{session_id}/checkin` | approved student | yes | `{phase: before\|after, mood: 1..5}` → `{ok, stats}`. "before" from an hour before class to its end, for a class that is the student's (`other_batch`); "after" from 10 minutes before the end to 12 hours after, for a class checked in to or that is the student's (above): without a check-in before, it records that they came, with no mood before. `pending`, `no_session`, `checkin_closed` |
 | `POST /sessions/{session_id}/practice` | approved student | yes | `{entries: [{item, reaction: 1..4\|null, pain: 0\|1, note?}]}` (at most 60, notes up to 1000) with `seen?: [{item}]` → `{ok, saved}`: how each item went, replacing what was sent before for this class; entries with nothing said are not kept. `seen` names the items whose earlier answers the form showed: an answer it did not show (from the student's other phone, say) is kept, and one answered here too keeps its strain and whatever was not said here; without `seen` (the app of v1.0) everything is replaced. An answer keeps the moment it was first given. Open when the "after" check-in is, and records coming in the same way; `checkin_closed`, `unknown_item`, `pending`, `no_session` |
 | `POST /feedback` | signed in | yes | `{screen, text}` → `{ok}` |
-| `GET /teacher/home?lang=` | teacher | the day's classes, once | `{sessions, earlier, batches, settings, pending_students}`: `sessions` are the classes of the next day that has some left (today, or tomorrow once today's are over), every batch's, each with `own_link`, `joined`, `own_curriculum` (the sequence the teacher chose for this one class, null when each student follows their tag), `curriculum` (that one, else what a student with no tag follows: for the app of v1.0), `sequence` (the class's own list, as in `/home`) and `time_set` (the teacher gave it a time of its own); `earlier` today's classes already over, alike, to give one a later time; `batches` the open ones with their everyday `meet_link`; `pending_students` how many students wait to be placed |
-| `PUT /teacher/batches/{key}` | teacher | yes | `{meet_link}` → `{ok, meet_link}`: the batch's everyday link, for its classes without their own, checked and made plain as below; empty or null removes it; `bad_meet_link`, `no_batch` |
+| `GET /teacher/home?lang=` | teacher | the day's classes, once | `{sessions, earlier, batches, settings, pending_students}`: `sessions` are the classes of the next day that has some left (today, or tomorrow once today's are over), every batch's, each with `own_link`, `joined`, `own_curriculum` (the sequence the teacher chose for this one class, null when each student follows their tag), `curriculum` (that one, else what a student with no tag follows: for the app of v1.0), `sequence` (the class's own list, as in `/home`) and `time_set` (the teacher gave it a time of its own); `earlier` today's classes already over, alike, to give one a later time; `batches` the open ones, each with its everyday `meet_link` and `students`, how many active ones it has; `pending_students` how many students wait to be placed |
+| `POST /teacher/batches?lang=` | teacher | yes | `{name, days, time, duration_min, meet_link?}` → `{batch}`, as in `batches` above: a new batch, with a key of its own (`batch_4`), the name typed in all three languages. `days` like `["tue", "sat"]`, one at least; `time` its start in India (`"07:00"`), `duration_min` 10 to 180; `bad_time`, `bad_meet_link`, `empty_name` |
+| `PUT /teacher/batches/{key}?lang=` | teacher | yes | any of the same → `{ok, meet_link, batch}`; what is left out stays. The classes to come follow the new days and time at the next visit ([above](#how-it-works)); the words `setup()` wrote about the batch, which name its time of day, go when its time changes. `meet_link` is the everyday link, for its classes without their own, checked and made plain as below; empty or null removes it. `bad_time`, `bad_meet_link`, `empty_name`, `no_batch` (also for a closed one, but for its link) |
+| `POST /teacher/batches/{key}/delete` | teacher | yes | `{moves: [{student_id, to}]}` → `{ok}`: moves each active student to the open batch given for them (logged in `batch_changes`) and closes the batch, in one step; a deactivated student in it, and one waiting who asked for it, have that batch no more. Past classes and practice stay. Deleting it again changes nothing. `batch_has_students` (409) when an active student is given no batch, `last_batch` (409), `no_batch` |
 | `PUT /teacher/sessions/{session_id}?lang=` | teacher | yes | `{meet_link}` → `{text}`, the class's message. A video call link, made plain: Google Meet (`https://meet.google.com/abc-defg-hij`, query, slash and capitals dropped; `g.co/meet/…` too), Zoom (`/j/<id>`, keeping `pwd` as given, or `/my/<name>`, on any `zoom.us` address), Microsoft Teams (a `/l/meetup-join/` link as given, or `/meet/<id>` keeping `p`, on `teams.microsoft.com` or `teams.live.com`) or Jitsi (`meet.jit.si/<room>`); `https://` added, words around it skipped; `bad_meet_link`, `no_session` |
 | `GET /teacher/sessions/{session_id}/share?lang=` | teacher | | the class's message `{text}`, plain text for any app; `no_link`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/curriculum` | teacher | yes | `{curriculum}` → `{ok, curriculum}`: one sequence for everyone in this class, or null to go back to each student's tag; either takes the place of a list of the class's own; `no_curriculum`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/sequence` | teacher | yes | `{curriculum, items: [{item, dose, unit}]}` → `{ok}`: a list of this class's own, 1 to 40 poses in order, for everyone in it whatever their tags, and the curriculum it came from. The class's `own_curriculum` stays, for it to go back to. `dose` is a number as text (`"2.5"`), null for the pose's usual amount. At any time until 12 hours after the class; the answers already given stay. `sequence_closed`, `empty_sequence`, `unknown_item`, `no_curriculum`, `no_session` |
 | `PUT /teacher/sessions/{session_id}/time?lang=` | teacher | yes | `{time, duration_min}` → the class as in `sessions` above. A class's own start in India (`"18:30"`) on its own date, and its length, 10 to 180 minutes (at 10, after class opens as it starts); the batch's time no longer moves it, until the studio is reset. A class already over today may start again later today. `bad_time`; `class_past` for a class of an earlier day, or a time that would be over already (start and length before now); `class_overlap` when it would overlap another class of its batch; `class_answered` once someone said how it went (answers after it, or practice), which belong to the time it was held; check-ins before it move with it |
-| `GET /teacher/sessions/{session_id}/practice?lang=` | teacher | | how the class went: `{id, starts_at, curriculum, curricula, own_sequence, joined, answered, items: [{item, reactions: [not yet, with effort, steady, at ease], pain: [{name, note}], notes: [{name, text}]}]}`, items with strain or pain first, then the plan's order. `curricula` are the sequences the class followed: its own, else those the students who came followed in it, in the `curricula` tab's order; `curriculum` is the first of them, and the plan is all of theirs. With `own_sequence` true the plan is the class's own list; a pose taken out after someone answered it comes after the others. A student whose row was deleted is "A former student", in `lang` |
+| `GET /teacher/sessions/{session_id}/practice?lang=` | teacher | | how the class went: `{id, starts_at, curriculum, curricula, own_sequence, joined, answered, items: [{item, reactions: [still learning, with effort, steady, at ease], pain: [{name, note}], notes: [{name, text}]}]}`, items with strain or pain first, then the plan's order. `curricula` are the sequences the class followed: its own, else those the students who came followed in it, in the `curricula` tab's order; `curriculum` is the first of them, and the plan is all of theirs. With `own_sequence` true the plan is the class's own list; a pose taken out after someone answered it comes after the others. A student whose row was deleted is "A former student", in `lang` |
 | `PUT /teacher/settings` | teacher | yes | `{group_link?}` → `{group_link, group_code}`: the class group's link, optional. Any web link (a Telegram or Signal group, say; a WhatsApp invite is kept without its query), always https; a word with `http(s)://` is taken first, and one without needs a path (`t.me/x`), so "Mr.Sharma" or "7.00" is no link. Checked before it is saved (`bad_group_link`); empty or null removes it; left out, it stays |
 | `POST /teacher/group_code` | teacher | yes | a new group code → `{group_code}` |
 | `GET /teacher/invite?lang=` | teacher | | `{text}`: the invite, plain text for any app, with the group code and, once the owner sets `app_link` in the settings tab, where to get the app |
 | `GET /teacher/students` | teacher | | `{students: [user + joined, created_at, intake]}`, those waiting to be placed first, then newest; `intake` as `/me/intake` gives it, with `suggested_tag` and `suggested_batch` |
+| `GET /teacher/photos?ids=3,8` | teacher | | `{photos: [{user_id, jpeg, photo_at}]}`: the photos of the students asked for, those without one left out |
 | `PUT /teacher/students/{user_id}/batch` | teacher | yes | `{batch, note?}` (the note up to 600) → `{ok, student}`: places the student in the batch (a new one, one waiting after the move to v1.1, or a move), approved from then, and the batch they asked for is forgotten; logged in `batch_changes`; `no_batch` (unknown or closed), `no_student` |
 | `PUT /teacher/students/{user_id}/tag` | teacher | yes | `{tag}` → `{ok, student}`: the student's level, a key of the `curricula` tab, or null for none; whenever the teacher wishes. The student sees it on Me and follows its sequence in class from then. The same tag again keeps its date; `no_tag`, `no_student` |
-| `POST /teacher/students/{user_id}/status` | teacher | yes | `{status: approved\|rejected}` → `{ok}`: removes a student, or takes a removed one back into their batch; `needs_batch` for one never placed, `no_student` |
+| `POST /teacher/students/{user_id}/status` | teacher | yes | `{status: approved\|rejected}` → `{ok}`: deactivates a student (`rejected`), or takes one back into their batch; the practice stays. `needs_batch` for one with no batch (never placed, or theirs was deleted): place them instead, which also activates them; `no_student` |
 | `GET /teacher/students/{user_id}/asanas`, `…/asanas/{item}` | teacher | | the same as `/me/asanas` and `/me/asanas/{item}`, for that student; `no_student` |
 | `POST /teacher/students/{user_id}/feedback` | teacher | yes | `{item, text}` → `{ok, id}`: the teacher's word on one item, which the student sees with its history; `unknown_item`, `no_student` |
 | `POST /teacher/students/{user_id}/password` | teacher | yes | a new 8-letter password, the student signed out everywhere → `{password}`, for the teacher to pass on (the student can change it from the Me tab); `no_student` |
+| `GET /teacher/library?lang=` | teacher | | `{items: [{key, type, level, sanskrit, name, english, body_parts, benefits, cautions, confirmed, used_in}]}`: every item but the deleted ones, its three lists in `lang`, as saved or else as the draft has them; `confirmed` once students see them; `used_in` the keys of the curricula whose sequence has it |
+| `POST /teacher/library?lang=` | teacher | yes | `{type, name, english?, sanskrit?, body_parts?, benefits?, cautions?}` → `{item}`, as above: a new item, `type` one of `asana`, `pranayama`, `meditation`; each list up to 12 entries of up to 200 characters. Confirmed from the start when it has any list, as the words are the teacher's own; `empty_name` |
+| `PUT /teacher/library/{key}?lang=` | teacher | yes | any of the same → `{item}`; what is left out stays. On an item not confirmed, the lists sent are saved and wait for `confirm`, whatever is sent; `empty_name`, `no_item` |
+| `POST /teacher/library/{key}/confirm?lang=` | teacher | yes | → `{item}`: the three lists, as the teacher sees them now, are written to the Sheet and shown to students. The one route that publishes a draft; `no_item` |
+| `POST /teacher/library/{key}/delete` | teacher | yes | → `{ok}`: hides the item ([above](#how-it-works)), and takes its clip away as `DELETE /teacher/clips/{clip_id}` does; `no_item` |
 | `GET /clips` | approved student, teacher | | `{clips: [{id, item, url, bytes, updated_at}]}`: the teacher's video for an item of the library, one per item at most; `url` is its public download at Google |
 | `POST /teacher/clips` | teacher | yes | `{item, bytes}` (20 MB at most) → `{id, upload_url}`: opens an upload at Google; the phone PUTs the MP4 to `upload_url`, which is good for a week and needs no login; `unknown_item`, `drive_full`, `drive_failed` |
 | `POST /teacher/clips/{clip_id}/finish` | teacher | yes | once the file has arrived whole → `{clip}`: shared by link and shown, in place of the item's clip before it; asked again, the same answer; `clip_not_arrived`, `no_clip` |
 | `DELETE /teacher/clips/{clip_id}` | teacher | yes | → `{ok}`: no longer given to anyone, its link closed and its file in the trash of the studio's Drive |
-| `GET /teacher/insights?lang=` | teacher | | the last 14 days of classes (named in `lang`), mood change, student counts, the last 20 feedback notes; `questions.count` is 0 |
-| `GET /teacher/shared` | teacher | | `{shared: [{id, user_id, name, text, created_at}]}`, newest first, at most 50 |
+| `GET /teacher/insights?lang=` | teacher | | the last 14 days of classes (named in `lang`), mood change, student counts, the last 20 feedback notes; `days: [{date, joined}]`, how many students were in class on each of the last 14 days in India, the oldest first, those with no class too; `strains: [{student_id, name, item, at, note}]`, each answer with strain or pain given in the last 14 days, after class or on one's own, the newest first |
+| `GET /teacher/shared` | teacher | | `{shared: [{id, user_id, student_id, name, text, created_at}], count}`, newest first, at most 50; `student_id` is the same as `user_id` |
 
 Times are UTC ISO-8601 to the second (`2026-11-18T02:30:00Z` is 8:00 in India). A check-in is for the student's own batch's classes (`other_batch`).
 
@@ -374,22 +422,22 @@ Times are UTC ISO-8601 to the second (`2026-11-18T02:30:00Z` is 8:00 in India). 
 
 `setup()` makes these tabs, each with a header row. The code finds columns by name, so the owner may move them or
 add columns of her own (to the right is tidiest); `setup()` adds back any column the code needs. A column that came
-after the first Sheets were set up (`request_id`, `time_set_by`, `sequence`, and in `users` `preferred_batch`, `tag`,
-`tag_since`, `tags_before`) reads as empty while a tab lacks it, and the first write of a value to it adds its header at
+after the first Sheets were set up (`request_id`, `time_set_by`, `sequence`; in `users` `preferred_batch`, `tag`,
+`tag_since`, `tags_before`, `status_since`, `photo_at`; in `library` those after `source`) reads as empty while a tab lacks it, and the first write of a value to it adds its header at
 the end of the header row, under the lock.
 
 | Tab | Columns | Notes |
 |---|---|---|
 | `Dashboard` | formulas | first tab; see below |
-| `users` | id, name, phone, role, status, pw_hash, lang, created_at, batch, batch_since, preferred_batch, tag, tag_since, tags_before | role `student`/`teacher`; status `pending`/`approved`/`rejected`; `batch` a key of `batches`, empty until placed; `preferred_batch` the one asked for at sign-up, emptied when placed; `tag` the level the teacher gave, a key of `curricula`, `tag_since` when, and `tags_before` those before it |
-| `batches` | key, name, name_hi, name_mr, curriculum, days, time, duration_min, meet_link, about, about_hi, about_mr | seeded once from `content/studio.json`, then the owner's to edit: `days` like `mon, wed, fri` (empty closes the batch), `time` like `17:30` or `5:30 pm` in India (a plain text column, read as typed), `curriculum` empty as seeded (a sequence for everyone in its classes who has no tag: the level batches of before v1.1 had one), `meet_link` its everyday link |
-| `batch_changes` | id, student_id, from, to, note, created_at | each placement and each move between batches, with the teacher's note: the review history. An empty `to` is a student taken out of a batch (the move to v1.1) |
+| `users` | id, name, phone, role, status, pw_hash, lang, created_at, batch, batch_since, preferred_batch, tag, tag_since, tags_before, status_since, photo_at | role `student`/`teacher`; status `pending`/`approved`/`rejected` (deactivated), `status_since` when it last changed; `batch` a key of `batches`, empty until placed; `preferred_batch` the one asked for at sign-up, emptied when placed; `tag` the level the teacher gave, a key of `curricula`, `tag_since` when, and `tags_before` those before it; `photo_at` when they set the photo in `photos` |
+| `batches` | key, name, name_hi, name_mr, curriculum, days, time, duration_min, meet_link, about, about_hi, about_mr | seeded once from `content/studio.json`, then the teacher's to change from the app and the owner's to edit here: `days` like `mon, wed, fri` (empty closes the batch), `time` like `17:30` or `5:30 pm` in India (a plain text column, read as typed), `curriculum` empty as seeded (a sequence for everyone in its classes who has no tag: the level batches of before v1.1 had one), `meet_link` its everyday link |
+| `batch_changes` | id, student_id, from, to, note, created_at | each placement and each move between batches, with the teacher's note: the review history. An empty `to` is a student taken out of a batch (the move to v1.1, or a deactivated student whose batch was deleted) |
 | `class_sessions` | id, batch, starts_at, duration_min, meet_link, curriculum, updated_at, time_set_by, sequence | one per class of each batch, made a week ahead; `meet_link` and `curriculum` when the teacher set them for this one class (an empty `curriculum`: each student's tag); `time_set_by` is `teacher` once the teacher gave it a time of its own; `sequence` the class's own list, once the teacher changed that curriculum for it ([below](#a-classs-own-sequence)) |
 | `checkins` | user_id, session_id, phase, mood, created_at, class, class_date | phase `before`/`after`, mood 1 to 5. `class` and `class_date` copy the class's batch name and India date, for queries; the code goes by session_id |
-| `practice` | id, user_id, session_id, item, reaction, pain, note, created_at, item_name, week, solo_id, hold_s | how each item went, in a class (`session_id`) or on one's own (`solo_id`, with the stopwatch's `hold_s`): reaction 1 not yet, 2 with effort, 3 steady, 4 at ease (or blank), pain 1 for "felt strain or pain". `item_name` and `week` (its Monday) copy the item's name and the week, for queries |
+| `practice` | id, user_id, session_id, item, reaction, pain, note, created_at, item_name, week, solo_id, hold_s | how each item went, in a class (`session_id`) or on one's own (`solo_id`, with the stopwatch's `hold_s`): reaction 1 still learning, 2 with effort, 3 steady, 4 at ease (or blank), pain 1 for "felt strain or pain". `item_name` and `week` (its Monday) copy the item's name and the week, for queries |
 | `solo_sessions` | id, user_id, started_at, ended_at, request_id | a student's practice on their own; its items are the `practice` rows with its id; `request_id` the phone's id for the send, so a send repeated days later is written once |
 | `asana_feedback` | id, student_id, item, text, created_at | the teacher's feedback to one student on one item |
-| `library` | key, type, level, sanskrit, name, english, aliases, source | the asanas, pranayama and meditation the curricula draw on; type `asana`/`pranayama`/`meditation`, level 1 to 3, aliases comma-separated |
+| `library` | key, type, level, sanskrit, name, english, aliases, source, body_parts, body_parts_hi, body_parts_mr, benefits, benefits_hi, benefits_mr, cautions, cautions_hi, cautions_mr, info_at, hidden | the asanas, pranayama and meditation the curricula draw on; type `asana`/`pranayama`/`meditation`, level 1 to 3, aliases comma-separated. The three lists are one entry a line, empty while only the draft exists, `-` for one saved with no entries; students see them only with a date in `info_at`, when the teacher confirmed them: clear it to take them back. `hidden` is 1 for an item the teacher deleted: clear it to bring the item back, without its clip |
 | `clips` | id, item, state, file_id, link_id, bytes, created_at, changed_at | the teacher's videos, one row per upload: `state` is `uploading`, `live`, `closing` (off the app, its file still to be taken away) or `removed`; `file_id` is the file's id in Drive, `link_id` the permission that lets anyone with the link read it |
 | `curricula` | key, name, name_hi, name_mr, level, about, about_hi, about_mr, source | the curricula the teacher picks from; the first is the default |
 | `curriculum_items` | curriculum, position, item, dose, unit, cue, cue_hi, cue_mr | each curriculum's items in order; `dose` a number, as many as the unit says (words after it are ignored; an empty one shows the unit alone); unit `breaths`, `seconds`, `minutes`, `rounds` or `strokes` |
@@ -397,6 +445,7 @@ the end of the header row, under the lock.
 | `shared_notes` | id, user_id, text, created_at | notes students chose to share with the teacher |
 | `intake` (hidden) | user_id, age, height_cm, weight_kg, food, meals, pain, pain_note, updated_at | each student's answers about themselves, each one optional, for the teacher to know them: health data, on the Dashboard only as counts |
 | `intake_ratings` (hidden) | user_id, item, reaction, pain | the intake's self-assessment, one row per asana answered |
+| `photos` (hidden) | user_id, jpeg, updated_at | each student's own photo, a small JPEG in base64; a removed one leaves no row |
 | `tokens` (hidden) | token_hash, user_id, created_at | SHA-256 of each login token |
 | `settings` (hidden) | key, value, about | teacher_code, group_code, group_link (optional, set from the app), app_link (optional, typed here: where students get the app, for the invite) |
 
@@ -506,6 +555,9 @@ from `practice` (the app reads only `practice`).
 - **The teacher's clips are open to anyone who has their link.** The app gives the links to approved members only, and
   Google lists them in no search, but a link passed on works for whoever gets it, without signing in, until the clip is
   replaced or removed. A file in Drive's trash still opens by its link, so the link is closed first.
+- **Photos, health answers, strain notes and phone numbers** go to the teacher and the student they are about, and to no one
+  else. A photo is in the Sheet, not in Drive, and has no address. Drafts about a pose's benefits and cautions go to the
+  teacher alone until they confirm them.
 - **Execute as me, access anyone.** Requests run as the owner without a Google sign-in; the app authenticates its
   users itself. The URL is the only address of the backend: it is not in this repository.
 - **Passwords** are salted (16 random bytes) and stretched: 100 SHA-256 digests in a row, each over about 128,000
@@ -615,6 +667,15 @@ done
   with a preferred batch and the placement, tags (given, changed, removed, the rules), each student's sequence by
   tag and a class's own for everyone, what a class review covers, an intake with any answer left out, a closed batch,
   a tag against a level batch's own sequence, the practice summary's past sequences, a tag given once a class has begun.
+- [`batches.test.mjs`](test/batches.test.mjs): the teacher's batches: made, changed and deleted; the classes that follow a
+  new day or time, and those that stay (checked in to, within the hour); a deletion sent twice, two copies at once, and
+  one that fails at each of its writes in turn, which leaves the Sheet as it was; what is refused.
+- [`students.test.mjs`](test/students.test.mjs): since when a student is deactivated, the insights' days and strains, whose
+  note is whose.
+- [`photos.test.mjs`](test/photos.test.mjs): a photo set, replaced and removed, who is given it, what is refused, and that
+  no other route reads its tab.
+- [`library.test.mjs`](test/library.test.mjs): the drafts only the teacher sees, and that no route but `confirm` publishes one
+  (each is called in turn); a list typed in one language; new items, and deleted ones with their clips.
 - [`clips.test.mjs`](test/clips.test.mjs): the teacher's clips on a stand-in for Google Drive
   ([`test/drive.mjs`](test/drive.mjs), which also serves the dev backend): an upload, one that broke off, replacing and
   removing, a file Drive would not take away, the folder, who may do what, Drive full or failing, and that the script's
@@ -626,7 +687,9 @@ done
 - [`snapshot.test.mjs`](test/snapshot.test.mjs): a regression snapshot, 114 requests and their recorded answers
   ([`test/snapshot/`](test/snapshot/)), on a Sheet with the level batches of v1.0: the first 105 are v1.0's own, and
   their answers are v1.0's with the fields of v1.1 added; every status and every body must match. A field added since
-  the recording is named in the test (`ADDED`: `strain`, `sequence`, `own_sequence`) and left out of the comparison.
+  the recording is named in the test (`ADDED`) and left out of the comparison. It runs twice: on a Sheet as `setup()` makes it,
+  and on one where `setup()` has not run since v1.1, without the tabs and columns that came after. The tests of each new
+  part end on such a Sheet too.
   After a deliberate change to the answers, `node appsscript/test/snapshot/record.mjs` records them again; read its diff before committing.
 
 **Stale reads.** The fakes can read the Sheet as we believe Apps Script does when two requests overlap, from the live
@@ -657,13 +720,14 @@ Then remove the test people from the Sheet's menu.
   who is asking), `Studio.gs` (batches and their classes, India time, the week, the sums, call and group links, the
   messages for the class), `Routes.gs` (one
   function per route), `Practice.gs` (the curriculum, each class's plan, how each item went, practice on one's own,
-  each student's history per item, the teacher's feedback), `Intake.gs` (a student's answers about themselves and the
+  each student's history per item, the teacher's feedback), `Batches.gs` (the teacher's batches), `Library.gs` (the
+  teacher's library), `Photos.gs` (students' photos), `Clips.gs` (the teacher's clips, in Drive), `Intake.gs` (a student's answers about themselves and the
   batch they point to), `Setup.gs` (`setup()`, the
   curriculum seed and the Dashboard), `Reset.gs` (the Sheet's menu: removing the test people, resetting the studio, a
   new group code), `Numbers.gs` (the class in numbers), `Update.gs` (the move of a Sheet set up before v1.1 to its batches), `appsscript.json`.
 - `node appsscript/scripts/build.mjs` writes `dist/Code.gs` and `dist/appsscript.json`; `--check` fails if they are
-  out of date (the tests check this too). Commit `dist/` with every change to `src/` or to `content/studio.json`
-  and `content/curriculum.json`.
+  out of date (the tests check this too). Commit `dist/` with every change to `src/` or to `content/studio.json`,
+  `content/curriculum.json` and `content/pose_info.json`.
 - Only `setup`, `updateTo11`, `doGet`, `doPost`, `onEdit` and `onOpen` are public, with the five functions the Sheet's
   menu calls (`classInNumbers`, `removeTestPeople`, `resetStudio`, `newGroupCode`, `moveToNewBatches`); every other function ends in
   `_`, so the editor's Run menu lists just those (run `setup`, and `updateTo11` once; the others are for the web app,

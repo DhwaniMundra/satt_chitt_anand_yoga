@@ -16,6 +16,7 @@ const ROW_WORDS_ = {
   shared_notes: ['shared note', 'shared notes'],
   intake: ['intake', 'intakes'],
   intake_ratings: ['intake self-assessment answer', 'intake self-assessment answers'],
+  photos: ['photo', 'photos'],
   batch_changes: ['batch placement or move', 'batch placements and moves'],
   practice: ['practice item (after class or on their own)', 'practice items (after class or on their own)'],
   solo_sessions: ['practice on their own', 'practices on their own'],
@@ -57,7 +58,7 @@ function removal_(db, pick, everything) {
   });
   const rows = {};
   personTabs_().forEach(([name, col]) => {
-    rows[name] = db.t(name).rows.filter((r) => everything || ids[r[col]] === true);
+    rows[name] = db.rows(name).filter((r) => everything || ids[r[col]] === true);
   });
   return { people: people, rows: rows };
 }
@@ -103,7 +104,7 @@ function removePeople_(db, pick, everything) {
 function removeLocked_(db, pick, everything) {
   const removal = removal_(db, pick, everything);
   forgetPhones_(removal.people, everything);
-  personTabs_().forEach(([name]) => db.t(name).remove(removal.rows[name]));
+  personTabs_().filter(([name]) => removal.rows[name].length).forEach(([name]) => db.t(name).remove(removal.rows[name]));
   db.t('users').remove(removal.people);
   return removalCounts_(removal);
 }

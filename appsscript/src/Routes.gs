@@ -312,7 +312,7 @@ function feedback_(ctx) {
 
 /** The teacher's day: the classes of the next day that has some left (today, or tomorrow once today's are over),
  * every batch's, each with its curriculum and link; today's classes already over (`earlier`), to give one a later time;
- * the open batches with their everyday links; the settings; and how many students wait to be placed (toPlace_). */
+ * the open batches, as the teacher sees them (teacherBatch_); the settings; and how many students wait to be placed (toPlace_). */
 function teacherHome_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -332,20 +332,10 @@ function teacherHome_(ctx) {
   return {
     sessions: ahead.filter((r) => istDay_(r.starts_at) === day).map(show),
     earlier: earlier.map(show),
-    batches: openBatches_(batches).map((key) => Object.assign(batchJson_(batches[key], key, query.lang), { meet_link: batches[key].meet_link })),
+    batches: openBatches_(batches).map((key) => teacherBatch_(ctx, key, query.lang)),
     settings: { group_link: ctx.db.setting('group_link'), group_code: ctx.db.setting('group_code') },
     pending_students: ctx.db.t('users').rows.filter(toPlace_).length,
   };
-}
-
-/** A batch's everyday Meet link, for its classes without their own; an empty one removes it. */
-function setBatchLink_(ctx) {
-  teacher_(ctx);
-  const { path, body } = ctx.check({ path: PATH_BATCH_, body: BODY_.link });
-  const row = ctx.db.t('batches').rows.filter((r) => r.key === path.key)[0];
-  if (!row) throw new HttpError_(404, 'no_batch');
-  ctx.db.t('batches').update(row, { meet_link: (body.meet_link || '').trim() ? cleanMeetLink_(body.meet_link) : null });
-  return { ok: true, meet_link: row.meet_link };
 }
 
 /** One class's own link, and the message to share it. */
@@ -367,12 +357,11 @@ function setLink_(ctx) {
 function setTime_(ctx) {
   teacher_(ctx);
   const { path, query, body } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_, body: BODY_.time });
-  const clock = /^(\d{1,2}):(\d\d)$/.exec(latinDigits_(body.time).trim());
-  if (!clock || Number(clock[1]) > 23 || Number(clock[2]) > 59) throw new HttpError_(400, 'bad_time');
+  const minutes = clockMinutes_(body.time);
   const row = sessionRow_(ctx, path.session_id);
   const day = istDay_(row.starts_at);
   if (day < istDay_(ctx.now)) throw new HttpError_(400, 'class_past');
-  const start = istMidnight_(day) + (Number(clock[1]) * 60 + Number(clock[2])) * 60000;
+  const start = istMidnight_(day) + minutes * 60000;
   const end = start + body.duration_min * 60000;
   if (end <= ctx.now) throw new HttpError_(400, 'class_past');
   const classes = ctx.db.t('class_sessions');
@@ -441,13 +430,19 @@ function students_(ctx) {
   return { students: rows.map((u) => Object.assign(userJson_(u), { joined: joined[u.id] || 0, intake: intakeOf_(ctx, u) })) };
 }
 
-/** Removes a student, or takes a removed one back into their batch; placing a new student is placeInBatch_. */
+/** What changes in a student's row when their status becomes `status`: nothing when it is that already. */
+function statusCells_(ctx, student, status) {
+  return student.status === status ? {} : { status: status, status_since: ctx.now };
+}
+
+/** Deactivates a student (`rejected`), or takes a deactivated one back into their batch; placing a new student is
+ * placeInBatch_. */
 function setStatus_(ctx) {
   teacher_(ctx);
   const { path, body } = ctx.check({ path: PATH_USER_, body: BODY_.status });
   const student = studentRow_(ctx, path.user_id);
   if (body.status === 'approved' && !student.batch) throw new HttpError_(400, 'needs_batch');
-  ctx.db.t('users').update(student, { status: body.status });
+  ctx.db.t('users').update(student, statusCells_(ctx, student, body.status));
   return { ok: true };
 }
 
@@ -462,7 +457,8 @@ function placeInBatch_(ctx) {
   const changes = ctx.db.t('batch_changes');
   changes.insert([{ id: changes.nextId(), student_id: student.id, from: student.batch || null, to: body.batch,
     note: body.note === null ? null : body.note.trim() || null, created_at: ctx.now }]);
-  ctx.db.t('users').update(student, { batch: body.batch, batch_since: ctx.now, status: 'approved', preferred_batch: null });
+  ctx.db.t('users').update(student, Object.assign({ batch: body.batch, batch_since: ctx.now, preferred_batch: null },
+    statusCells_(ctx, student, 'approved')));
   return { ok: true, student: userJson_(student) };
 }
 
@@ -487,7 +483,9 @@ function resetPassword_(ctx) {
   });
 }
 
-/** How the last two weeks of classes went, from the students' one-tap check-ins and feedback. */
+/** How the last two weeks went: each class, the mood before and after, how many students were in class each day in India
+ * (`days`, the oldest first, those with no class too), each answer with strain or pain, after class or on one's own
+ * (`strains`, the newest first), and what students wrote about the app. */
 function insights_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -499,7 +497,8 @@ function insights_(ctx) {
     (bySession[c.session_id] || (bySession[c.session_id] = [])).push(c);
   });
   const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
-  const sessions = ctx.db.t('class_sessions').rows
+  const classes = ctx.db.t('class_sessions').rows;
+  const sessions = classes
     .filter((s) => s.starts_at >= now - 14 * DAY_MS_ && s.starts_at <= now)
     .sort((a, b) => b.starts_at - a.starts_at)
     .map((s) => {
@@ -509,6 +508,13 @@ function insights_(ctx) {
       return { id: s.id, starts_at: isoTime_(s.starts_at), class: batchJson_(batches[s.batch], s.batch, query.lang).name, joined: before.length,
         mood_before: mean(moods(before)), mood_after: mean(moods(list.filter((c) => c.phase === 'after'))) };
     });
+  const came = {}; // by day, the students in class
+  classes.filter((s) => s.starts_at <= now).forEach((s) => {
+    const day = istDay_(s.starts_at);
+    (bySession[s.id] || []).filter((c) => c.phase === 'before').forEach((c) => (came[day] || (came[day] = new Set())).add(c.user_id));
+  });
+  const days = Array.from({ length: 14 }, (_, i) => istDay_(now) - 13 + i)
+    .map((day) => ({ date: istDate_(istMidnight_(day)), joined: came[day] ? came[day].size : 0 }));
   const [change, pairs] = moodChange_(checkins);
   const users = ctx.db.t('users').rows;
   const count = (status) => users.filter((u) => u.role === 'student' && u.status === status).length;
@@ -516,8 +522,13 @@ function insights_(ctx) {
   users.forEach((u) => {
     names[u.id] = u.name;
   });
+  const known = (r) => Object.prototype.hasOwnProperty.call(names, r.user_id);
+  const strains = ctx.db.t('practice').rows
+    .filter((p) => p.pain === 1 && p.created_at >= now - 14 * DAY_MS_ && known(p))
+    .sort((a, b) => b.created_at - a.created_at || b.id - a.id)
+    .map((p) => ({ student_id: p.user_id, name: names[p.user_id], item: p.item, at: isoTime_(p.created_at), note: p.note }));
   const feedback = ctx.db.t('feedback').rows
-    .filter((f) => Object.prototype.hasOwnProperty.call(names, f.user_id))
+    .filter(known)
     .sort((a, b) => b.created_at - a.created_at || a.id - b.id) // equal times in the order written
     .slice(0, 20)
     .map((f) => ({ screen: f.screen, text: f.text, created_at: isoTime_(f.created_at), name: names[f.user_id] }));
@@ -526,6 +537,8 @@ function insights_(ctx) {
     mood_change: change,
     mood_pairs: pairs,
     sessions: sessions,
+    days: days,
+    strains: strains,
     feedback: feedback,
   };
 }
@@ -542,6 +555,6 @@ function sharedNotes_(ctx) {
     .sort((a, b) => b.created_at - a.created_at || b.id - a.id);
   // The newest 50 to read; the count is of them all.
   const shared = all.slice(0, 50)
-    .map((n) => ({ id: n.id, user_id: n.user_id, name: names[n.user_id], text: n.text, created_at: isoTime_(n.created_at) }));
+    .map((n) => ({ id: n.id, user_id: n.user_id, student_id: n.user_id, name: names[n.user_id], text: n.text, created_at: isoTime_(n.created_at) }));
   return { shared: shared, count: all.length };
 }

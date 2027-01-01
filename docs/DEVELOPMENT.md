@@ -19,7 +19,8 @@ scripts/demo.sh stop
 ```
 Logins, password `demo123`: the teacher `9800000001`; students `9800000002` to `9800000006` and `9800000008` (Asha
 is in Batch 1 with the tag Intermediate, Kavita in Batch 2 with Pain management); `9800000007` (Neha) has asked for
-Batch 2 and is waiting to be placed, with her answers given.
+Batch 2 and is waiting to be placed, with her answers given; `9800000009` and `9800000010` are deactivated. Five have a
+drawn portrait as their photo.
 For Ask, download Gemma once in the app (2.6 GB, kept on the emulator).
 
 **Step by step**
@@ -106,7 +107,7 @@ when it has none, so "Add to my calendar" has somewhere to write, and allows the
 |---|---|
 | `android/` | The app: `Data.kt` (the envelope client and models), `AppViewModel.kt`, `ui/` (one file per screen), `companion/` (Gemma on the phone, its tools and the notes' search), text in `res/values{,-hi,-mr}` |
 | `appsscript/` | The live backend: `src/` (one file per part), `dist/Code.gs` (the file to paste), `test/` (every route, on fakes of the Sheet) |
-| `content/` | The studio in three languages (`studio.json`: name, teacher, batches, the intake's poses), the curriculum and asana library (`curriculum.json`), and the companion's notes (`knowledge/`) |
+| `content/` | The studio in three languages (`studio.json`: name, teacher, batches, the intake's poses), the curriculum and asana library (`curriculum.json`), the drafts of each pose's body parts, benefits and cautions (`pose_info.json`), and the companion's notes (`knowledge/`) |
 | `scripts/` | Run it (`demo.sh`, `dev_backend.mjs`, `seed_demo.mjs`, `build_app.sh`, `run_emulator.sh`), release it (`release.sh`), test it on phones (`eval_phone.py`, `capture_tour.py`, `two_phone_test.py`, `phone.py`), make media (`make_figures.py`, `make_diagrams.py`, `make_video.py`, `make_masked_data.py`, `preview_readme.py`) |
 | `docs/` | `decisions.md`, `iterations/` (the log), `evals/` (every answer), `releases/` (each release's notes, from v1.1), `media/` (what the README shows), `masked_data/` (stand-in first ten days, not the class) |
 | `.local/` | *Not committed.* The live URL and the release key; recordings and raw screenshots in `visualization/` |

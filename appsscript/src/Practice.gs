@@ -10,7 +10,7 @@ const MAX_HOLD_S_ = 3600; // the app's stopwatch stops at an hour
 
 /** The library tab by key. */
 function library_(ctx) {
-  const library = {};
+  const library = Object.create(null); // by key alone: a key in an address finds nothing else in it
   ctx.db.t('library').rows.forEach((r) => {
     if (r.key) library[r.key] = r;
   });
@@ -104,7 +104,9 @@ function ownCurriculum_(ctx, row) {
 
 /** The library and the curricula in the student's language (the Devanagari names serve Hindi and Marathi). An item's
  * dose is always a whole number, rounded down (2.5 is 2), 0 when its cell holds none (the app then shows the unit or
- * the cue alone); a count that is not whole comes as written in dose_label too ("2.5"). */
+ * the cue alone); a count that is not whole comes as written in dose_label too ("2.5"). An item has its body parts,
+ * benefits and cautions once the teacher has confirmed them, never before; one the teacher deleted is in the library alone,
+ * marked `hidden`, for its name in past practice. */
 function curricula_(ctx) {
   currentUser_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -113,12 +115,20 @@ function curricula_(ctx) {
   return {
     library: Object.keys(c.library).map((key) => {
       const r = c.library[key];
-      return { key: r.key, type: r.type, level: r.level, sanskrit: r.sanskrit, name: r.name, english: r.english,
+      const item = { key: r.key, type: r.type, level: r.level, sanskrit: r.sanskrit || r.name, name: r.name, english: r.english,
         aliases: r.aliases.split(',').map((a) => a.trim()).filter((a) => a) };
+      if (r.info_at !== null) {
+        const info = itemInfo_(r);
+        INFO_.forEach((list) => {
+          item[list] = infoIn_(info[list], query.lang);
+        });
+      }
+      if (r.hidden) item.hidden = true;
+      return item;
     }),
     curricula: c.curricula.map((r) => ({
       key: r.key, name: local(r, 'name'), level: r.level, about: local(r, 'about'),
-      items: (c.items[r.key] || []).map((i) => planItem_(i, query.lang)),
+      items: (c.items[r.key] || []).filter((i) => !c.library[i.item].hidden).map((i) => planItem_(i, query.lang)),
     })),
   };
 }
@@ -135,27 +145,32 @@ function planItem_(i, lang) {
   return item;
 }
 
+/** A name as it is compared: capitals, accents and the dot under a Devanagari letter aside ("Vajrāsana" is "vajrasana",
+ * "ताड़ासन" is "ताडासन"), and an underscore a space. */
+function foldName_(name) {
+  return String(name).normalize('NFD').replace(/[\u0300-\u036f\u093c]/g, '').toLowerCase().replace(/[\s_]+/g, ' ').trim();
+}
+
 /** A class's own list, from the `sequence` cell of its row: the poses in order, commas or new lines between them, each
  * by its key in the library or any of its names, and how much: "vajrasana 5 breaths, Shavasana 5 minutes". The teacher
  * writes it from the app (setSequence_) and the owner may correct it in the Sheet. The longest name the library has
  * wins, and of two numbers in a row the last is the amount ("Warrior 2 5 breaths" is 5 breaths). A pose with no amount
  * has its usual one, and every pose its usual cue, as the curriculum the list came from gives them, else the first that
- * has the pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here.
+ * has the pose. An entry that names nothing in the library is passed over, as "from intermediate" (listFrom_) is here, and
+ * in a class still to come a pose the teacher has since deleted.
  * Null for a class that has no list, or nothing left of it: it then follows its curriculum. */
 function ownSequence_(ctx, row, lang) {
   if (!row.sequence) return null;
   const c = curriculum_(ctx);
-  // Capitals, accents and the dot under a Devanagari letter aside: "Vajrāsana", "ताड़ासन" for "ताडासन".
-  const fold = (name) => String(name).normalize('NFD').replace(/[\u0300-\u036f\u093c]/g, '').toLowerCase().replace(/[\s_]+/g, ' ').trim();
   const byName = Object.create(null); // names alone: no word an owner types finds anything else in it
   Object.keys(c.library).forEach((key) => {
     const r = c.library[key];
-    r.aliases.split(',').concat([r.english, r.sanskrit, r.name]).map(fold).filter((n) => n).forEach((n) => {
+    r.aliases.split(',').concat([r.english, r.sanskrit, r.name]).map(foldName_).filter((n) => n).forEach((n) => {
       byName[n] = key;
     });
   });
   Object.keys(c.library).forEach((key) => {
-    byName[fold(key)] = key; // a key means its own pose, whatever another is also called
+    byName[foldName_(key)] = key; // a key means its own pose, whatever another is also called
   });
   const keys = c.curricula.map((r) => r.key);
   const lists = [listFrom_(row, keys) || row.curriculum].concat(keys).map((key) => c.items[key] || []);
@@ -165,8 +180,8 @@ function ownSequence_(ctx, row, lang) {
     const entry = typed.trim();
     // The name ends with the entry or before a number in it: the longest one the library has.
     const ends = [entry.length].concat(Array.from(entry.matchAll(/\s\d/g)).map((m) => m.index).reverse());
-    const named = ends.map((end) => ({ key: byName[fold(entry.slice(0, end).replace(/[\s:–-]+$/, ''))], rest: entry.slice(end) })).filter((n) => n.key)[0];
-    if (!named) return null;
+    const named = ends.map((end) => ({ key: byName[foldName_(entry.slice(0, end).replace(/[\s:–-]+$/, ''))], rest: entry.slice(end) })).filter((n) => n.key)[0];
+    if (!named || (c.library[named.key].hidden && row.starts_at > ctx.now)) return null;
     const amount = /^(?:[\s\d.]*\s)?(\d+(?:\.\d+)?)\s*(\D[\s\S]*)?$/.exec(named.rest); // the last of the numbers after the name
     const item = usual(named.key);
     return amount ? Object.assign({}, item, { dose: Number(amount[1]), unit: amount[2] || item.unit }) : item;
@@ -339,9 +354,9 @@ function mondayOf_(ms) {
   return istMidnight_(day - ((day + 3) % 7));
 }
 
-/** How a class went, item by item, for the teacher: the reactions counted (not yet, with effort, steady, at ease),
- * items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the owner
- * deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
+/** How a class went, item by item, for the teacher: the reactions counted (still learning, with effort, steady, at
+ * ease), items with strain or pain first, each with who and what they wrote, then the other notes. One whose row the
+ * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
  * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app
