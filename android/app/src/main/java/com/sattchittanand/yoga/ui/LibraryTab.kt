@@ -70,7 +70,7 @@ fun LibraryTab(vm: AppViewModel, pages: Pages, clips: ClipsViewModel = viewModel
     LaunchedEffect(Unit) { clips.refresh() }
     PoseLibrary(
         curricula.choices, vm.prefs.lang,
-        head = { whole { TabHeader(stringResource(R.string.tab_library)) { NewButton(stringResource(R.string.new_pose)) { pages.open(What.NEW_POSE) } } } },
+        head = { whole { TabHeader(stringResource(R.string.tab_library), wide = true) { NewButton(stringResource(R.string.new_pose)) { pages.open(What.NEW_POSE) } } } },
         hint = stringResource(R.string.search_poses, curricula.choices.size), none = stringResource(R.string.no_pose_found),
         key = {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {

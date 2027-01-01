@@ -53,6 +53,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sattchittanand.yoga.AppViewModel
@@ -307,12 +308,12 @@ private fun ClassLinkSheet(vm: AppViewModel, s: ClassSession, close: () -> Unit)
 
 const val MEET_EXAMPLE = "meet.google.com/abc-defg-hij"
 
-/** A link to paste, with the reason the server refused it, if it did ([error], a code). */
+/** A link to paste, on the lines it needs, with the reason the server refused it, if it did ([error], a code). */
 @Composable
 fun LinkField(link: String, onChange: (String) -> Unit, label: String, example: String?, error: String?) {
     OutlinedTextField(
-        link, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), placeholder = if (example == null) null else ({ Text(example) }),
+        link, { onChange(it.replace("\n", "")) }, Modifier.fillMaxWidth(), label = { Text(label) }, isError = error != null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done), placeholder = if (example == null) null else ({ Text(example) }),
         supportingText = if (error == null) null else ({ Text(errorText(error), color = Palette.danger) }),
     )
 }

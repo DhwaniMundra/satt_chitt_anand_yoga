@@ -80,7 +80,7 @@ fun BatchesTab(vm: AppViewModel, pages: Pages) {
     LaunchedEffect(Unit) { if (vm.students.isEmpty() && !vm.busy) vm.loadStudents() }
     var groupLink by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TabHeader(stringResource(R.string.tab_batches)) { NewButton(stringResource(R.string.new_batch)) { pages.open(What.NEW_BATCH) } }
+        TabHeader(stringResource(R.string.tab_batches), wide = true) { NewButton(stringResource(R.string.new_batch)) { pages.open(What.NEW_BATCH) } }
         if (home.batches.isEmpty()) Text(stringResource(R.string.no_batches), color = Palette.muted)
         home.batches.forEach { b -> BatchCard(vm, b, vm.students.filter { it.active && it.user.batch == b.info.key }) { pages.open(What.BATCH, key = b.info.key) } }
         val set = home.settings.groupLink
