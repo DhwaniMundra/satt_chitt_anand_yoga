@@ -85,7 +85,9 @@ fun PracticeScreen(vm: AppViewModel) {
         SendError(vm)
         vm.refusedPractice.forEach { Refused(vm, it) }
         PractiseCard { choosing = true }
-        if (vm.soloSessions.any { it.notSent }) NotSent()
+        if (vm.soloSessions.any { it.notSent }) {
+            Text(stringResource(R.string.solo_not_sent), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        }
         StatTiles(
             Stat("%d".format(locale(), stats.classesJoined), stringResource(R.string.classes_joined), Icons.Filled.Videocam),
             Stat("%d".format(locale(), stats.streakDays), stringResource(R.string.streak), Icons.Filled.Repeat, spoken = stringResource(R.string.streak_spoken)),

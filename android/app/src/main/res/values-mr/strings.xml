@@ -261,6 +261,7 @@
     <string name="saved">सेव्ह झाले</string>
     <string name="saving">सेव्ह होत आहे…</string>
     <string name="not_sent">अजून पाठवले नाही: ऑनलाइन आल्यावर आपोआप जाईल.</string>
+    <string name="solo_not_sent">तुमचा सराव इथे जतन आहे, आणि ऑनलाइन येताच जाईल.</string>
     <string name="students_title">विद्यार्थी</string>
     <string name="waiting">प्रतीक्षेत</string>
     <string name="approved">मंजूर</string>

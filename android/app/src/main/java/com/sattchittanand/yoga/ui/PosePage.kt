@@ -97,21 +97,20 @@ fun PosePage(vm: AppViewModel, item: String, practised: Practised, back: () -> U
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         BackHeader(name, back)
         ClipCard(item, name, practised.sequence)
-        HowToPractise(practised) {
-            if (lang == "en") Text(about?.english.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-        }
+        val english = about?.english?.takeIf { lang == "en" && it.isNotEmpty() }
+        HowToPractise(practised, english?.let { { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) } })
         Points(stringResource(R.string.benefits), about?.benefits.orEmpty(), Icons.Filled.CheckCircle, Palette.moss)
         Points(stringResource(R.string.cautions), about?.cautions.orEmpty(), Icons.Filled.Warning, Palette.danger)
     }
 }
 
-/** How much of a pose, beside its [name], and how to do it. */
+/** How much of a pose, beside its [name] if it is given, and how to do it. */
 @Composable
-fun HowToPractise(practised: Practised, name: @Composable () -> Unit) {
+fun HowToPractise(practised: Practised, name: (@Composable () -> Unit)?) {
     val plan = practised.plan
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { name() }
+            if (name != null) Column(Modifier.weight(1f)) { name() }
             plan?.let { doseLabel(it) }?.takeIf { it.isNotEmpty() }?.let { Pill(it) }
         }
         plan?.cue?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
