@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -168,13 +169,16 @@ private fun Shown(vm: AppViewModel, entry: LibraryEntry, confirm: () -> Unit) {
     val confirming = vm.saving("confirm")
     when {
         entry.draft -> Surface(Modifier.fillMaxWidth(), color = Palette.saffronLight, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, Palette.line)) {
-            FlowRow(Modifier.padding(start = 14.dp, top = 6.dp, end = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val words = @Composable { modifier: Modifier ->
+                Row(modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.VisibilityOff, null, Modifier.size(20.dp), tint = Palette.rust)
                     Text(stringResource(R.string.draft_hidden), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp))
                 }
-                Button(onClick = { if (!confirming) confirm() }, Modifier.heightIn(min = 48.dp)) { SavingLabel(stringResource(R.string.confirm), confirming) }
             }
+            val button = @Composable { Button(onClick = { if (!confirming) confirm() }, Modifier.heightIn(min = 48.dp)) { SavingLabel(stringResource(R.string.confirm), confirming) } }
+            val room = Modifier.padding(start = 14.dp, top = 6.dp, end = 6.dp, bottom = 6.dp)
+            if (largeFont()) Column(room) { words(Modifier); button() }
+            else Row(room, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { words(Modifier.weight(1f)); button() }
         }
         entry.confirmed -> Hint(Icons.Filled.Visibility, stringResource(R.string.students_see))
     }
