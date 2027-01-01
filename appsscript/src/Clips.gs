@@ -32,7 +32,7 @@ function startClip_(ctx) {
   teacher_(ctx);
   const { body } = ctx.check({ body: BODY_.clip });
   const item = library_(ctx)[body.item];
-  if (!item) throw new HttpError_(400, 'unknown_item');
+  if (!item || item.hidden) throw new HttpError_(400, 'unknown_item');
   const folder = clipsFolder_();
   // The id is Google's, asked for first, so the file is known here even when the phone never hears that it arrived.
   const fileId = drive_('get', DRIVE_FILES_ + '/generateIds?count=1&space=drive').json.ids[0];
@@ -47,23 +47,22 @@ function startClip_(ctx) {
 }
 
 /** The file has arrived: shares it by link and makes it the item's clip, in place of the one before. Asked again, it
- * answers as it did. */
+ * answers as it did. One for an item deleted since is not shared. */
 function finishClip_(ctx) {
   teacher_(ctx);
   const { path } = ctx.check({ path: PATH_CLIP_ });
   const clip = clipRow_(ctx, path.clip_id);
   if (clip.state === 'live') return { clip: clipJson_(clip) };
-  if (clip.state !== 'uploading') throw new HttpError_(404, 'no_clip');
+  if (clip.state !== 'uploading' || (library_(ctx)[clip.item] || {}).hidden) throw new HttpError_(404, 'no_clip');
   const file = drive_('get', DRIVE_FILES_ + '/' + clip.file_id + '?fields=size,mimeType,trashed', null, null, [404]);
   const arrived = file.status === 200 && !file.json.trashed && Number(file.json.size) === clip.bytes && file.json.mimeType === CLIP_TYPE_;
   if (!arrived) throw new HttpError_(409, 'clip_not_arrived');
   const link = drive_('post', DRIVE_FILES_ + '/' + clip.file_id + '/permissions?fields=id',
     { type: 'anyone', role: 'reader', allowFileDiscovery: false }).json.id;
   const shown = ctx.lock(() => {
-    const clips = ctx.db.t('clips');
-    clips.rows.filter((c) => c.item === clip.item && c.state === 'live').forEach((c) => clips.update(c, { state: 'closing', changed_at: ctx.now }));
+    takeOffClip_(ctx, clip.item);
     const row = clipRow_(ctx, path.clip_id);
-    clips.update(row, { state: 'live', link_id: link, changed_at: ctx.now });
+    ctx.db.t('clips').update(row, { state: 'live', link_id: link, changed_at: ctx.now });
     return clipJson_(row);
   });
   closeClips_(ctx);
@@ -80,6 +79,12 @@ function removeClip_(ctx) {
   });
   closeClips_(ctx);
   return { ok: true };
+}
+
+/** Under the lock: no phone is given the item's clip from now on, if it has one. closeClips_ then closes its link. */
+function takeOffClip_(ctx, item) {
+  ctx.db.rows('clips').filter((c) => c.item === item && c.state === 'live')
+    .forEach((c) => ctx.db.t('clips').update(c, { state: 'closing', changed_at: ctx.now }));
 }
 
 function clipJson_(clip) {

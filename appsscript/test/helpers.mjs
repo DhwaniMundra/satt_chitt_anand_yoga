@@ -49,7 +49,11 @@ export function levelBatches(b) {
 /** The tabs and columns that came after v1.1. */
 const AFTER_V11 = {
   tabs: ['clips', 'photos'],
-  columns: { users: ['status_since', 'photo_at'] },
+  columns: {
+    users: ['status_since', 'photo_at'],
+    library: ['body_parts', 'body_parts_hi', 'body_parts_mr', 'benefits', 'benefits_hi', 'benefits_mr', 'cautions', 'cautions_hi',
+      'cautions_mr', 'info_at', 'hidden'],
+  },
 };
 
 /** The Sheet as setup() of v1.1 left it, before any row is added to the columns taken away. */

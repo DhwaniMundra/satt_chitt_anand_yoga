@@ -18,6 +18,9 @@ const F_ = {
   listOf: (item, opts) => Object.assign({ type: 'list', item: item }, opts || {}),
 };
 const REQUIRED_ = { required: true };
+const ITEM_TYPES_ = ['asana', 'pranayama', 'meditation'];
+/** A list of an item of the library, such as its benefits, as typed in one language. */
+const ENTRIES_ = (def) => F_.listOf(F_.str({ max: 200 }), { nullable: def === null, def: def, max: 12 });
 
 const BODY_ = {
   signup: {
@@ -103,6 +106,26 @@ const BODY_ = {
   // A clip about to be uploaded: the library item it shows and the file's size, 20 MB at most (20 seconds at 720p
   // are 6 to 8 MB).
   clip: { item: F_.str({ required: true, min: 1, max: 40 }), bytes: F_.int({ required: true, ge: 1, le: 20 * 1024 * 1024 }) },
+  // A new item of the library.
+  item: {
+    type: F_.oneOf(ITEM_TYPES_, REQUIRED_),
+    name: F_.str({ required: true, min: 1, max: 80 }),
+    english: F_.str({ def: '', max: 80 }),
+    sanskrit: F_.str({ def: '', max: 80 }),
+    body_parts: ENTRIES_([]),
+    benefits: ENTRIES_([]),
+    cautions: ENTRIES_([]),
+  },
+  // What is left out stays as it is.
+  itemChanges: {
+    type: F_.oneOf(ITEM_TYPES_, { nullable: true, def: null }),
+    name: F_.str({ nullable: true, def: null, min: 1, max: 80 }),
+    english: F_.str({ nullable: true, def: null, max: 80 }),
+    sanskrit: F_.str({ nullable: true, def: null, max: 80 }),
+    body_parts: ENTRIES_(null),
+    benefits: ENTRIES_(null),
+    cautions: ENTRIES_(null),
+  },
   itemFeedback: { item: F_.str({ required: true, min: 1, max: 40 }), text: F_.str({ required: true, min: 1, max: 1000 }) },
   practice: {
     entries: F_.list({

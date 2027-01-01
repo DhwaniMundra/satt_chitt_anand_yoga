@@ -510,10 +510,10 @@ function practiceSummary_(ctx, user, days, lang) {
   };
 }
 
-/** An item's name for people: transliterated in English, Devanagari in Hindi and Marathi. */
+/** An item's name for people: transliterated in English, Devanagari, when it has such a name, in Hindi and Marathi. */
 function itemTitle_(entry, key, lang) {
   if (!entry) return key;
-  return lang === 'en' ? entry.name : entry.sanskrit;
+  return lang === 'en' ? entry.name : entry.sanskrit || entry.name;
 }
 
 /** The message for one session, for the teacher to share with the class. */

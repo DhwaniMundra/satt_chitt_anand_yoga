@@ -14,11 +14,12 @@ test('dist/ is the build of src/ and studio.json', () => {
   assert.equal(readFileSync(MANIFEST_PATH, 'utf8'), manifest);
 });
 
-test('the studio and curriculum constants are their content files, in a fresh build too', () => {
+test('the studio, curriculum and pose constants are their content files, in a fresh build too', () => {
   const b = testBackend({ code: bundle().code });
   const content = (file) => JSON.parse(readFileSync(join(ROOT, '..', 'content', file), 'utf8'));
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(STUDIO)')), content('studio.json'));
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(CURRICULUM)')), content('curriculum.json'));
+  assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(POSE_INFO)')), content('pose_info.json'));
 });
 
 test('the bundle asks for this spreadsheet, the Drive files it makes itself, and calls to Google\'s Drive alone', () => {

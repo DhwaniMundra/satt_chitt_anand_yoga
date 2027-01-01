@@ -57,8 +57,13 @@ const TABLES_ = {
   batches: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['curriculum', 'text'], ['days', 'text'],
     ['time', 'clock'], ['duration_min', 'int'], ['meet_link', 'text?'], ['about', 'text'], ['about_hi', 'text'], ['about_mr', 'text']],
   // The curriculum: seeded by setup() from content/curriculum.json while the tabs are empty, then the owner's to edit.
+  // The three lists of an item (Library.gs), one entry a line; `info_at`, when the teacher confirmed them, without which
+  // no student sees them; `hidden`, 1 for an item the teacher deleted.
   library: [['key', 'text'], ['type', 'text'], ['level', 'int'], ['sanskrit', 'text'], ['name', 'text'], ['english', 'text'],
-    ['aliases', 'text'], ['source', 'text']],
+    ['aliases', 'text'], ['source', 'text'], ['body_parts', 'text', LATER_], ['body_parts_hi', 'text', LATER_],
+    ['body_parts_mr', 'text', LATER_], ['benefits', 'text', LATER_], ['benefits_hi', 'text', LATER_], ['benefits_mr', 'text', LATER_],
+    ['cautions', 'text', LATER_], ['cautions_hi', 'text', LATER_], ['cautions_mr', 'text', LATER_], ['info_at', 'time', LATER_],
+    ['hidden', 'int', LATER_]],
   curricula: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['level', 'int'], ['about', 'text'],
     ['about_hi', 'text'], ['about_mr', 'text'], ['source', 'text']],
   curriculum_items: [['curriculum', 'text'], ['position', 'int'], ['item', 'text'], ['dose', 'count'], ['unit', 'text'], ['cue', 'text'],
