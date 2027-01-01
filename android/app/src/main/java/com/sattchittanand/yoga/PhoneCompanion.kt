@@ -13,6 +13,7 @@ import com.sattchittanand.yoga.companion.StudioNotes
 import com.sattchittanand.yoga.companion.Tools
 import com.sattchittanand.yoga.companion.URGENT_REPLY
 import com.sattchittanand.yoga.companion.UpcomingClass
+import com.sattchittanand.yoga.companion.inHerVoice
 import com.sattchittanand.yoga.companion.isUrgent
 import com.sattchittanand.yoga.companion.noteToSave
 import com.sattchittanand.yoga.companion.withTheirName
@@ -67,7 +68,7 @@ suspend fun PracticeCompanion.reply(
             answeredCall(message, lang, tools) to system(firstName, message, lang, tools, batch, level)
         }
         val reply = ask(system, history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }, answered, tools)
-        val clean = withTheirName(if (lang == "en") reply else withoutGlosses(reply), firstName)
+        val clean = withTheirName(inHerVoice(if (lang == "en") reply else withoutGlosses(reply), lang), firstName)
         val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
         check(text.isNotBlank()) { "empty reply" }
         noteToSave(message, tools.used)?.let { data.saveNote(it); tools.used += "save_my_note" }

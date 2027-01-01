@@ -457,10 +457,13 @@ class Tools(
         }
     }
 
-    fun searchStudioNotes(query: String): Map<String, Any?> {
+    fun searchStudioNotes(query: String): Map<String, Any?> = read(notes.retriever.top(query))
+
+    /** These sections as search_studio_notes gives them, recorded as its use. */
+    fun read(sections: List<Section>): Map<String, Any?> {
         used += "search_studio_notes"
-        val found = notes.retriever.top(query).also { given += it }
-        return mapOf("notes" to found.map { mapOf("title" to it.title, "text" to notes.text(it, lang)) })
+        given += sections
+        return mapOf("notes" to sections.map { mapOf("title" to it.title, "text" to notes.text(it, lang)) })
     }
 
     fun saveMyNote(note: String): Map<String, Any?> {
@@ -548,7 +551,9 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
             "\n\nHow ${gone["asana"]} has gone for this student (asana_progress). Answer from it:\n" + gone.entries.joinToString("\n") { (k, v) -> "- $k: $v" }
         }.orEmpty()
         val schedule = preloadedSchedule(message, tools)
-        return base + placed + noted + progress + schedule + preloadedNotes(message, lang, tools.used, tools.given, schedule.isNotEmpty())
+        val read = if (tools.given.isNotEmpty()) "\n\nYou have looked up the studio's notes on what the student asks about. $SKIP_FIRST." // in answeredCall
+            else preloadedNotes(message, lang, tools.used, tools.given, schedule.isNotEmpty())
+        return base + placed + noted + progress + schedule + read
     }
 
     /** The look at the asana a message about the student's own practice names, made before Gemma is asked, or null.
@@ -561,10 +566,19 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
         return LookedUp("asana_progress", mapOf("asana" to progress["asana"]), progress)
     }
 
-    /** That look as Gemma's own call, already answered, for a message in Marathi: given it in the system message, Gemma
-     *  often says in Marathi that it will look, and stops there. In English and Hindi it answers better from the system
-     *  message, which then has it ([system]), and this is null. */
-    fun answeredCall(message: String, lang: String, tools: Tools): LookedUp? = if (lang == "mr") lookUpAsana(message, tools) else null
+    /** The notes that say what to skip, on the topic [message] names, or null. Recorded as [preloadedNotes] does. */
+    private fun lookUpNotes(message: String, tools: Tools): LookedUp? {
+        if (REMEMBER.containsMatchIn(message)) return null
+        val section = sectionOn(message)?.takeIf { Care.of(it) != null } ?: return null
+        return LookedUp("search_studio_notes", mapOf("query" to section.title), tools.read(listOf(section)))
+    }
+
+    /** That look, or else those notes, as Gemma's own call, already answered, for a message in Marathi: given them in the
+     *  system message, Gemma often says in Marathi that it will look, or asks what the student wants to know, and stops
+     *  there. In English and Hindi it answers better from the system message, which then has them ([system]), and this is
+     *  null. */
+    fun answeredCall(message: String, lang: String, tools: Tools): LookedUp? =
+        if (lang == "mr") lookUpAsana(message, tools) ?: lookUpNotes(message, tools) else null
 
     /** The coming classes as text for the system message when [message] is about the schedule (or ""). Recorded as a
      *  use of get_upcoming_classes, since the student sees it the same way. */
@@ -590,17 +604,22 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
      *  notes that leave poses out, it is told to begin with those: asked about pain, it else may only send the student to a
      *  doctor, or offer to look. Recorded as a use of search_studio_notes, and the section among those [given]. */
     fun preloadedNotes(message: String, lang: String, used: MutableList<String>, given: MutableList<Section> = mutableListOf(), schedule: Boolean = false): String {
-        val ignore = if (schedule) SCHEDULE_WORDS.map { it.trim() } else emptyList()
-        val section = (if (WHO.containsMatchIn(message)) notes.retriever.sections.firstOrNull { it.title == ASSISTANT } else null)
-            ?: notes.retriever.named(message, ignore)?.let { if (it.title == POSES) illnessNamed(message) ?: it else it } ?: return ""
+        val section = sectionOn(message, schedule) ?: return ""
         used += "search_studio_notes"
         given += section
         val how = when {
             section.title == ASSISTANT -> "You are this assistant: say your name, and that you are an AI"
-            Care.of(section) != null -> "Tell the student now what they say, first what to skip"
+            Care.of(section) != null -> SKIP_FIRST
             else -> "Answer from them"
         }
         return "\n\nThe studio's notes on what the student asks about. $how:\n### ${section.title}\n${notes.text(section, lang)}"
+    }
+
+    /** The section of the notes on the topic [message] names ([preloadedNotes] says which), or null. */
+    private fun sectionOn(message: String, schedule: Boolean = false): Section? {
+        if (WHO.containsMatchIn(message)) notes.retriever.sections.firstOrNull { it.title == ASSISTANT }?.let { return it }
+        val named = notes.retriever.named(message, if (schedule) SCHEDULE_WORDS.map { it.trim() } else emptyList())
+        return if (named?.title == POSES) illnessNamed(message) ?: named else named
     }
 
     /** The care to show under the reply to [message]: of the health topics in the notes Gemma was given for it, the one that
@@ -619,6 +638,8 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
     }
 }
 
+/** How Gemma is to answer from notes that leave poses out. */
+private const val SKIP_FIRST = "Tell the student now what they say, first what to skip"
 /** The sections of the notes on the companion itself, and on the poses. */
 private const val ASSISTANT = "What this assistant is"
 private const val POSES = "Common poses (asanas)"
@@ -634,6 +655,16 @@ private val WHO = Regex(
 fun withTheirName(reply: String, firstName: String): String = reply.replaceFirst(
     Regex("^((?:(?:Hello|Hi|Namaste|Thank you|नमस्ते|नमस्कार|धन्यवाद),? )?)(?:Sadhana|साधना)(?=[!।]|,(?! (?:an|your|the|एक|आपकी|तुमची) ))"), "$1$firstName",
 )
+
+/** What ends a verb of a man speaking of himself, and of a woman. In Hindi only the speaker takes हूँ and -ऊँगा; in Marathi
+ *  a third person has -तो too, so there only with मी before it in the sentence. */
+private val HER_VOICE = mapOf(
+    "hi" to listOf(Regex("ता( नहीं)? हूँ") to "ती$1 हूँ", Regex("(?<![\\p{L}\\p{M}])(रह|गय|आय)ा हूँ") to "$1ी हूँ", Regex("(ूँ|ऊँ)गा(?![\\p{L}\\p{M}])") to "$1गी"),
+    "mr" to listOf(Regex("((?<![\\p{L}\\p{M}])मी [^.?!।\n]*(?:शक|दे|कर|सांग|बघ|पाह|समज))तो(?![\\p{L}\\p{M}])") to "$1ते", Regex("((?<![\\p{L}\\p{M}])मी [^.?!।\n]*शक)लो(?![\\p{L}\\p{M}])") to "$1ले"),
+)
+
+/** A Hindi or Marathi reply in which Sadhana speaks of herself as a woman: Gemma now and then does as a man ("मैं देख सकता हूँ"). */
+fun inHerVoice(reply: String, lang: String): String = HER_VOICE[lang].orEmpty().fold(reply) { said, (his, hers) -> said.replace(his, hers) }
 
 /** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
  *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. */

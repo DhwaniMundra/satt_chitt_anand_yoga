@@ -409,6 +409,22 @@ class CompanionTest {
         assertTrue("You cannot reach Teacher One or anyone else" in en)
     }
 
+    /** In Marathi the notes on what hurts come as a search already answered, and the system message does not repeat them. */
+    @Test fun inMarathiNotesOnWhatHurtsComeAsAnAnsweredSearch() {
+        for (question in listOf("गुडघेदुखीसाठी योग?", "Kambardukhi asel tar kay karu naye?")) {
+            val t = tools(lang = "mr")
+            val call = companion.answeredCall(question, "mr", t)!!
+            assertEquals("search_studio_notes", call.tool)
+            assertTrue(question, "करू नका" in call.gave.toString())
+            val system = companion.system("Asha", question, "mr", t)
+            assertFalse(question, "### " in system)
+            assertTrue(question, "You have looked up the studio's notes" in system)
+            assertEquals(listOf("search_studio_notes"), t.used)
+        }
+        assertNull(companion.answeredCall("माझा पुढचा वर्ग कधी आहे?", "mr", tools(lang = "mr")))
+        assertNull(companion.answeredCall("घुटने के दर्द के लिए योग?", "hi", tools(lang = "hi")))
+    }
+
     @Test fun askedWhoItIsItIsGivenWhatTheNotesSayOfIt() {
         for (question in listOf("Who are you?", "Are you a real person?", "Are you Ramit ji?", "Are you an AI?", "Aap kaun hain?", "आप कौन हैं?",
             "क्या आप सच में इंसान हैं?", "Tumhi kon aahat?", "तुम्ही खरंच माणूस आहात का?"))
@@ -417,6 +433,20 @@ class CompanionTest {
         assertTrue("साधना है। वह एक एआई" in companion.system("Asha", "आप कौन हैं?", "hi", tools(lang = "hi")))
         for (question in listOf("High BP mein kaun se asana nahi karne chahiye?", "कल कौन सी कक्षा है?", "How are you?", "Who should skip cobra?"))
             assertFalse(question, "called Sadhana" in companion.system("Asha", question, "en", tools()))
+    }
+
+    @Test fun sheSpeaksOfHerselfAsAWoman() {
+        for ((said, left) in listOf(
+            "इस बारे में मैं देख सकता हूँ। क्या मैं जाँच करूँगा?" to "इस बारे में मैं देख सकती हूँ। क्या मैं जाँच करूँगी?",
+            "मैं यह नहीं जानता हूँ, मैं देख रहा हूँ।" to "मैं यह नहीं जानती हूँ, मैं देख रही हूँ।",
+            "रमित जी बता सकते हैं; आसन अच्छा रहा।" to "रमित जी बता सकते हैं; आसन अच्छा रहा।",
+        )) assertEquals(left, inHerVoice(said, "hi"))
+        for ((said, left) in listOf(
+            "मी तुमच्या प्रश्नाचा अर्थ समजू शकलो नाही. मी मदत करू शकतो." to "मी तुमच्या प्रश्नाचा अर्थ समजू शकले नाही. मी मदत करू शकते.",
+            "मी सामान्य प्रश्नांची उत्तरे देतो." to "मी सामान्य प्रश्नांची उत्तरे देते.",
+            "योग मदत करू शकतो." to "योग मदत करू शकतो.",
+        )) assertEquals(left, inHerVoice(said, "mr"))
+        assertEquals("I can help.", inHerVoice("I can help.", "en"))
     }
 
     @Test fun theStudentIsNotCalledByItsName() {
