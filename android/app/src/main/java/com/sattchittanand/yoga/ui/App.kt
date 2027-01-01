@@ -139,7 +139,8 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
 
     val practising = tab == "practice" && vm.solo != null // one pose at a time takes the whole screen
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        // Above the button at the foot of a teacher's page, which may be the one to tap next: Share, say.
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = if (pages.top == null) 0.dp else 72.dp)) },
         bottomBar = {
             if (!practising && pages.top == null) NavigationBar(containerColor = Palette.paper) {
                 tabs.forEach { t ->

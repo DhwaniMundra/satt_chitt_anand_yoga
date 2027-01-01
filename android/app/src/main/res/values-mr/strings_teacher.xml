@@ -44,6 +44,7 @@
     <string name="share_with_class">वर्गाशी शेअर करा</string>
     <string name="share_class">%1$s वर्गाशी शेअर करा</string>
     <string name="class_follows">क्रम</string>
+    <string name="back_to_tags_ask">प्रत्येक विद्यार्थ्याच्या टॅगवर परत जायचे?</string>
     <string name="by_tag">विद्यार्थ्याच्या टॅगनुसार</string>
     <string name="one_for_all">सर्वांसाठी एक</string>
     <string name="no_tag_sees">टॅग नाही: %1$s</string>
@@ -161,6 +162,10 @@
     <string name="deactivate_why">%1$s यांना यापुढे वर्ग दिसणार नाहीत. त्यांचा सराव राहील, आणि तुम्ही त्यांना पुन्हा सक्रिय करू शकता.</string>
     <string name="activate">सक्रिय करा</string>
     <string name="deactivated_since">%1$s पासून निष्क्रिय</string>
+    <plurals name="came_later">
+        <item quantity="one">%d जणांनी वर्गानंतर सांगितले</item>
+        <item quantity="other">%d जणांनी वर्गानंतर सांगितले</item>
+    </plurals>
     <string name="former_student">एक माजी विद्यार्थी</string>
 
     <!-- Library -->

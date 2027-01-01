@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,8 @@ fun ClassReviewScreen(vm: AppViewModel, session: SessionInsight, back: () -> Uni
         val followed = review.curricula.mapNotNull { curricula.find(it)?.name }.ifEmpty { listOfNotNull(curricula.find(review.curriculum)?.name) }
         val sequence = if (review.ownSequence) stringResource(R.string.class_sequence) else followed.joinToString(" · ")
         if (sequence.isNotEmpty()) Text(sequence, style = MaterialTheme.typography.labelLarge)
-        Text(stringResource(R.string.review_counts, review.joined, review.answered), style = MaterialTheme.typography.bodyMedium)
+        val later = pluralStringResource(R.plurals.came_later, review.cameLater, review.cameLater).takeIf { review.cameLater > 0 }
+        Text(listOfNotNull(stringResource(R.string.review_counts, review.joined, review.answered), later).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
         if (review.answered == 0) {
             Text(stringResource(R.string.review_empty), color = Palette.muted)
             return@OpenedPage

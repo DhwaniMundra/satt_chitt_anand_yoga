@@ -240,10 +240,11 @@ fun startsAWord(query: String, names: List<String>): Boolean {
 data class LibraryItem(val key: String, val type: String, val sanskrit: String, val name: String, val english: String, val aliases: List<String>,
     val bodyParts: List<String> = emptyList(), val benefits: List<String> = emptyList(), val cautions: List<String> = emptyList(), val hidden: Boolean = false) {
     /** Its name as the student reads it: "Vajrasana · Thunderbolt pose" in English, "वज्रासन" in Hindi and Marathi. */
-    fun title(lang: String) = if (lang == "en") "$name · $english" else sanskrit
+    fun title(lang: String) = if (lang == "en") "$name · $english" else short(lang)
 
-    /** Its name alone, for a sentence: "Vajrasana", or "वज्रासन". */
-    fun short(lang: String) = if (lang == "en") name else sanskrit
+    /** Its name alone, for a sentence: "Vajrasana", or "वज्रासन"; for one the teacher added without a name in Devanagari, as
+     *  they typed it. */
+    fun short(lang: String) = if (lang == "en") name else sanskrit.ifEmpty { name }
 
     /** Whether a search finds it: one of its names or aliases with a word starting as typed, accents and case aside. */
     fun matches(query: String): Boolean = startsAWord(query, listOf(sanskrit, name, english) + aliases)
@@ -415,9 +416,10 @@ data class ItemEntry(val at: Instant, val solo: Boolean, val heldSeconds: Int?, 
 
 /** How a class went, item by item, for the teacher (GET /teacher/sessions/{id}/practice). [curricula]: the keys of
  *  every sequence followed in it, each student their tag's; none from a server that knows no tags, which gives the one
- *  [curriculum]. [ownSequence]: the class has a list of its own, and the items come in its order. */
+ *  [curriculum]. [ownSequence]: the class has a list of its own, and the items come in its order. [cameLater]: how many of
+ *  those who [joined] said so only after the class. */
 data class ClassReview(val curriculum: String?, val joined: Int, val answered: Int, val items: List<ItemReview>, val curricula: List<String> = emptyList(),
-    val ownSequence: Boolean = false) {
+    val ownSequence: Boolean = false, val cameLater: Int = 0) {
     companion object {
         fun from(o: JSONObject) = ClassReview(
             o.str("curriculum"), o.getInt("joined"), o.getInt("answered"),
@@ -429,6 +431,7 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
                 )
             },
             o.list("curricula").let { a -> (0 until a.length()).map { a.optString(it) } }.filter { it.isNotEmpty() }, o.optBoolean("own_sequence"),
+            o.optInt("came_later"),
         )
     }
 }

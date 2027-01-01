@@ -220,6 +220,8 @@ class DataTest {
     @Test fun aClassReviewNamesEverySequenceFollowedInIt() {
         val r = ClassReview.from(json("""{"curriculum": "beginner", "curricula": ["beginner", "pain_management", ""], "joined": 2, "answered": 0, "items": []}"""))
         assertEquals(listOf("beginner", "pain_management"), r.curricula)
+        assertEquals(0, r.cameLater)
+        assertEquals(1, ClassReview.from(json("""{"curriculum": "beginner", "joined": 2, "answered": 1, "came_later": 1, "items": []}""")).cameLater)
         val old = ClassReview.from(json("""{"curriculum": "beginner", "joined": 0, "answered": 0, "items": []}"""))
         assertEquals("a server before v1.1: the one", emptyList<String>() to "beginner", old.curricula to old.curriculum)
     }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -29,6 +30,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,18 +47,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.SessionInsight
 import com.sattchittanand.yoga.Student
 import com.sattchittanand.yoga.formatPhone
+import com.sattchittanand.yoga.limitedTo
 import java.time.Instant
 import java.time.ZoneId
 
@@ -206,10 +213,24 @@ fun WideTextButton(words: String, onClick: () -> Unit, saving: Boolean = false, 
     }
 }
 
+/** A name to type: a long one takes the lines it needs, and has none of its own. */
+@Composable
+fun NameField(name: String, label: Int, onChange: (String) -> Unit) {
+    OutlinedTextField(name, { onChange(it.replace("\n", "").limitedTo(Limits.NAME)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(label)) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), shape = MaterialTheme.shapes.small, colors = fieldColors())
+}
+
 /** The pencil beside what can be changed; [words] says what, for a screen reader. */
 @Composable
-fun EditButton(words: String, onClick: () -> Unit) {
-    IconButton(onClick) { Icon(Icons.Filled.Edit, words, Modifier.size(22.dp), tint = Palette.moss) }
+fun EditButton(words: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    IconButton(onClick, modifier) { Icon(Icons.Filled.Edit, words, Modifier.size(22.dp), tint = Palette.moss) }
+}
+
+/** For a button in a line of words: it stays as tall as a finger needs, and the line takes 12 dp less above and below it. */
+fun Modifier.slim() = layout { measurable, constraints ->
+    val placed = measurable.measure(constraints)
+    val cut = 12.dp.roundToPx()
+    layout(placed.width, (placed.height - 2 * cut).coerceAtLeast(0)) { placed.place(0, -cut) }
 }
 
 /** A heading over a part of a page. */

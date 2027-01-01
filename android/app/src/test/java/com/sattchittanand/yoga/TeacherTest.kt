@@ -96,7 +96,7 @@ class TeacherTest {
     @Test fun onlyWhatWasChangedInABatchIsSent() {
         val before = BatchForm.of(batch2)
         assertEquals(listOf("tue", "thu", "sat") to "07:00", before.days to before.time)
-        assertEquals(0, before.changes(before).length())
+        assertEquals("shown without its https://, and not sent for that", "meet.google.com/abc-defg-hij" to 0, before.link to before.changes(before).length())
         assertEquals("""{"days":["tue","wed","thu","sat"]}""", before.toggled("wed").changes(before).toString())
         assertEquals("an emptied link is sent, to be removed", "", before.copy(link = " ").changes(before).getString("meet_link"))
     }

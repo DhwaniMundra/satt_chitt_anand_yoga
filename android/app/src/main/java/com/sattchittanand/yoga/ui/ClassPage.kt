@@ -81,12 +81,12 @@ fun ClassPage(vm: AppViewModel, id: Int, pages: Pages) {
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     val close = { sheet = null }
-    LaunchedEffect(Unit) { // the check-ins as they come, from an hour before the class
+    LaunchedEffect(Unit) { // the check-ins as they are now, and as they come, from an hour before the class
         if (vm.students.isEmpty() && !vm.busy) vm.loadStudents()
         while (true) {
-            delay(60_000)
             val at = Instant.now()
             if (vm.teacherHome?.classes?.any { it.id == id && at >= it.startsAt.minusSeconds(3600) && at < it.endsAt } == true) vm.refreshDay()
+            delay(60_000)
         }
     }
     vm.teacherHome?.classes?.firstOrNull { it.id == id }.orBack(pages::back) { s ->
@@ -102,7 +102,7 @@ fun ClassPage(vm: AppViewModel, id: Int, pages: Pages) {
                     Fact(Icons.Filled.Schedule, "${dayLabel(s.startsAt)} · ${timeLabel(s.startsAt)}", length, stringResource(R.string.change_time)) { sheet = "time" }
                 },
                 if (over) null else ({
-                    val link = if (s.ownLink) s.meetLink.orEmpty() else if (s.hasLink) stringResource(R.string.everyday_link, s.batch.name) else stringResource(R.string.no_link_yet)
+                    val link = if (s.ownLink) s.meetLink.orEmpty().removePrefix("https://") else if (s.hasLink) stringResource(R.string.everyday_link, s.batch.name) else stringResource(R.string.no_link_yet)
                     Fact(Icons.Filled.Videocam, stringResource(R.string.meet), link, stringResource(R.string.change_link)) { sheet = "link" }
                 }),
                 if (over) ({ ListRow(Icons.Filled.ThumbsUpDown, stringResource(R.string.review_title)) { pages.open(What.REVIEW, s.id) } }) else null,
@@ -127,7 +127,7 @@ private fun Fact(icon: ImageVector, fact: String, line: String, edit: String, ch
             Text(fact, style = MaterialTheme.typography.titleMedium)
             Text(line, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         }
-        EditButton(edit, change)
+        EditButton(edit, onClick = change)
     }
 }
 
@@ -179,7 +179,7 @@ private fun SequenceCard(vm: AppViewModel, s: ClassSession, members: List<Studen
             PartTitle(stringResource(R.string.class_follows), Modifier.weight(1f))
             if (saving != null) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             if (s.changeable) {
-                TextButton(onClick = { (if (s.sequence != null) s.curriculum else s.ownCurriculum)?.let(change) ?: run { startFrom = true } }) {
+                TextButton(onClick = { (if (s.sequence != null) s.curriculum else s.ownCurriculum)?.let(change) ?: run { startFrom = true } }, Modifier.slim()) {
                     Icon(Icons.Filled.Edit, null, Modifier.size(20.dp))
                     Text(stringResource(R.string.change), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
                 }
@@ -238,7 +238,7 @@ private fun OwnList(vm: AppViewModel, s: ClassSession, curricula: Curricula, ope
     }
     WideTextButton(stringResource(R.string.back_to_format), { goingBack = true }, saving = vm.saving("curriculum:${s.id}:${s.ownCurriculum.orEmpty()}"))
     if (goingBack) {
-        Ask(stringResource(R.string.back_to_format_ask, curricula.find(s.ownCurriculum)?.name ?: stringResource(R.string.by_tag)), stringResource(R.string.back_to_format_why),
+        Ask(curricula.find(s.ownCurriculum)?.let { stringResource(R.string.back_to_format_ask, it.name) } ?: stringResource(R.string.back_to_tags_ask), stringResource(R.string.back_to_format_why),
             stringResource(R.string.back_to_format), { goingBack = false }) { vm.setCurriculum(s.id, s.ownCurriculum) }
     }
 }
@@ -290,7 +290,7 @@ private fun ClassTimeSheet(vm: AppViewModel, s: ClassSession, close: () -> Unit)
 @Composable
 private fun ClassLinkSheet(vm: AppViewModel, s: ClassSession, close: () -> Unit) {
     val context = LocalContext.current
-    var link by rememberSaveable { mutableStateOf(if (s.ownLink) s.meetLink.orEmpty() else "") }
+    var link by rememberSaveable { mutableStateOf(if (s.ownLink) s.meetLink.orEmpty().removePrefix("https://") else "") }
     var sharing by rememberSaveable { mutableStateOf(false) }
     val saving = vm.saving("link:${s.id}")
     val saved = stringResource(R.string.saved)

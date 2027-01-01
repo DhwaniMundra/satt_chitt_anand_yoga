@@ -84,7 +84,7 @@ data class BatchForm(val name: String = "", val days: List<String> = emptyList()
 
     companion object {
         fun of(batch: BatchLink) = BatchForm(batch.info.name, WEEKDAYS.keys.filter { it in batch.info.days }, batch.info.start?.toString(),
-            batch.info.minutes ?: 60, batch.meetLink.orEmpty())
+            batch.info.minutes ?: 60, batch.meetLink.orEmpty().removePrefix("https://"))
 
         /** The form [saved] wrote. */
         fun restore(text: String) = JSONObject(text).let {
