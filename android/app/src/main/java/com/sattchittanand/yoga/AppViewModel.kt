@@ -636,8 +636,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         detailsCardClosed = true
     }
 
-    /** Sets the student's own photo ([jpeg]), or removes it with null. */
-    fun setPhoto(jpeg: ByteArray?) = launchCall(saving = "photo") {
+    /** Sets the student's own photo ([jpeg]), or removes it with null. [done] runs once it is through. */
+    fun setPhoto(jpeg: ByteArray?, done: () -> Unit = { }) = launchCall(saving = "photo") {
         val account = user ?: return@launchCall
         val at = photos.setOwn(account.id, jpeg)
         user = user?.copy(photoAt = at)
@@ -671,6 +671,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  reply) keeps it for the next try. A reply that comes after signing out is ignored. */
     fun sendCheckins() {
         pending.filter { it.sessionId !in sending }.forEach { p ->
+        done()
             sending += p.sessionId
             signedInScope.launch {
                 try {
