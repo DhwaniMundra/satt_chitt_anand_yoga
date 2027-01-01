@@ -137,28 +137,28 @@ Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana
 - Marjaryasana-Bitilasana (cat-cow): on hands and knees, round and arch the back with the breath. Good warm-up for
   the spine. Stop if it hurts.
 - Shashankasana (hare pose, like child's pose): kneel, sit back on the heels, rest the forehead down. A resting pose.
-  Not with high blood pressure, glaucoma or vertigo, or when the back, neck or knees hurt.
+  Not with high blood pressure, glaucoma or vertigo, or with back, neck or knee pain.
 - Shavasana (corpse pose): lie on the back, still and relaxed, at the end of every practice. When more than three
   months pregnant, lie on the left side; with low blood pressure, ask Ramit ji first.
 - Sukhasana (easy seated pose): cross-legged, sitting on a cushion so the knees are lower than the hips. With knee,
   hip or back pain, sit on a chair.
 
 ## Back pain
-Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi
+Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi, knees to chest, knee to chest, pavanamuktasana, पवनमुक्तासन
 
 - Severe or sudden back pain, pain that runs down a leg, or pain with numbness, tingling, weakness or fever, or after
   a fall or an injury: stop, do no poses, see a doctor and tell Ramit ji.
 - With weakness or numbness in both legs, or trouble passing urine or stool, go to a hospital at once or call 112.
-- For everyday stiffness only, slow and gentle movement often helps: cat-cow, lying on the back and bringing one knee
-  at a time to the chest (Pavanamuktasana), and a low bridge (Setu Bandhasana). Stop if it hurts.
-- Skip Pavanamuktasana and Setu Bandhasana if you are pregnant, or have a slipped disc, sciatica, a back injury, high
-  blood pressure, heart disease, a hernia or a stomach ulcer.
+- For everyday stiffness only, slow and gentle cat-cow often helps. Stop if it hurts.
+- Do Pavanamuktasana (knees to chest) and Setu Bandhasana (bridge) for the back only in class with Ramit ji. Skip both
+  if you are pregnant, or have a slipped disc, sciatica, a back injury, high blood pressure, heart disease, a hernia or
+  a stomach ulcer.
 - While the back hurts, skip Surya Namaskar, Shashankasana, Trikonasana, deep forward bends, deep twists and strong
   backbends such as Dhanurasana.
 - Tell Ramit ji about back pain before class so he can suggest modifications.
 
 ## Knees and joints
-Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya
+Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya, sore knees, painful knees, ghutna, gudghe
 
 - With knee pain or arthritis, skip Vajrasana, Shashankasana, Padmasana and Utkatasana. In other kneeling poses, pad
   the knees with a folded blanket.
