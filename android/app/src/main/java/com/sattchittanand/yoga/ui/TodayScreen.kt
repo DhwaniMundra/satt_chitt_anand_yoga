@@ -86,6 +86,7 @@ import com.sattchittanand.yoga.RecentClass
 import com.sattchittanand.yoga.User
 import com.sattchittanand.yoga.planOf
 import com.sattchittanand.yoga.toAsk
+import com.sattchittanand.yoga.toTell
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -153,14 +154,14 @@ fun TodayScreen(vm: AppViewModel, openMe: () -> Unit) {
             AddDetails(vm, user, openMe)
             next?.let { s -> SequenceCard(vm, s) { sequence = true } }
             if (home.batch != null) NextDays(home.sessions, now)
-            if (home.later && home.recent.any { it.id != asked?.id }) EarlierClassesRow { earlier = true }
+            if (home.later && home.recent.any { it.id != asked?.id }) EarlierClassesRow(home.toTell(asked, vm.classesAside)) { earlier = true }
             QuickTiles(vm, home)
         }
     }
 }
 
-/** One class that is over, and one question: were you there, where the student did not check in (they may have joined from
- *  the class's message); then how it went, which can wait. Once said: that it can still be changed, or that the teacher
+/** The newest class that is over, and one question: were you there, where the student did not check in (they may have joined
+ *  from the class's message); then how it went, which can wait, as it does for the classes before it ([EarlierClassesRow]). Once said: that it can still be changed, or that the teacher
  *  has added poses since. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

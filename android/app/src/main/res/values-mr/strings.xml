@@ -362,6 +362,7 @@
     <string name="not_this_time">या वेळी नाही</string>
     <string name="later">नंतर</string>
     <string name="earlier_classes">आधीचे वर्ग</string>
+    <string name="to_tell_about">%1$d बद्दल सांगू शकता</string>
     <string name="last_days">गेले ७ दिवस</string>
     <string name="you_were_there">तुम्ही हा वर्ग केला ✓</string>
     <string name="undo">मागे घ्या</string>

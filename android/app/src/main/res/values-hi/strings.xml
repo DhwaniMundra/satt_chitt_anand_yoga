@@ -362,6 +362,7 @@
     <string name="not_this_time">इस बार नहीं</string>
     <string name="later">बाद में</string>
     <string name="earlier_classes">पिछली कक्षाएँ</string>
+    <string name="to_tell_about">%1$d के बारे में बता सकते हैं</string>
     <string name="last_days">पिछले 7 दिन</string>
     <string name="you_were_there">आपने यह कक्षा की ✓</string>
     <string name="undo">वापस लें</string>
