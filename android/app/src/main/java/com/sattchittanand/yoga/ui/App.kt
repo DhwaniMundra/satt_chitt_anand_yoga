@@ -155,7 +155,7 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
                 Box(Modifier.weight(1f)) {
                     key(tab, again) {
                         when (tab) {
-                            "today" -> TodayScreen(vm)
+                            "today" -> TodayScreen(vm) { tab = "me" }
                             "practice" -> PracticeScreen(vm)
                             "ask" -> AskScreen(vm)
                             "me" -> MeScreen(vm, onLanguage)

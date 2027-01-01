@@ -18,7 +18,6 @@
     <string name="group_code_help">No code? Ask %1$s for it.</string>
     <string name="teacher_code">Teacher code</string>
     <string name="back">Back</string>
-    <string name="role_student">Student</string>
 
     <!-- Errors, by the code the server sends -->
     <string name="err_bad_phone">Please enter a valid phone number.</string>
@@ -65,6 +64,7 @@
     <!-- Today -->
     <string name="greeting">Namaste, %1$s</string>
     <string name="next_class">Next class</string>
+    <string name="in_time">in %1$s</string>
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="today_mid">today</string>
@@ -76,7 +76,6 @@
     <string name="link_soon">The class link will appear here before class.</string>
     <string name="checked_in">You checked in ✓</string>
     <string name="pending_title">Waiting for %1$s</string>
-    <string name="your_batch">Your batch: %1$s</string>
     <string name="batch_since">%1$s · since %2$s</string>
     <string name="place_in_batch">Place in a batch</string>
     <string name="approve_into">Approve into %1$s</string>
@@ -85,12 +84,18 @@
     <string name="batch_note">A note for the review (optional)</string>
     <string name="take_back">Take back</string>
     <string name="intake_title">About you</string>
+    <string name="about_short">Age, food, pain</string>
+    <string name="about_you_help">For %1$s. Every answer is optional.</string>
     <string name="tell_about_you">Tell %1$s about yourself (optional)</string>
     <string name="change_about_you">Change or add to what you told %1$s</string>
-    <string name="about_me">About me, for %1$s</string>
     <string name="age">Age</string>
     <string name="height_cm">Height (cm)</string>
     <string name="weight_kg">Weight (kg)</string>
+    <string name="height">Height</string>
+    <string name="weight">Weight</string>
+    <string name="food">Food</string>
+    <string name="pain">Pain</string>
+    <string name="poses">Poses</string>
     <string name="food_title">What you eat</string>
     <string name="food_vegetarian">Vegetarian</string>
     <string name="food_eggetarian">Eggetarian</string>
@@ -120,7 +125,7 @@
     <string name="how_did_it_go">How did it go?</string>
     <string name="tell_teacher">Tell %1$s</string>
     <string name="told_teacher">You told %1$s how it went</string>
-    <string name="change_until">you can change it until %1$s</string>
+    <string name="change_until">You can change it until %1$s</string>
     <string name="change">Change</string>
     <string name="after_class_help">One tap each; skip any.</string>
     <string name="reaction_1">Still learning</string>
@@ -131,6 +136,18 @@
     <string name="add_note">Add a note</string>
     <string name="done">Done</string>
     <string name="sequence">Sequence</string>
+    <string name="sequence_today">Today\'s sequence</string>
+    <string name="sequence_next">Next class\'s sequence</string>
+    <plurals name="steps">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+    <plurals name="steps_to_open">
+        <item quantity="one">%d step · tap it to see it</item>
+        <item quantity="other">%d steps · tap one to see it</item>
+    </plurals>
+    <string name="benefits">Benefits</string>
+    <string name="cautions">Cautions</string>
     <string name="show_all">Show all %1$d</string>
     <string name="show_less">Show less</string>
     <string name="mood_1">Very low</string>
@@ -140,6 +157,14 @@
     <string name="mood_5">Great</string>
     <string name="skip">Skip</string>
     <string name="next_days">Your next 7 days</string>
+    <string name="class_group">Class group</string>
+    <string name="calendar">Calendar</string>
+    <string name="reminder">Reminder</string>
+    <string name="class_reminder">Class reminder</string>
+    <string name="add_photo_details">Add your photo and details</string>
+    <string name="add_photo">Add your photo</string>
+    <string name="add_details">Add your details</string>
+    <string name="close">Close</string>
 
     <!-- Week -->
 
@@ -189,12 +214,13 @@
         <item quantity="one">strain or pain on %d day</item>
         <item quantity="other">strain or pain on %d days</item>
     </plurals>
-    <string name="memory_title">My health notes</string>
-    <string name="privacy">%1$s sees your name and number, the batch you asked for, the answers about yourself that you choose to give (age, height, weight, food, pain, and how the poses felt), and your practice: check-ins, moods, how each item went in class and on your own, your notes on them, and your feedback. The studio\'s Dashboard shows those answers only as counts. Your Gemma chat and health notes stay on this phone unless you share one. Class reminders and your calendar entry are made on this phone: nothing about them goes to the studio.</string>
-    <string name="memory_empty">No notes yet. Write one below, such as an old injury %1$s should know about.</string>
+    <string name="memory_title">Health notes</string>
+    <string name="notes_help">Only on this phone, until you share one with %1$s.</string>
+    <string name="privacy">%1$s sees your details, photo and practice, kept in the studio\'s Google Sheet. Chats stay on this phone; so do health notes, until you share one.</string>
     <string name="note_hint">For example: my left knee hurts in Vajrasana</string>
+    <string name="send_feedback">Send feedback</string>
+    <string name="feedback_help">What should we improve? %1$s reads it.</string>
     <string name="forget_note">Forget</string>
-    <string name="feedback_title">What should we improve?</string>
     <string name="feedback_hint">What worked? What was hard?</string>
     <string name="send">Send</string>
     <string name="feedback_thanks">Thank you! Every note shapes the next version.</string>
@@ -447,9 +473,6 @@
     <string name="change_tag">Change tag</string>
     <string name="no_tag">No tag</string>
     <string name="suggested_tag">Suggested tag: %1$s</string>
-    <string name="your_tag">Your tag from %1$s</string>
-    <string name="tag_none_yet">%1$s has not given you a tag yet.</string>
-    <string name="tag_help">It sets the sequence you see for class. %1$s can change it at any time.</string>
     <string name="each_students_tag">Each student\'s tag</string>
     <string name="by_tag_help">Each student sees the sequence of their own tag. A student with no tag sees %1$s.</string>
     <string name="change_sequence">Change this class\'s sequence</string>
@@ -478,6 +501,7 @@
         <item quantity="other">%1$s added %2$d poses. Say how they went.</item>
     </plurals>
     <string name="class_times_title">Your class times</string>
+    <string name="calendar_help">Each class then shows at the right time for where you are.</string>
     <string name="class_times_help">Classes run on India time. Your calendar and the reminder keep each class at the right time on this phone, also when the clocks change where you are.</string>
     <string name="add_to_calendar">Add to my calendar</string>
     <string name="in_calendar">In your calendar</string>

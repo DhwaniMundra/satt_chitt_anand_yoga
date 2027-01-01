@@ -16,7 +16,6 @@
     <string name="group_code_help">कोड नाही? %1$s यांना विचारा.</string>
     <string name="teacher_code">शिक्षक कोड</string>
     <string name="back">मागे</string>
-    <string name="role_student">विद्यार्थी</string>
 
     <string name="err_bad_phone">कृपया योग्य फोन नंबर टाका.</string>
     <string name="err_bad_login">नंबर किंवा पासवर्ड चुकीचा आहे.</string>
@@ -60,6 +59,7 @@
 
     <string name="greeting">नमस्ते, %1$s</string>
     <string name="next_class">पुढचा वर्ग</string>
+    <string name="in_time">%1$s बाकी</string>
     <string name="today">आज</string>
     <string name="tomorrow">उद्या</string>
     <string name="today_mid">आज</string>
@@ -71,7 +71,6 @@
     <string name="link_soon">वर्गाची लिंक वर्गापूर्वी इथे दिसेल.</string>
     <string name="checked_in">तुम्ही चेक-इन केले ✓</string>
     <string name="pending_title">%1$s यांची प्रतीक्षा</string>
-    <string name="your_batch">तुमची बॅच: %1$s</string>
     <string name="batch_since">%1$s · %2$s पासून</string>
     <string name="place_in_batch">बॅच निवडा</string>
     <string name="approve_into">%1$s मध्ये मंजूर करा</string>
@@ -80,12 +79,18 @@
     <string name="batch_note">आढाव्यासाठी नोंद (ऐच्छिक)</string>
     <string name="take_back">परत घ्या</string>
     <string name="intake_title">तुमच्याबद्दल</string>
+    <string name="about_short">वय, आहार, वेदना</string>
+    <string name="about_you_help">%1$s यांच्यासाठी. प्रत्येक उत्तर ऐच्छिक आहे.</string>
     <string name="tell_about_you">%1$s यांना तुमच्याबद्दल सांगा (ऐच्छिक)</string>
     <string name="change_about_you">%1$s यांना जे सांगितले, ते बदला किंवा त्यात भर घाला</string>
-    <string name="about_me">माझ्याबद्दल, %1$s यांच्यासाठी</string>
     <string name="age">वय</string>
     <string name="height_cm">उंची (सेमी)</string>
     <string name="weight_kg">वजन (किलो)</string>
+    <string name="height">उंची</string>
+    <string name="weight">वजन</string>
+    <string name="food">आहार</string>
+    <string name="pain">वेदना</string>
+    <string name="poses">आसने</string>
     <string name="food_title">तुम्ही काय खाता</string>
     <string name="food_vegetarian">शाकाहारी</string>
     <string name="food_eggetarian">अंडाहारी</string>
@@ -126,6 +131,18 @@
     <string name="add_note">नोंद जोडा</string>
     <string name="done">झाले</string>
     <string name="sequence">क्रम</string>
+    <string name="sequence_today">आजचा क्रम</string>
+    <string name="sequence_next">पुढच्या वर्गाचा क्रम</string>
+    <plurals name="steps">
+        <item quantity="one">%d पायरी</item>
+        <item quantity="other">%d पायऱ्या</item>
+    </plurals>
+    <plurals name="steps_to_open">
+        <item quantity="one">%d पायरी · पाहण्यासाठी टॅप करा</item>
+        <item quantity="other">%d पायऱ्या · पाहण्यासाठी एकावर टॅप करा</item>
+    </plurals>
+    <string name="benefits">फायदे</string>
+    <string name="cautions">काळजी घ्या</string>
     <string name="show_all">सर्व %1$d पाहा</string>
     <string name="show_less">कमी दाखवा</string>
     <string name="mood_1">खूप वाईट</string>
@@ -135,6 +152,14 @@
     <string name="mood_5">खूप छान</string>
     <string name="skip">वगळा</string>
     <string name="next_days">तुमचे पुढचे 7 दिवस</string>
+    <string name="class_group">वर्गाचा ग्रुप</string>
+    <string name="calendar">कॅलेंडर</string>
+    <string name="reminder">रिमाइंडर</string>
+    <string name="class_reminder">वर्गाचे रिमाइंडर</string>
+    <string name="add_photo_details">तुमचा फोटो आणि माहिती जोडा</string>
+    <string name="add_photo">तुमचा फोटो जोडा</string>
+    <string name="add_details">तुमची माहिती जोडा</string>
+    <string name="close">बंद करा</string>
 
 
 
@@ -181,12 +206,13 @@
         <item quantity="one">%d दिवस ताण किंवा वेदना</item>
         <item quantity="other">%d दिवस ताण किंवा वेदना</item>
     </plurals>
-    <string name="memory_title">माझ्या आरोग्याच्या नोंदी</string>
-    <string name="privacy">%1$s तुमचे नाव आणि नंबर, तुम्ही मागितलेली बॅच, तुमच्याबद्दलची तुम्ही द्यायची ठरवलेली उत्तरे (वय, उंची, वजन, आहार, वेदना, आणि आसने कशी वाटली), आणि तुमचा सराव पाहतात: चेक-इन, मूड, वर्गात आणि स्वतः सरावात प्रत्येक आसन कसे झाले आणि त्यावरच्या तुमच्या नोंदी, आणि तुमच्या सूचना. तुमची Gemma चॅट आणि आरोग्याच्या नोंदी याच फोनवर राहतात, जोपर्यंत तुम्ही एखादी नोंद शेअर करत नाही. स्टुडिओच्या डॅशबोर्डवर ही उत्तरे फक्त संख्येत दिसतात. वर्गाचे रिमाइंडर आणि तुमच्या कॅलेंडरमधील नोंद याच फोनवर तयार होतात: त्यांबद्दल काहीही स्टुडिओकडे जात नाही.</string>
-    <string name="memory_empty">अजून नोंदी नाहीत. खाली लिहा, जसे एखादी जुनी दुखापत जी %1$s यांना माहीत असावी.</string>
+    <string name="memory_title">आरोग्याच्या नोंदी</string>
+    <string name="notes_help">फक्त याच फोनवर, तुम्ही %1$s यांच्याशी शेअर करेपर्यंत.</string>
+    <string name="privacy">%1$s तुमची माहिती, फोटो आणि सराव पाहतात; ते स्टुडिओच्या Google Sheet मध्ये राहतात. चॅट याच फोनवर राहते; आरोग्याच्या नोंदीही, तुम्ही शेअर करेपर्यंत.</string>
     <string name="note_hint">उदा.: वज्रासनात माझा डावा गुडघा दुखतो</string>
+    <string name="send_feedback">सूचना पाठवा</string>
+    <string name="feedback_help">आम्ही काय सुधारावे? हे %1$s वाचतात.</string>
     <string name="forget_note">विसरा</string>
-    <string name="feedback_title">आम्ही काय सुधारावे?</string>
     <string name="feedback_hint">काय आवडले? काय अवघड होते?</string>
     <string name="send">पाठवा</string>
     <string name="feedback_thanks">धन्यवाद! प्रत्येक सूचना पुढच्या आवृत्तीला आकार देते.</string>
@@ -438,9 +464,6 @@
     <string name="change_tag">टॅग बदला</string>
     <string name="no_tag">टॅग नाही</string>
     <string name="suggested_tag">सुचवलेला टॅग: %1$s</string>
-    <string name="your_tag">%1$s यांनी दिलेला तुमचा टॅग</string>
-    <string name="tag_none_yet">%1$s यांनी तुम्हाला अजून टॅग दिलेला नाही.</string>
-    <string name="tag_help">वर्गासाठी तुम्हाला कोणता क्रम दिसेल ते यावरून ठरते. %1$s तो कधीही बदलू शकतात.</string>
     <string name="each_students_tag">प्रत्येक विद्यार्थ्याचा टॅग</string>
     <string name="by_tag_help">प्रत्येक विद्यार्थ्याला स्वतःच्या टॅगचा क्रम दिसतो. टॅग नसलेल्या विद्यार्थ्याला %1$s दिसतो.</string>
     <string name="change_sequence">या वर्गाचा क्रम बदला</string>
@@ -469,6 +492,7 @@
         <item quantity="other">%1$s यांनी %2$d आसने जोडली. ती कशी झाली ते सांगा.</item>
     </plurals>
     <string name="class_times_title">तुमच्या वर्गांच्या वेळा</string>
+    <string name="calendar_help">मग प्रत्येक वर्ग तुमच्या इथल्या योग्य वेळी दिसेल.</string>
     <string name="class_times_help">वर्ग भारतीय वेळेनुसार चालतात. तुमचे कॅलेंडर आणि रिमाइंडर प्रत्येक वर्ग या फोनवर योग्य वेळी ठेवतात, तुमच्याकडे घड्याळे बदलली तरीही.</string>
     <string name="add_to_calendar">माझ्या कॅलेंडरमध्ये जोडा</string>
     <string name="in_calendar">तुमच्या कॅलेंडरमध्ये आहे</string>
