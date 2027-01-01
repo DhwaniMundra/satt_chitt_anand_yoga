@@ -60,6 +60,7 @@
 
     <string name="greeting">नमस्ते, %1$s</string>
     <string name="next_class">अगली कक्षा</string>
+    <string name="in_time">%1$s में</string>
     <string name="today">आज</string>
     <string name="tomorrow">कल</string>
     <string name="today_mid">आज</string>
@@ -126,6 +127,18 @@
     <string name="add_note">नोट जोड़ें</string>
     <string name="done">हो गया</string>
     <string name="sequence">क्रम</string>
+    <string name="sequence_today">आज का क्रम</string>
+    <string name="sequence_next">अगली कक्षा का क्रम</string>
+    <plurals name="steps">
+        <item quantity="one">%d चरण</item>
+        <item quantity="other">%d चरण</item>
+    </plurals>
+    <plurals name="steps_to_open">
+        <item quantity="one">%d चरण · देखने के लिए टैप करें</item>
+        <item quantity="other">%d चरण · देखने के लिए किसी पर टैप करें</item>
+    </plurals>
+    <string name="benefits">फ़ायदे</string>
+    <string name="cautions">सावधानियाँ</string>
     <string name="show_all">सभी %1$d देखें</string>
     <string name="show_less">कम दिखाएँ</string>
     <string name="mood_1">बहुत खराब</string>
@@ -135,6 +148,13 @@
     <string name="mood_5">बहुत अच्छा</string>
     <string name="skip">छोड़ें</string>
     <string name="next_days">आपके अगले 7 दिन</string>
+    <string name="class_group">कक्षा का ग्रुप</string>
+    <string name="calendar">कैलेंडर</string>
+    <string name="reminder">रिमाइंडर</string>
+    <string name="add_photo_details">अपनी फ़ोटो और जानकारी जोड़ें</string>
+    <string name="add_photo">अपनी फ़ोटो जोड़ें</string>
+    <string name="add_details">अपनी जानकारी जोड़ें</string>
+    <string name="close">बंद करें</string>
 
 
 
@@ -469,6 +489,7 @@
         <item quantity="other">%1$s ने %2$d आसन जोड़े हैं। बताएँ कि वे कैसे रहे।</item>
     </plurals>
     <string name="class_times_title">आपकी कक्षाओं का समय</string>
+    <string name="calendar_help">फिर हर कक्षा आपके यहाँ के सही समय पर दिखेगी।</string>
     <string name="class_times_help">कक्षाएँ भारत के समय से चलती हैं। आपका कैलेंडर और रिमाइंडर हर कक्षा को इस फ़ोन पर सही समय पर रखते हैं, आपके यहाँ घड़ियाँ बदलने पर भी।</string>
     <string name="add_to_calendar">मेरे कैलेंडर में जोड़ें</string>
     <string name="in_calendar">आपके कैलेंडर में है</string>

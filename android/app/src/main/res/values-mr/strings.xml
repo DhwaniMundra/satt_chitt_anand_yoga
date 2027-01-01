@@ -60,6 +60,7 @@
 
     <string name="greeting">नमस्ते, %1$s</string>
     <string name="next_class">पुढचा वर्ग</string>
+    <string name="in_time">%1$s बाकी</string>
     <string name="today">आज</string>
     <string name="tomorrow">उद्या</string>
     <string name="today_mid">आज</string>
@@ -126,6 +127,18 @@
     <string name="add_note">नोंद जोडा</string>
     <string name="done">झाले</string>
     <string name="sequence">क्रम</string>
+    <string name="sequence_today">आजचा क्रम</string>
+    <string name="sequence_next">पुढच्या वर्गाचा क्रम</string>
+    <plurals name="steps">
+        <item quantity="one">%d पायरी</item>
+        <item quantity="other">%d पायऱ्या</item>
+    </plurals>
+    <plurals name="steps_to_open">
+        <item quantity="one">%d पायरी · पाहण्यासाठी टॅप करा</item>
+        <item quantity="other">%d पायऱ्या · पाहण्यासाठी एकावर टॅप करा</item>
+    </plurals>
+    <string name="benefits">फायदे</string>
+    <string name="cautions">काळजी घ्या</string>
     <string name="show_all">सर्व %1$d पाहा</string>
     <string name="show_less">कमी दाखवा</string>
     <string name="mood_1">खूप वाईट</string>
@@ -135,6 +148,13 @@
     <string name="mood_5">खूप छान</string>
     <string name="skip">वगळा</string>
     <string name="next_days">तुमचे पुढचे 7 दिवस</string>
+    <string name="class_group">वर्गाचा ग्रुप</string>
+    <string name="calendar">कॅलेंडर</string>
+    <string name="reminder">रिमाइंडर</string>
+    <string name="add_photo_details">तुमचा फोटो आणि माहिती जोडा</string>
+    <string name="add_photo">तुमचा फोटो जोडा</string>
+    <string name="add_details">तुमची माहिती जोडा</string>
+    <string name="close">बंद करा</string>
 
 
 
@@ -469,6 +489,7 @@
         <item quantity="other">%1$s यांनी %2$d आसने जोडली. ती कशी झाली ते सांगा.</item>
     </plurals>
     <string name="class_times_title">तुमच्या वर्गांच्या वेळा</string>
+    <string name="calendar_help">मग प्रत्येक वर्ग तुमच्या इथल्या योग्य वेळी दिसेल.</string>
     <string name="class_times_help">वर्ग भारतीय वेळेनुसार चालतात. तुमचे कॅलेंडर आणि रिमाइंडर प्रत्येक वर्ग या फोनवर योग्य वेळी ठेवतात, तुमच्याकडे घड्याळे बदलली तरीही.</string>
     <string name="add_to_calendar">माझ्या कॅलेंडरमध्ये जोडा</string>
     <string name="in_calendar">तुमच्या कॅलेंडरमध्ये आहे</string>

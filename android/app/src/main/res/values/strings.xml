@@ -65,6 +65,7 @@
     <!-- Today -->
     <string name="greeting">Namaste, %1$s</string>
     <string name="next_class">Next class</string>
+    <string name="in_time">in %1$s</string>
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="today_mid">today</string>
@@ -120,7 +121,7 @@
     <string name="how_did_it_go">How did it go?</string>
     <string name="tell_teacher">Tell %1$s</string>
     <string name="told_teacher">You told %1$s how it went</string>
-    <string name="change_until">you can change it until %1$s</string>
+    <string name="change_until">You can change it until %1$s</string>
     <string name="change">Change</string>
     <string name="after_class_help">One tap each; skip any.</string>
     <string name="reaction_1">Still learning</string>
@@ -131,6 +132,18 @@
     <string name="add_note">Add a note</string>
     <string name="done">Done</string>
     <string name="sequence">Sequence</string>
+    <string name="sequence_today">Today\'s sequence</string>
+    <string name="sequence_next">Next class\'s sequence</string>
+    <plurals name="steps">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+    <plurals name="steps_to_open">
+        <item quantity="one">%d step · tap it to see it</item>
+        <item quantity="other">%d steps · tap one to see it</item>
+    </plurals>
+    <string name="benefits">Benefits</string>
+    <string name="cautions">Cautions</string>
     <string name="show_all">Show all %1$d</string>
     <string name="show_less">Show less</string>
     <string name="mood_1">Very low</string>
@@ -140,6 +153,13 @@
     <string name="mood_5">Great</string>
     <string name="skip">Skip</string>
     <string name="next_days">Your next 7 days</string>
+    <string name="class_group">Class group</string>
+    <string name="calendar">Calendar</string>
+    <string name="reminder">Reminder</string>
+    <string name="add_photo_details">Add your photo and details</string>
+    <string name="add_photo">Add your photo</string>
+    <string name="add_details">Add your details</string>
+    <string name="close">Close</string>
 
     <!-- Week -->
 
@@ -478,6 +498,7 @@
         <item quantity="other">%1$s added %2$d poses. Say how they went.</item>
     </plurals>
     <string name="class_times_title">Your class times</string>
+    <string name="calendar_help">Each class then shows at the right time for where you are.</string>
     <string name="class_times_help">Classes run on India time. Your calendar and the reminder keep each class at the right time on this phone, also when the clocks change where you are.</string>
     <string name="add_to_calendar">Add to my calendar</string>
     <string name="in_calendar">In your calendar</string>

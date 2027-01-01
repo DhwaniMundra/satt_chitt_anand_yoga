@@ -580,6 +580,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun openStore(account: User) {
+        detailsCardClosed = account.id.toString() in prefs.closedDetailsCard
         store = LocalStore(getApplication<Application>().filesDir, account.id).also {
             chat.clear()
             chat.addAll(it.chat())
@@ -620,6 +621,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun readOwnPhoto(account: User) {
         if (!account.isTeacher) quietly { photos.read(listOf(account), own = true) }
+    }
+
+    /** Whether this student has closed the card on the Today tab that reminds of a photo and details. */
+    var detailsCardClosed by mutableStateOf(false); private set
+
+    fun closeDetailsCard() {
+        val id = user?.id ?: return
+        prefs.closedDetailsCard += id.toString()
+        detailsCardClosed = true
     }
 
     /** Sets the student's own photo ([jpeg]), or removes it with null. */
