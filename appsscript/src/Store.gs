@@ -275,6 +275,15 @@ class Table_ {
     this.rows = this.rows.filter((r) => emptied.indexOf(r) < 0);
   }
 
+  /** Empties every row after row `n`, as they were before rows were added there; the next insert takes them again. */
+  cut(n) {
+    const count = this.sheet.getLastRow() - n;
+    const blank = Array.from({ length: this.last - this.first + 1 }, () => '');
+    if (count > 0) this.sheet.getRange(n + 1, this.first + 1, count, blank.length).setValues(Array.from({ length: count }, () => blank));
+    this.rows = this.rows.filter((r) => r._row <= n);
+    this.lastRow = n;
+  }
+
   /** Writes `entries` ({n: row number, values: {column: encoded value}}, each with every column of `cols`): one
    * setValues for each block of neighbouring rows and neighbouring columns. */
   write_(entries, cols) {
@@ -300,6 +309,45 @@ class Table_ {
     });
     this.lastRow -= gone.length;
   }
+}
+
+/** Under the lock: all of `steps` or none of them. Each is [table, row, changes], cells of a row to change, or [table, null,
+ * objects], rows to add. When one fails, or the flush that sends them all to the Sheet, what was written is put back, the
+ * latest first, and the failure goes on. How to put a step back is noted before it is taken, as one that fails may have
+ * written some of its cells. */
+function writeAll_(steps) {
+  const undo = [];
+  try {
+    steps.forEach(([table, row, values]) => {
+      if (row) {
+        const before = {};
+        Object.keys(values).forEach((col) => {
+          before[col] = row[col];
+        });
+        undo.push(() => table.update(row, before));
+        table.update(row, values);
+      } else {
+        const last = table.lastRow;
+        undo.push(() => table.cut(last));
+        table.insert(values);
+      }
+    });
+    SpreadsheetApp.flush();
+  } catch (err) {
+    undo.reverse().forEach((back) => {
+      try {
+        back();
+      } catch (failed) {
+        console.error('writeAll_: a write could not be put back: %s', failed);
+      }
+    });
+    throw err;
+  }
+}
+
+/** The first of `rows` that holds `values` already, so the same thing sent again (a second tap) is not added twice. */
+function sameRow_(rows, values) {
+  return rows.filter((r) => Object.keys(values).every((col) => r[col] === values[col]))[0];
 }
 
 /** `list`, in order, cut into runs whose key goes up by one from each item to the next. */

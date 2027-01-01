@@ -6,6 +6,7 @@
 // from JavaScript's length only for characters outside the BMP, such as an emoji, which is one code point.
 
 const LANGS_ = ['en', 'hi', 'mr'];
+const DAYS_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 const F_ = {
   str: (opts) => Object.assign({ type: 'str' }, opts || {}),
@@ -13,6 +14,8 @@ const F_ = {
   oneOf: (values, opts) => Object.assign({ type: 'enum', values: values }, opts || {}),
   /** A list of objects, each checked against `fields`. */
   list: (fields, opts) => Object.assign({ type: 'list', fields: fields }, opts || {}),
+  /** A list of plain values, each checked as `item`. */
+  listOf: (item, opts) => Object.assign({ type: 'list', item: item }, opts || {}),
 };
 const REQUIRED_ = { required: true };
 
@@ -36,7 +39,27 @@ const BODY_ = {
   },
   checkin: { phase: F_.oneOf(['before', 'after'], REQUIRED_), mood: F_.int({ required: true, ge: 1, le: 5 }) },
   feedback: { screen: F_.str({ required: true, max: 40 }), text: F_.str({ required: true, min: 1, max: 2000 }) },
-  // A batch's everyday link: empty or null removes it.
+  // A new batch: its days ("tue"), its start in India ("07:00") and its classes' length.
+  batch: {
+    name: F_.str({ required: true, min: 1, max: 80 }),
+    days: F_.listOf(F_.oneOf(DAYS_), { required: true, min: 1, max: 7 }),
+    time: F_.str({ required: true, min: 1, max: 5 }),
+    duration_min: F_.int({ required: true, ge: 10, le: 180 }),
+    meet_link: F_.str({ nullable: true, def: null, max: 500 }),
+  },
+  // What is left out stays as it is; an empty or null link removes the batch's everyday link.
+  batchChanges: {
+    name: F_.str({ nullable: true, def: null, min: 1, max: 80 }),
+    days: F_.listOf(F_.oneOf(DAYS_), { nullable: true, def: null, min: 1, max: 7 }),
+    time: F_.str({ nullable: true, def: null, min: 1, max: 5 }),
+    duration_min: F_.int({ nullable: true, def: null, ge: 10, le: 180 }),
+    meet_link: F_.str({ nullable: true, max: 500 }),
+  },
+  // Where each student of a batch about to be deleted goes.
+  batchMoves: {
+    moves: F_.list({ student_id: F_.int(REQUIRED_), to: F_.str({ required: true, min: 1, max: 40 }) }, { def: [], max: 500 }),
+  },
+  // A class's own link.
   link: { meet_link: F_.str({ required: true, nullable: true, max: 500 }) },
   // Left out, the group link stays as it is; empty or null removes it.
   settings: { group_link: F_.str({ nullable: true, max: 500 }) },
@@ -107,7 +130,7 @@ const QUERY_LANG_ = { lang: F_.oneOf(LANGS_, { def: 'en' }) };
 // A 422 names the parameter, so they carry their names.
 const PATH_SESSION_ = { session_id: F_.int(REQUIRED_) };
 const PATH_USER_ = { user_id: F_.int(REQUIRED_) };
-const PATH_BATCH_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
+const PATH_KEY_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
 const PATH_CLIP_ = { clip_id: F_.int(REQUIRED_) };
 const PATH_ITEM_ = { item: F_.str({ required: true, min: 1, max: 40 }) };
 
@@ -160,7 +183,16 @@ function validateList_(field, value, loc, errors) {
     errors.push({ type: 'too_long', loc: loc, msg: 'List should have at most ' + plural_(field.max, 'item'), input: value, ctx: { max_length: field.max } });
     return null;
   }
+  if (field.min !== undefined && value.length < field.min) {
+    errors.push({ type: 'too_short', loc: loc, msg: 'List should have at least ' + plural_(field.min, 'item'), input: value, ctx: { min_length: field.min } });
+    return null;
+  }
   return value.map((item, i) => {
+    if (field.item) {
+      const result = coerce_(field.item, item, false);
+      if (result.error) errors.push(Object.assign({ loc: loc.concat([i]), input: item }, result.error));
+      return result.value;
+    }
     if (item === null || typeof item !== 'object' || Array.isArray(item)) {
       errors.push({ type: 'model_type', loc: loc.concat([i]), msg: 'Input should be an object', input: item });
       return null;

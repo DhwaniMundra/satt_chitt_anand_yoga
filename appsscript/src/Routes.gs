@@ -312,7 +312,7 @@ function feedback_(ctx) {
 
 /** The teacher's day: the classes of the next day that has some left (today, or tomorrow once today's are over),
  * every batch's, each with its curriculum and link; today's classes already over (`earlier`), to give one a later time;
- * the open batches with their everyday links; the settings; and how many students wait to be placed (toPlace_). */
+ * the open batches, as the teacher sees them (teacherBatch_); the settings; and how many students wait to be placed (toPlace_). */
 function teacherHome_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -332,20 +332,10 @@ function teacherHome_(ctx) {
   return {
     sessions: ahead.filter((r) => istDay_(r.starts_at) === day).map(show),
     earlier: earlier.map(show),
-    batches: openBatches_(batches).map((key) => Object.assign(batchJson_(batches[key], key, query.lang), { meet_link: batches[key].meet_link })),
+    batches: openBatches_(batches).map((key) => teacherBatch_(ctx, key, query.lang)),
     settings: { group_link: ctx.db.setting('group_link'), group_code: ctx.db.setting('group_code') },
     pending_students: ctx.db.t('users').rows.filter(toPlace_).length,
   };
-}
-
-/** A batch's everyday Meet link, for its classes without their own; an empty one removes it. */
-function setBatchLink_(ctx) {
-  teacher_(ctx);
-  const { path, body } = ctx.check({ path: PATH_BATCH_, body: BODY_.link });
-  const row = ctx.db.t('batches').rows.filter((r) => r.key === path.key)[0];
-  if (!row) throw new HttpError_(404, 'no_batch');
-  ctx.db.t('batches').update(row, { meet_link: (body.meet_link || '').trim() ? cleanMeetLink_(body.meet_link) : null });
-  return { ok: true, meet_link: row.meet_link };
 }
 
 /** One class's own link, and the message to share it. */
@@ -367,12 +357,11 @@ function setLink_(ctx) {
 function setTime_(ctx) {
   teacher_(ctx);
   const { path, query, body } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_, body: BODY_.time });
-  const clock = /^(\d{1,2}):(\d\d)$/.exec(latinDigits_(body.time).trim());
-  if (!clock || Number(clock[1]) > 23 || Number(clock[2]) > 59) throw new HttpError_(400, 'bad_time');
+  const minutes = clockMinutes_(body.time);
   const row = sessionRow_(ctx, path.session_id);
   const day = istDay_(row.starts_at);
   if (day < istDay_(ctx.now)) throw new HttpError_(400, 'class_past');
-  const start = istMidnight_(day) + (Number(clock[1]) * 60 + Number(clock[2])) * 60000;
+  const start = istMidnight_(day) + minutes * 60000;
   const end = start + body.duration_min * 60000;
   if (end <= ctx.now) throw new HttpError_(400, 'class_past');
   const classes = ctx.db.t('class_sessions');

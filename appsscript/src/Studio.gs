@@ -2,7 +2,6 @@
 
 const IST_OFFSET_MS_ = 330 * 60000; // India is UTC+5:30 all year
 const DAY_MS_ = 86400000;
-const DAYS_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const MONTH_NAMES_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CHECKIN_BEFORE_MIN_ = 60; // how early before class the "before" check-in opens
 const MEET_CODE_ = /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i;
@@ -170,6 +169,13 @@ function startMinutes_(time) {
   const hour = m[3] ? (Number(m[1]) % 12) + (m[3].toLowerCase() === 'p' ? 12 : 0) : Number(m[1]);
   const minute = Number(m[2] || 0);
   return hour < 24 && minute < 60 ? hour * 60 + minute : null;
+}
+
+/** A time of day as the app sends it ("18:30"), as minutes after midnight; else 400 bad_time. */
+function clockMinutes_(text) {
+  const clock = /^(\d{1,2}):(\d\d)$/.exec(latinDigits_(text).trim());
+  if (!clock || Number(clock[1]) > 23 || Number(clock[2]) > 59) throw new HttpError_(400, 'bad_time');
+  return Number(clock[1]) * 60 + Number(clock[2]);
 }
 
 /** A batch for the app, in `lang`: its key, name, words, its days and start in India ("tue", "07:00"; null while its

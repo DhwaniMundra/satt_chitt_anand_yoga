@@ -1717,7 +1717,9 @@ function routes_() {
     ['PUT', '/teacher/sessions/{session_id}/time', setTime_, LOCK_],
     ['GET', '/teacher/sessions/{session_id}/practice', classReview_],
     ['PUT', '/teacher/settings', updateSettings_, LOCK_],
-    ['PUT', '/teacher/batches/{key}', setBatchLink_, LOCK_],
+    ['POST', '/teacher/batches', createBatch_, LOCK_],
+    ['PUT', '/teacher/batches/{key}', updateBatch_, LOCK_],
+    ['POST', '/teacher/batches/{key}/delete', deleteBatch_, LOCK_],
     ['POST', '/teacher/group_code', rotateGroupCode_, LOCK_],
     ['GET', '/teacher/invite', invite_],
     ['GET', '/teacher/students', students_],
@@ -1887,6 +1889,7 @@ class Context_ {
 // from JavaScript's length only for characters outside the BMP, such as an emoji, which is one code point.
 
 const LANGS_ = ['en', 'hi', 'mr'];
+const DAYS_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 const F_ = {
   str: (opts) => Object.assign({ type: 'str' }, opts || {}),
@@ -1894,6 +1897,8 @@ const F_ = {
   oneOf: (values, opts) => Object.assign({ type: 'enum', values: values }, opts || {}),
   /** A list of objects, each checked against `fields`. */
   list: (fields, opts) => Object.assign({ type: 'list', fields: fields }, opts || {}),
+  /** A list of plain values, each checked as `item`. */
+  listOf: (item, opts) => Object.assign({ type: 'list', item: item }, opts || {}),
 };
 const REQUIRED_ = { required: true };
 
@@ -1917,7 +1922,27 @@ const BODY_ = {
   },
   checkin: { phase: F_.oneOf(['before', 'after'], REQUIRED_), mood: F_.int({ required: true, ge: 1, le: 5 }) },
   feedback: { screen: F_.str({ required: true, max: 40 }), text: F_.str({ required: true, min: 1, max: 2000 }) },
-  // A batch's everyday link: empty or null removes it.
+  // A new batch: its days ("tue"), its start in India ("07:00") and its classes' length.
+  batch: {
+    name: F_.str({ required: true, min: 1, max: 80 }),
+    days: F_.listOf(F_.oneOf(DAYS_), { required: true, min: 1, max: 7 }),
+    time: F_.str({ required: true, min: 1, max: 5 }),
+    duration_min: F_.int({ required: true, ge: 10, le: 180 }),
+    meet_link: F_.str({ nullable: true, def: null, max: 500 }),
+  },
+  // What is left out stays as it is; an empty or null link removes the batch's everyday link.
+  batchChanges: {
+    name: F_.str({ nullable: true, def: null, min: 1, max: 80 }),
+    days: F_.listOf(F_.oneOf(DAYS_), { nullable: true, def: null, min: 1, max: 7 }),
+    time: F_.str({ nullable: true, def: null, min: 1, max: 5 }),
+    duration_min: F_.int({ nullable: true, def: null, ge: 10, le: 180 }),
+    meet_link: F_.str({ nullable: true, max: 500 }),
+  },
+  // Where each student of a batch about to be deleted goes.
+  batchMoves: {
+    moves: F_.list({ student_id: F_.int(REQUIRED_), to: F_.str({ required: true, min: 1, max: 40 }) }, { def: [], max: 500 }),
+  },
+  // A class's own link.
   link: { meet_link: F_.str({ required: true, nullable: true, max: 500 }) },
   // Left out, the group link stays as it is; empty or null removes it.
   settings: { group_link: F_.str({ nullable: true, max: 500 }) },
@@ -1988,7 +2013,7 @@ const QUERY_LANG_ = { lang: F_.oneOf(LANGS_, { def: 'en' }) };
 // A 422 names the parameter, so they carry their names.
 const PATH_SESSION_ = { session_id: F_.int(REQUIRED_) };
 const PATH_USER_ = { user_id: F_.int(REQUIRED_) };
-const PATH_BATCH_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
+const PATH_KEY_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
 const PATH_CLIP_ = { clip_id: F_.int(REQUIRED_) };
 const PATH_ITEM_ = { item: F_.str({ required: true, min: 1, max: 40 }) };
 
@@ -2041,7 +2066,16 @@ function validateList_(field, value, loc, errors) {
     errors.push({ type: 'too_long', loc: loc, msg: 'List should have at most ' + plural_(field.max, 'item'), input: value, ctx: { max_length: field.max } });
     return null;
   }
+  if (field.min !== undefined && value.length < field.min) {
+    errors.push({ type: 'too_short', loc: loc, msg: 'List should have at least ' + plural_(field.min, 'item'), input: value, ctx: { min_length: field.min } });
+    return null;
+  }
   return value.map((item, i) => {
+    if (field.item) {
+      const result = coerce_(field.item, item, false);
+      if (result.error) errors.push(Object.assign({ loc: loc.concat([i]), input: item }, result.error));
+      return result.value;
+    }
     if (item === null || typeof item !== 'object' || Array.isArray(item)) {
       errors.push({ type: 'model_type', loc: loc.concat([i]), msg: 'Input should be an object', input: item });
       return null;
@@ -2377,6 +2411,15 @@ class Table_ {
     this.rows = this.rows.filter((r) => emptied.indexOf(r) < 0);
   }
 
+  /** Empties every row after row `n`, as they were before rows were added there; the next insert takes them again. */
+  cut(n) {
+    const count = this.sheet.getLastRow() - n;
+    const blank = Array.from({ length: this.last - this.first + 1 }, () => '');
+    if (count > 0) this.sheet.getRange(n + 1, this.first + 1, count, blank.length).setValues(Array.from({ length: count }, () => blank));
+    this.rows = this.rows.filter((r) => r._row <= n);
+    this.lastRow = n;
+  }
+
   /** Writes `entries` ({n: row number, values: {column: encoded value}}, each with every column of `cols`): one
    * setValues for each block of neighbouring rows and neighbouring columns. */
   write_(entries, cols) {
@@ -2402,6 +2445,45 @@ class Table_ {
     });
     this.lastRow -= gone.length;
   }
+}
+
+/** Under the lock: all of `steps` or none of them. Each is [table, row, changes], cells of a row to change, or [table, null,
+ * objects], rows to add. When one fails, or the flush that sends them all to the Sheet, what was written is put back, the
+ * latest first, and the failure goes on. How to put a step back is noted before it is taken, as one that fails may have
+ * written some of its cells. */
+function writeAll_(steps) {
+  const undo = [];
+  try {
+    steps.forEach(([table, row, values]) => {
+      if (row) {
+        const before = {};
+        Object.keys(values).forEach((col) => {
+          before[col] = row[col];
+        });
+        undo.push(() => table.update(row, before));
+        table.update(row, values);
+      } else {
+        const last = table.lastRow;
+        undo.push(() => table.cut(last));
+        table.insert(values);
+      }
+    });
+    SpreadsheetApp.flush();
+  } catch (err) {
+    undo.reverse().forEach((back) => {
+      try {
+        back();
+      } catch (failed) {
+        console.error('writeAll_: a write could not be put back: %s', failed);
+      }
+    });
+    throw err;
+  }
+}
+
+/** The first of `rows` that holds `values` already, so the same thing sent again (a second tap) is not added twice. */
+function sameRow_(rows, values) {
+  return rows.filter((r) => Object.keys(values).every((col) => r[col] === values[col]))[0];
 }
 
 /** `list`, in order, cut into runs whose key goes up by one from each item to the next. */
@@ -2764,17 +2846,21 @@ function userJson_(u) {
     tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null };
 }
 
+/** A student of the studio: approved, neither waiting nor deactivated (`rejected`). */
+function isActive_(u) {
+  return u.role === 'student' && u.status === 'approved';
+}
+
 /** A student the teacher has still to place in a batch: one who signed up and waits, or one approved whose batch is
  * empty (their batch closed: updateTo11_). */
 function toPlace_(u) {
-  return u.role === 'student' && (u.status === 'pending' || (u.status === 'approved' && !u.batch));
+  return u.role === 'student' && (u.status === 'pending' || (isActive_(u) && !u.batch));
 }
 
 // ---------- Studio: the classes, the weekly rhythm in India time, and the sums over check-ins ----------
 
 const IST_OFFSET_MS_ = 330 * 60000; // India is UTC+5:30 all year
 const DAY_MS_ = 86400000;
-const DAYS_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const MONTH_NAMES_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CHECKIN_BEFORE_MIN_ = 60; // how early before class the "before" check-in opens
 const MEET_CODE_ = /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i;
@@ -2942,6 +3028,13 @@ function startMinutes_(time) {
   const hour = m[3] ? (Number(m[1]) % 12) + (m[3].toLowerCase() === 'p' ? 12 : 0) : Number(m[1]);
   const minute = Number(m[2] || 0);
   return hour < 24 && minute < 60 ? hour * 60 + minute : null;
+}
+
+/** A time of day as the app sends it ("18:30"), as minutes after midnight; else 400 bad_time. */
+function clockMinutes_(text) {
+  const clock = /^(\d{1,2}):(\d\d)$/.exec(latinDigits_(text).trim());
+  if (!clock || Number(clock[1]) > 23 || Number(clock[2]) > 59) throw new HttpError_(400, 'bad_time');
+  return Number(clock[1]) * 60 + Number(clock[2]);
 }
 
 /** A batch for the app, in `lang`: its key, name, words, its days and start in India ("tue", "07:00"; null while its
@@ -3340,6 +3433,109 @@ function classMessage_(className, startsAt, minutes, link, lang) {
 function inviteMessage_(code, appLink, lang) {
   const app = appLink ? fill_(pick_(TEXT_.get_app, lang), { link: appLink }) : '';
   return fill_(pick_(TEXT_.invite, lang), { studio: pick_(STUDIO.name, lang), app: app, code: code });
+}
+
+// ---------- Batches: the teacher makes, changes and deletes them ----------
+// A batch is a row of the batches tab (batches_ reads it). The classes to come follow it at the next visit to the app
+// (ensureWeek_), so nothing here touches the classes: one that someone has checked in to, or that starts within the hour,
+// stays as it is.
+
+/** A batch for the teacher: as everyone sees it (batchJson_), with its everyday link and how many active students it has. */
+function teacherBatch_(ctx, key, lang) {
+  const batch = batches_(ctx)[key];
+  return Object.assign(batchJson_(batch, key, lang), { meet_link: batch.meet_link,
+    students: ctx.db.t('users').rows.filter((u) => isActive_(u) && u.batch === key).length });
+}
+
+/** The cells of the batches tab `body` gives a value: the one name typed is the name in every language, and an empty link
+ * is none. */
+function batchCells_(body) {
+  const cells = {};
+  if (body.name !== null) {
+    const name = typedName_(body.name);
+    Object.assign(cells, { name: name, name_hi: name, name_mr: name });
+  }
+  if (body.days !== null) cells.days = DAYS_.filter((day) => body.days.indexOf(day) >= 0).join(', ');
+  if (body.time !== null) cells.time = clockOf_(clockMinutes_(body.time));
+  if (body.duration_min !== null) cells.duration_min = body.duration_min;
+  if (body.meet_link !== undefined) cells.meet_link = (body.meet_link || '').trim() ? cleanMeetLink_(body.meet_link) : null;
+  return cells;
+}
+
+/** A name the teacher typed, without the spaces around it; 422 empty_name when that leaves nothing. */
+function typedName_(text) {
+  const name = text.trim();
+  if (!name) throw new HttpError_(422, 'empty_name');
+  return name;
+}
+
+/** A new batch, open from now. Its key is the next "batch_<n>", closed batches counted. */
+function createBatch_(ctx) {
+  teacher_(ctx);
+  const { query, body } = ctx.check({ query: QUERY_LANG_, body: BODY_.batch });
+  const table = ctx.db.t('batches');
+  const cells = batchCells_(body);
+  const last = table.rows.reduce((top, r) => Math.max(top, Number((/^batch_(\d+)$/.exec(r.key) || [])[1] || 0)), 0);
+  const row = sameRow_(table.rows, cells) || table.insert([Object.assign({ key: 'batch_' + (last + 1) }, cells)])[0];
+  return { batch: teacherBatch_(ctx, row.key, query.lang) };
+}
+
+/** Changes a batch: what is left out stays. Only the link of a closed batch can be changed, for a class of it still to be
+ * held. */
+function updateBatch_(ctx) {
+  teacher_(ctx);
+  const { path, query, body } = ctx.check({ path: PATH_KEY_, query: QUERY_LANG_, body: BODY_.batchChanges });
+  const row = batchRowOf_(ctx, path.key);
+  const batch = batches_(ctx)[path.key];
+  // A name sent back as the form showed it, in one language, leaves the names in the others.
+  if (body.name !== null && [row.name, row.name_hi, row.name_mr].indexOf(body.name.trim()) >= 0) body.name = null;
+  const cells = batchCells_(body);
+  if (!batch.open && Object.keys(cells).some((col) => col !== 'meet_link')) throw new HttpError_(404, 'no_batch');
+  // The words setup() wrote name the time of day ("Early morning in India"), so they do not outlive it.
+  const moved = cells.time !== undefined && startMinutes_(cells.time) !== batch.start_min;
+  if (moved && STUDIO.batches.some((b) => b.about.en === row.about)) Object.assign(cells, { about: '', about_hi: '', about_mr: '' });
+  ctx.db.t('batches').update(row, cells);
+  ctx.db.changedCache = true; // the week is made again, also for a time changed and changed back within ten minutes
+  return { ok: true, meet_link: row.meet_link, batch: teacherBatch_(ctx, path.key, query.lang) };
+}
+
+/** Deletes a batch, in one step: each active student goes to the open batch `moves` gives them, logged as any move is, and
+ * the batch is closed: its days are emptied and its row stays, for the names of its past classes. Anyone else in it (a
+ * deactivated student) leaves it, logged with no batch to go to, so the classes they had stay theirs; and whoever had asked
+ * for it has no batch asked for. Refused while an active student has nowhere to go (batch_has_students: one placed in it
+ * since the teacher opened the page, say) and for the last open batch (last_batch). Deleting it again changes nothing.
+ * The log is written first and the batch closed last, so a deletion Google cut short is finished by sending it again. */
+function deleteBatch_(ctx) {
+  teacher_(ctx);
+  const { path, body } = ctx.check({ path: PATH_KEY_, body: BODY_.batchMoves });
+  const row = batchRowOf_(ctx, path.key);
+  const batches = batches_(ctx);
+  if (!batches[path.key].open) return { ok: true };
+  if (openBatches_(batches).length === 1) throw new HttpError_(409, 'last_batch');
+  const to = {};
+  body.moves.forEach((m) => {
+    if (m.to === path.key) throw new HttpError_(400, 'no_batch');
+    openBatch_(ctx, m.to);
+    to[m.student_id] = m.to;
+  });
+  const users = ctx.db.t('users');
+  const students = users.rows.filter((u) => u.role === 'student' && u.batch === path.key);
+  if (students.some((u) => isActive_(u) && !to[u.id])) throw new HttpError_(409, 'batch_has_students');
+  const next = (u) => (isActive_(u) ? to[u.id] : null);
+  const log = ctx.db.t('batch_changes');
+  let id = log.nextId();
+  const left = students.map((u) => ({ id: id++, student_id: u.id, from: path.key, to: next(u) || '', note: null, created_at: ctx.now }));
+  const moves = students.map((u) => [users, u, { batch: next(u), batch_since: next(u) ? ctx.now : null, preferred_batch: null }]);
+  const asked = users.rows.filter((u) => u.preferred_batch === path.key && students.indexOf(u) < 0).map((u) => [users, u, { preferred_batch: null }]);
+  writeAll_([[log, null, left]].concat(moves, asked, [[ctx.db.t('batches'), row, { days: '' }]]));
+  return { ok: true };
+}
+
+/** The row of the batches tab with this key, or 404 no_batch. */
+function batchRowOf_(ctx, key) {
+  const row = ctx.db.t('batches').rows.filter((r) => r.key === key)[0];
+  if (!row) throw new HttpError_(404, 'no_batch');
+  return row;
 }
 
 // ---------- Practice: the curriculum, each class's plan, how each item went, and each student's history ----------
@@ -4423,7 +4619,7 @@ function feedback_(ctx) {
 
 /** The teacher's day: the classes of the next day that has some left (today, or tomorrow once today's are over),
  * every batch's, each with its curriculum and link; today's classes already over (`earlier`), to give one a later time;
- * the open batches with their everyday links; the settings; and how many students wait to be placed (toPlace_). */
+ * the open batches, as the teacher sees them (teacherBatch_); the settings; and how many students wait to be placed (toPlace_). */
 function teacherHome_(ctx) {
   teacher_(ctx);
   const { query } = ctx.check({ query: QUERY_LANG_ });
@@ -4443,20 +4639,10 @@ function teacherHome_(ctx) {
   return {
     sessions: ahead.filter((r) => istDay_(r.starts_at) === day).map(show),
     earlier: earlier.map(show),
-    batches: openBatches_(batches).map((key) => Object.assign(batchJson_(batches[key], key, query.lang), { meet_link: batches[key].meet_link })),
+    batches: openBatches_(batches).map((key) => teacherBatch_(ctx, key, query.lang)),
     settings: { group_link: ctx.db.setting('group_link'), group_code: ctx.db.setting('group_code') },
     pending_students: ctx.db.t('users').rows.filter(toPlace_).length,
   };
-}
-
-/** A batch's everyday Meet link, for its classes without their own; an empty one removes it. */
-function setBatchLink_(ctx) {
-  teacher_(ctx);
-  const { path, body } = ctx.check({ path: PATH_BATCH_, body: BODY_.link });
-  const row = ctx.db.t('batches').rows.filter((r) => r.key === path.key)[0];
-  if (!row) throw new HttpError_(404, 'no_batch');
-  ctx.db.t('batches').update(row, { meet_link: (body.meet_link || '').trim() ? cleanMeetLink_(body.meet_link) : null });
-  return { ok: true, meet_link: row.meet_link };
 }
 
 /** One class's own link, and the message to share it. */
@@ -4478,12 +4664,11 @@ function setLink_(ctx) {
 function setTime_(ctx) {
   teacher_(ctx);
   const { path, query, body } = ctx.check({ path: PATH_SESSION_, query: QUERY_LANG_, body: BODY_.time });
-  const clock = /^(\d{1,2}):(\d\d)$/.exec(latinDigits_(body.time).trim());
-  if (!clock || Number(clock[1]) > 23 || Number(clock[2]) > 59) throw new HttpError_(400, 'bad_time');
+  const minutes = clockMinutes_(body.time);
   const row = sessionRow_(ctx, path.session_id);
   const day = istDay_(row.starts_at);
   if (day < istDay_(ctx.now)) throw new HttpError_(400, 'class_past');
-  const start = istMidnight_(day) + (Number(clock[1]) * 60 + Number(clock[2])) * 60000;
+  const start = istMidnight_(day) + minutes * 60000;
   const end = start + body.duration_min * 60000;
   if (end <= ctx.now) throw new HttpError_(400, 'class_past');
   const classes = ctx.db.t('class_sessions');

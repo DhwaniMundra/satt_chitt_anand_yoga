@@ -243,8 +243,13 @@ function userJson_(u) {
     tag_since: u.tag && u.tag_since ? isoTime_(u.tag_since) : null };
 }
 
+/** A student of the studio: approved, neither waiting nor deactivated (`rejected`). */
+function isActive_(u) {
+  return u.role === 'student' && u.status === 'approved';
+}
+
 /** A student the teacher has still to place in a batch: one who signed up and waits, or one approved whose batch is
  * empty (their batch closed: updateTo11_). */
 function toPlace_(u) {
-  return u.role === 'student' && (u.status === 'pending' || (u.status === 'approved' && !u.batch));
+  return u.role === 'student' && (u.status === 'pending' || (isActive_(u) && !u.batch));
 }
