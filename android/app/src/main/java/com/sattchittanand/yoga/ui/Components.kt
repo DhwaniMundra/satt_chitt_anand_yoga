@@ -8,52 +8,76 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -169,7 +193,35 @@ fun FitText(text: String, modifier: Modifier = Modifier, style: TextStyle = Loca
         autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = if (style.fontSize.isSpecified) style.fontSize else 14.sp))
 }
 
-/** Options side by side, equal widths, at most one selected: the reactions after class, the curricula, the batches.
+/** Words on as many lines as they need, a little smaller where a long one ("Paschimottanasana") would else break inside. */
+@Composable
+fun WholeWords(text: String, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = LocalContentColor.current,
+    textAlign: TextAlign = TextAlign.Start) {
+    BasicText(text, modifier, style = style.copy(color = color, textAlign = textAlign), autoSize = WordSize(style.fontSize))
+}
+
+/** The largest size up to [max] at which no line ends inside a word. */
+private data class WordSize(val max: TextUnit) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        var size = max.value
+        while (size > SMALLEST) {
+            val laid = performLayout(constraints, text, size.sp)
+            val broken = (0 until laid.lineCount - 1).any { line ->
+                val end = laid.getLineEnd(line)
+                end in 1 until text.length && text[end - 1].isLetter() && !text[end].isWhitespace()
+            }
+            if (!broken) break
+            size -= 0.5f
+        }
+        return size.sp
+    }
+
+    private companion object {
+        const val SMALLEST = 9f
+    }
+}
+
+/** Options side by side, equal widths, at most one selected: the curricula, the food habits, the minutes before class.
  *  [perRow] to a row (all in one by default); two to a row with a large font. */
 @Composable
 fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRow: Int = labels.size, saving: Int? = null, onPick: (Int) -> Unit) {
@@ -232,21 +284,103 @@ fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean =
     }
 }
 
-/** Stat tiles, (value, label): side by side; one under another with a large font, so the labels keep whole words. */
+/** One number of [StatTiles]: its [value] and [label] under a mark, an [icon] or [faces]. [spoken]: for a screen reader, where
+ *  the label alone does not say it all. */
+data class Stat(val value: String, val label: String, val icon: ImageVector? = null, val faces: String? = null, val spoken: String? = null)
+
+/** Stat tiles side by side; one under another with a large font, so the labels keep whole words. */
 @Composable
-fun StatTiles(vararg tiles: Pair<String, String>) {
+fun StatTiles(vararg stats: Stat) {
     if (largeFont()) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { tiles.forEach { (value, label) -> StatTile(value, label, Modifier.fillMaxWidth()) } }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { stats.forEach { StatTile(it, Modifier.fillMaxWidth()) } }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { tiles.forEach { (value, label) -> StatTile(value, label, Modifier.weight(1f)) } }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) { stats.forEach { StatTile(it, Modifier.weight(1f).fillMaxHeight()) } }
     }
 }
 
 @Composable
-private fun StatTile(value: String, label: String, modifier: Modifier) {
-    SectionCard(modifier, tint = Palette.mossLight) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = Palette.moss)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+private fun StatTile(stat: Stat, modifier: Modifier) {
+    Surface(modifier.semantics(mergeDescendants = true) { }, color = Palette.mossLight, shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.padding(horizontal = 6.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            stat.icon?.let { Icon(it, null, Modifier.size(22.dp), tint = Palette.moss) }
+            stat.faces?.let { Text(it, Modifier.clearAndSetSemantics { }, fontSize = 17.sp, lineHeight = 22.sp) }
+            Text(stat.value, style = MaterialTheme.typography.headlineSmall, color = Palette.moss)
+            val spoken = stat.spoken
+            WholeWords(stat.label, if (spoken == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken },
+                MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), Palette.muted, TextAlign.Center)
+        }
+    }
+}
+
+// ---------- lists and their controls ----------
+
+/** A row of a list, to tap: an icon, what it is, and its [value] as it stands, if it has one. */
+@Composable
+fun ListRow(icon: ImageVector, text: String, value: String = "", color: Color = Palette.moss, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(icon, null, tint = color)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (value.isNotEmpty()) Text(value, Modifier.widthIn(max = 130.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.muted, textAlign = TextAlign.End)
+        Chevron()
+    }
+}
+
+/** The arrow at the end of what opens something. */
+@Composable
+fun Chevron() = Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Palette.muted)
+
+/** A card of rows, a line between each two. */
+@Composable
+fun ListCard(vararg rows: (@Composable () -> Unit)?) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Palette.paper), border = BorderStroke(1.dp, Palette.line),
+        shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+            rows.filterNotNull().forEachIndexed { i, row ->
+                if (i > 0) HorizontalDivider(color = Palette.line)
+                row()
+            }
+        }
+    }
+}
+
+/** A few views of one thing, side by side in one frame, one of them shown. */
+@Composable
+fun Segments(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    Surface(shape = CircleShape, color = Palette.paper, border = BorderStroke(1.dp, Palette.edge), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.height(IntrinsicSize.Min).selectableGroup()) {
+            labels.forEachIndexed { i, label ->
+                val on = i == selected
+                Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).background(if (on) Palette.moss else Color.Transparent)
+                    .selectable(on, role = Role.Tab) { onPick(i) }.padding(horizontal = 6.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    WholeWords(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, lineHeight = 20.sp), color = if (on) Color.White else Palette.ink,
+                        textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+/** A search, with a cross to empty it. */
+@Composable
+fun SearchField(query: String, onChange: (String) -> Unit, hint: String) {
+    OutlinedTextField(
+        query, onChange, Modifier.fillMaxWidth(), placeholder = { Text(hint) }, singleLine = true, shape = CircleShape,
+        leadingIcon = { Icon(Icons.Filled.Search, null, tint = Palette.muted) },
+        trailingIcon = if (query.isEmpty()) null else ({ IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Close, stringResource(R.string.search_clear)) } }),
+        colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Palette.paper, focusedContainerColor = Palette.paper, unfocusedBorderColor = Palette.edge),
+    )
+}
+
+/** A sheet from the foot of the screen for one small matter, closed with [close], a tap outside or a pull down. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Palette.paper) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            content()
+        }
     }
 }
 
@@ -487,6 +621,7 @@ fun errorText(code: String): String {
             "clip_not_arrived", "clip_expired" -> R.string.err_clip_not_arrived
             "clip_unreadable" -> R.string.err_clip_unreadable
             "clip_gone", "no_clip" -> R.string.err_clip_gone
+            "bad_photo" -> R.string.err_bad_photo
             else -> R.string.err_generic
         },
         LocalTeacher.current, // for the messages that name the teacher
@@ -514,13 +649,13 @@ fun LimitedField(
     )
 }
 
-/** A sub-screen's title with an arrow back, so leaving it never depends on the phone's Back alone. */
+/** A sub-screen's title with an arrow back, so leaving it never depends on the phone's Back alone. [trailing]: what else
+ *  the screen offers, at the end of the line. */
 @Composable
-fun BackHeader(title: String, back: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = back, modifier = Modifier.offset(x = (-12).dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-        }
-        Text(title, Modifier.offset(x = (-8).dp), style = MaterialTheme.typography.headlineSmall)
+fun BackHeader(title: String, back: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.moss) }
+        Text(title, Modifier.weight(1f).padding(start = 2.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        trailing()
     }
 }

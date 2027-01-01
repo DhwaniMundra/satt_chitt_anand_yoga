@@ -74,7 +74,9 @@ fun SequenceEditor(vm: AppViewModel, session: ClassSession, format: String, clos
     val leave = { if (changed) leaving = true else close() }
     addAt?.let { at ->
         BackHandler { addAt = null }
-        return AddPose(curricula, vm.prefs.lang, list.map { it.item }, { addAt = null }) { pose ->
+        // One that is in the class already is not offered.
+        return PoseLibrary(curricula.choices.filter { item -> list.none { it.item == item.key } }, vm.prefs.lang,
+            head = { whole { BackHeader(stringResource(R.string.add_pose), { addAt = null }) } }) { pose ->
             list = list.with(curricula.usual(pose, format), at)
             open = at
             addAt = null
@@ -159,15 +161,6 @@ private fun Wide(words: Int, color: Color, tap: () -> Unit) {
 @Composable
 private fun Step(icon: ImageVector, words: Int, enabled: Boolean = true, tap: () -> Unit) {
     FilledTonalIconButton(onClick = tap, enabled = enabled) { Icon(icon, stringResource(words)) }
-}
-
-/** A pose from the studio's library, to add to the class; one that is in it already is not offered. */
-@Composable
-private fun AddPose(curricula: Curricula, lang: String, without: List<String>, back: () -> Unit, add: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        BackHeader(stringResource(R.string.add_pose), back)
-        LibrarySearch(curricula, lang, without, add)
-    }
 }
 
 /** On a class's card: its own list, once it has one, with the ways to change it and to go back to what the class

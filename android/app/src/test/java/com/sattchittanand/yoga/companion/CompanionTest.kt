@@ -250,7 +250,7 @@ class CompanionTest {
         assertEquals(listOf(9, 5), listOf(p["times_in_class"], p["times_on_own"]))
         assertEquals("Friday 30 October", p["first"])
         assertEquals(mapOf("first 3 times" to "with effort", "last 3 times" to "between steady and at ease"), p["student_said_it_felt"])
-        assertEquals(listOf("not yet", "between with effort and steady", "at ease"), listOf(1, 2.5, 4.0).map { reactionWords(it, "en") })
+        assertEquals(listOf("still learning", "between with effort and steady", "at ease"), listOf(1, 2.5, 4.0).map { reactionWords(it, "en") })
         assertEquals(listOf("very low", "between low and okay", "great"), listOf(1, 2.4, 5).map { moodWords(it, "en") })
         assertEquals("Teacher One's own words are just below.", p["say_of_the_teachers_words"])
         assertEquals("6 times, last on Tuesday 10 November", p["strain or pain"])

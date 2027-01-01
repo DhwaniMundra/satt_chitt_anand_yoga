@@ -19,11 +19,16 @@ object Palette {
     val paper = Color(0xFFFFFCF6)
     val moss = Color(0xFF3F5B45)
     val mossLight = Color(0xFFDDE6D8)
+    val mossDeep = Color(0xFF2F4535)
     val saffron = Color(0xFFC26A2D)
     val saffronLight = Color(0xFFF6E0CC)
+    val rust = Color(0xFFA9561D) // saffron, darker, where small white words stand on it
+    val peach = Color(0xFFF2C79F) // the lotus's, for words on deep moss
+    val clay = Color(0xFFE6DAC4)
     val ink = Color(0xFF2B2A26)
-    val muted = Color(0xFF6E6A60)
+    val muted = Color(0xFF625E55)
     val line = Color(0xFFE5DDCF)
+    val edge = Color(0xFFBDB5A6) // round what can be tapped or typed in
     val danger = Color(0xFFB3261E)
 }
 

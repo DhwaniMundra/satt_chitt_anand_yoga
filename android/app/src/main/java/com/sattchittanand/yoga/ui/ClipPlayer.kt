@@ -5,33 +5,27 @@ import android.view.TextureView
 import android.view.View
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,9 +33,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -49,8 +48,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -66,21 +64,22 @@ import kotlinx.coroutines.delay
 
 /**
  * A short clip that repeats until it is paused, silent until its sound is turned on. Nothing is loaded before the first
- * tap on play, unless [atOnce]: until then, and until the video's first picture is there, [poster] is shown. It stops,
- * and lets go of the phone's video decoder, when the app is left. [title] names it for TalkBack; [startMs] is where a
- * longer video (the teacher's, before it is cut) begins.
+ * tap, unless [atOnce]: until then, and until the video's first picture is there, [poster] is shown. A tap anywhere on it
+ * plays and pauses. It stops, and lets go of the phone's video decoder, when the app is left. [title] names it for
+ * TalkBack; [startMs] is where a longer video (the teacher's, before it is cut) begins; [hasSound] is false for one with
+ * none. [label] stands in its first corner and [action] in the other.
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startMs: Long = 0, atOnce: Boolean = false,
-    poster: @Composable () -> Unit) {
+fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startMs: Long = 0, atOnce: Boolean = false, hasSound: Boolean = true,
+    label: @Composable () -> Unit = {}, action: @Composable () -> Unit = {}, poster: @Composable () -> Unit) {
     val context = LocalContext.current
     var player by remember(source, startMs) { mutableStateOf<ExoPlayer?>(null) }
     var playing by remember(source, startMs) { mutableStateOf(false) }
     var loading by remember(source, startMs) { mutableStateOf(false) }
     var failed by remember(source, startMs) { mutableStateOf(false) }
     var shown by remember(source, startMs) { mutableStateOf(false) } // the first picture is on the screen
-    var shape by remember(source, startMs) { mutableFloatStateOf(WIDE) }
+    var shape by remember(source, startMs) { mutableFloatStateOf(1f) }
     var sound by rememberSaveable { mutableStateOf(false) }
 
     fun stop() {
@@ -132,64 +131,74 @@ fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startM
             setAudioAttributes(AudioAttributes.DEFAULT, sound)
         }
     }
-    LaunchedEffect(source, startMs) { if (atOnce) start() }
-    DisposableEffect(source, startMs) { onDispose { stop() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { stop() }
+    LifecycleStartEffect(source, startMs) {
+        if (atOnce) start()
+        onStopOrDispose { stop() }
+    }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val state = stringResource(if (playing) R.string.clip_playing else R.string.clip_paused)
-        Box(Modifier.fillMaxWidth().aspectRatio(WIDE).clip(MaterialTheme.shapes.medium).background(Palette.mossLight), Alignment.Center) {
+    val state = stringResource(if (playing) R.string.clip_playing else R.string.clip_paused)
+    Box(modifier.fillMaxWidth().height(CLIP_HEIGHT).clip(MaterialTheme.shapes.medium).background(CLIP_GROUND)) {
+        Box(
+            Modifier.matchParentSize()
+                .clickable(onClickLabel = stringResource(if (playing) R.string.clip_pause else R.string.clip_play), role = Role.Button) {
+                    player?.let { if (it.isPlaying) it.pause() else it.play() } ?: start()
+                }
+                .semantics { contentDescription = title; stateDescription = state },
+            contentAlignment = Alignment.Center,
+        ) {
             player?.let { current ->
-                AndroidView({ TextureView(it).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO } }, Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < WIDE),
+                AndroidView({ TextureView(it).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO } }, Modifier.aspectRatio(shape),
                     update = { current.setVideoTextureView(it) })
             }
-            if (!shown) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { poster() }
-            if (loading) CircularProgressIndicator()
-            // For TalkBack, which passes over the video's own view: the finger finds the name on top of it.
-            Box(Modifier.matchParentSize().semantics { contentDescription = title; stateDescription = state })
-            if (failed) {
-                Text(stringResource(R.string.clip_failed), Modifier.align(Alignment.TopCenter).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            if (!shown && !(loading && atOnce)) poster()
+            if (loading) CircularProgressIndicator(color = Palette.moss)
+            if (!playing && !loading) {
+                Box(Modifier.size(56.dp).background(OVER_CLIP, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.PlayArrow, null, Modifier.size(32.dp), tint = Color.White)
+                }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FilledIconButton(onClick = { player?.let { if (it.isPlaying) it.pause() else it.play() } ?: start() }, Modifier.size(48.dp)) {
-                if (playing) Icon(Icons.Rounded.Pause, stringResource(R.string.clip_pause))
-                else Icon(Icons.Rounded.PlayArrow, stringResource(R.string.clip_play))
-            }
-            Position(player, Modifier.weight(1f).padding(horizontal = 8.dp))
-            IconButton(onClick = { sound = !sound }, Modifier.size(48.dp)) {
-                if (sound) Icon(Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.clip_sound_off))
-                else Icon(Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.clip_sound_on))
-            }
+        Box(Modifier.align(Alignment.TopStart).padding(10.dp)) { label() }
+        Box(Modifier.align(Alignment.TopEnd).padding(4.dp)) { action() }
+        if (hasSound && shown) {
+            ClipButton(if (sound) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                stringResource(if (sound) R.string.clip_sound_off else R.string.clip_sound_on), Modifier.align(Alignment.BottomEnd).padding(4.dp)) { sound = !sound }
+        }
+        if (shown) Position(player, Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 6.dp))
+        if (failed) {
+            Text(stringResource(R.string.clip_failed),
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Palette.paper.copy(alpha = 0.9f)).padding(10.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
     }
 }
 
-/** Where the clip is, to look at a moment again: it moves there when the finger lets go. */
+/** How far the clip has come: a thin line along its foot. */
 @Composable
 private fun Position(player: ExoPlayer?, modifier: Modifier) {
-    var at by remember(player) { mutableLongStateOf(0) }
-    var length by remember(player) { mutableLongStateOf(0) }
-    var dragged by remember(player) { mutableStateOf<Float?>(null) }
+    var at by remember(player) { mutableFloatStateOf(0f) }
     LaunchedEffect(player) {
         while (player != null) {
-            at = player.currentPosition
-            length = player.duration.coerceAtLeast(0)
+            at = if (player.duration > 0) (player.currentPosition.toFloat() / player.duration).coerceIn(0f, 1f) else 0f
             delay(100)
         }
     }
-    val label = stringResource(R.string.clip_position)
-    Slider(
-        value = dragged ?: if (length > 0) (at.toFloat() / length).coerceIn(0f, 1f) else 0f,
-        onValueChange = { dragged = it },
-        onValueChangeFinished = {
-            dragged?.let { player?.seekTo((it * length).toLong()) }
-            dragged = null
-        },
-        enabled = length > 0,
-        modifier = modifier.semantics { contentDescription = label },
-    )
+    Box(modifier.fillMaxWidth().height(4.dp).background(Palette.ink.copy(alpha = 0.25f), CircleShape).drawBehind {
+        drawRoundRect(Palette.moss, size = size.copy(width = size.width * at), cornerRadius = CornerRadius(size.height / 2))
+    })
 }
 
-private const val WIDE = 16f / 9
+/** A round button over a clip's corner. */
+@Composable
+fun ClipButton(icon: ImageVector, words: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    IconButton(onClick, modifier.size(48.dp)) {
+        Box(Modifier.size(40.dp).background(OVER_CLIP, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, words, Modifier.size(22.dp), tint = Color.White)
+        }
+    }
+}
+
+val CLIP_HEIGHT = 220.dp
+/** What the animations are drawn on, so that one fills its card to the edges. */
+val CLIP_GROUND = Color(0xFFF4EFE4)
+val OVER_CLIP = Color(0xD12B2A26)

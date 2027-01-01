@@ -172,9 +172,9 @@ private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 /** The words the student tapped, as the app shows them in each language (reaction_1 to 4 and mood_1 to 5 in
  *  strings.xml), so Gemma has none of them to translate. */
 private val REACTIONS = mapOf(
-    "en" to listOf("not yet", "with effort", "steady", "at ease"),
-    "hi" to listOf("अभी नहीं", "मेहनत से", "स्थिर", "सहज"),
-    "mr" to listOf("अजून नाही", "कष्टाने", "स्थिर", "सहज"),
+    "en" to listOf("still learning", "with effort", "steady", "at ease"),
+    "hi" to listOf("सीख रहे हैं", "मेहनत से", "स्थिर", "सहज"),
+    "mr" to listOf("शिकत आहे", "कष्टाने", "स्थिर", "सहज"),
 )
 private val MOODS = mapOf(
     "en" to listOf("very low", "low", "okay", "good", "great"),

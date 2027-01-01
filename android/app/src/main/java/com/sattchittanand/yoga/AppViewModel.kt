@@ -34,6 +34,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val companion = PhoneCompanion(app, api, studioFile)
     /** Where Gemma on this phone stands (too little memory, downloading, loading, ready…). */
     val gemma = companion.gemma
+    /** The student's own photo or, for the teacher, the students'. */
+    val photos = Photos(api, File(app.filesDir, "photos"))
     /** The signed-in student's chat and health notes, kept on this phone. */
     private var store: LocalStore? = null
     /** What the first screens showed, kept on this phone for this sign-in, to open on at once. */
@@ -196,6 +198,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             kept.curricula?.let { curricula = Curricula.from(it) }
             openStore(account)
             user = account
+            readOwnPhoto(account)
             readAt = kept.at
             true
         } catch (e: Exception) {
@@ -307,6 +310,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (user?.id != account.id) openStore(account)
         stats = Stats.from(me.getJSONObject("stats"))
         user = account
+        readOwnPhoto(account)
         if (account.status == "rejected") leaveClasses(account.id) // removed by the teacher: no classes to remind of or to keep in the calendar
         lists?.let {
             val read = it.await().getOrThrow()
@@ -570,6 +574,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         items = emptyList(); itemHistory = null; intake = null; intakeRead = false; pending = emptyList(); sendError = null; soloRead = emptyList()
         refusedPractice = emptyList()
         chat.clear()
+        photos.clear()
         store = null // the chat and notes stay on the phone, under this account, for its next sign-in
         readStudio()
     }
@@ -610,6 +615,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         user = account
         showDay(dayRead?.copy(user = account))
         done()
+        refreshBehind() // so what the phone keeps of the first screens has it too
+    }
+
+    private fun readOwnPhoto(account: User) {
+        if (!account.isTeacher) quietly { photos.read(listOf(account), own = true) }
+    }
+
+    /** Sets the student's own photo ([jpeg]), or removes it with null. */
+    fun setPhoto(jpeg: ByteArray?) = launchCall(saving = "photo") {
+        val account = user ?: return@launchCall
+        val at = photos.setOwn(account.id, jpeg)
+        user = user?.copy(photoAt = at)
         refreshBehind() // so what the phone keeps of the first screens has it too
     }
 
@@ -990,8 +1007,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadStudents() = launchCall {
-        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+        readStudents()
         loadSharedNotes()
+    }
+
+    /** The students, then, behind the list, the photos this phone does not have yet. */
+    private suspend fun readStudents() {
+        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+        quietly { photos.read(students.map { it.user }, own = false) }
     }
 
     private suspend fun loadSharedNotes() {
@@ -1029,7 +1052,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  one still waiting. */
     fun setTag(userId: Int, tag: String?) = launchCall(saving = "tag:$userId") {
         once("tag:$userId", tag.orEmpty()) { api.put("/teacher/students/$userId/tag", JSONObject().put("tag", tag ?: JSONObject.NULL), it) }
-        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+        readStudents()
     }
 
     /** Places a student in a batch: confirming the one a new student asked for (or another), or moving one after a
@@ -1039,13 +1062,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val body = JSONObject().put("batch", batch).put("note", note.trim().ifEmpty { null } ?: JSONObject.NULL)
         once("move:$userId", "$batch:${note.trim()}") { api.put("/teacher/students/$userId/batch", body, it) }
         done()
-        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+        readStudents()
         readTeacherHome()
     }
 
     fun setStudentStatus(userId: Int, status: String) = launchCall(saving = "status:$userId") {
         once("status:$userId", status) { api.post("/teacher/students/$userId/status", JSONObject().put("status", status), it) }
-        students = api.get("/teacher/students").getJSONArray("students").map(Student::from)
+        readStudents()
         readTeacherHome()
     }
 

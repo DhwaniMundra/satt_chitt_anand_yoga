@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The studio's lotus, in its two colours; tinted to one where it is an icon. As an answer: at ease. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="54"
+    android:viewportHeight="54">
+    <group android:translateX="-27" android:translateY="-27">
+        <path android:fillColor="#F6F1E7" android:pathData="M54,32C62,41 64,53 54,66C44,53 46,41 54,32Z" />
+        <path android:fillColor="#E9B98F" android:pathData="M52.6,66C44,63 37,55 35,45C43.5,46.800 49.500,53 52.6,66Z" />
+        <path android:fillColor="#E9B98F" android:pathData="M55.4,66C64,63 71,55 73,45C64.5,46.800 58.500,53 55.4,66Z" />
+        <path android:fillColor="#F6F1E7" android:pathData="M53.500,69C43,69 34,64 30,56C40,56 49,61 53.500,69Z" />
+        <path android:fillColor="#F6F1E7" android:pathData="M54.5,69C65,69 74,64 78,56C68,56 59,61 54.500,69Z" />
+        <path android:fillColor="#E9B98F" android:pathData="M40,72.5H68V75.5H40Z" />
+    </group>
+</vector>

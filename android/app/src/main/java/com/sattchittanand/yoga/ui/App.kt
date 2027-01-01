@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -14,13 +15,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarViewWeek
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -49,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -59,22 +63,25 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.R
-import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
-private data class Tab(val key: String, val label: Int, val icon: ImageVector)
+/** A tab; its [icon] null for the studio's own lotus. */
+private data class Tab(val key: String, val label: Int, val icon: ImageVector?)
 
 private val STUDENT_TABS = listOf(
     Tab("today", R.string.tab_today, Icons.Filled.WbSunny),
     Tab("practice", R.string.tab_practice, Icons.Filled.SelfImprovement),
+    Tab("studio", R.string.tab_studio, null),
     Tab("ask", R.string.tab_ask, Icons.Filled.ChatBubble),
     Tab("me", R.string.tab_me, Icons.Filled.Person),
 )
 private val TEACHER_TABS = listOf(
-    Tab("today", R.string.tab_today, Icons.Filled.WbSunny),
-    Tab("students", R.string.tab_students, Icons.Filled.Groups),
     Tab("insights", R.string.tab_insights, Icons.Filled.Insights),
+    Tab("batches", R.string.tab_batches, Icons.Filled.CalendarViewWeek),
+    Tab("students", R.string.tab_students, Icons.Filled.Groups),
+    Tab("library", R.string.tab_library, Icons.Filled.VideoLibrary),
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -129,9 +136,10 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
                     NavigationBarItem(
                         selected = tab == t.key,
                         onClick = { if (tab == t.key) again++ else tab = t.key; vm.error = null },
-                        icon = { Icon(t.icon, null) },
+                        icon = { if (t.icon != null) Icon(t.icon, null) else Icon(painterResource(R.drawable.lotus), null, Modifier.size(24.dp)) },
                         label = { FitText(stringResource(t.label)) },
-                        colors = NavigationBarItemDefaults.colors(indicatorColor = Palette.mossLight, selectedIconColor = Palette.moss),
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = Palette.mossLight, selectedIconColor = Palette.moss,
+                            selectedTextColor = Palette.moss, unselectedIconColor = Palette.muted, unselectedTextColor = Palette.muted),
                     )
                 }
             }
@@ -139,18 +147,23 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     ) { padding ->
         // The screen ends above the keyboard while it is open (edge to edge, adjustResize alone does not do it), so
         // the Ask box and the other text fields stay in sight as the student types.
-        Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
+        // The studio's page has a colour of its own, which also lies behind the phone's status bar.
+        val ground = if (tab == "studio") Palette.clay else Palette.cream
+        Box(Modifier.background(ground).padding(padding).consumeWindowInsets(padding).imePadding()) {
             Column {
                 vm.shownFrom?.let { ShownFrom(it, vm::refresh) }
                 Box(Modifier.weight(1f)) {
                     key(tab, again) {
                         when (tab) {
-                            "today" -> if (teacher) TeacherTodayScreen(vm, onLanguage) { tab = "students" } else TodayScreen(vm)
+                            "today" -> TodayScreen(vm)
                             "practice" -> PracticeScreen(vm)
                             "ask" -> AskScreen(vm)
                             "me" -> MeScreen(vm, onLanguage)
-                            "students" -> StudentsScreen(vm)
+                            "studio" -> StudioScreen(vm)
                             "insights" -> InsightsScreen(vm)
+                            "batches" -> TeacherTodayScreen(vm, onLanguage) { tab = "students" }
+                            "students" -> StudentsScreen(vm)
+                            "library" -> LibraryScreen(vm)
                         }
                     }
                 }

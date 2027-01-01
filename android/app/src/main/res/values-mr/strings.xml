@@ -38,10 +38,25 @@
 
     <string name="tab_today">आज</string>
     <string name="tab_practice">सराव</string>
+    <string name="tab_studio">स्टुडिओ</string>
     <string name="tab_ask">विचारा</string>
     <string name="tab_me">मी</string>
     <string name="tab_students">विद्यार्थी</string>
+    <string name="tab_batches">बॅच</string>
     <string name="tab_insights">माहिती</string>
+    <string name="tab_library">लायब्ररी</string>
+    <string name="name_means">नावाचा अर्थ</string>
+    <string name="teacher_photo">%1$s योग करताना</string>
+    <string name="photo_yours">तुमचा फोटो</string>
+    <string name="photo_none">अजून फोटो नाही</string>
+    <string name="photo_add">फोटो जोडा</string>
+    <string name="photo_change">फोटो बदला</string>
+    <string name="photo_choose">दुसरा फोटो निवडा</string>
+    <string name="photo_remove">फोटो काढा</string>
+    <string name="photo_move">फोटो ओढून योग्य जागी आणा.</string>
+    <string name="photo_zoom">फोटोचा आकार</string>
+    <string name="photo_use">हा फोटो वापरा</string>
+    <string name="photo_unreadable">हा फोटो उघडता आला नाही. कृपया दुसरा निवडा.</string>
 
     <string name="greeting">नमस्ते, %1$s</string>
     <string name="next_class">पुढचा वर्ग</string>
@@ -103,7 +118,7 @@
     <string name="change_until">%1$s पर्यंत बदलू शकता</string>
     <string name="change">बदला</string>
     <string name="after_class_help">प्रत्येकावर एक टॅप; हवे ते सोडून द्या.</string>
-    <string name="reaction_1">अजून नाही</string>
+    <string name="reaction_1">शिकत आहे</string>
     <string name="reaction_2">कष्टाने</string>
     <string name="reaction_3">स्थिर</string>
     <string name="reaction_4">सहज</string>
@@ -119,8 +134,8 @@
     <string name="mood_4">छान</string>
     <string name="mood_5">खूप छान</string>
     <string name="skip">वगळा</string>
+    <string name="next_days">तुमचे पुढचे 7 दिवस</string>
 
-    <string name="first_class_free">पहिला वर्ग मोफत आहे.</string>
 
 
     <string name="ask_title">सराव सोबती</string>
@@ -246,7 +261,8 @@
     <string name="repeat_sequence">किंवा पूर्ण क्रम</string>
     <string name="choose_items">किंवा आसने निवडा</string>
     <string name="search_library">नावाने शोधा</string>
-    <string name="search_none">या नावाचे दुसरे आसन सापडले नाही. जे यादीत आधीच आहे ते इथे दिसत नाही.</string>
+    <string name="search_clear">शोध पुसा</string>
+    <string name="search_none">या नावाचे दुसरे आसन नाही.</string>
     <string name="type_asana">आसने</string>
     <string name="type_pranayama">प्राणायाम</string>
     <string name="type_meditation">ध्यान</string>

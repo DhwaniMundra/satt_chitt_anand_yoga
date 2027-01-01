@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Someone sitting for practice, in light tones for a dark card. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="128dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <group android:translateX="64" android:translateY="103.55" android:scaleX="125.44" android:scaleY="125.44">
+        <path android:strokeColor="#BCCBB8" android:strokeWidth="0.082" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0.0450,0.0000L0.2768,0.0621L0.0477,0.0421" />
+        <path android:strokeColor="#D9A577" android:strokeWidth="0.066" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0.0750,-0.2728L0.1778,-0.1502L0.2291,-0.0093" />
+        <path android:strokeColor="#DDE6D8" android:strokeWidth="0.082" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-0.0450,0.0000L-0.2768,0.0621L-0.0477,0.0421" />
+        <path android:strokeColor="#F1D9C3" android:strokeWidth="0.06" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0.0000,-0.3100L0.0000,-0.4450" />
+        <path android:strokeColor="#E9B98F" android:strokeWidth="0.135" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0.0000,0.0000L0.0000,-0.3100" />
+        <path android:fillColor="#F1D9C3" android:pathData="M-0.078,-0.445a0.078,0.078 0 1,0 0.156,0a0.078,0.078 0 1,0 -0.156,0z" />
+        <path android:fillColor="#2F4535" android:pathData="M-0.0777,-0.4382A0.078,0.078 0 1 1 0.0777,-0.4382Z" />
+        <path android:strokeColor="#E9B98F" android:strokeWidth="0.066" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-0.0750,-0.2728L-0.1778,-0.1502L-0.2291,-0.0093" />
+        <path android:fillColor="#F1D9C3" android:pathData="M-0.266,-0.009a0.037,0.037 0 1,0 0.074,0a0.037,0.037 0 1,0 -0.074,0z" />
+        <path android:fillColor="#F1D9C3" android:pathData="M0.192,-0.009a0.037,0.037 0 1,0 0.074,0a0.037,0.037 0 1,0 -0.074,0z" />
+    </group>
+</vector>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How a pose went, as a plant that grows: still learning, a sprout. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <path android:fillColor="#000000" android:strokeColor="#000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M15,27V15M15,20C10,20 8,17 8,14C12,14 15,16 15,20M15,18C20,18 22,15 22,12C18,12 15,14 15,18" />
+</vector>

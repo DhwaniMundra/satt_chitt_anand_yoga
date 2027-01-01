@@ -23,7 +23,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -48,8 +47,6 @@ import com.sattchittanand.yoga.AFTER_CLASS_S
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.R
-import com.sattchittanand.yoga.Studio
-import com.sattchittanand.yoga.StudioWords
 import com.sattchittanand.yoga.planOf
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -149,7 +146,7 @@ fun TodayScreen(vm: AppViewModel) {
             ClassTimesCard(vm) // the classes in the phone's calendar, and the reminder before each
 
             if (home.sessions.size > 1) {
-                Text(words.week, style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.next_days), style = MaterialTheme.typography.titleLarge)
                 SectionCard {
                     home.sessions.drop(1).forEachIndexed { i, s ->
                         if (i > 0) HorizontalDivider(color = Palette.line)
@@ -167,7 +164,6 @@ fun TodayScreen(vm: AppViewModel) {
                     }
                 }
             }
-            TheStudio(home.studio, words)
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -292,28 +288,4 @@ fun WaitingCard(vm: AppViewModel, tellAbout: () -> Unit) {
         val words = if (vm.intake != null) R.string.change_about_you else R.string.tell_about_you
         OutlinedButton(onClick = tellAbout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(words, LocalTeacher.current)) }
     }
-}
-
-/** The teacher and the meaning of the studio's name, in the studio's own words. */
-@Composable
-private fun TheStudio(studio: Studio, words: StudioWords) {
-    Text(words.teacherHeading, style = MaterialTheme.typography.titleLarge)
-    SectionCard(tint = Palette.mossLight) {
-        Text(studio.teacherName, style = MaterialTheme.typography.titleLarge, color = Palette.moss)
-        Text(studio.teacherTitle, style = MaterialTheme.typography.labelLarge, color = Palette.muted)
-        Text(studio.teacherBio, style = MaterialTheme.typography.bodyLarge)
-    }
-    SectionCard(tint = Palette.cream) {
-        Text(words.nameIsAMap, style = MaterialTheme.typography.titleMedium, color = Palette.moss)
-        words.name.forEach { (devanagari, latin, meaning) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(devanagari, style = MaterialTheme.typography.titleLarge, color = Palette.saffron, modifier = Modifier.width(80.dp))
-                Column {
-                    Text(latin, style = MaterialTheme.typography.titleMedium)
-                    Text(meaning, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-                }
-            }
-        }
-    }
-    Pill(stringResource(R.string.first_class_free), Palette.saffronLight, Palette.saffron)
 }

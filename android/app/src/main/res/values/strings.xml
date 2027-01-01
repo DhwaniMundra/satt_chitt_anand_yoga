@@ -42,10 +42,25 @@
     <!-- Tabs -->
     <string name="tab_today">Today</string>
     <string name="tab_practice">Practice</string>
+    <string name="tab_studio">Studio</string>
     <string name="tab_ask">Ask</string>
     <string name="tab_me">Me</string>
     <string name="tab_students">Students</string>
+    <string name="tab_batches">Batches</string>
     <string name="tab_insights">Insights</string>
+    <string name="tab_library">Library</string>
+    <string name="name_means">What the name means</string>
+    <string name="teacher_photo">%1$s practising yoga</string>
+    <string name="photo_yours">Your photo</string>
+    <string name="photo_none">No photo yet</string>
+    <string name="photo_add">Add a photo</string>
+    <string name="photo_change">Change your photo</string>
+    <string name="photo_choose">Choose another photo</string>
+    <string name="photo_remove">Remove the photo</string>
+    <string name="photo_move">Drag the photo to place it.</string>
+    <string name="photo_zoom">Size of the photo</string>
+    <string name="photo_use">Use this photo</string>
+    <string name="photo_unreadable">This photo could not be opened. Please choose another.</string>
 
     <!-- Today -->
     <string name="greeting">Namaste, %1$s</string>
@@ -108,7 +123,7 @@
     <string name="change_until">you can change it until %1$s</string>
     <string name="change">Change</string>
     <string name="after_class_help">One tap each; skip any.</string>
-    <string name="reaction_1">Not yet</string>
+    <string name="reaction_1">Still learning</string>
     <string name="reaction_2">With effort</string>
     <string name="reaction_3">Steady</string>
     <string name="reaction_4">At ease</string>
@@ -124,9 +139,9 @@
     <string name="mood_4">Good</string>
     <string name="mood_5">Great</string>
     <string name="skip">Skip</string>
+    <string name="next_days">Your next 7 days</string>
 
     <!-- Week -->
-    <string name="first_class_free">Your first class is free.</string>
 
 
     <!-- Ask -->
@@ -255,7 +270,8 @@
     <string name="repeat_sequence">Or a whole sequence</string>
     <string name="choose_items">Or choose items</string>
     <string name="search_library">Search by name</string>
-    <string name="search_none">No other pose by that name. One already in the list is not shown here.</string>
+    <string name="search_clear">Clear the search</string>
+    <string name="search_none">No other pose by that name.</string>
     <string name="type_asana">Asanas</string>
     <string name="type_pranayama">Pranayama</string>
     <string name="type_meditation">Meditation</string>

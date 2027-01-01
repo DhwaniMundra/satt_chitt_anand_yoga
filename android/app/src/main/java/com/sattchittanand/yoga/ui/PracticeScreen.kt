@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -74,9 +77,9 @@ fun PracticeScreen(vm: AppViewModel) {
         vm.refusedPractice.forEach { Refused(vm, it) }
         Button(onClick = { choosing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.practise_alone)) }
         StatTiles(
-            stats.classesJoined.toString() to stringResource(R.string.classes_joined),
-            stats.streakDays.toString() to stringResource(R.string.streak),
-            (stats.moodChange?.let { String.format(Locale.US, "%+.1f", it) } ?: "–") to stringResource(R.string.mood_lift),
+            Stat(stats.classesJoined.toString(), stringResource(R.string.classes_joined), Icons.Filled.Videocam),
+            Stat(stats.streakDays.toString(), stringResource(R.string.streak), Icons.Filled.Repeat),
+            Stat(stats.moodChange?.let { String.format(Locale.US, "%+.1f", it) } ?: "–", stringResource(R.string.mood_lift), faces = "😐 → 🙂"),
         )
         Text(stringResource(R.string.mood_lift_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         Label(stringResource(R.string.my_month))

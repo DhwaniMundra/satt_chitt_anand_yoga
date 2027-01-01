@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How a pose went, as a plant that grows: steady, a flower opening. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <path android:fillColor="#000000" android:pathData="M15,5C20,11 20,18 15,24C10,18 10,11 15,5Z" />
+    <path android:fillColor="#000000" android:pathData="M13,24C7,21 4,16 4,10C9,12 12,17 13,24ZM17,24C23,21 26,16 26,10C21,12 18,17 17,24Z" />
+</vector>

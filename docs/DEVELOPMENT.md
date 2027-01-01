@@ -31,9 +31,8 @@ scripts/build_app.sh                                    # android/app/build/outp
 SCA_AVD=sca_phone_big scripts/run_emulator.sh           # the 6 GB phone, which runs Gemma (sca_phone has 2 GB)
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
-The teacher's video clips have a screen of their own in a debug build, for testing: sign in, then
-`adb shell am start -n com.sattchittanand.yoga/.ClipTestActivity`. The dev backend keeps them in `<data file>.drive/`,
-in place of Google Drive, and can slow a transfer down or break it ([`scripts/dev_drive.mjs`](../scripts/dev_drive.mjs)).
+The teacher gives an item their own video on the Library tab. The dev backend keeps the videos in `<data file>.drive/`, in
+place of Google Drive, and can slow a transfer down or break it ([`scripts/dev_drive.mjs`](../scripts/dev_drive.mjs)).
 
 The dev backend is the live backend's own `appsscript/dist/Code.gs`, run in Node on the test fakes, with its Sheet in
 a JSON file. On an empty Sheet it prints the teacher sign-up code (or set `SCA_TEACHER_CODE`). The emulator reaches
