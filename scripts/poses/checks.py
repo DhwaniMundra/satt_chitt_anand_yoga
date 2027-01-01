@@ -22,6 +22,8 @@ LARGEST_FILE = 400_000
 REFERENCES, LEVEL = 4, 31  # what the decoders of weak phones and of the emulator can hold
 NECK_BACK, NECK_TURN = 52, 60  # degrees between the chest and the head
 DEEP = 0.05  # metres two limbs may press into each other; more, and one passes through the other
+FOLDED = 0.035  # the same for a limb against the trunk, the neck or the head
+TRUNK_PARTS = ("belly", "chest", "neck", "head", "shoulder r", "shoulder l")
 WRIST, SHOULDER = 65, 85  # degrees: the hand bent sideways in a hold, the upper arm taken behind the trunk
 
 
@@ -86,9 +88,12 @@ def apart(a: np.ndarray, b: np.ndarray, c: np.ndarray, d: np.ndarray) -> float:
 
 def rods(body: Body) -> dict:
     """The body as rods with a radius, a little thinner than they are drawn: touching is allowed, passing through is not."""
-    found = {"trunk": (body.spine[2][0], body.spine[12][0], 0.070)}
+    at = [point for point, _ in body.spine]
+    found = {"belly": (at[3], at[8], 0.072), "chest": (at[8], at[12], 0.080), "neck": (at[14], body.neck_top, 0.040),
+             "head": (body.head, body.head - body.head_frame[:, 1] * 0.03, 0.080)}
     for side in "rl":
         arm, leg = body.limbs["arm_" + side], body.limbs["leg_" + side]
+        found["shoulder " + side] = (at[13], arm.root, 0.040)
         found["upper arm " + side] = (arm.root + (arm.joint - arm.root) * 0.35, arm.joint, 0.032)
         found["forearm " + side] = (arm.joint, arm.tip, 0.026)
         found["hand " + side] = (arm.tip, arm.tip + arm.toes * 0.11, 0.014)
@@ -100,7 +105,10 @@ def rods(body: Body) -> dict:
 
 PAIRS = [(a + " " + p, b + " " + q) for a in ("upper arm", "forearm", "hand") for p in "rl" for b in ("thigh", "shin",
                                                                                                       "foot") for q in "rl"]
-PAIRS += [(a + " " + p, "trunk") for a in ("forearm", "hand", "shin", "foot") for p in "rl"]
+PAIRS += [(a + " " + p, b) for a in ("forearm", "hand", "thigh", "shin", "foot") for p in "rl" for b in ("belly", "chest")]
+PAIRS += [(a + " " + p, b) for a in ("forearm", "hand", "thigh", "shin") for p in "rl" for b in ("neck", "head")]
+PAIRS += [(a + " " + p, "shoulder " + q) for a in ("hand", "thigh", "shin") for p in "rl" for q in "rl"]
+PAIRS += [("forearm r", "shoulder l"), ("forearm l", "shoulder r"), ("upper arm r", "head"), ("upper arm l", "head")]
 PAIRS += [("foot r", "thigh l"), ("foot l", "thigh r"), ("foot r", "shin l"), ("foot l", "shin r"), ("shin r", "shin l"),
           ("foot r", "foot l"),
           ("shin r", "thigh l"), ("shin l", "thigh r"), ("forearm r", "forearm l")]
@@ -141,7 +149,7 @@ def gap_to_knee(raised: Limb, standing: Limb) -> float:
 def check_body(clip: Clip, renderer: Renderer) -> Report:
     report = Report(clip.key)
     poses, low, bones, miss, back, turned = [], (9.0, "", 0.0), 0.0, (0.0, "", 0.0), 0.0, 0.0
-    highest_low, knee, deep, wrist, shoulder = 0.0, 9.0, (0.0, "", "", 0.0), 0.0, 0.0
+    highest_low, knee, deep, folded, wrist, shoulder = 0.0, 9.0, (0.0, "", "", 0.0), (0.0, "", "", 0.0), 0.0, 0.0
     edge = float("inf")
     view = renderer.view
     size = SIZE * 2
@@ -165,7 +173,9 @@ def check_body(clip: Clip, renderer: Renderer) -> Report:
             wrist = max(wrist, wrist_aside(body))
         shoulder = max(shoulder, shoulder_back(body))
         if k % 2 == 0:
-            deep = max(deep, max((*found, t) for found in overlap(body)))
+            found = [(*pair, t) for pair in overlap(body)]
+            deep = max(deep, *(pair for pair in found if pair[2] not in TRUNK_PARTS))
+            folded = max(folded, *(pair for pair in found if pair[2] in TRUNK_PARTS))
         if clip.key == "vrikshasana":
             legs = body.limbs["leg_r"], body.limbs["leg_l"]
             raised, standing = sorted(legs, key=lambda leg: -float(leg.tip[1]))
@@ -182,8 +192,11 @@ def check_body(clip: Clip, renderer: Renderer) -> Report:
                     "stride_mm": (round(float(max(strides)) * 1000), fastest),
                     "loop_mm": round(float(np.linalg.norm(poses[0] - poses[-1], axis=1).max()) * 1000, 2),
                     "miss_mm": (round(miss[0] * 1000, 1), miss[1], round(miss[2], 1)), "neck_back": round(back), "neck_turn": round(turned)}
-    report.facts.update(deep_mm=(round(deep[0] * 1000), *deep[1:3], round(deep[3], 1)), wrist=round(wrist), shoulder=round(shoulder))
-    report.need(deep[0] <= DEEP, f"{deep[1]} passes {deep[0] * 1000:.0f} mm into {deep[2]} at {deep[3]:.1f} s")
+    report.facts.update(deep_mm=(round(deep[0] * 1000), *deep[1:3], round(deep[3], 1)),
+                        folded_mm=(round(folded[0] * 1000), *folded[1:3], round(folded[3], 1)),
+                        wrist=round(wrist), shoulder=round(shoulder))
+    for (depth, limb, other, t), limit in ((deep, DEEP), (folded, FOLDED)):
+        report.need(depth <= limit, f"{limb} passes {depth * 1000:.0f} mm into {other} at {t:.1f} s")
     report.need(wrist <= WRIST, f"a wrist is bent {wrist:.0f} degrees sideways")
     report.need(shoulder <= SHOULDER, f"an upper arm is {shoulder:.0f} degrees behind the trunk")
     filling = [breath_at(clip, k / FPS) for k in range(clip.frames + 1)]

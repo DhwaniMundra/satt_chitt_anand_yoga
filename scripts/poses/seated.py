@@ -28,15 +28,17 @@ SHASHANKASANA = Clip("shashankasana", SIDE, KNEES_WIDE, (
 
 # ------------------------------------------------------------------------------------------------------ vakrasana
 BEHIND = reach(("floor", -0.150, 0.038, 0.085), (-0.6, 0.1, 1), palm((-1, 0, 0.35), (0, -1, 0)))
-KNEE_UP = reach(("floor", 0.430, SOLE, 0.030), (0.1, 1, -0.32), flat(4))
+KNEE_UP = reach(("floor", 0.520, SOLE, 0.032), (0.1, 1, -0.25), flat(4))
 RAISED_ASIDE = reach(("floor", 0.160, 0.400, 0.300), (-0.6, -0.4, 1), palm((0.8, 0.4, -0.2), (0, -1, -0.3)))
 ONE_BENT = pose(LONG, leg_r=KNEE_UP, arm_l=RAISED_ASIDE, arm_r=BEHIND)
-ARM_LIFTED = pose(ONE_BENT, twist=20, look=8, arm_r=BEHIND, arm_l=reach(("floor", 0.330, 0.690, 0.000), (0.1, -0.5, 1),
+ARM_LIFTED = pose(ONE_BENT, twist=22, look=8, arm_r=BEHIND, arm_l=reach(("floor", 0.340, 0.660, 0.000), (0.1, -0.3, 1),
                                                                         palm((0.8, 0.3, -0.5), (0, -1, -0.3))))
-ARM_OVER = pose(ONE_BENT, twist=44, look=22, arm_r=BEHIND, arm_l=reach(("floor", 0.470, 0.440, -0.130), (0.2, 0.9, -0.6),
-                                                                       palm((0.5, -0.9, -0.1), (-0.2, 0, 1))))
-TWIST = pose(ONE_BENT, pitch=4, low=0, high=6, twist=60, look=32, arm_r=BEHIND,
-             arm_l=reach(("floor", 0.410, 0.215, -0.125), (0.25, 0.9, -1), palm((0.25, -1, 0.0), (-0.2, 0, 1))))
+KNEE_LEANS = replace(KNEE_UP, bend=(0.1, 1, -0.64))
+ARM_OVER = pose(ONE_BENT, pitch=-1, low=0, high=6, twist=52, look=18, shrug=-0.02, leg_r=KNEE_LEANS, arm_r=BEHIND,
+                arm_l=reach(("floor", 0.400, 0.420, -0.170), (0.1, 1, -0.2), palm((0.6, -0.8, 0.0), (-0.3, -0.3, 1))))
+# The arm goes down the outer side of the knee and the palm rests on the floor beside the foot.
+TWIST = pose(ONE_BENT, pitch=0, low=2, high=6, twist=66, side=-2, look=24, shrug=-0.04, leg_r=KNEE_LEANS, arm_r=BEHIND,
+             arm_l=reach(("floor", 0.300, 0.036, -0.104), (0.2, 1.05, -1), palm((0.95, 0, -0.1), (0, -1, 0))))
 VAKRASANA = Clip("vakrasana", Camera(86, 22), LONG, (
     Step(ONE_BENT, 0.85), Step(ARM_LIFTED, 0.6), Step(ARM_OVER, 0.5), Step(TWIST, 0.5, 2.7, 1), Step(ARM_OVER, 0.4), Step(ARM_LIFTED, 0.4),
     Step(ONE_BENT, 0.5), Step(LONG, 0.85),
@@ -77,8 +79,9 @@ RIGHT_HEEL_IN = pose(LONG, leg_r=ACCOMPLISHED.leg_r, leg_l=KNEES_UP.leg_l)
 SIDDHASANA = seat("siddhasana", ACCOMPLISHED, (RIGHT_HEEL_IN,), BOTH_JNANA)
 
 SOLES_TOGETHER = reach(("floor", 0.265, 0.066, 0.056), (0.35, 0.10, 1), palm((1, -0.05, 0.02), (0, 0, -1)))
-GRACIOUS = pose(CROSSED, legs=SOLES_TOGETHER, pitch=2, arms=reach(("own_ankle", 0.100, 0.105, 0.035), (-0.3, 0.4, 1),
-                                                                  palm((0.75, -0.8, -0.35), (0, -0.4, -1))))
+# Both hands close over the toes from above, the fingers of one over the other's.
+GRACIOUS = pose(CROSSED, legs=SOLES_TOGETHER, pitch=8, low=0, high=8, arms=reach(("own_ankle", 0.110, 0.072, 0.066), (-0.5, 0.5, 1),
+                                                                               palm((0.30, -0.25, -0.92), (-0.1, -0.95, 0.2))))
 BHADRASANA = seat("bhadrasana", GRACIOUS, (pose(LONG, legs=reach(("floor", 0.340, SOLE, 0.060), (0.1, 1, 0.5), flat(0))),))
 
 # ------------------------------------------------------------------------------------------------------ padmasana
@@ -103,13 +106,13 @@ LEFT_CARRIED = pose(LEFT_TAKEN, pitch=0, leg_l=replace(CARRIED, at=("floor", 0.3
 LEFT_LAID = pose(LEFT_TAKEN, pitch=0, leg_l=ON_THIGH_L)
 LOTUS = pose(CROSSED, arms=ON_HAMS, leg_r=ON_THIGH_R, leg_l=ON_THIGH_L)
 PADMASANA = Clip("padmasana", SEAT_VIEW, LONG, (
-    Step(RIGHT_MOVING, 0.5), Step(RIGHT_IN, 0.55), Step(RIGHT_TAKEN, 0.4), Step(RIGHT_CARRIED, 0.55), Step(RIGHT_LAID, 0.65, 0.45),
-    Step(LEFT_MOVING, 0.4), Step(LEFT_IN, 0.6), Step(LEFT_TAKEN, 0.4), Step(LEFT_CARRIED, 0.55), Step(LEFT_LAID, 0.65, 0.25),
-    Step(LOTUS, 0.5, 3.6, 1),
-    Step(LEFT_LAID, 0.5), Step(LEFT_CARRIED, 0.5), Step(LEFT_TAKEN, 0.45), Step(LEFT_IN, 0.3), Step(LEFT_MOVING, 0.45),
-    Step(RIGHT_LAID, 0.4), Step(RIGHT_CARRIED, 0.5), Step(RIGHT_TAKEN, 0.4), Step(RIGHT_IN, 0.3), Step(RIGHT_MOVING, 0.4),
-    Step(LONG, 0.45, 0.15),
-), rest=0.15, mat=SEAT_MAT, mat_at=SEAT_AT, hands=BOTH_JNANA, icon=11)
+    Step(RIGHT_MOVING, 0.45), Step(RIGHT_IN, 0.5), Step(RIGHT_TAKEN, 0.35, 0.1), Step(RIGHT_CARRIED, 0.85), Step(RIGHT_LAID, 0.85, 0.3),
+    Step(LEFT_MOVING, 0.35), Step(LEFT_IN, 0.5), Step(LEFT_TAKEN, 0.35, 0.1), Step(LEFT_CARRIED, 0.85), Step(LEFT_LAID, 0.85, 0.2),
+    Step(LOTUS, 0.45, 2.8, 1),
+    Step(LEFT_LAID, 0.45), Step(LEFT_CARRIED, 0.55), Step(LEFT_TAKEN, 0.5), Step(LEFT_IN, 0.25), Step(LEFT_MOVING, 0.35),
+    Step(RIGHT_LAID, 0.35), Step(RIGHT_CARRIED, 0.5), Step(RIGHT_TAKEN, 0.45), Step(RIGHT_IN, 0.25), Step(RIGHT_MOVING, 0.35),
+    Step(LONG, 0.45, 0.13),
+), rest=0.13, mat=SEAT_MAT, mat_at=SEAT_AT, hands=BOTH_JNANA, icon=11)
 
 # ------------------------------------------------------------------------------------------------------- the camels
 UPRIGHT = kneel(0, toes=0.085)
@@ -141,12 +144,12 @@ USHTRASANA = Clip("ushtrasana", SIDE, VAJRA, (
 BOTH_UP = pose(LONG, legs=reach(("floor", 0.440, SOLE, 0.060), (0, 1, 0.10), flat(4)), arms=HANDS_BACK)
 FOLDED_UNDER = reach(("floor", 0.105, 0.080, -0.175), (1, -0.08, 0.45), palm((-0.35, -0.1, -1), (-1, -0.5, 0.3)))
 SLID_UNDER = pose(BOTH_UP, leg_l=FOLDED_UNDER)
-STEPPING_OVER = pose(SLID_UNDER, leg_r=reach(("floor", 0.460, 0.280, -0.120), (-0.1, 1, 0.20), flat(0, 20)))
-LEGS_SET = pose(SLID_UNDER, arm_r=BEHIND, arm_l=RAISED_ASIDE, leg_r=reach(("floor", 0.330, SOLE, -0.240), (-0.1, 1, -0.10), flat(-4)))
+STEPPING_OVER = pose(SLID_UNDER, leg_r=reach(("floor", 0.500, 0.290, -0.090), (-0.1, 1, 0.20), flat(0, 20)))
+LEGS_SET = pose(SLID_UNDER, arm_r=BEHIND, arm_l=RAISED_ASIDE, leg_r=reach(("floor", 0.460, SOLE, -0.205), (-0.1, 1, 0.16), flat(-4)))
 SWUNG_OVER = pose(LEGS_SET, twist=42, look=20, arm_r=BEHIND, arm_l=reach(("floor", 0.480, 0.540, 0.000), (0.3, 1, 0.25),
                                                                          palm((0.4, -0.9, 0), (-0.3, 0, 1))))
-LORD = pose(LEGS_SET, pitch=4, low=0, high=8, twist=60, look=32, arm_r=BEHIND,
-            arm_l=reach(("other_ankle", 0.055, 0.125, -0.080), (0.25, 0.45, -1), palm((0.2, -1, 0.35), (-0.3, 0, 1))))
+LORD = pose(LEGS_SET, pitch=-1, low=0, high=8, twist=58, look=32, arm_r=BEHIND,
+            arm_l=reach(("other_ankle", 0.042, 0.180, -0.084), (0.25, 0.45, -1), palm((0.2, -1, 0.35), (-0.3, 0, 1))))
 ONE_SIDE = ((SLID_UNDER, 0.5), (STEPPING_OVER, 0.4), (LEGS_SET, 0.35), (SWUNG_OVER, 0.5), (LORD, 0.5, 2.4, 1), (SWUNG_OVER, 0.45),
             (LEGS_SET, 0.4),
             (STEPPING_OVER, 0.35), (SLID_UNDER, 0.35), (BOTH_UP, 0.45))
@@ -156,7 +159,9 @@ ARDHA_MATSYENDRASANA = Clip("ardha_matsyendrasana", Camera(86, 22), LONG, (
 
 # ----------------------------------------------------------------------------------------------- paschimottanasana
 SITTING_TALL = pose(LONG, pitch=2, arms=swing(172, 3, 4))
-REACHING = pose(LONG, pitch=30, low=8, high=6, neck=0, nod=-6, arms=swing(122, 3, 4),
+# The hands come straight down to the shins, never past the toes.
+REACHING = pose(LONG, pitch=30, low=8, high=6, neck=0, nod=-6,
+                arms=reach(("own_shin", -0.060, 0.330, 0.040), (-0.3, 0.1, 1), palm((0.85, -0.5, -0.1), (-0.5, -0.85, 0))),
                 legs=reach(("floor", 0.815, 0.085, 0.075), (0, 1, 0), palm((0.1, 1, 0), (1, -0.1, 0))))
 POSTERIOR = pose(REACHING, pitch=46, low=8, high=2, neck=-4, nod=-4,
                  arms=reach(("own_shin", 0.015, 0.082, 0.010), (-0.5, 0.2, 1), palm((0.97, -0.15, -0.1), (-0.15, -1, 0))))
@@ -173,12 +178,14 @@ CROSSING = pose(FOLDED_ONE, leg_r=reach(("floor", 0.400, 0.290, -0.230), (0.6, 1
 STACKED = pose(LONG, leg_l=UNDER, leg_r=OVER, arms=HANDS_BACK)
 AROUND = pose(STACKED, arm_r=reach(("chest", 0.160, 0.130, 0.240), (0, 0.15, 1), ("joint", 0, 80)),
               arm_l=reach(("pelvis", -0.080, 0.170, 0.250), (-0.2, -0.5, 1), palm((-0.75, 0.1, 0.1), (-0.3, 0, -1))))
+# The elbow goes up first; then the hand drops behind the head, clear of the neck and the shoulder.
+ELBOW_UP = pose(AROUND, arm_r=reach(("chest", -0.110, 0.290, 0.150), (0.35, 1, 0.45), ("joint", 0, 80)))
 # Below, the forearm runs up the back on a slant and the hand goes on in its line.
-COW_FACE = pose(STACKED, arm_r=reach(("chest", -0.125, -0.085, 0.020), (0.1, 1, 0.12), palm((0, -1, -0.05), (1, 0, 0))),
+COW_FACE = pose(STACKED, arm_r=reach(("chest", -0.140, -0.060, 0.030), (0.1, 1, 0.16), palm((0, -1, -0.10), (1, 0, 0))),
                 arm_l=reach(("chest", -0.128, -0.175, 0.035), (0.05, -1, 0.40), palm((-0.05, 0.9, -0.45), (-1, 0, 0))))
-ONE_SIDE_UP = ((FOLDED_ONE, 0.5), (CROSSING, 0.4), (STACKED, 0.4), (AROUND, 0.5), (COW_FACE, 0.7, 2.05, 1), (AROUND, 0.65), (STACKED, 0.35),
-               (CROSSING, 0.4),
-               (FOLDED_ONE, 0.35), (BOTH_UP, 0.35))
+LOWERING = pose(CROSSING, arms=reach(("floor", 0.020, 0.300, 0.300), (-0.7, -0.1, 0.7), palm((0.2, -0.6, 0.7), (-0.2, -0.7, -0.5))))
+ONE_SIDE_UP = ((FOLDED_ONE, 0.45), (CROSSING, 0.4), (AROUND, 0.6), (ELBOW_UP, 0.5), (COW_FACE, 0.55, 1.85, 1), (ELBOW_UP, 0.6),
+               (AROUND, 0.5), (LOWERING, 0.45), (FOLDED_ONE, 0.35), (BOTH_UP, 0.35))
 GOMUKHASANA = Clip("gomukhasana", Camera(-28, 16), LONG, (
     Step(BOTH_UP, 0.7), *(Step(*step) for step in ONE_SIDE_UP), *(Step(mirror(p), *times) for p, *times in ONE_SIDE_UP),
     Step(LONG, 0.7, 0.15),
