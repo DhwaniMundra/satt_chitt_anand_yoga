@@ -637,22 +637,30 @@ def own_asana(number: str, lang: str, password: str = "demo123") -> str:
 
 
 def conversation() -> list[str]:
-    """All the Ask tab's chat shows, from its top to its end: the words, and those of a picture (the plant of an answer). The
-    question is the first. The app shows a reply from its start, so the page is first moved down to the question."""
+    """All the Ask tab's chat shows once a reply is there, from its top to its end: the words, and those of a picture (the
+    plant of an answer). The question is the first. The app shows a reply from its start, so the chat is first moved down
+    to the question."""
+    clear = {words(lang)["chat_clear"] for lang in LANGUAGES}
+
+    root = ET.fromstring(hierarchy())
+    # Its place: between the button that clears it and the row of chips.
+    top = next(bounds(n)[3] for n in root.iter() if label(n) in clear)
+    bottom = next(bounds(n)[1] for n in root.iter() if n.get("class") == "android.widget.HorizontalScrollView")
+
+    def shown(root: ET.Element) -> list[str]:
+        return [label(n) for n in root.iter() if label(n) and bounds(n)[1] >= top and bounds(n)[3] <= bottom]
+
     def move(down: bool) -> list[str]:
-        """Moves the chat by half of what it shows, with a finger beside its cards, and gives what it then shows."""
-        x1, y1, _, y2 = bounds(scroller(ET.fromstring(hierarchy())))
-        ends = [y2 - 60, y1 + (y2 - y1) // 2]
+        """Moves the chat by half of its place, with a finger beside its cards, and gives what it then shows."""
+        ends = [bottom - 60, top + (bottom - top) // 2]
         start, end = ends if down else ends[::-1]
-        adb("shell", "input", "swipe", str(x1 + 30), str(start), str(x1 + 30), str(end), "600")
+        adb("shell", "input", "swipe", "30", str(start), "30", str(end), "600")
         time.sleep(1)
-        return shown()
+        return shown(ET.fromstring(hierarchy()))
 
-    def shown() -> list[str]:
-        view = scroller(ET.fromstring(hierarchy()))
-        return [label(n) for n in view.iter() if label(n)]
-
-    seen = shown()
+    seen = shown(root)
+    if not any(n.get("scrollable") == "true" and top <= bounds(n)[1] < bottom for n in root.iter()):
+        return seen  # all of it is in view
     while (above := move(down=False)) != seen:
         seen = above
     while (now := move(down=True)) != seen[-len(now):]:
