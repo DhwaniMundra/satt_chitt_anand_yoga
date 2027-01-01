@@ -129,18 +129,23 @@ def breath_at(clip: Clip, t: float) -> Breath:
 
 
 def moments(clip: Clip) -> dict:
-    """The times of four stills: at the start, going in, in the pose, coming out."""
+    """The times of four stills: at the start, going in, in the pose with the breath full, coming out."""
     at, holds = clip.rest, []
     for step in clip.steps:
         at += step.move
         if step.hold >= 1.0:
-            holds.append((at - step.move, at, at + step.hold))
+            holds.append((at, at + step.hold))
         at += step.hold
-    if not holds or len(clip.steps) == 1:
-        s = clip.seconds
-        return {"start": 0.0, "entering": s * 0.25, "hold": s * 0.5, "leaving": s * 0.75}
-    first, last = max(holds, key=lambda h: h[2] - h[1]), holds[-1]
-    return {"start": 0.0, "entering": (clip.rest + first[1]) / 2, "hold": (first[1] + first[2]) / 2, "leaving": (last[2] + clip.seconds) / 2}
+    begin, end = max(holds, key=lambda h: h[1] - h[0])
+
+    def fullness(t: float) -> float:
+        breath = breath_at(clip, t)
+        return round(breath.belly + breath.ribs + breath.chest, 3)
+
+    full = max((begin + (end - begin) * k / 60 for k in range(1, 60)), key=fullness)
+    if len(clip.steps) == 1:
+        return {"start": 0.0, "entering": full / 2, "hold": full, "leaving": (full + clip.seconds) / 2}
+    return {"start": 0.0, "entering": (clip.rest + holds[0][0]) / 2, "hold": full, "leaving": (holds[-1][1] + clip.seconds) / 2}
 
 
 def body_at(clip: Clip, t: float, stretches: list) -> Body:

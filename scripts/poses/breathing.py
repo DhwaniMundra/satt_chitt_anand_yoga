@@ -52,7 +52,8 @@ def ripples(painter: Painter, centre: np.ndarray, age: float, strength: float, s
             continue
         r = (first + out) * painter.view.scale
         for side in sides:
-            arc = [(x + r * math.cos(math.radians(side + a)), y - r * math.sin(math.radians(side + a))) for a in np.linspace(-half, half, 17)]
+            arc = [(x + r * math.cos(math.radians(side + a)), y - r * math.sin(math.radians(side + a))) for a in np.linspace(-half, half,
+                                                                                                                             17)]
             stroke(painter, arc, 0.009, colour, fade)
 
 
@@ -120,7 +121,8 @@ def nasagra(t: float) -> Grip:
     thumb = 1 - blend(PHASE - 0.1) * (1 - blend(3 * PHASE - 0.1))  # 1 presses on the nostril, 0 stands clear
     ring = blend(PHASE - 0.25) * (1 - blend(3 * PHASE + 0.15))
     return Grip(index=(85, 105, 0), middle=(85, 105, 0), ring=(10 + 6 * ring, 10 + 14 * ring, 26 * (1 - ring)),
-                little=(12 + 6 * ring, 12 + 14 * ring, 30 * (1 - ring)), thumb=(0.128 - 0.02 * (1 - thumb), 0.016 + 0.034 * (1 - thumb), 0.026))
+                little=(12 + 6 * ring, 12 + 14 * ring, 30 * (1 - ring)), thumb=(0.128 - 0.02 * (1 - thumb), 0.016 + 0.034 * (1 - thumb),
+                                                                                0.026))
 
 
 def nadi_air(painter: Painter, body: Body, breath: Breath, t: float) -> None:
@@ -147,7 +149,8 @@ def air(painter: Painter, body: Body, side: int, p: float, inward: bool, t: floa
 
 NADI_SHODHANA = Clip("nadi_shodhana", Camera(90, 6), CROSSED, (Step(AT_NOSE, RAISE, 4 * PHASE), Step(CROSSED, RAISE, 0.2)),
                      rest=0.2, mat=SEAT_MAT, mat_at=SEAT_AT, breathing=nadi_breath, glow=0.6,
-                     hands={"hand_r": nasagra, "hand_l": JNANA}, marks=nadi_air, close=(0.74, 0.0, 0.70), lifts={"hand_r": 0.5, "forearm_r": 0.4}, icon=1)
+                     hands={"hand_r": nasagra, "hand_l": JNANA}, marks=nadi_air, close=(0.74, 0.0, 0.70),
+                     lifts={"hand_r": 0.5, "forearm_r": 0.4}, icon=1)
 
 # ------------------------------------------------------------------------------------------------------- bhramari
 OVER_FACE = reach(("head", 0.085, -0.014, 0.160), (0.1, -0.3, 1), palm((0.16, 0.10, -1), (-1, 0, -0.2)))
@@ -169,7 +172,8 @@ def hum_sound(painter: Painter, body: Body, breath: Breath, t: float) -> None:
 
 
 BHRAMARI = Clip("bhramari", FRONT, CROSSED, (Step(CLOSED_IN, 1.4, 2 * HUM), Step(CROSSED, 1.4, 0.2)), rest=0.3,
-                mat=SEAT_MAT, mat_at=SEAT_AT, breathing=hum, glow=0.6, hands={"hand_r": SHANMUKHI, "hand_l": SHANMUKHI}, marks=hum_sound, room=(0.17, 0.0),
+                mat=SEAT_MAT, mat_at=SEAT_AT, breathing=hum, glow=0.6, hands={"hand_r": SHANMUKHI, "hand_l": SHANMUKHI}, marks=hum_sound,
+                room=(0.17, 0.0),
                 lifts={"hand_r": 0.3, "hand_l": 0.3}, icon=1)
 
 # ---------------------------------------------------------------------------------------- kapalabhati and bhastrika
@@ -273,7 +277,8 @@ def rolled_tongue(painter: Painter, body: Body, breath: Breath, t: float) -> Non
         for k in range(2):
             out = (k / 2 - t * 0.55) % 1
             start = lips + way * 0.066 + side * (0.012 + 0.12 * out)
-            stroke(painter, [painter.view.xy(start), painter.view.xy(start + side * 0.030)], 0.007, AIR_IN, drawing * math.sin(math.pi * out) ** 0.7)
+            stroke(painter, [painter.view.xy(start), painter.view.xy(start + side * 0.030)], 0.007, AIR_IN,
+                   drawing * math.sin(math.pi * out) ** 0.7)
     if s > 3.4:
         nose_out(painter, body, t, ease((s - 3.4) / 0.3) * ease((COOL - 0.1 - s) / 0.4))
 
@@ -286,7 +291,8 @@ def nose_out(painter: Painter, body: Body, t: float, strength: float) -> None:
         for k in range(2):
             out = (k / 2 + t * 0.5) % 1
             start = body.head + f * 0.118 - u * 0.042 + way * (0.012 + 0.11 * out)
-            stroke(painter, [painter.view.xy(start), painter.view.xy(start + way * 0.030)], 0.007, AIR_OUT, strength * math.sin(math.pi * out) ** 0.7)
+            stroke(painter, [painter.view.xy(start), painter.view.xy(start + way * 0.030)], 0.007, AIR_OUT,
+                   strength * math.sin(math.pi * out) ** 0.7)
 
 
 SHITALI = Clip("shitali", Camera(14, 6), CROSSED, (Step(CROSSED, 0.5, 2 * COOL - 0.5),), rest=0.0, mat=SEAT_MAT, mat_at=SEAT_AT,
@@ -329,7 +335,8 @@ def candle(painter: Painter, body: Body, breath: Breath, t: float) -> None:
     sway = 0.0022 * math.sin(2 * math.pi * t / 2.5) * view.scale
     for size, colour in ((1.0, FLAME), (0.55, (250, 214, 140))):
         h, b = 0.062 * size * view.scale, 0.0165 * size * view.scale
-        drop = [(x + sway * (1 - math.cos(a)) / 2 + b * math.sin(a) * (1 + math.cos(a)) / 1.3, y1 - h * (1 - math.cos(a)) / 2 - 3) for a in np.linspace(0, 2 * math.pi, 40)]
+        drop = [(x + sway * (1 - math.cos(a)) / 2 + b * math.sin(a) * (1 + math.cos(a)) / 1.3,
+                 y1 - h * (1 - math.cos(a)) / 2 - 3) for a in np.linspace(0, 2 * math.pi, 40)]
         pen.polygon(drop, fill=colour)
     eye = body.head + body.head_frame[:, 0] * 0.15 + body.head_frame[:, 1] * 0.022
     flame = np.array([CANDLE_X - 0.05, 0.815, 0.0])

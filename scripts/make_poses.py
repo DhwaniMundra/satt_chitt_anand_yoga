@@ -3,6 +3,7 @@
   tools/media-venv/bin/python scripts/make_poses.py --out DIR                the clips of every item, and contact sheets
   tools/media-venv/bin/python scripts/make_poses.py --out DIR --only tadasana,ujjayi
   tools/media-venv/bin/python scripts/make_poses.py --out DIR --check        only the checks of the body, no drawing
+  tools/media-venv/bin/python scripts/make_poses.py --out DIR --sheets       checks and contact sheets of clips already drawn
   tools/media-venv/bin/python scripts/make_poses.py --out DIR --icons        only the icons, into the app's drawables
 
 Needs ffmpeg and Pillow (scripts/setup_media.sh). The poses are in scripts/poses/."""
@@ -57,13 +58,14 @@ def stills(clip_key: str, path: Path, work: Path) -> None:
 
 
 def make(job: tuple) -> checks.Report:
-    key, out, draw = job
+    key, out, draw, look = job
     clip = CLIPS[key]
     renderer = Renderer(clip)
     report = checks.check_body(clip, renderer)
     path = out / f"{key}.mp4"
     if draw:
         encode(renderer, path)
+    if look:
         stills(key, path, out / "work" / "stills")
         checks.check_file(clip, path, report)
     return report
@@ -96,7 +98,8 @@ def make_icons(out: Path) -> list:
         x, y = (n % columns) * width, (n // columns) * height
         pen.text((x + 8, y + 6), key, fill=INK, font=font)
         at = x + 8
-        for size, colour, ground in ((120, MOSS, CREAM), (84, MOSS, CREAM), (48, INK, PAPER), (32, MOSS, CREAM)):  # 32 dp at 2.6, 1.5 and 1 pixels to a dp
+        for size, colour, ground in ((120, MOSS, CREAM), (84, MOSS, CREAM), (48, INK, PAPER),
+                                     (32, MOSS, CREAM)):  # 32 dp at 2.6, 1.5 and 1 pixels to a dp
             page.paste(icons.picture(path, size, colour, ground), (at, y + 32))
             at += size + 4
         reach = icons.extent(path)
@@ -113,6 +116,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--only", default="")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--sheets", action="store_true")
     parser.add_argument("--icons", action="store_true")
     parser.add_argument("--beginner", action="store_true", help="only the items of the Beginner sequence")
     parser.add_argument("--jobs", type=int, default=4)
@@ -130,7 +134,7 @@ def main() -> int:
     work = options.out / "work" / "stills"
     work.mkdir(parents=True, exist_ok=True)
     with Pool(options.jobs) as pool:
-        reports = pool.map(make, [(key, options.out, not options.check) for key in keys], chunksize=1)
+        reports = pool.map(make, [(key, options.out, not (options.check or options.sheets), not options.check) for key in keys], chunksize=1)
     for report in reports:
         print(f"{report.key:22}", " ".join(f"{k}={v}" for k, v in report.facts.items()))
         for fault in report.faults:

@@ -237,7 +237,8 @@ def parts(body: Body, breath: Breath) -> list:
     shirt = trunk(body, breath, WAIST, 1.0)
     hips = trunk(body, breath, -0.13, WAIST)
     out.append(Part("hips", TROUSERS, [[(p, r, 0.0) for b in pair for p, r in b] for pair in zip(hips, hips[1:])]))
-    yoke = [[(body.spine[-1][0] - body.chest[:, 1] * 0.030, 0.046, 0.0), (body.limbs["arm_" + side].root + body.chest[:, 1] * lift, 0.052, 0.0)]
+    yoke = [[(body.spine[-1][0] - body.chest[:, 1] * 0.030, 0.046, 0.0), (body.limbs["arm_" + side].root + body.chest[:, 1] * lift, 0.052,
+                                                                          0.0)]
             for side in "rl"]
     out.append(Part("trunk", SHIRT, [[(p, r, 0.5) for b in pair for p, r in b] for pair in zip(shirt, shirt[1:])] + yoke, 0.01))
     for side in "rl":
@@ -266,7 +267,10 @@ def head(body: Body) -> tuple:
     c, (f, u, r) = body.head, body.head_frame.T
     skull = [(c + u * 0.012 - f * 0.010, 0.1015, 1.0), (c + u * 0.0 + f * 0.018, 0.089, 1.0)]
     jaw = [(c + f * 0.018, 0.086, 1.0), (c + f * 0.040 - u * 0.066, 0.048, 1.0), (c - f * 0.020 - u * 0.030, 0.066, 1.0)]
-    nose = [(c + f * 0.098 + u * 0.018, 0.008, 0.0), (c + f * 0.118 - u * 0.016, 0.011, 0.0), (c + f * 0.100 - u * 0.020 + r * 0.010, 0.0085, 0.0), (c + f * 0.100 - u * 0.020 - r * 0.010, 0.0085, 0.0)]
+    nose = [(c + f * 0.098 + u * 0.018, 0.008, 0.0), (c + f * 0.118 - u * 0.016, 0.011, 0.0), (c + f * 0.100 - u * 0.020 + r * 0.010,
+                                                                                               0.0085, 0.0),
+                                                                                               (c + f * 0.100 - u * 0.020 - r * 0.010,
+                                                                                                0.0085, 0.0)]
     ears = [(c - f * 0.006 - u * 0.010 + r * (s * 0.088), r * s) for s in (1, -1)]
     return [skull, jaw, nose], ears
 

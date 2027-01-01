@@ -3,7 +3,7 @@
 from poses.body import PALM_DOWN, SOLE, flat, mirror, palm, pose, reach, swing
 from poses.clip import Clip, Step
 from poses.figure import Camera
-from poses.seats import ARMS_DOWN, STAND, tiptoe
+from poses.seats import STAND, tiptoe
 
 SIDE, THREE_QUARTER, FRONT = Camera(14, 8), Camera(58, 8), Camera(90, 7)
 
@@ -44,7 +44,8 @@ FOLD = pose(STAND, at=(-0.10, 0.868, 0.0), pitch=110, low=34, high=22, neck=14, 
             legs=reach(("floor", 0.0, SOLE, 0.07), (1, 0.1, 0.05), flat(4)),
             arms=reach(("floor", 0.13, 0.036, 0.145), (-1, 0.2, 0.5), PALM_DOWN))
 PADAHASTASANA = Clip("padahastasana", SIDE, STAND, (
-    Step(REACH_UP, 1.8, 0.2), Step(HALF_FOLD, 1.5), Step(FOLD, 1.5, 4.2, 1), Step(HALF_FOLD, 1.6), Step(REACH_UP, 1.2, 0.2), Step(STAND, 1.7, 0.3),
+    Step(REACH_UP, 1.8, 0.2), Step(HALF_FOLD, 1.5), Step(FOLD, 1.5, 4.2, 1), Step(HALF_FOLD, 1.6), Step(REACH_UP, 1.2, 0.2),
+    Step(STAND, 1.7, 0.3),
 ), mat=(0.62, 0.34), icon=3)
 
 # ----------------------------------------------------------------------------------------------- ardha chakrasana
@@ -109,18 +110,26 @@ LUNGE = pose(STAND, at=(-0.335, 0.428, 0.0), pitch=70, low=-14, high=-10, neck=-
              arms=reach(("floor", 0.13, 0.150, 0.185), (-1, 0.1, 0.3), palm((0.55, -1, 0), (-1, -0.55, 0))))
 STEPPING = reach(("floor", -0.40, 0.285, 0.07), (1, -0.5, 0.05), flat(0, 52))
 STEP_BACK = pose(LUNGE, at=(-0.20, 0.62, 0.0), pitch=94, low=10, high=8, neck=-2, nod=0, leg_r=STEPPING)
-MOUNTAIN = pose(STAND, at=(-0.540, 0.770, 0.0), pitch=136, low=0, high=2, neck=2, nod=2, legs=tiptoe(BALL, 0.07, 18, (1, -0.2, 0.05)), arms=PLANTED)
-STEP_TO_MOUNTAIN = pose(LUNGE, at=(-0.44, 0.63, 0.0), pitch=104, low=4, high=4, neck=0, nod=0, leg_r=tiptoe(BALL, 0.07, 42, (1, -0.3, 0.05)), leg_l=STEPPING)
-EIGHT_POINTS = pose(STAND, at=(-0.300, 0.405, 0.0), pitch=129, low=-4, high=-16, neck=-12, nod=-14, legs=tiptoe(BALL, 0.07, 66, (0.4, -1, 0.05)),
+MOUNTAIN = pose(STAND, at=(-0.540, 0.770, 0.0), pitch=136, low=0, high=2, neck=2, nod=2, legs=tiptoe(BALL, 0.07, 18, (1, -0.2, 0.05)),
+                arms=PLANTED)
+STEP_TO_MOUNTAIN = pose(LUNGE, at=(-0.44, 0.63, 0.0), pitch=104, low=4, high=4, neck=0, nod=0, leg_r=tiptoe(BALL, 0.07, 42,
+                                                                                                            (1, -0.3, 0.05)),
+                                                                                                            leg_l=STEPPING)
+EIGHT_POINTS = pose(STAND, at=(-0.300, 0.405, 0.0), pitch=129, low=-4, high=-16, neck=-12, nod=-14, legs=tiptoe(BALL, 0.07, 66,
+                                                                                                                (0.4, -1, 0.05)),
                     arms=reach(("floor", 0.13, 0.036, 0.185), (-0.6, 1, 0.3), PALM_DOWN))
 SLIDING = pose(EIGHT_POINTS, at=(-0.170, 0.300, 0.0), pitch=108, low=-18, high=-20, neck=-10, nod=-10)
-SERPENT = pose(STAND, at=(-0.102, 0.120, 0.0), pitch=76, low=-38, high=-20, neck=-6, nod=-10, legs=tiptoe(BALL, 0.07, 66, (0.2, -1, 0.05)), arms=PLANTED)
+SERPENT = pose(STAND, at=(-0.102, 0.120, 0.0), pitch=76, low=-38, high=-20, neck=-6, nod=-10, legs=tiptoe(BALL, 0.07, 66, (0.2, -1, 0.05)),
+               arms=PLANTED)
 PUSHING = pose(MOUNTAIN, at=(-0.330, 0.510, 0.0), pitch=116, legs=tiptoe(BALL, 0.07, 44, (0.6, -0.8, 0.05)))
 SURYA_NAMASKAR = Clip("surya_namaskar", SIDE, PRAYING, (
     Step(ARCHED, 1.4, 0.1), Step(BOWING, 1.5), Step(BOWED, 1.0, 0.1), Step(STEP_BACK, 0.7), Step(LUNGE, 0.8, 0.2),
-    Step(STEP_TO_MOUNTAIN, 0.7), Step(MOUNTAIN, 0.8, 0.2), Step(EIGHT_POINTS, 1.4, 0.2), Step(SLIDING, 0.5), Step(SERPENT, 0.7, 0.3), Step(PUSHING, 0.7),
-    Step(MOUNTAIN, 0.7, 0.2), Step(mirror(STEP_TO_MOUNTAIN), 0.7), Step(mirror(LUNGE), 0.8, 0.2), Step(mirror(STEP_BACK), 0.7), Step(BOWED, 0.8, 0.1), Step(BOWING, 1.0),
+    Step(STEP_TO_MOUNTAIN, 0.7), Step(MOUNTAIN, 0.8, 0.2), Step(EIGHT_POINTS, 1.4, 0.2), Step(SLIDING, 0.5), Step(SERPENT, 0.7, 0.3),
+    Step(PUSHING, 0.7),
+    Step(MOUNTAIN, 0.7, 0.2), Step(mirror(STEP_TO_MOUNTAIN), 0.7), Step(mirror(LUNGE), 0.8, 0.2), Step(mirror(STEP_BACK), 0.7),
+    Step(BOWED, 0.8, 0.1), Step(BOWING, 1.0),
     Step(ARCHED, 1.5, 0.1), Step(PRAYING, 1.3, 0.15),
 ), rest=0.15, mat=(0.94, 0.36), mat_at=(-0.42, 0.0), icon=5)
 
-CLIPS = (TADASANA, VRIKSHASANA, PADAHASTASANA, ARDHA_CHAKRASANA, TRIKONASANA, VIRABHADRASANA, UTKATASANA, ADHO_MUKHA_SVANASANA, SURYA_NAMASKAR)
+CLIPS = (TADASANA, VRIKSHASANA, PADAHASTASANA, ARDHA_CHAKRASANA, TRIKONASANA, VIRABHADRASANA, UTKATASANA, ADHO_MUKHA_SVANASANA,
+         SURYA_NAMASKAR)

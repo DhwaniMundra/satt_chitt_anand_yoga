@@ -55,7 +55,8 @@ def bone_error(body: Body) -> float:
 def lowest(body: Body, clip: Clip, t: float) -> tuple:
     """The smallest space between the body and the mat, or what lies on it, and the part it is at."""
     chains = [(part.name, part.chains) for part in parts(body, breath_at(clip, t))] + [("head", head(body)[0])]
-    return min((float(p[1]) - r - ground(clip.props, float(p[0]), float(p[2])), name) for name, some in chains for chain in some for p, r, _ in chain)
+    return min((float(p[1]) - r - ground(clip.props, float(p[0]), float(p[2])), name) for name, some in chains for chain in some for p, r,
+               _ in chain)
 
 
 def neck_angles(body: Body) -> tuple:
@@ -109,7 +110,8 @@ def check_body(clip: Clip, renderer: Renderer) -> Report:
     steps = np.array([np.linalg.norm(a - b, axis=1) for a, b in zip(poses, poses[1:])])
     strides, fastest = list(steps.max(axis=1)), NAMES[int(steps.max(axis=0).argmax())]
     report.facts = {"bones_mm": round(bones * 1000, 3), "lowest": (round(low[0], 3), low[1], round(low[2], 1)),
-                    "stride_mm": (round(float(max(strides)) * 1000), fastest), "loop_mm": round(float(np.linalg.norm(poses[0] - poses[-1], axis=1).max()) * 1000, 2),
+                    "stride_mm": (round(float(max(strides)) * 1000), fastest),
+                    "loop_mm": round(float(np.linalg.norm(poses[0] - poses[-1], axis=1).max()) * 1000, 2),
                     "miss_mm": (round(miss[0] * 1000, 1), miss[1], round(miss[2], 1)), "neck_back": round(back), "neck_turn": round(turned)}
     if not clip.close:
         report.facts["edge_px"] = round(edge / 2)
@@ -131,7 +133,8 @@ def check_body(clip: Clip, renderer: Renderer) -> Report:
 
 
 def check_file(clip: Clip, path: Path, report: Report) -> None:
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], capture_output=True, text=True, check=True)
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], capture_output=True,
+                         text=True, check=True)
     probe = json.loads(out.stdout)
     video, size, seconds = probe["streams"][0], path.stat().st_size, float(probe["format"]["duration"])
     report.facts.update(seconds=round(seconds, 2), kb=round(size / 1000))

@@ -309,7 +309,8 @@ def solve(mix: list) -> Body:
             bone = unit(tip - joint)
             upper = unit(joint - root)
             facing = across(front, upper, body_frame[:, 0])
-            front = across(facing * float(upper @ bone) - upper * float(facing @ bone), bone, body_frame[:, 0])  # turned with the lower bone
+            front = across(facing * float(upper @ bone) - upper * float(facing @ bone), bone,
+                           body_frame[:, 0])  # turned with the lower bone
             toes, soles = [], []
             for s in specs:
                 end = s.end or (pointed() if leg else HAND)
@@ -345,4 +346,5 @@ def settled(p: Pose, part: str, x: float | None = None, y: float | None = None) 
     """`p` moved so that `part` ("neck", "head" or "shoulder") is at x, or at height y, and pivots there. Limbs that
     reach follow."""
     point = landmark(p, part)
-    return replace(p, pivot=part, at=(p.at[0] + (0.0 if x is None else x - point[0]), p.at[1] + (0.0 if y is None else y - point[1]), p.at[2]))
+    return replace(p, pivot=part, at=(p.at[0] + (0.0 if x is None else x - point[0]), p.at[1] + (0.0 if y is None else y - point[1]),
+                                      p.at[2]))
