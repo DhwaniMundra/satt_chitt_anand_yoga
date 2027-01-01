@@ -11,20 +11,23 @@ SIDE = Camera(14, 12)
 ON_HANDS = pose(PRONE, low=-4, high=-10, neck=2, nod=2, legs=swing(3.4, 13, 0, 0, toes_down(50)),
                 arm_r=reach(("floor", 0.70, 0.085, 0.035), (0.1, -0.1, 1), palm((0.15, 0, -1), (0, -1, 0))),
                 arm_l=reach(("floor", 0.70, 0.036, 0.035), (0.1, -0.1, 1), palm((0.15, 0, -1), (0, -1, 0))))
-CRAWL = pose(ON_HANDS, high=-14, neck=-6, nod=6, legs=swing(3.4, 7, 0, 0, toes_down(25)),
-             arms=reach(("floor", 0.50, 0.036, 0.46), (-0.4, 0.5, 1), palm((1, 0, -0.5), (0, -1, 0))))
+# The arms slide along the floor, out to the sides and then forward; only then do the hands go under the forehead.
+SWEEP = pose(PRONE, high=-4, legs=swing(3.4, 7, 0, 0, toes_down(25)), arms=reach(("floor", 0.240, 0.036, 0.590), (-0.3, 0, 1), palm((-0.2, 0, 1), (0, -1, 0))))
+AHEAD = pose(ON_HANDS, high=-12, neck=-8, nod=10, arms=reach(("floor", 0.640, 0.036, 0.520), (-0.4, 0, 1), palm((0.9, 0, 0.3), (0, -1, 0))))
 ELBOWS = pose(ON_HANDS, high=-20, neck=-8, nod=0)
 MAKARASANA = Clip("makarasana", Camera(24, 26), PRONE, (
-    Step(CRAWL, 1.1), Step(ELBOWS, 1.0), Step(ON_HANDS, 0.7, 7.4, 2), Step(ELBOWS, 0.7), Step(CRAWL, 1.0), Step(PRONE, 1.1, 0.3),
-), mat=(0.98, 0.42), mat_at=(-0.05, 0.0), behind=True, icon=3)
+    Step(SWEEP, 1.0), Step(AHEAD, 0.9), Step(ELBOWS, 0.9), Step(ON_HANDS, 0.6, 6.4, 1), Step(ELBOWS, 0.6), Step(AHEAD, 0.9), Step(SWEEP, 0.9), Step(PRONE, 1.0, 0.3),
+), mat=(0.98, 0.46), mat_at=(-0.05, 0.0), behind=True, icon=4)
 
 # ---------------------------------------------------------------------------------------------------- bhujangasana
 PALMS_BY_CHEST = reach(("floor", 0.33, 0.034, 0.185), (-1, 0.7, 0.12), PALM_DOWN)
+HANDS_TURNING = reach(("floor", 0.130, 0.036, 0.330), (-0.5, 0.4, 1), palm((0.1, 0, 1), (0, -1, 0)))
 TUCKED = pose(PRONE, high=-4, neck=-12, nod=22, arms=PALMS_BY_CHEST)
 COBRA = pose(TUCKED, low=-30, high=-24, neck=-8, nod=-4)
 BHUJANGASANA = Clip("bhujangasana", SIDE, PRONE, (
-    Step(TUCKED, 1.5, 0.2), Step(COBRA, 2.0, 5.0, 1), Step(TUCKED, 2.0, 0.2), Step(PRONE, 1.4, 0.3),
-), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), icon=2)
+    Step(pose(PRONE, arms=HANDS_TURNING), 0.8), Step(TUCKED, 0.8, 0.2), Step(COBRA, 2.0, 5.0, 1), Step(TUCKED, 2.0, 0.2),
+    Step(pose(PRONE, arms=HANDS_TURNING), 0.8), Step(PRONE, 0.8, 0.3),
+), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), icon=3)
 
 # --------------------------------------------------------------------------------------------------- shalabhasana
 PALMS_UP = pose(PRONE, arms=reach(("floor", -0.06, 0.036, 0.20), (0, 0.3, 1), palm((-1, 0, 0), (0, 1, 0))))
@@ -51,16 +54,27 @@ SETU_BANDHASANA = Clip("setu_bandhasana", SIDE, SUPINE, (
 ), mat=(0.98, 0.36), mat_at=(0.0, 0.0), icon=3)
 
 # ------------------------------------------------------------------------------------------------- pavanamuktasana
-CLASP = palm((0.0, 0.2, -1), (-1, 0.2, 0))
-HUG = reach(("own_ham", 0.050, -0.055, -0.050), (0.2, -0.1, 1), CLASP)
-HUG_ACROSS = reach(("other_ham", 0.050, -0.055, -0.050), (0.2, -0.1, 1), CLASP)
+# Each wrist passes beside the thigh it holds, and the fingers meet behind it.
+CLASP = palm((0.15, 0.1, -1), (-1, 0.2, 0))
+HUG = reach(("own_ham", 0.058, -0.062, 0.085), (0.2, -0.2, 1), CLASP)
+HUG_ACROSS = reach(("other_ham", 0.058, -0.062, 0.085), (0.2, -0.2, 1), CLASP)
+OPEN = reach(("own_ham", 0.000, -0.020, 0.190), (0.1, 0.0, 1), palm((0.5, 0.85, -0.1), (-0.3, 0, -1)))
+OPEN_ACROSS = reach(("other_ham", 0.000, -0.020, 0.190), (0.1, 0.0, 1), palm((0.5, 0.85, -0.1), (-0.3, 0, -1)))
 HUGGED = swing(118, 4, 112, 0, pointed(20))
+RISING_KNEE = swing(84, 4, 104, 0, pointed(20))
+LIFTING_ONE = pose(SUPINE, leg_r=RISING_KNEE, arm_r=OPEN, arm_l=OPEN_ACROSS)
 ONE_KNEE = pose(SUPINE, leg_r=HUGGED, arm_r=HUG, arm_l=HUG_ACROSS)
+BENT_LIFTING = pose(LIFTING_ONE, leg_l=FEET)
+BENT_KNEE = pose(ONE_KNEE, leg_l=FEET)
+SECOND_LIFTING = pose(BENT_KNEE, leg_l=RISING_KNEE, arm_l=OPEN)
 BOTH_KNEES = pose(SUPINE, legs=HUGGED, arms=HUG)
+HEELS_SLIDING = pose(SUPINE, legs=reach(("floor", 0.735, 0.090, 0.110), (0.1, 1, 0.05), palm((0.7, 0.7, 0.1), (0.7, -0.7, 0))))
 PAVANAMUKTASANA = Clip("pavanamuktasana", SIDE, SUPINE, (
-    Step(ONE_KNEE, 1.4, 2.4, 1), Step(SUPINE, 1.2, 0.1), Step(mirror(ONE_KNEE), 1.4, 2.4, 1), Step(SUPINE, 1.2, 0.1),
-    Step(BOTH_KNEES, 1.3, 2.0, 1), Step(SUPINE, 1.2, 0.15),
-), rest=0.15, mat=(0.98, 0.36), lifts={"hand_r": -0.4, "hand_l": -0.4}, icon=1)
+    Step(LIFTING_ONE, 0.75), Step(ONE_KNEE, 0.45, 1.8, 1), Step(LIFTING_ONE, 0.45), Step(SUPINE, 0.65),
+    Step(mirror(LIFTING_ONE), 0.75), Step(mirror(ONE_KNEE), 0.45, 1.8, 1), Step(mirror(LIFTING_ONE), 0.45), Step(SUPINE, 0.65),
+    Step(HEELS_SLIDING, 0.4), Step(BENT, 0.45), Step(BENT_LIFTING, 0.45), Step(BENT_KNEE, 0.35), Step(SECOND_LIFTING, 0.45), Step(BOTH_KNEES, 0.35, 1.7, 1),
+    Step(mirror(SECOND_LIFTING), 0.35), Step(mirror(BENT_KNEE), 0.4), Step(mirror(BENT_LIFTING), 0.35), Step(BENT, 0.4), Step(HEELS_SLIDING, 0.4), Step(SUPINE, 0.4, 0.13),
+), rest=0.13, mat=(0.98, 0.36), lifts={"hand_r": -0.4, "hand_l": -0.4}, icon=2)
 
 # ------------------------------------------------------------------------------------------------------- shavasana
 CLOSED = pose(SUPINE, legs=swing(-0.6, 1, 0, 0, pointed(18, 4)), arms=reach(("floor", 0.045, 0.040, 0.235), (0, 0.1, 1),
@@ -72,20 +86,24 @@ SHAVASANA = Clip("shavasana", Camera(28, 42), CLOSED, (
 ), mat=(0.98, 0.50), icon=1)
 
 # ---------------------------------------------------------------------------------------------------- dhanurasana
-HOLD_ANKLES = reach(("own_ankle", 0.030, 0.0, 0.040), (0.1, -0.3, 1), palm((-0.9, 0.2, -0.5), (-0.3, 0, -1)))
+HOLD_ANKLES = reach(("own_ankle", 0.040, 0.0, 0.055), (0.1, -0.3, 1), palm((-0.9, 0.2, -0.5), (-0.3, 0, -1)))
 ANKLES_HELD = pose(PRONE, pitch=88, low=-6, high=-20, neck=-6, nod=6,
                    legs=reach(("floor", -0.035, 0.290, 0.105), (-1, -0.4, 0.25), pointed(35)), arms=HOLD_ANKLES)
 BOW = pose(ANKLES_HELD, at=(0.0, 0.094, 0.0), pitch=86, low=-40, high=-32, neck=-6, nod=-6,
            legs=reach(("floor", -0.160, 0.590, 0.110), (-1, -0.3, 0.18), pointed(35)))
+SHINS_UP = pose(PRONE, pitch=89, low=-3, high=-8, neck=-10, nod=14, legs=swing(3, 9, 100, 0, pointed(40)))
 DHANURASANA = Clip("dhanurasana", SIDE, PRONE, (
-    Step(ANKLES_HELD, 2.0, 0.3), Step(BOW, 1.8, 4.4, 1), Step(ANKLES_HELD, 1.8, 0.3), Step(PRONE, 2.0, 0.3),
-), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), icon=2)
+    Step(SHINS_UP, 1.2), Step(ANKLES_HELD, 1.1, 0.3), Step(BOW, 1.8, 4.4, 1), Step(ANKLES_HELD, 1.8, 0.3), Step(SHINS_UP, 1.0), Step(PRONE, 1.2, 0.3),
+), mat=(0.98, 0.36), mat_at=(-0.05, 0.0), icon=3)
 
 # ---------------------------------------------------------------------------- uttanapadasana and ardha halasana
-RAISED = pose(SUPINE, legs=swing(30, 2, 1, 0, pointed(25)))
-UPRIGHT = pose(SUPINE, legs=swing(88, 2, 1, 0, pointed(15)))
-UTTANAPADASANA = Clip("uttanapadasana", SIDE, SUPINE, (Step(RAISED, 2.2, 5.0, 1), Step(SUPINE, 2.4, 0.3)), mat=(0.98, 0.36), icon=1)
-ARDHA_HALASANA = Clip("ardha_halasana", SIDE, SUPINE, (Step(UPRIGHT, 3.0, 5.0, 1), Step(SUPINE, 3.2, 0.3)), mat=(0.98, 0.36), icon=1)
+# One leg at a time: both together pull on the lower back.
+RAISED = pose(SUPINE, leg_r=swing(30, 2, 1, 0, pointed(25)))
+UPRIGHT = pose(SUPINE, leg_r=swing(88, 2, 1, 0, pointed(15)))
+UTTANAPADASANA = Clip("uttanapadasana", SIDE, SUPINE, (
+    Step(RAISED, 1.6, 3.8, 1), Step(SUPINE, 1.6, 0.2), Step(mirror(RAISED), 1.6, 3.8, 1), Step(SUPINE, 1.6, 0.2)), rest=0.3, mat=(0.98, 0.36), icon=1)
+ARDHA_HALASANA = Clip("ardha_halasana", SIDE, SUPINE, (
+    Step(UPRIGHT, 2.1, 3.0, 1), Step(SUPINE, 2.1, 0.1), Step(mirror(UPRIGHT), 2.1, 3.0, 1), Step(SUPINE, 2.1, 0.15)), rest=0.2, mat=(0.98, 0.36), icon=1)
 
 # ------------------------------------------------------------------------------------- sarvangasana and halasana
 # The shoulders lie on a folded blanket, the head on the mat; neck and head do not move.
