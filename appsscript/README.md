@@ -5,7 +5,7 @@ every route the app uses, and the Sheet it keeps its data in doubles as a databa
 extend. It costs nothing, needs no computer left running, and keeps the studio's data in the studio's own Drive.
 
 - [`dist/Code.gs`](dist/Code.gs): the one file to paste, built from [`src/`](src/) and `content/studio.json`.
-- [`dist/appsscript.json`](dist/appsscript.json): the manifest (optional, see step 3).
+- [`dist/appsscript.json`](dist/appsscript.json): the manifest (see step 3).
 
 Contents: [Set up](#set-up-5-minutes) ·
 [Clearing test data or starting again](#clearing-test-data-or-starting-again) ·
@@ -22,13 +22,14 @@ Contents: [Set up](#set-up-5-minutes) ·
 2. **The code.** In the Sheet: Extensions → Apps Script. Select everything in `Code.gs` and delete it. Open
    [`dist/Code.gs`](dist/Code.gs) on GitHub, click **Copy raw file** (or **Raw**, then select all), paste it into the
    editor and click Save (the disk icon).
-3. **The manifest (optional).** Code.gs works without it. It sets the project's time zone to India (for the
-   execution log) and states the one permission the script needs. To paste it: Project Settings (the gear) → tick
-   **Show "appsscript.json" manifest file in editor** → back in the Editor, open `appsscript.json`, replace its
+3. **The manifest.** It states the permissions the script needs and switches on Google's Drive service, for the
+   teacher's video clips, and sets the project's time zone to India (for the execution log). To paste it: Project
+   Settings (the gear) → tick **Show "appsscript.json" manifest file in editor** → back in the Editor, open `appsscript.json`, replace its
    contents with [`dist/appsscript.json`](dist/appsscript.json), Save.
 4. **Run setup.** In the toolbar's function menu pick **setup**, click **Run**, then **Review permissions**, choose
-   your account and click **Allow**. It asks for one permission: to see and edit the spreadsheet the script is
-   installed in, and no other file. If Google shows "Google hasn't verified this app", that is expected for a script
+   your account and click **Allow**. It asks for three permissions: to see and edit the spreadsheet the script is
+   installed in, to see and edit the Drive files the script makes itself (the clips), and no other file, and to connect
+   to an external service (Google Drive). If Google shows "Google hasn't verified this app", that is expected for a script
    of one's own: click **Advanced** → **Go to … (unsafe)** → Allow. The execution log then shows the **teacher
    sign-up code** (give it to the teacher; it works once) and the group code. Both stay in the hidden `settings` tab.
 5. **Deploy.** Deploy → New deployment → the gear next to "Select type" → **Web app**. Description: "v1.1".
@@ -360,6 +361,10 @@ curl -sL "$URL" -H 'Content-Type: text/plain' \
 | `GET /teacher/students/{user_id}/asanas`, `…/asanas/{item}` | teacher | | the same as `/me/asanas` and `/me/asanas/{item}`, for that student; `no_student` |
 | `POST /teacher/students/{user_id}/feedback` | teacher | yes | `{item, text}` → `{ok, id}`: the teacher's word on one item, which the student sees with its history; `unknown_item`, `no_student` |
 | `POST /teacher/students/{user_id}/password` | teacher | yes | a new 8-letter password, the student signed out everywhere → `{password}`, for the teacher to pass on (the student can change it from the Me tab); `no_student` |
+| `GET /clips` | approved student, teacher | | `{clips: [{id, item, url, bytes, updated_at}]}`: the teacher's video for an item of the library, one per item at most; `url` is its public download at Google |
+| `POST /teacher/clips` | teacher | yes | `{item, bytes}` (20 MB at most) → `{id, upload_url}`: opens an upload at Google; the phone PUTs the MP4 to `upload_url`, which is good for a week and needs no login; `unknown_item`, `drive_full`, `drive_failed` |
+| `POST /teacher/clips/{clip_id}/finish` | teacher | yes | once the file has arrived whole → `{clip}`: shared by link and shown, in place of the item's clip before it; asked again, the same answer; `clip_not_arrived`, `no_clip` |
+| `DELETE /teacher/clips/{clip_id}` | teacher | yes | → `{ok}`: no longer given to anyone, its link closed and its file in the trash of the studio's Drive |
 | `GET /teacher/insights?lang=` | teacher | | the last 14 days of classes (named in `lang`), mood change, student counts, the last 20 feedback notes; `questions.count` is 0 |
 | `GET /teacher/shared` | teacher | | `{shared: [{id, user_id, name, text, created_at}]}`, newest first, at most 50 |
 
@@ -385,6 +390,7 @@ the end of the header row, under the lock.
 | `solo_sessions` | id, user_id, started_at, ended_at, request_id | a student's practice on their own; its items are the `practice` rows with its id; `request_id` the phone's id for the send, so a send repeated days later is written once |
 | `asana_feedback` | id, student_id, item, text, created_at | the teacher's feedback to one student on one item |
 | `library` | key, type, level, sanskrit, name, english, aliases, source | the asanas, pranayama and meditation the curricula draw on; type `asana`/`pranayama`/`meditation`, level 1 to 3, aliases comma-separated |
+| `clips` | id, item, state, file_id, link_id, bytes, created_at, changed_at | the teacher's videos, one row per upload: `state` is `uploading`, `live`, `closing` (off the app, its file still to be taken away) or `removed`; `file_id` is the file's id in Drive, `link_id` the permission that lets anyone with the link read it |
 | `curricula` | key, name, name_hi, name_mr, level, about, about_hi, about_mr, source | the curricula the teacher picks from; the first is the default |
 | `curriculum_items` | curriculum, position, item, dose, unit, cue, cue_hi, cue_mr | each curriculum's items in order; `dose` a number, as many as the unit says (words after it are ignored; an empty one shows the unit alone); unit `breaths`, `seconds`, `minutes`, `rounds` or `strokes` |
 | `feedback` | id, user_id, screen, text, created_at | |
@@ -486,13 +492,20 @@ so its time grows with the rows. Measured on the Node fakes with a seeded year (
 took 0.26 to 0.27 s, against 1 ms with a fresh tab; Sheets reads cells more slowly than the fakes, so the live cost is
 higher. The remedy, once a year: copy the `practice` tab, name the copy `practice_2026`, and delete the copied rows
 from `practice` (the app reads only `practice`).
-- No triggers run on a timer, no URL fetches, no e-mail: none of those quotas apply.
+- *URL fetches: 20,000 a day.* Only the teacher's clips use them: about six calls for each one uploaded, none for
+  one watched.
+- No triggers run on a timer, no e-mail: none of those quotas apply.
 
 ## Security
 
-- **One permission.** Code.gs carries `@OnlyCurrentDoc` and the manifest asks only for
-  `spreadsheets.currentonly`: the script can open the spreadsheet it is bound to and no other file in the owner's
-  Drive. It uses no Drive, mail or network service.
+- **Few permissions.** Code.gs carries `@OnlyCurrentDoc` and the manifest asks for `spreadsheets.currentonly`, the
+  spreadsheet the script is bound to; `drive.file`, the files in Drive the script made itself; and
+  `script.external_request`, which its calls to the Drive API need. It can open no other file in the owner's Drive.
+- **The script's Google token stays in the script.** It opens the Sheet too, so a phone is never given it: to upload a
+  clip, a phone gets the address of one upload, which takes one file of the size announced and nothing else.
+- **The teacher's clips are open to anyone who has their link.** The app gives the links to approved members only, and
+  Google lists them in no search, but a link passed on works for whoever gets it, without signing in, until the clip is
+  replaced or removed. A file in Drive's trash still opens by its link, so the link is closed first.
 - **Execute as me, access anyone.** Requests run as the owner without a Google sign-in; the app authenticates its
   users itself. The URL is the only address of the backend: it is not in this repository.
 - **Passwords** are salted (16 random bytes) and stretched: 100 SHA-256 digests in a row, each over about 128,000
@@ -602,6 +615,10 @@ done
   with a preferred batch and the placement, tags (given, changed, removed, the rules), each student's sequence by
   tag and a class's own for everyone, what a class review covers, an intake with any answer left out, a closed batch,
   a tag against a level batch's own sequence, the practice summary's past sequences, a tag given once a class has begun.
+- [`clips.test.mjs`](test/clips.test.mjs): the teacher's clips on a stand-in for Google Drive
+  ([`test/drive.mjs`](test/drive.mjs), which also serves the dev backend): an upload, one that broke off, replacing and
+  removing, a file Drive would not take away, the folder, who may do what, Drive full or failing, and that the script's
+  token is in no answer, log, tab, property or cache.
 - [`update.test.mjs`](test/update.test.mjs): the move of a v1.0 Sheet in use to the batches of v1.1: tags, the log,
   the streak and the practice as they were, a class checked in to that day kept and answerable, the teacher placing
   everyone again, a closed batch refusing; a level batch closed before the move, and a batch of the owner's own; run
