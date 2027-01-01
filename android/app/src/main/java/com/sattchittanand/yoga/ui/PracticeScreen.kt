@@ -67,11 +67,12 @@ fun PracticeScreen(vm: AppViewModel) {
         ItemHistoryScreen(vm, item, null) { open = null }
         return
     }
+    val items = vm.itemsOf().orEmpty()
     if (all) {
         BackHandler { all = false }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             BackHeader(stringResource(R.string.each_item), { all = false })
-            ItemList(vm, vm.items, teacherViewing = false, reload = { vm.loadItems() }) { open = it }
+            ItemList(vm, items, teacherViewing = false, reload = { vm.loadItems() }) { open = it }
         }
         return
     }
@@ -97,9 +98,9 @@ fun PracticeScreen(vm: AppViewModel) {
         MonthCard(vm)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.each_item), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            if (vm.items.isNotEmpty()) TextButton(onClick = { all = true }) { Text(stringResource(R.string.all)); Chevron() }
+            if (items.isNotEmpty()) TextButton(onClick = { all = true }) { Text(stringResource(R.string.all)); Chevron() }
         }
-        ItemTiles(vm, vm.items, reload = { vm.loadItems() }) { open = it }
+        ItemTiles(vm, items, reload = { vm.loadItems() }) { open = it }
     }
 }
 
@@ -118,7 +119,7 @@ private fun PractiseCard(onClick: () -> Unit) {
     }
 }
 
-/** A practice on one's own: its length, [moment] (its day, or its time of day) and its items, cut to [lines]. */
+/** A practice on one's own: its length, [moment] (its time of day) and its items. */
 @Composable
 fun SoloDay(s: SoloSession, moment: String, curricula: Curricula?) {
     Column {

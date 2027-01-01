@@ -297,7 +297,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
  *  sore knee, the week. */
 @Composable
 private fun Suggestions(vm: AppViewModel) {
-    val mine = vm.items.firstOrNull()?.let { vm.curricula?.library?.get(it.item)?.short(vm.prefs.lang) }
+    val mine = vm.itemsOf()?.firstOrNull()?.let { vm.curricula?.library?.get(it.item)?.short(vm.prefs.lang) }
     val chips = listOfNotNull(
         Triple(Icons.Filled.Event, stringResource(R.string.sugg_class), stringResource(R.string.sugg_class_ask)),
         Triple(Icons.Filled.Healing, stringResource(R.string.sugg_knee), stringResource(R.string.sugg_knee_ask)),

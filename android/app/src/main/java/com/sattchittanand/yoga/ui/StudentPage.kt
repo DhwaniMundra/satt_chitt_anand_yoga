@@ -66,14 +66,7 @@ import com.sattchittanand.yoga.formatPhone
 fun StudentPage(vm: AppViewModel, id: Int, pages: Pages) {
     val s = vm.students.firstOrNull { it.user.id == id }
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    var read by rememberSaveable { mutableStateOf(false) } // [AppViewModel.items] are this student's
-    LaunchedEffect(s == null) {
-        if (s == null) vm.loadStudents()
-        else if (!read || vm.items.isEmpty()) {
-            vm.loadItems(id)
-            read = true
-        }
-    }
+    LaunchedEffect(s == null) { if (s == null) vm.loadStudents() else if (vm.itemsOf(id) == null) vm.loadItems(id) }
     val context = LocalContext.current
     OpenedPage(stringResource(R.string.student), pages::back, trailing = {
         if (s != null) IconButton(onClick = { dial(context, s.user.phone) }) { Icon(Icons.Filled.Phone, stringResource(R.string.call_student, s.user.name), tint = Palette.moss) }
@@ -96,7 +89,7 @@ fun StudentPage(vm: AppViewModel, id: Int, pages: Pages) {
                 }
             }
         }
-        PosesWent(vm, s, if (read) vm.items else emptyList(), pages)
+        PosesWent(vm, s, vm.itemsOf(id), pages)
         Access(vm, s) { sheet = "place" }
     }
     if (s != null) when (sheet) {
@@ -254,15 +247,15 @@ private fun Facts(facts: List<Pair<ImageVector, String>>) {
 /** The first poses the student has practised, those with strain or pain before the others, and the way to all. Each opens
  *  its history, where the teacher writes to the student about it. */
 @Composable
-private fun PosesWent(vm: AppViewModel, s: Student, items: List<ItemSummary>, pages: Pages) {
+private fun PosesWent(vm: AppViewModel, s: Student, items: List<ItemSummary>?, pages: Pages) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PartTitle(stringResource(R.string.each_item), Modifier.weight(1f))
-            if (items.isNotEmpty()) TextButton(onClick = { pages.open(What.POSES_WENT, s.user.id) }) { Text(stringResource(R.string.all)); Chevron() }
+            if (!items.isNullOrEmpty()) TextButton(onClick = { pages.open(What.POSES_WENT, s.user.id) }) { Text(stringResource(R.string.all)); Chevron() }
         }
         when {
+            items == null -> Waiting(vm, { vm.loadItems(s.user.id) }, Modifier.fillMaxWidth())
             items.isNotEmpty() -> ItemTiles(vm, items, { vm.loadItems(s.user.id) }) { pages.open(What.POSE_WENT, s.user.id, it) }
-            vm.busy || vm.error != null -> Waiting(vm, { vm.loadItems(s.user.id) }, Modifier.fillMaxWidth())
             else -> Text(stringResource(R.string.no_items_teacher), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         }
     }
@@ -271,10 +264,10 @@ private fun PosesWent(vm: AppViewModel, s: Student, items: List<ItemSummary>, pa
 /** Every pose a student has practised. */
 @Composable
 fun PosesWentPage(vm: AppViewModel, s: Student, pages: Pages) {
-    LaunchedEffect(s.user.id) { if (vm.items.isEmpty()) vm.loadItems(s.user.id) }
+    LaunchedEffect(s.user.id) { if (vm.itemsOf(s.user.id) == null) vm.loadItems(s.user.id) }
     OpenedPage(stringResource(R.string.each_item), pages::back) {
         Text(s.user.name, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-        ItemList(vm, vm.items, teacherViewing = true, reload = { vm.loadItems(s.user.id) }) { pages.open(What.POSE_WENT, s.user.id, it) }
+        ItemList(vm, vm.itemsOf(s.user.id).orEmpty(), teacherViewing = true, reload = { vm.loadItems(s.user.id) }) { pages.open(What.POSE_WENT, s.user.id, it) }
     }
 }
 
@@ -283,12 +276,9 @@ fun PosesWentPage(vm: AppViewModel, s: Student, pages: Pages) {
 /** A new password, and Deactivate or Activate. */
 @Composable
 private fun Access(vm: AppViewModel, s: Student, place: () -> Unit) {
-    val context = LocalContext.current
     val id = s.user.id
     val first = s.user.name.substringBefore(' ')
     var asking by rememberSaveable { mutableStateOf<String?>(null) }
-    // The server has changed the password already: it stays on screen until OK, through a rotation too.
-    var password by rememberSaveable { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (s.deactivated) {
             // Back into their batch or, if that was deleted meanwhile, into one chosen now.
@@ -301,25 +291,38 @@ private fun Access(vm: AppViewModel, s: Student, place: () -> Unit) {
     }
     when (asking) {
         "password" -> Ask(stringResource(R.string.new_password_ask, s.user.name), stringResource(R.string.new_password_why, first), stringResource(R.string.new_password), { asking = null }) {
-            vm.resetPassword(id) { password = it }
+            vm.resetPassword(s.user)
         }
         "deactivate" -> Ask(stringResource(R.string.deactivate_ask, s.user.name), stringResource(R.string.deactivate_why, first), stringResource(R.string.deactivate), { asking = null },
             danger = true) { vm.setStudentStatus(id, "rejected") }
     }
-    password?.let { new ->
-        val message = stringResource(R.string.new_password_is, s.user.name, new)
-        var copied by remember { mutableStateOf(false) }
-        AlertDialog(
-            onDismissRequest = {},
-            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-            confirmButton = { TextButton(onClick = { password = null }) { Text(stringResource(R.string.ok)) } },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { copyPassword(context, new); copied = true }) { Text(stringResource(if (copied) R.string.copied else R.string.copy)) }
-                    TextButton(onClick = { shareText(context, message) }) { Text(stringResource(R.string.share)) }
-                }
-            },
-            text = { Text(message, style = MaterialTheme.typography.titleMedium) },
-        )
+}
+
+/** A student's new password, shown over whatever page is open as it comes. The server has changed it already, so it stays
+ *  until OK, also when Android closes the app while the teacher passes it on. */
+@Composable
+fun NewPassword(vm: AppViewModel) {
+    val context = LocalContext.current
+    var shown by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
+    var copied by remember(shown) { mutableStateOf(false) }
+    LaunchedEffect(vm.newPassword) {
+        vm.newPassword?.let {
+            shown = it
+            vm.newPassword = null
+        }
     }
+    val (name, password) = shown ?: return
+    val message = stringResource(R.string.new_password_is, name, password)
+    AlertDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        confirmButton = { TextButton(onClick = { shown = null }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { copyPassword(context, password); copied = true }) { Text(stringResource(if (copied) R.string.copied else R.string.copy)) }
+                TextButton(onClick = { shareText(context, message) }) { Text(stringResource(R.string.share)) }
+            }
+        },
+        text = { Text(message, style = MaterialTheme.typography.titleMedium) },
+    )
 }
