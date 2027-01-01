@@ -162,6 +162,7 @@ private fun ColumnScope.Progress(upload: Upload) {
         if (!finishing) Text(far, style = MaterialTheme.typography.bodyMedium)
     }
     val bar = Modifier.fillMaxWidth().height(8.dp)
-    if (finishing) LinearProgressIndicator(bar) else LinearProgressIndicator({ upload.fraction }, bar)
-    Text(stringResource(R.string.to_drive), style = MaterialTheme.typography.bodyMedium)
+    val rest = Palette.moss.copy(alpha = 0.2f)
+    if (finishing) LinearProgressIndicator(bar, trackColor = rest) else LinearProgressIndicator({ upload.fraction }, bar, trackColor = rest, drawStopIndicator = { })
+    if (upload.step != UploadStep.MAKING) Text(stringResource(R.string.to_drive), style = MaterialTheme.typography.bodyMedium)
 }

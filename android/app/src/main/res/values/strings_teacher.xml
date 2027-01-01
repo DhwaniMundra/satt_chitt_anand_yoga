@@ -164,8 +164,8 @@
     <string name="activate">Activate</string>
     <string name="deactivated_since">Deactivated since %1$s</string>
     <plurals name="came_later">
-        <item quantity="one">%d said so after class</item>
-        <item quantity="other">%d said so after class</item>
+        <item quantity="one">%d checked in after class</item>
+        <item quantity="other">%d checked in after class</item>
     </plurals>
     <string name="former_student">A former student</string>
 

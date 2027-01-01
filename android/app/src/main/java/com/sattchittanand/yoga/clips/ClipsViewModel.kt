@@ -130,8 +130,8 @@ class ClipsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun carry(draft: Draft) {
-        fun at(step: UploadStep, fraction: Float = 0f) {
-            upload = Upload(draft.item, step, fraction, draft.made?.length() ?: 0)
+        fun at(step: UploadStep, fraction: Float = 0f) { // a cancelled upload's last reports, still on their way, say nothing
+            if (draft === this.draft) upload = Upload(draft.item, step, fraction, draft.made?.length() ?: 0)
         }
         val file = draft.made ?: File(getApplication<Application>().cacheDir, "clip_to_send.mp4").also { to ->
             at(UploadStep.MAKING)
