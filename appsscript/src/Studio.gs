@@ -310,15 +310,34 @@ function ensureWeek_(ctx) {
   }
 }
 
-/** Whether a class's after-class window is open at [now]: from 10 minutes before its end to 12 hours after it. */
-function afterOpen_(session, now) {
-  const end = session.starts_at + session.duration_min * 60000;
-  return end - 10 * 60000 <= now && now <= afterCloses_(session);
+// After a class there are two limits. A mood is that of after class for AFTER_MS_ only: remembered days later it would say
+// nothing of what the class did, and would count in the mood change. That a student came, and how the poses went, they
+// know for longer, and may say until ANSWERS_MS_.
+const AFTER_MS_ = 12 * 3600000;
+const ANSWERS_MS_ = 7 * DAY_MS_;
+
+function endOf_(session) {
+  return session.starts_at + session.duration_min * 60000;
 }
 
-/** The last moment to say how a class went, or for the teacher to change what was in it. */
+/** Whether a class's after-class window is open at [now], for the mood after it: from 10 minutes before its end. */
+function afterOpen_(session, now) {
+  return endOf_(session) - 10 * 60000 <= now && now <= afterCloses_(session);
+}
+
+/** The last moment for the mood after a class, or for the teacher to change what was in it. */
 function afterCloses_(session) {
-  return session.starts_at + session.duration_min * 60000 + 12 * 3600000;
+  return endOf_(session) + AFTER_MS_;
+}
+
+/** The last moment for a student to say that they came to a class, or how its poses went. */
+function answersClose_(session) {
+  return endOf_(session) + ANSWERS_MS_;
+}
+
+/** Whether a student can say at [now] how a class's poses went: from when its after-class window opens. */
+function answersOpen_(session, now) {
+  return afterOpen_(session, now) || (endOf_(session) <= now && now <= answersClose_(session));
 }
 
 /** Sessions that have not ended yet, soonest first: [batch]'s, or every batch's. */
@@ -523,6 +542,11 @@ function shareFor_(ctx, row, lang) {
   if (!link) throw new HttpError_(400, 'no_link');
   const name = batchJson_(batch, row.batch, lang).name;
   return { text: classMessage_(name, row.starts_at, row.duration_min, link, lang) };
+}
+
+/** The check-in of a student who came to a class and gave no mood before it. */
+function cameRow_(ctx, user, session) {
+  return Object.assign({ user_id: user.id, session_id: session.id, phase: 'before', mood: null, created_at: ctx.now }, checkinCopy_(ctx, session));
 }
 
 /** What a check-in row copies from its class for the owner's queries: the batch's name and the India date. */

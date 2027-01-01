@@ -4424,6 +4424,7 @@ function routes_() {
     ['GET', '/curricula', curricula_],
     ['GET', '/clips', clips_],
     ['POST', '/sessions/{session_id}/checkin', checkin_],
+    ['POST', '/sessions/{session_id}/came', came_, OWN_REPLAY_],
     ['POST', '/sessions/{session_id}/practice', sessionPractice_, OWN_REPLAY_],
     ['POST', '/feedback', feedback_, OWN_REPLAY_],
     ['GET', '/teacher/home', teacherHome_],
@@ -4645,6 +4646,7 @@ const BODY_ = {
     preferred_batch: F_.str({ min: 1, max: 40, nullable: true, def: null }),
   },
   checkin: { phase: F_.oneOf(['before', 'after'], REQUIRED_), mood: F_.int({ required: true, ge: 1, le: 5 }) },
+  came: { came: F_.oneOf([true, false], REQUIRED_) },
   feedback: { screen: F_.str({ required: true, max: 40 }), text: F_.str({ required: true, min: 1, max: 2000 }) },
   // A new batch: its days ("tue"), its start in India ("07:00") and its classes' length.
   batch: {
@@ -5940,15 +5942,34 @@ function ensureWeek_(ctx) {
   }
 }
 
-/** Whether a class's after-class window is open at [now]: from 10 minutes before its end to 12 hours after it. */
-function afterOpen_(session, now) {
-  const end = session.starts_at + session.duration_min * 60000;
-  return end - 10 * 60000 <= now && now <= afterCloses_(session);
+// After a class there are two limits. A mood is that of after class for AFTER_MS_ only: remembered days later it would say
+// nothing of what the class did, and would count in the mood change. That a student came, and how the poses went, they
+// know for longer, and may say until ANSWERS_MS_.
+const AFTER_MS_ = 12 * 3600000;
+const ANSWERS_MS_ = 7 * DAY_MS_;
+
+function endOf_(session) {
+  return session.starts_at + session.duration_min * 60000;
 }
 
-/** The last moment to say how a class went, or for the teacher to change what was in it. */
+/** Whether a class's after-class window is open at [now], for the mood after it: from 10 minutes before its end. */
+function afterOpen_(session, now) {
+  return endOf_(session) - 10 * 60000 <= now && now <= afterCloses_(session);
+}
+
+/** The last moment for the mood after a class, or for the teacher to change what was in it. */
 function afterCloses_(session) {
-  return session.starts_at + session.duration_min * 60000 + 12 * 3600000;
+  return endOf_(session) + AFTER_MS_;
+}
+
+/** The last moment for a student to say that they came to a class, or how its poses went. */
+function answersClose_(session) {
+  return endOf_(session) + ANSWERS_MS_;
+}
+
+/** Whether a student can say at [now] how a class's poses went: from when its after-class window opens. */
+function answersOpen_(session, now) {
+  return afterOpen_(session, now) || (endOf_(session) <= now && now <= answersClose_(session));
 }
 
 /** Sessions that have not ended yet, soonest first: [batch]'s, or every batch's. */
@@ -6153,6 +6174,11 @@ function shareFor_(ctx, row, lang) {
   if (!link) throw new HttpError_(400, 'no_link');
   const name = batchJson_(batch, row.batch, lang).name;
   return { text: classMessage_(name, row.starts_at, row.duration_min, link, lang) };
+}
+
+/** The check-in of a student who came to a class and gave no mood before it. */
+function cameRow_(ctx, user, session) {
+  return Object.assign({ user_id: user.id, session_id: session.id, phase: 'before', mood: null, created_at: ctx.now }, checkinCopy_(ctx, session));
 }
 
 /** What a check-in row copies from its class for the owner's queries: the batch's name and the India date. */
@@ -6553,8 +6579,8 @@ function setTag_(ctx) {
   return { ok: true, student: userJson_(student) };
 }
 
-/** After class, how each item went for this student. Open while the "after" check-in is, to one who checked in or
- * whose class it is ([ownClasses_]); a second send replaces the first. Entries with no reaction, no pain and no note
+/** After class, how each item went for this student. Open while answersOpen_, to one who checked in or whose class it
+ * is ([ownClasses_]); a second send replaces the first. Entries with no reaction, no pain and no note
  * are not kept.
  *
  * `seen` names the items whose earlier answers the student's form showed: one of those left out is taken back. An answer
@@ -6570,10 +6596,10 @@ function sessionPractice_(ctx) {
   const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.practice });
   if (user.status !== 'approved') throw new HttpError_(403, 'pending');
   const row = sessionRow_(ctx, path.session_id);
-  if (!afterOpen_(row, ctx.now)) throw new HttpError_(400, 'checkin_closed');
+  if (!answersOpen_(row, ctx.now)) throw new HttpError_(400, 'checkin_closed');
   const own = ownClasses_(ctx, user)(row);
   const library = library_(ctx);
-  const copy = checkinCopy_(ctx, row);
+  const coming = cameRow_(ctx, user, row);
   return ctx.lock(() => {
     const kept = replayed_(ctx.request); // a copy of this send, with its request id, that had the lock first
     if (kept) return kept;
@@ -6582,9 +6608,7 @@ function sessionPractice_(ctx) {
     if (!(joined || own)) throw new HttpError_(400, 'checkin_closed');
     const said = saidEntries_(body.entries, library);
     // Saying how it went records coming to the class, with no mood before, for one who did not check in.
-    if (!joined && said.length) {
-      checkins.insert([Object.assign({ user_id: user.id, session_id: row.id, phase: 'before', mood: null, created_at: ctx.now }, copy)]);
-    }
+    if (!joined && said.length) checkins.insert([coming]);
     const table = ctx.db.t('practice');
     const earlier = table.rows.filter((r) => r.user_id === user.id && r.session_id === row.id);
     const shown = (r) => body.seen === null || body.seen.some((s) => s.item === r.item);
@@ -6670,7 +6694,8 @@ function mondayOf_(ms) {
  * owner deleted is named "A former student", in `lang`. Its items are those of the class's own list, when it has one
  * (`own_sequence`); else of the sequences it covers (`curricula`): the one the teacher chose for it; else those the
  * students who came (checked in, or said how it went) followed in it, in the curricula tab's order; then any other item
- * someone answered, such as a pose taken out of the class after they did. `curriculum` is the first of them, for an app
+ * someone answered, such as a pose taken out of the class after they did. Of those who came (`joined`), `came_later` is how
+ * many said so only after the class had ended. `curriculum` is the first of them, for an app
  * that shows only one. */
 function classReview_(ctx) {
   teacher_(ctx);
@@ -6730,6 +6755,7 @@ function classReview_(ctx) {
     curricula: covered,
     own_sequence: own !== null,
     joined: came.length,
+    came_later: came.filter((c) => c.created_at > endOf_(row)).length,
     answered: Object.keys(answered).length,
     items: items.filter((i) => i.pain.length).concat(items.filter((i) => !i.pain.length)),
   };
@@ -7501,8 +7527,9 @@ function home_(ctx) {
     if (c.phase === 'before') joined[c.session_id] = true;
     else answered[c.session_id] = true;
   });
-  ctx.db.t('practice').rows.forEach((p) => {
-    if (p.user_id === user.id) answered[p.session_id] = true;
+  const practice = ctx.db.t('practice').rows.filter((p) => p.user_id === user.id);
+  practice.forEach((p) => {
+    answered[p.session_id] = true;
   });
   const plan = sessionCurricula_(ctx, user); // each class's sequence for this student
   const sessions = coming.map((r) => {
@@ -7515,7 +7542,8 @@ function home_(ctx) {
   // The class to say how it went: the latest whose after-class window is open, with what was said about it so far
   // (null before an answer), so it can be said or changed. `after_checkin` is one the student checked in to;
   // `after_class` may also be one of theirs (ownClasses_) that they did not check in to (having joined
-  // from the class's message), with `checked_in` saying which.
+  // from the class's message), with `checked_in` saying which. `recent` is every class of theirs that has ended and can
+  // still be answered (answersClose_), the newest first, with `mood_open` while the mood after it can be too.
   const all = ctx.db.t('class_sessions').rows;
   const latest = (list) => list.filter((s) => afterOpen_(s, ctx.now)).sort((a, b) => b.starts_at - a.starts_at)[0];
   const said = (open) => {
@@ -7527,7 +7555,7 @@ function home_(ctx) {
     const mood = checkins.filter((c) => c.session_id === open.id && c.phase === 'after').map((c) => c.mood)[0];
     out.said = !answered[open.id] ? null : {
       mood: mood === undefined ? null : mood,
-      items: ctx.db.t('practice').rows.filter((p) => p.user_id === user.id && p.session_id === open.id)
+      items: practice.filter((p) => p.session_id === open.id)
         .map((p) => ({ item: p.item, reaction: p.reaction, pain: p.pain, note: p.note })),
     };
     return out;
@@ -7535,6 +7563,9 @@ function home_(ctx) {
   const own = ownClasses_(ctx, user);
   const afterJoined = latest(all.filter((s) => joined[s.id]));
   const afterOwn = latest(all.filter((s) => joined[s.id] || own(s)));
+  const recent = all.filter((s) => endOf_(s) <= ctx.now && answersOpen_(s, ctx.now) && (joined[s.id] || own(s)))
+    .sort((a, b) => b.starts_at - a.starts_at)
+    .map((s) => Object.assign(said(s), { mood_open: afterOpen_(s, ctx.now), closes_at: isoTime_(answersClose_(s)) }));
   // Classes are for approved students only: one waiting or removed gets none, nor a class to say how it went.
   return {
     user: userJson_(user),
@@ -7543,6 +7574,7 @@ function home_(ctx) {
     sessions: sessions,
     after_checkin: member ? said(afterJoined) : null,
     after_class: member ? said(afterOwn) : null,
+    recent: member ? recent : [],
     group_link: member ? ctx.db.setting('group_link') : null,
   };
 }
@@ -7559,8 +7591,6 @@ function checkin_(ctx) {
   // to can be answered after it in any case.
   const own = ownClasses_(ctx, user)(row);
   if (body.phase === 'before' && user.role === 'student' && !own) throw new HttpError_(403, 'other_batch');
-  const start = row.starts_at;
-  const end = start + row.duration_min * 60000;
   const entry = (phase, mood) => Object.assign({ user_id: user.id, session_id: row.id, phase: phase, mood: mood, created_at: ctx.now },
     checkinCopy_(ctx, row));
   const before = entry('before', body.phase === 'before' ? body.mood : null);
@@ -7571,7 +7601,7 @@ function checkin_(ctx) {
     const mine = (phase) => checkins.rows.filter((c) => c.user_id === user.id && c.session_id === row.id && c.phase === phase)[0];
     const joined = mine('before');
     const open = body.phase === 'before'
-      ? start - CHECKIN_BEFORE_MIN_ * 60000 <= ctx.now && ctx.now <= end
+      ? row.starts_at - CHECKIN_BEFORE_MIN_ * 60000 <= ctx.now && ctx.now <= endOf_(row)
       : afterOpen_(row, ctx.now) && Boolean(joined || own);
     if (!open) throw new HttpError_(400, 'checkin_closed');
     const existing = mine(body.phase);
@@ -7582,6 +7612,35 @@ function checkin_(ctx) {
     else checkins.insert(joined ? [after] : [before, after]);
   }, true);
   return { ok: true, stats: practiceStats_(ctx, user) };
+}
+
+/** "I was in class": records that the student came to a class of theirs, as a check-in with no mood, from its start until
+ * answersClose_; said again, it changes nothing. `came` false takes that back, while nothing is said of the class, unless
+ * they had checked in before the class ended; a student who never said they came is not noted as away. */
+function came_(ctx) {
+  const user = currentUser_(ctx);
+  const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.came });
+  if (user.status !== 'approved') throw new HttpError_(403, 'pending');
+  const row = sessionRow_(ctx, path.session_id);
+  const own = ownClasses_(ctx, user)(row);
+  const coming = cameRow_(ctx, user, row);
+  return ctx.lock(() => {
+    const kept = replayed_(ctx.request); // a copy of this send, with its request id, that had the lock first
+    if (kept) return kept;
+    const checkins = ctx.db.t('checkins');
+    const mine = checkins.rows.filter((c) => c.user_id === user.id && c.session_id === row.id);
+    const joined = mine.filter((c) => c.phase === 'before')[0];
+    if (!(joined || own)) throw new HttpError_(403, 'other_batch');
+    if (ctx.now < row.starts_at) throw new HttpError_(400, 'checkin_closed');
+    if (ctx.now > answersClose_(row)) throw new HttpError_(400, 'after_closed');
+    if (body.came && !joined) checkins.insert([coming]);
+    if (!body.came && joined) {
+      const said = mine.length > 1 || ctx.db.t('practice').rows.some((p) => p.user_id === user.id && p.session_id === row.id);
+      if (said || joined.created_at <= endOf_(row)) throw new HttpError_(409, 'already_said');
+      checkins.remove([joined]);
+    }
+    return keepAnswer_(ctx.request, { ok: true, stats: practiceStats_(ctx, user) });
+  }, true);
 }
 
 /** Feedback on the app. The lock holds the feedback tab alone. */
@@ -8084,15 +8143,15 @@ function dashboardBlocks_(ss) {
     ['D5', 'Mood per class', 'Average mood after and before class, all classes so far. 1 very low to 5 great.',
       '=IFERROR(QUERY(' + checkins + ', "select ' + c.class + ', avg(' + c.mood + ') where ' + c.user_id + ' is not null group by ' +
         c.class + ' pivot ' + c.phase + '", 1), "No check-ins yet")', { 'E6:F13': '0.0' }],
-    ['A16', 'Students', 'Every student, newest first, with their batch and the number of classes they came to: checked in ' +
-      'before, or said after class how it went.',
+    ['A16', 'Students', 'Every student, newest first, with their batch and the number of classes they came to: checked in, ' +
+      'before class or after it, or said how it went.',
       '=IFERROR(QUERY({' + [col('users', u.name), col('users', u.phone), col('users', u.status), col('users', u.batch), col('users', u.lang),
         'ARRAYFORMULA(IF(' + col('users', u.id) + ' = "", , COUNTIFS(' + col('checkins', c.user_id) + ', ' + col('users', u.id) + ', ' +
           col('checkins', c.phase) + ', "before")))', col('users', u.created_at), col('users', u.role)].join(', ') +
         "}, \"select Col1, Col2, Col3, Col4, Col5, Col6, Col7 where Col8 = 'student' order by Col7 desc label Col1 'name', Col2 'phone', " +
         "Col3 'status', Col4 'batch', Col5 'language', Col6 'classes joined', Col7 'signed up'\", 0), \"No students yet\")", { 'G17:G': DATE_FORMAT_ }],
-    ['H16', 'Attendance per class', 'Everyone who came to each class, newest first: who checked in before it, and who said ' +
-      'after it how it went without checking in.',
+    ['H16', 'Attendance per class', 'Everyone who came to each class, newest first: who checked in, before it or after, and ' +
+      'who said how it went without checking in.',
       '=IFERROR(QUERY(' + checkins + ', "select ' + c.class_date + ', ' + c.class + ', count(' + c.user_id + ') where ' + c.phase +
         " = 'before' group by " + c.class_date + ', ' + c.class + ' order by ' + c.class_date + ' desc label count(' + c.user_id +
         ") 'joined'\", 1), \"No check-ins yet\")", { 'H17:H': 'ddd d mmm yyyy' }],
@@ -8398,7 +8457,7 @@ const NUMBERS_ABOUT_ = 'Counts only. Left out: the teacher, anyone whose name st
   'The total may be quoted, a single week not: when one student came in it, its numbers are that student\'s.';
 // The columns after the week's Monday: [what numbers_ counts, the heading, the definition under it].
 const NUMBERS_ = [
-  ['classes', 'Classes', 'Classes at least one student came to: checked in before, or said after it how it went.'],
+  ['classes', 'Classes', 'Classes at least one student came to: checked in, before it or after, or said how it went.'],
   ['students', 'Students', 'Different students who came to a class or practised on their own. The total counts each student once, so it is not ' +
     'the sum of the weeks.'],
   ['attendances', 'Attendances', 'Students at each class, added up: five students at one class are 5.'],

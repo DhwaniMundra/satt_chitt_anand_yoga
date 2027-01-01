@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from './fakes.mjs';
-import { awayFromClass, classStarted, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
+import { awayFromClass, classStarted, DAY, freshBackend, MIN, signup, teacherAndCode, WEDNESDAY_6AM } from './helpers.mjs';
 
 const CONTENT = JSON.parse(readFileSync(join(ROOT, '..', 'content', 'curriculum.json'), 'utf8'));
 const TEACHER = JSON.parse(readFileSync(join(ROOT, '..', 'content', 'studio.json'), 'utf8')).teacher.short; // per language
@@ -146,7 +146,9 @@ test('the after-class window and the checks on what is sent', () => {
   assert.deepEqual(bad.map((e) => e.type + ' ' + e.loc.join('.')),
     ['less_than_equal body.entries.0.reaction', 'less_than_equal body.entries.0.pain', 'model_type body.entries.1']);
   assert.equal(practice(b, s.token, id, 'vajrasana').body.detail[0].type, 'list_type');
-  b.state.offsetMs += 13 * 60 * MIN;
+  b.state.offsetMs += 5 * MIN + 7 * DAY;
+  assert.equal(practice(b, s.token, id, [{ item: 'vajrasana', reaction: 4 }]).status, 200, 'seven days after its end, still');
+  b.state.offsetMs += MIN;
   assert.equal(practice(b, s.token, id, [{ item: 'vajrasana', reaction: 3 }]).body.detail, 'checkin_closed');
 });
 
