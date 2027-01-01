@@ -89,8 +89,8 @@ each tour shot with its UI dump beside it (`<name>.xml`, every element's bounds)
 made from them in `tours/`. Only what the README and the iteration log show goes in `docs/media/`.
 
 ```bash
-python3 scripts/capture_tour.py v1.1                       # one version's screenshots and recordings (6 GB emulator)
-python3 scripts/two_phone_test.py v1.1-two-phones PILOT1   # two 2 GB emulators, one dev backend, an empty Sheet
+python3 scripts/capture_tour.py v1.2                       # one version's screenshots and recordings (6 GB emulator)
+python3 scripts/two_phone_test.py v1.2-two-phones PILOT1   # two 2 GB emulators, one dev backend, an empty Sheet
 scripts/setup_media.sh                                     # once: tools/media-venv
 tools/media-venv/bin/python scripts/make_figures.py        # hero, GIF strips, contact sheets
 tools/media-venv/bin/python scripts/make_diagrams.py       # the diagrams

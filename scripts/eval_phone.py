@@ -174,14 +174,6 @@ def labels():
     return [p.label(n) for n, _ in p.nodes() if p.label(n)]
 
 
-def own_asana(number, lang):
-    """The name on the chip that asks about the student's own asana: the first of theirs, as the server orders them."""
-    token = p.call("POST", "/auth/login", body={"phone": number, "password": "demo123"})["token"]
-    first = p.call("GET", "/me/asanas", token)["items"][0]["item"]
-    item = next(i for i in p.call("GET", f"/curricula?lang={lang}", token)["library"] if i["key"] == first)
-    return item["name"] if lang == "en" else item["sanskrit"]
-
-
 def log_in(number):
     p.launch(fresh=True)
     p.tap("I'm a student")
@@ -191,31 +183,6 @@ def log_in(number):
     p.hide_keyboard()
     p.tap("Log in", exact=True, last=True)
     time.sleep(4)
-
-
-def conversation():
-    """All the chat shows, from its top to its end: the words, and those of a picture (the plant of an answer). The
-    question is the first. The app shows a reply from its start, so the page is first moved down to the question."""
-    def move(down):
-        """Moves the chat by half of what it shows, with a finger beside its cards, and gives what it then shows."""
-        x1, y1, _, y2 = p.bounds(p.scroller(p.ET.fromstring(p.hierarchy())))
-        ends = [y2 - 60, y1 + (y2 - y1) // 2]
-        start, end = ends if down else ends[::-1]
-        p.adb("shell", "input", "swipe", str(x1 + 30), str(start), str(x1 + 30), str(end), "600")
-        time.sleep(1)
-        return shown()
-
-    def shown():
-        view = p.scroller(p.ET.fromstring(p.hierarchy()))
-        return [p.label(n) for n in view.iter() if p.label(n)]
-
-    seen = shown()
-    while (above := move(down=False)) != seen:
-        seen = above
-    while (now := move(down=True)) != seen[-len(now):]:
-        over = next((n for n in range(min(len(seen), len(now)), 0, -1) if seen[-n:] == now[:n]), 0)
-        seen += now[over:]
-    return seen
 
 
 def split_cards(shown, wrote, answers):
@@ -260,12 +227,9 @@ def ask(s, how, lang, number):
     while time.time() < deadline and s["sugg_class"] not in labels():
         time.sleep(3)
     if s["chat_clear"] in labels():
-        p.tap(s["chat_clear"], exact=True)
-        p.find(s["chat_clear_ask"])
-        p.tap(s["chat_clear"], exact=True, last=True)
-        p.find(s["sadhana_hello"])
+        p.clear_chat(lang)
     if how in CHIPS:
-        asana = own_asana(number, lang) if how == "sugg_asana" else ""
+        asana = p.own_asana(number, lang) if how == "sugg_asana" else ""
         question = s[how].replace("%1$s", asana)
         p.tap_chip(asana or s[CHIPS[how]], among=s["sugg_class"])
     else:
@@ -280,7 +244,7 @@ def ask(s, how, lang, number):
             break
     took = time.time() - start
     time.sleep(1)
-    shown = conversation()
+    shown = p.conversation()
     shown = shown[shown.index(question) + 1:]
     names = {s[k]: TOOL_NAMES[k] for k in TOOL_NAMES}
     used = next((i for i, text in enumerate(shown) if all(part in names for part in text.split(" · "))), None)

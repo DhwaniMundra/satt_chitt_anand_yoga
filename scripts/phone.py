@@ -626,6 +626,52 @@ def frame(start: str | None, through: str) -> None:
     print(f"frame: '{start}' to '{through}' stopped {at - target} px from its place")
 
 
+# ---- the Ask tab ----
+
+def own_asana(number: str, lang: str, password: str = "demo123") -> str:
+    """The name on the chip that asks about the student's own asana: the first of theirs, as the server orders them."""
+    token = call("POST", "/auth/login", body={"phone": number, "password": password})["token"]
+    first = call("GET", "/me/asanas", token)["items"][0]["item"]
+    item = next(i for i in call("GET", f"/curricula?lang={lang}", token)["library"] if i["key"] == first)
+    return item["name"] if lang == "en" else item["sanskrit"]
+
+
+def conversation() -> list[str]:
+    """All the Ask tab's chat shows, from its top to its end: the words, and those of a picture (the plant of an answer). The
+    question is the first. The app shows a reply from its start, so the page is first moved down to the question."""
+    def move(down: bool) -> list[str]:
+        """Moves the chat by half of what it shows, with a finger beside its cards, and gives what it then shows."""
+        x1, y1, _, y2 = bounds(scroller(ET.fromstring(hierarchy())))
+        ends = [y2 - 60, y1 + (y2 - y1) // 2]
+        start, end = ends if down else ends[::-1]
+        adb("shell", "input", "swipe", str(x1 + 30), str(start), str(x1 + 30), str(end), "600")
+        time.sleep(1)
+        return shown()
+
+    def shown() -> list[str]:
+        view = scroller(ET.fromstring(hierarchy()))
+        return [label(n) for n in view.iter() if label(n)]
+
+    seen = shown()
+    while (above := move(down=False)) != seen:
+        seen = above
+    while (now := move(down=True)) != seen[-len(now):]:
+        over = next((n for n in range(min(len(seen), len(now)), 0, -1) if seen[-n:] == now[:n]), 0)
+        seen += now[over:]
+    return seen
+
+
+def clear_chat(lang: str = "en") -> None:
+    """Clears the chat, which the app asks about first."""
+    said = words(lang)
+    tap(said["chat_clear"], exact=True)
+    find(said["chat_clear_ask"])
+    tap(said["chat_clear"], exact=True, last=True)
+    find(said["sadhana_hello"])
+
+
+# ---- the phone ----
+
 def screenshot(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], check=True, capture_output=True).stdout)
