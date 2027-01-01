@@ -1597,91 +1597,2713 @@ const CURRICULUM = {
 // ---------- generated from content/pose_info.json ----------
 
 const POSE_INFO = {
-  "about": "PLACEHOLDER TEXT, not advice: two items, to build the Library with. Drafts for the teacher to confirm; students never see one.",
+  "about": "First drafts for the teacher to read, edit and confirm, in our own words, from the Common Yoga Protocol (Ministry of AYUSH), other Indian government and yoga-school texts, and the medical pages named under each item.",
   "items": {
     "tadasana": {
       "body_parts": {
         "en": [
-          "Placeholder body part"
+          "Back",
+          "Legs",
+          "Ankles"
         ],
         "hi": [
-          "नमूना अंग"
+          "पीठ",
+          "पैर",
+          "टखने"
         ],
         "mr": [
-          "नमुना अवयव"
+          "पाठ",
+          "पाय",
+          "घोटे"
         ]
       },
       "benefits": {
         "en": [
-          "Placeholder benefit one",
-          "Placeholder benefit two"
+          "Improves posture",
+          "Helps you stand steadily",
+          "Stretches the whole body"
         ],
         "hi": [
-          "नमूना लाभ एक",
-          "नमूना लाभ दो"
+          "शरीर की मुद्रा सुधारता है",
+          "स्थिर खड़े रहने में मदद करता है",
+          "पूरे शरीर में खिंचाव लाता है"
         ],
         "mr": [
-          "नमुना फायदा एक",
-          "नमुना फायदा दोन"
+          "शरीराची ठेवण सुधारते",
+          "स्थिर उभे राहायला मदत करते",
+          "संपूर्ण शरीराला ताण देते"
         ]
       },
       "cautions": {
         "en": [
-          "Placeholder caution"
+          "Skip it during a dizzy spell; if unsteady, stand by a wall",
+          "Keep the heels down with arthritis or varicose veins",
+          "With a frozen shoulder, do not raise the arms"
         ],
         "hi": [
-          "नमूना सावधानी"
+          "चक्कर आ रहा हो तो न करें; संतुलन न बने तो दीवार के पास खड़े हों",
+          "गठिया या वैरिकोज़ नसें हों तो एड़ियाँ न उठाएँ",
+          "कंधा जकड़ा हो तो बाँहें ऊपर न उठाएँ"
         ],
         "mr": [
-          "नमुना सावधगिरी"
+          "चक्कर येत असताना करू नका; तोल जात असल्यास भिंतीजवळ उभे राहा",
+          "संधिवात किंवा व्हेरिकोज व्हेन्स असल्यास टाचा उचलू नका",
+          "खांदा आखडला असल्यास हात वर उचलू नका"
         ]
       },
       "sources": [
-        "Placeholder source"
+        "Common Yoga Protocol (Ministry of AYUSH), p. 15, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 16-17, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 5, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 110, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf"
+      ]
+    },
+    "vrikshasana": {
+      "body_parts": {
+        "en": [
+          "Legs",
+          "Ankles",
+          "Hips"
+        ],
+        "hi": [
+          "पैर",
+          "टखने",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाय",
+          "घोटे",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Improves balance",
+          "Strengthens the legs",
+          "Helps concentration"
+        ],
+        "hi": [
+          "संतुलन सुधारता है",
+          "पैर मज़बूत करता है",
+          "एकाग्रता में मदद करता है"
+        ],
+        "mr": [
+          "तोल सुधारते",
+          "पाय मजबूत करते",
+          "एकाग्रतेला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with vertigo, arthritis or varicose veins",
+          "With high blood pressure, keep the hands at the chest, not overhead",
+          "Hold a wall if you are older or unsteady",
+          "Skip it in the last months of pregnancy"
+        ],
+        "hi": [
+          "चक्कर की समस्या, गठिया या वैरिकोज़ नसें हों तो न करें",
+          "उच्च रक्तचाप हो तो हाथ छाती के सामने रखें, सिर के ऊपर नहीं",
+          "उम्र ज़्यादा हो या संतुलन न बने तो दीवार पकड़ें",
+          "गर्भावस्था के आख़िरी महीनों में न करें"
+        ],
+        "mr": [
+          "चक्कर येण्याचा त्रास, संधिवात किंवा व्हेरिकोज व्हेन्स असल्यास करू नका",
+          "उच्च रक्तदाब असल्यास हात छातीसमोर ठेवा, डोक्यावर नाही",
+          "वय जास्त असल्यास किंवा तोल जात असल्यास भिंत धरा",
+          "गर्भारपणाच्या शेवटच्या महिन्यांत करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 15-16, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 110, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 9, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Physical Education and Yog, Practical 23 (NIOS), contraindication and benefits, pp. 65-66, https://digital.nios.ac.in/content/373en/Pract/23.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Know the Asana: Eka Pada Pranamasana, http://www.yogamag.net/archives/2010s/2011/1109/1109kta.html",
+        "Yoga protocol for Pregnant Ladies (Morarji Desai National Institute of Yoga), by trimester, https://www.yogamdniy.nic.in/files/pdf/Yoga-protocol-for-Pregnant-Ladies.pdf"
+      ]
+    },
+    "padahastasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Legs"
+        ],
+        "hi": [
+          "पीठ",
+          "पैर"
+        ],
+        "mr": [
+          "पाठ",
+          "पाय"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Makes the spine more flexible",
+          "Stretches the backs of the legs"
+        ],
+        "hi": [
+          "रीढ़ को लचीला बनाता है",
+          "पैरों के पिछले हिस्से में खिंचाव लाता है"
+        ],
+        "mr": [
+          "पाठीचा कणा लवचिक करते",
+          "पायांच्या मागच्या बाजूला ताण देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure, heart disease or glaucoma",
+          "Skip it with back or neck pain, or a slipped disc",
+          "Skip it in pregnancy or with vertigo",
+          "Skip it with a hernia, ulcer, belly inflammation or strong short sight"
+        ],
+        "hi": [
+          "उच्च रक्तचाप, हृदय रोग या काला मोतिया हो तो न करें",
+          "पीठ या गर्दन में दर्द हो, या स्लिप डिस्क हो तो न करें",
+          "गर्भावस्था में या चक्कर की समस्या हो तो न करें",
+          "हर्निया, अल्सर, पेट में सूजन हो या चश्मे का माइनस नंबर ज़्यादा हो तो न करें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब, हृदयविकार किंवा काचबिंदू असल्यास करू नका",
+          "पाठ किंवा मान दुखत असल्यास, किंवा स्लिप डिस्क असल्यास करू नका",
+          "गर्भारपणात किंवा चक्कर येण्याचा त्रास असल्यास करू नका",
+          "हर्निया, अल्सर, पोटात सूज असल्यास किंवा चष्म्याचा मायनस नंबर जास्त असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 16, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 111, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 42 (forward bends with backache or neck spondylitis), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 57, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 8, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Jasien et al., Intraocular Pressure Rise during Four Common Yoga Positions (PLOS ONE 2015), Results, https://pmc.ncbi.nlm.nih.gov/articles/PMC4689525/"
+      ]
+    },
+    "ardha_chakrasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Chest",
+          "Hips"
+        ],
+        "hi": [
+          "पीठ",
+          "छाती",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाठ",
+          "छाती",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Makes the spine more flexible",
+          "Strengthens the back",
+          "Opens the chest"
+        ],
+        "hi": [
+          "रीढ़ को लचीला बनाता है",
+          "पीठ मज़बूत करता है",
+          "छाती खोलता है"
+        ],
+        "mr": [
+          "पाठीचा कणा लवचिक करते",
+          "पाठ मजबूत करते",
+          "छाती उघडते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with vertigo or if you lose your balance",
+          "With high blood pressure, bend only a little",
+          "With back, neck or shoulder pain, bend gently or skip it; never drop the head back",
+          "Skip it in pregnancy"
+        ],
+        "hi": [
+          "चक्कर की समस्या हो या संतुलन बिगड़ता हो तो न करें",
+          "उच्च रक्तचाप हो तो थोड़ा ही झुकें",
+          "पीठ, गर्दन या कंधे में दर्द हो तो धीरे झुकें या न करें; सिर पीछे न गिराएँ",
+          "गर्भावस्था में न करें"
+        ],
+        "mr": [
+          "चक्कर येण्याचा त्रास असल्यास किंवा तोल जात असल्यास करू नका",
+          "उच्च रक्तदाब असल्यास थोडेच वाका",
+          "पाठ, मान किंवा खांदा दुखत असल्यास हळू वाका किंवा करू नका; डोके मागे टाकू नका",
+          "गर्भारपणात करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 17, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 111, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Postures (Ministry of External Affairs), Ardhacakrasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga Level B, ch. 5 (NIOS), p. 55, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Yoga Magazine (Bihar School of Yoga), Yoga and the Management of Back Pain (Part 2), http://www.yogamag.net/archives/2000s/2000/0007/0007ymb2.html",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "trikonasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Waist",
+          "Legs",
+          "Hips"
+        ],
+        "hi": [
+          "पीठ",
+          "कमर",
+          "पैर",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाठ",
+          "कंबर",
+          "पाय",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Makes the spine more flexible",
+          "Strengthens the legs and waist",
+          "Stretches the sides of the body"
+        ],
+        "hi": [
+          "रीढ़ को लचीला बनाता है",
+          "पैर और कमर मज़बूत करता है",
+          "शरीर के दोनों ओर खिंचाव लाता है"
+        ],
+        "mr": [
+          "पाठीचा कणा लवचिक करते",
+          "पाय आणि कंबर मजबूत करते",
+          "शरीराच्या दोन्ही बाजूंना ताण देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with back pain, a slipped disc or sciatica",
+          "Skip it with a neck, shoulder or ankle injury, or a migraine",
+          "With a stiff neck, look ahead instead of up",
+          "Skip it after belly surgery; never force the side bend"
+        ],
+        "hi": [
+          "पीठ दर्द, स्लिप डिस्क या सायटिका हो तो न करें",
+          "गर्दन, कंधे या टखने में चोट हो, या माइग्रेन हो तो न करें",
+          "गर्दन अकड़ी हो तो ऊपर नहीं, सामने देखें",
+          "पेट के ऑपरेशन के बाद न करें; बगल की ओर झुकते समय ज़ोर न लगाएँ"
+        ],
+        "mr": [
+          "पाठदुखी, स्लिप डिस्क किंवा सायटिका असल्यास करू नका",
+          "मान, खांदा किंवा घोट्याला दुखापत असल्यास, किंवा मायग्रेन असल्यास करू नका",
+          "मान आखडली असल्यास वर नाही, समोर पाहा",
+          "पोटाच्या शस्त्रक्रियेनंतर करू नका; बाजूला वाकताना जोर लावू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 18, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 111-112, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 58-59, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 7, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga Postures (Ministry of External Affairs), Trikonasana, https://www.mea.gov.in/yoga-postures-17.htm"
+      ]
+    },
+    "virabhadrasana": {
+      "body_parts": {
+        "en": [
+          "Legs",
+          "Hips",
+          "Back"
+        ],
+        "hi": [
+          "पैर",
+          "कूल्हे",
+          "पीठ"
+        ],
+        "mr": [
+          "पाय",
+          "नितंब",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the legs",
+          "Keeps the legs and back supple"
+        ],
+        "hi": [
+          "पैर मज़बूत करता है",
+          "पैर और पीठ को लचीला बनाता है"
+        ],
+        "mr": [
+          "पाय मजबूत करते",
+          "पाय आणि पाठ लवचिक करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With knee pain, skip it or bend the knee only a little",
+          "With high blood pressure, hold it only briefly and keep breathing",
+          "In pregnancy, ask your doctor first and stand by a wall"
+        ],
+        "hi": [
+          "घुटने में दर्द हो तो न करें, या घुटना थोड़ा ही मोड़ें",
+          "उच्च रक्तचाप हो तो थोड़ी देर ही रुकें, साँस लेते रहें",
+          "गर्भावस्था में पहले डॉक्टर से पूछें और दीवार के पास खड़े हों"
+        ],
+        "mr": [
+          "गुडघा दुखत असल्यास करू नका, किंवा गुडघा थोडाच वाकवा",
+          "उच्च रक्तदाब असल्यास थोडाच वेळ थांबा, श्वास चालू ठेवा",
+          "गर्भारपणात आधी डॉक्टरांना विचारा आणि भिंतीजवळ उभे राहा"
+        ]
+      },
+      "sources": [
+        "Yoga Level B, ch. 5 (NIOS), p. 72-73, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Exercises for Patellofemoral Pain (Cleveland Clinic), exercises to avoid, https://health.clevelandclinic.org/exercises-for-patellofemoral-pain-syndrome-pfps",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Exercise During Pregnancy (ACOG), precautions, https://www.acog.org/womens-health/faqs/exercise-during-pregnancy",
+        "Yoga protocol for Pregnant Ladies (Morarji Desai National Institute of Yoga), by trimester, https://www.yogamdniy.nic.in/files/pdf/Yoga-protocol-for-Pregnant-Ladies.pdf"
+      ]
+    },
+    "utkatasana": {
+      "body_parts": {
+        "en": [
+          "Legs",
+          "Knees",
+          "Hips"
+        ],
+        "hi": [
+          "पैर",
+          "घुटने",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाय",
+          "गुडघे",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the thighs and knees",
+          "Improves balance"
+        ],
+        "hi": [
+          "जाँघें और घुटने मज़बूत करता है",
+          "संतुलन सुधारता है"
+        ],
+        "mr": [
+          "मांड्या आणि गुडघे मजबूत करते",
+          "तोल सुधारते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with knee arthritis; with knee pain, bend only a little",
+          "With high blood pressure, hold it only briefly and keep breathing",
+          "Skip it with piles"
+        ],
+        "hi": [
+          "घुटनों में गठिया हो तो न करें; घुटने में दर्द हो तो थोड़ा ही झुकें",
+          "उच्च रक्तचाप हो तो थोड़ी देर ही रुकें, साँस लेते रहें",
+          "बवासीर हो तो न करें"
+        ],
+        "mr": [
+          "गुडघ्यांत संधिवात असल्यास करू नका; गुडघा दुखत असल्यास थोडेच वाका",
+          "उच्च रक्तदाब असल्यास थोडाच वेळ थांबा, श्वास चालू ठेवा",
+          "मूळव्याध असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 14 (Knee Movement: the same half squat), https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 115, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Level B, ch. 5 (NIOS), p. 70, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Telles et al., Yoga: Minimizing Adverse Events (Frontiers in Psychology 2019), strain on a joint, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.00661/full",
+        "Exercises for Patellofemoral Pain (Cleveland Clinic), exercises to avoid, https://health.clevelandclinic.org/exercises-for-patellofemoral-pain-syndrome-pfps",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/"
+      ]
+    },
+    "adho_mukha_svanasana": {
+      "body_parts": {
+        "en": [
+          "Shoulders",
+          "Arms",
+          "Back",
+          "Legs"
+        ],
+        "hi": [
+          "कंधे",
+          "बाँहें",
+          "पीठ",
+          "पैर"
+        ],
+        "mr": [
+          "खांदे",
+          "हात",
+          "पाठ",
+          "पाय"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the arms and shoulders",
+          "Stretches the back and legs"
+        ],
+        "hi": [
+          "बाँहें और कंधे मज़बूत करता है",
+          "पीठ और पैरों में खिंचाव लाता है"
+        ],
+        "mr": [
+          "हात आणि खांदे मजबूत करते",
+          "पाठ आणि पायांना ताण देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure or heart disease",
+          "Skip it with glaucoma",
+          "With sore wrists, put the hands on a chair",
+          "In pregnancy, do it only if your doctor agrees"
+        ],
+        "hi": [
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "काला मोतिया हो तो न करें",
+          "कलाई में दर्द हो तो हाथ कुर्सी पर रखें",
+          "गर्भावस्था में डॉक्टर की सहमति से ही करें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "काचबिंदू असल्यास करू नका",
+          "मनगट दुखत असल्यास हात खुर्चीवर ठेवा",
+          "गर्भारपणात डॉक्टरांनी होकार दिला तरच करा"
+        ]
+      },
+      "sources": [
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Jasien et al., Intraocular Pressure Rise during Four Common Yoga Positions (PLOS ONE 2015), Results, https://pmc.ncbi.nlm.nih.gov/articles/PMC4689525/",
+        "Glaucoma and Exercise (American Academy of Ophthalmology, EyeNet), Yoga, https://www.aao.org/eyenet/article/glaucoma-and-exercise",
+        "Downward dog, reviewed by physical therapists (Hinge Health), benefits and modifications, https://www.hingehealth.com/resources/articles/downward-dog/",
+        "Yoga Student Handbook, Class XI (CBSE), p. 53 (arm strength), https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Common Yoga Protocol (Ministry of AYUSH), p. 9 (ask an expert in pregnancy), https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf"
+      ]
+    },
+    "surya_namaskar": {
+      "body_parts": {
+        "en": [
+          "Whole body",
+          "Back",
+          "Shoulders",
+          "Legs"
+        ],
+        "hi": [
+          "पूरा शरीर",
+          "पीठ",
+          "कंधे",
+          "पैर"
+        ],
+        "mr": [
+          "संपूर्ण शरीर",
+          "पाठ",
+          "खांदे",
+          "पाय"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Builds strength and stamina",
+          "Makes the body more flexible"
+        ],
+        "hi": [
+          "ताकत और दम बढ़ाता है",
+          "शरीर को लचीला बनाता है"
+        ],
+        "mr": [
+          "ताकद आणि दम वाढवते",
+          "शरीर लवचिक करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure or heart disease",
+          "Skip it with back pain, a slipped disc or sciatica",
+          "Skip it in pregnancy, and during periods if it feels too much",
+          "Skip it with a hernia or a fever"
+        ],
+        "hi": [
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "पीठ दर्द, स्लिप डिस्क या सायटिका हो तो न करें",
+          "गर्भावस्था में न करें; मासिक धर्म में भारी लगे तो भी न करें",
+          "हर्निया या बुखार हो तो न करें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "पाठदुखी, स्लिप डिस्क किंवा सायटिका असल्यास करू नका",
+          "गर्भारपणात करू नका; पाळीत जड वाटल्यासही करू नका",
+          "हर्निया किंवा ताप असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 12-15, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Physical Education and Yog, Practical 24 (NIOS), precautions, p. 70, https://digital.nios.ac.in/content/373en/Pract/24.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 107-110, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "sukhasana": {
+      "body_parts": {
+        "en": [
+          "Hips",
+          "Back",
+          "Knees"
+        ],
+        "hi": [
+          "कूल्हे",
+          "पीठ",
+          "घुटने"
+        ],
+        "mr": [
+          "नितंब",
+          "पाठ",
+          "गुडघे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Opens the hips",
+          "Helps you sit upright"
+        ],
+        "hi": [
+          "कूल्हे खोलता है",
+          "सीधे बैठने में मदद करता है"
+        ],
+        "mr": [
+          "नितंबांचे सांधे मोकळे करते",
+          "ताठ बसायला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With knee or hip pain, sit on a chair",
+          "With a slipped disc, do not sit cross-legged",
+          "Sit on a cushion if the knees are higher than the hips"
+        ],
+        "hi": [
+          "घुटने या कूल्हे में दर्द हो तो कुर्सी पर बैठें",
+          "स्लिप डिस्क हो तो पालथी मारकर न बैठें",
+          "घुटने कूल्हों से ऊँचे रहें तो गद्दी पर बैठें"
+        ],
+        "mr": [
+          "गुडघा किंवा नितंब दुखत असल्यास खुर्चीवर बसा",
+          "स्लिप डिस्क असल्यास मांडी घालून बसू नका",
+          "गुडघे नितंबांपेक्षा वर राहत असल्यास उशीवर बसा"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 112-113, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Slipped Disc and Sciatica, http://www.yogamag.net/archives/1980s/1981/8101/8101slip.html"
+      ]
+    },
+    "vajrasana": {
+      "body_parts": {
+        "en": [
+          "Legs",
+          "Knees",
+          "Ankles"
+        ],
+        "hi": [
+          "पैर",
+          "घुटने",
+          "टखने"
+        ],
+        "mr": [
+          "पाय",
+          "गुडघे",
+          "घोटे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the thighs and calves",
+          "Helps you sit upright"
+        ],
+        "hi": [
+          "जाँघें और पिंडलियाँ मज़बूत करता है",
+          "सीधे बैठने में मदद करता है"
+        ],
+        "mr": [
+          "मांड्या आणि पोटऱ्या मजबूत करते",
+          "ताठ बसायला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with knee pain or an ankle injury",
+          "Skip it with a slipped disc",
+          "Skip it with piles, a hernia or an ulcer"
+        ],
+        "hi": [
+          "घुटने में दर्द या टखने में चोट हो तो न करें",
+          "स्लिप डिस्क हो तो न करें",
+          "बवासीर, हर्निया या अल्सर हो तो न करें"
+        ],
+        "mr": [
+          "गुडघा दुखत असल्यास किंवा घोट्याला दुखापत असल्यास करू नका",
+          "स्लिप डिस्क असल्यास करू नका",
+          "मूळव्याध, हर्निया किंवा अल्सर असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 20, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 10, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 115, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Postures (Ministry of External Affairs), Vajrasana, https://www.mea.gov.in/yoga-postures-17.htm"
+      ]
+    },
+    "bhadrasana": {
+      "body_parts": {
+        "en": [
+          "Hips",
+          "Legs",
+          "Knees"
+        ],
+        "hi": [
+          "कूल्हे",
+          "पैर",
+          "घुटने"
+        ],
+        "mr": [
+          "नितंब",
+          "पाय",
+          "गुडघे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Eases tight inner thighs",
+          "Helps you sit steadily"
+        ],
+        "hi": [
+          "जाँघों के भीतरी हिस्से की जकड़न कम करता है",
+          "स्थिर बैठने में मदद करता है"
+        ],
+        "mr": [
+          "मांड्यांच्या आतल्या बाजूचा ताठरपणा कमी करते",
+          "स्थिर बसायला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with severe arthritis or sciatica",
+          "Skip it with sharp back pain",
+          "Put cushions under the knees; never push them down"
+        ],
+        "hi": [
+          "गंभीर गठिया या सायटिका हो तो न करें",
+          "पीठ में तेज़ दर्द हो तो न करें",
+          "घुटनों के नीचे गद्दी रखें; उन्हें नीचे न दबाएँ"
+        ],
+        "mr": [
+          "तीव्र संधिवात किंवा सायटिका असल्यास करू नका",
+          "पाठीत तीव्र वेदना असल्यास करू नका",
+          "गुडघ्यांखाली उशी ठेवा; त्यांना खाली दाबू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 19, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Physical Education and Yog, Practical 16 (NIOS), full butterfly, p. 39, https://digital.nios.ac.in/content/373en/Pract/16.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 113, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf"
+      ]
+    },
+    "ardha_ushtrasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Neck",
+          "Chest",
+          "Knees"
+        ],
+        "hi": [
+          "पीठ",
+          "गर्दन",
+          "छाती",
+          "घुटने"
+        ],
+        "mr": [
+          "पाठ",
+          "मान",
+          "छाती",
+          "गुडघे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the back and neck",
+          "Opens the chest"
+        ],
+        "hi": [
+          "पीठ और गर्दन मज़बूत करता है",
+          "छाती खोलता है"
+        ],
+        "mr": [
+          "पाठ आणि मान मजबूत करते",
+          "छाती उघडते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure or heart disease",
+          "With back or neck pain, skip it; never drop the head back",
+          "Skip it in pregnancy, or with vertigo, a hernia or a belly injury",
+          "Skip it with arthritis; pad the knees if they are sore"
+        ],
+        "hi": [
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "पीठ या गर्दन में दर्द हो तो न करें; सिर पीछे न गिराएँ",
+          "गर्भावस्था में, या चक्कर की समस्या, हर्निया या पेट में चोट हो तो न करें",
+          "गठिया हो तो न करें; घुटने दुखें तो नीचे कंबल रखें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "पाठ किंवा मान दुखत असल्यास करू नका; डोके मागे टाकू नका",
+          "गर्भारपणात, किंवा चक्कर येण्याचा त्रास, हर्निया किंवा पोटाला दुखापत असल्यास करू नका",
+          "संधिवात असल्यास करू नका; गुडघे दुखत असल्यास खाली चादर ठेवा"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 21, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga Postures (Ministry of External Affairs), Ushtrasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 116, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 12, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga Level B, ch. 5 (NIOS), p. 55, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Yoga and the Management of Back Pain (Part 2), http://www.yogamag.net/archives/2000s/2000/0007/0007ymb2.html",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "ushtrasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Chest",
+          "Shoulders",
+          "Knees"
+        ],
+        "hi": [
+          "पीठ",
+          "छाती",
+          "कंधे",
+          "घुटने"
+        ],
+        "mr": [
+          "पाठ",
+          "छाती",
+          "खांदे",
+          "गुडघे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Stretches the front of the body",
+          "Strengthens the back and shoulders",
+          "Makes the spine more flexible"
+        ],
+        "hi": [
+          "शरीर के सामने के हिस्से में खिंचाव लाता है",
+          "पीठ और कंधे मज़बूत करता है",
+          "रीढ़ को लचीला बनाता है"
+        ],
+        "mr": [
+          "शरीराच्या पुढच्या बाजूला ताण देते",
+          "पाठ आणि खांदे मजबूत करते",
+          "पाठीचा कणा लवचिक करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure or heart disease",
+          "Skip it with back or neck pain or injury",
+          "Skip it in pregnancy, or with vertigo or a hernia",
+          "Skip it with severe arthritis; pad the knees if they are sore"
+        ],
+        "hi": [
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "पीठ या गर्दन में दर्द या चोट हो तो न करें",
+          "गर्भावस्था में, या चक्कर की समस्या या हर्निया हो तो न करें",
+          "गंभीर गठिया हो तो न करें; घुटने दुखें तो नीचे कंबल रखें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "पाठ किंवा मान दुखत असल्यास किंवा दुखापत असल्यास करू नका",
+          "गर्भारपणात, किंवा चक्कर येण्याचा त्रास किंवा हर्निया असल्यास करू नका",
+          "तीव्र संधिवात असल्यास करू नका; गुडघे दुखत असल्यास खाली चादर ठेवा"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 22, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 116, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Postures (Ministry of External Affairs), Ushtrasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 60-61, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 12, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 87-88, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "shashankasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Hips",
+          "Knees"
+        ],
+        "hi": [
+          "पीठ",
+          "कूल्हे",
+          "घुटने"
+        ],
+        "mr": [
+          "पाठ",
+          "नितंब",
+          "गुडघे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Stretches the back gently",
+          "Helps the body relax"
+        ],
+        "hi": [
+          "पीठ में हल्का खिंचाव लाता है",
+          "शरीर को आराम देता है"
+        ],
+        "mr": [
+          "पाठीला हलका ताण देते",
+          "शरीराला आराम देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure, glaucoma or vertigo",
+          "Skip it when the back hurts, or with a slipped disc or neck spondylosis",
+          "Skip it with knee pain or knee arthritis",
+          "In pregnancy, keep the knees wide and the belly free"
+        ],
+        "hi": [
+          "उच्च रक्तचाप, काला मोतिया या चक्कर की समस्या हो तो न करें",
+          "पीठ दुख रही हो, स्लिप डिस्क या गर्दन का स्पॉन्डिलोसिस हो तो न करें",
+          "घुटने में दर्द या गठिया हो तो न करें",
+          "गर्भावस्था में घुटने दूर-दूर रखें, पेट न दबने दें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब, काचबिंदू किंवा चक्कर येण्याचा त्रास असल्यास करू नका",
+          "पाठ दुखत असताना, स्लिप डिस्क किंवा मानेचा स्पॉन्डिलोसिस असल्यास करू नका",
+          "गुडघा दुखत असल्यास किंवा गुडघ्यात संधिवात असल्यास करू नका",
+          "गर्भारपणात गुडघ्यांत जास्त अंतर ठेवा, पोट दाबू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 23, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 117, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Postures (Ministry of External Affairs), Sasankasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 59-60, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Know the Asana: Shashankasana, http://www.yogamag.net/archives/2010s/2011/1102/1102shas.html",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en",
+        "Yoga protocol for Pregnant Ladies (Morarji Desai National Institute of Yoga), by trimester, https://www.yogamdniy.nic.in/files/pdf/Yoga-protocol-for-Pregnant-Ladies.pdf"
+      ]
+    },
+    "vakrasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Waist",
+          "Hips"
+        ],
+        "hi": [
+          "पीठ",
+          "कमर",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाठ",
+          "कंबर",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Makes the spine more flexible",
+          "Stretches the back and waist"
+        ],
+        "hi": [
+          "रीढ़ को लचीला बनाता है",
+          "पीठ और कमर में खिंचाव लाता है"
+        ],
+        "mr": [
+          "पाठीचा कणा लवचिक करते",
+          "पाठ आणि कंबरेला ताण देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with sharp back pain or a spine problem",
+          "With mild back or neck pain, turn gently on a chair; never force the neck",
+          "Skip it in pregnancy",
+          "Skip it after belly surgery and during periods"
+        ],
+        "hi": [
+          "पीठ में तेज़ दर्द या रीढ़ की समस्या हो तो न करें",
+          "पीठ या गर्दन में हल्का दर्द हो तो कुर्सी पर धीरे मुड़ें; गर्दन पर ज़ोर न डालें",
+          "गर्भावस्था में न करें",
+          "पेट के ऑपरेशन के बाद और मासिक धर्म में न करें"
+        ],
+        "mr": [
+          "पाठीत तीव्र वेदना किंवा मणक्याचा त्रास असल्यास करू नका",
+          "पाठ किंवा मान थोडी दुखत असल्यास खुर्चीवर हळू वळा; मानेवर जोर देऊ नका",
+          "गर्भारपणात करू नका",
+          "पोटाच्या शस्त्रक्रियेनंतर आणि पाळीत करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 25, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 86, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 118, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "ardha_matsyendrasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Waist",
+          "Shoulders",
+          "Hips"
+        ],
+        "hi": [
+          "पीठ",
+          "कमर",
+          "कंधे",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाठ",
+          "कंबर",
+          "खांदे",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Makes the spine more flexible",
+          "Strengthens the back",
+          "Loosens the shoulders"
+        ],
+        "hi": [
+          "रीढ़ को लचीला बनाता है",
+          "पीठ मज़बूत करता है",
+          "कंधे खोलता है"
+        ],
+        "mr": [
+          "पाठीचा कणा लवचिक करते",
+          "पाठ मजबूत करते",
+          "खांदे मोकळे करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it in pregnancy",
+          "With back pain, a slipped disc or sciatica, skip it unless the teacher agrees",
+          "Skip it with heart disease, a hernia or a stomach ulcer",
+          "Skip it with severe arthritis; turn slowly if the spine is stiff"
+        ],
+        "hi": [
+          "गर्भावस्था में न करें",
+          "पीठ दर्द, स्लिप डिस्क या सायटिका हो तो शिक्षक की सहमति के बिना न करें",
+          "हृदय रोग, हर्निया या पेट का अल्सर हो तो न करें",
+          "गंभीर गठिया हो तो न करें; रीढ़ अकड़ी हो तो धीरे मुड़ें"
+        ],
+        "mr": [
+          "गर्भारपणात करू नका",
+          "पाठदुखी, स्लिप डिस्क किंवा सायटिका असल्यास शिक्षकांच्या होकाराशिवाय करू नका",
+          "हृदयविकार, हर्निया किंवा पोटाचा अल्सर असल्यास करू नका",
+          "तीव्र संधिवात असल्यास करू नका; कणा ताठर असल्यास हळू वळा"
+        ]
+      },
+      "sources": [
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 61-63, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 118-119, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Physical Education and Yog, Practical 21 (NIOS), contra-indications, p. 59, https://digital.nios.ac.in/content/373en/Pract/21.pdf",
+        "Yoga Level C, ch. 5 (NIOS), p. 103-105, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_C/Yoga/Yoga_(Level-C)_ch-5-final.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "paschimottanasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Legs",
+          "Hips"
+        ],
+        "hi": [
+          "पीठ",
+          "पैर",
+          "कूल्हे"
+        ],
+        "mr": [
+          "पाठ",
+          "पाय",
+          "नितंब"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Stretches the back and legs",
+          "Makes the hips more flexible"
+        ],
+        "hi": [
+          "पीठ और पैरों में खिंचाव लाता है",
+          "कूल्हों को लचीला बनाता है"
+        ],
+        "mr": [
+          "पाठ आणि पायांना ताण देते",
+          "नितंबांचे सांधे लवचिक करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with back pain, a slipped disc or sciatica",
+          "Skip it in pregnancy",
+          "Skip it with neck spondylosis or asthma",
+          "Skip it with a stomach ulcer or after belly surgery"
+        ],
+        "hi": [
+          "पीठ दर्द, स्लिप डिस्क या सायटिका हो तो न करें",
+          "गर्भावस्था में न करें",
+          "गर्दन का स्पॉन्डिलोसिस या दमा हो तो न करें",
+          "पेट का अल्सर हो तो या पेट के ऑपरेशन के बाद न करें"
+        ],
+        "mr": [
+          "पाठदुखी, स्लिप डिस्क किंवा सायटिका असल्यास करू नका",
+          "गर्भारपणात करू नका",
+          "मानेचा स्पॉन्डिलोसिस किंवा दमा असल्यास करू नका",
+          "पोटाचा अल्सर असल्यास किंवा पोटाच्या शस्त्रक्रियेनंतर करू नका"
+        ]
+      },
+      "sources": [
+        "Physical Education and Yog, Practical 20 (NIOS), contraindications, p. 56, https://digital.nios.ac.in/content/373en/Pract/20.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 117, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 42 (forward bends with backache or neck spondylitis), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 11, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 83, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga Postures (Ministry of External Affairs), Paschimottasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "gomukhasana": {
+      "body_parts": {
+        "en": [
+          "Shoulders",
+          "Arms",
+          "Hips",
+          "Knees"
+        ],
+        "hi": [
+          "कंधे",
+          "बाँहें",
+          "कूल्हे",
+          "घुटने"
+        ],
+        "mr": [
+          "खांदे",
+          "हात",
+          "नितंब",
+          "गुडघे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Stretches the shoulders and hips",
+          "Strengthens the back",
+          "Helps you sit upright"
+        ],
+        "hi": [
+          "कंधों और कूल्हों में खिंचाव लाता है",
+          "पीठ मज़बूत करता है",
+          "सीधे बैठने में मदद करता है"
+        ],
+        "mr": [
+          "खांदे आणि नितंबांना ताण देते",
+          "पाठ मजबूत करते",
+          "ताठ बसायला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With knee or hip pain, sit on a chair and do only the arms",
+          "Never pull the hands together; use a strap",
+          "Skip it with bleeding piles"
+        ],
+        "hi": [
+          "घुटने या कूल्हे में दर्द हो तो कुर्सी पर बैठकर केवल हाथों से करें",
+          "हाथ खींचकर न मिलाएँ; पट्टा लें",
+          "ख़ूनी बवासीर हो तो न करें"
+        ],
+        "mr": [
+          "गुडघा किंवा नितंब दुखत असल्यास खुर्चीवर बसून फक्त हातांनी करा",
+          "हात ओढून जुळवू नका; पट्टा घ्या",
+          "रक्ती मूळव्याध असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 118, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 113 (cross-legged sitting with knee or hip trouble), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Postures (Ministry of External Affairs), Gomukhasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga Level C, ch. 5 (NIOS), p. 102-103, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_C/Yoga/Yoga_(Level-C)_ch-5-final.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 84-85, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Telles et al., Yoga: Minimizing Adverse Events (Frontiers in Psychology 2019), strain on a joint, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.00661/full"
+      ]
+    },
+    "siddhasana": {
+      "body_parts": {
+        "en": [
+          "Hips",
+          "Knees",
+          "Back"
+        ],
+        "hi": [
+          "कूल्हे",
+          "घुटने",
+          "पीठ"
+        ],
+        "mr": [
+          "नितंब",
+          "गुडघे",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Helps you sit still and upright",
+          "Helps the mind settle"
+        ],
+        "hi": [
+          "सीधे और स्थिर बैठने में मदद करता है",
+          "मन को स्थिर होने में मदद करता है"
+        ],
+        "mr": [
+          "ताठ आणि स्थिर बसायला मदत करते",
+          "मन स्थिर व्हायला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with sciatica or an infection near the tailbone",
+          "With knee, hip or back pain, sit on a chair"
+        ],
+        "hi": [
+          "सायटिका या रीढ़ के निचले सिरे के पास संक्रमण हो तो न करें",
+          "घुटने, कूल्हे या पीठ में दर्द हो तो कुर्सी पर बैठें"
+        ],
+        "mr": [
+          "सायटिका किंवा माकडहाडाजवळ संसर्ग असल्यास करू नका",
+          "गुडघे, नितंब किंवा पाठ दुखत असल्यास खुर्चीवर बसा"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 114, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Level C, ch. 5 (NIOS), p. 101-102, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_C/Yoga/Yoga_(Level-C)_ch-5-final.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 113 (cross-legged sitting with knee or hip trouble), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Slipped Disc and Sciatica, http://www.yogamag.net/archives/1980s/1981/8101/8101slip.html",
+        "Telles et al., Yoga: Minimizing Adverse Events (Frontiers in Psychology 2019), strain on a joint, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.00661/full"
+      ]
+    },
+    "padmasana": {
+      "body_parts": {
+        "en": [
+          "Hips",
+          "Knees",
+          "Ankles"
+        ],
+        "hi": [
+          "कूल्हे",
+          "घुटने",
+          "टखने"
+        ],
+        "mr": [
+          "नितंब",
+          "गुडघे",
+          "घोटे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Helps you sit still and upright",
+          "Helps concentration"
+        ],
+        "hi": [
+          "सीधे और स्थिर बैठने में मदद करता है",
+          "एकाग्रता में मदद करता है"
+        ],
+        "mr": [
+          "ताठ आणि स्थिर बसायला मदत करते",
+          "एकाग्रतेला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with knee pain, weak knees or sciatica",
+          "Never pull or force a foot up",
+          "Come out if a foot goes numb; do not sit long",
+          "If you are new to yoga, start with Sukhasana"
+        ],
+        "hi": [
+          "घुटने में दर्द, कमज़ोर घुटने या सायटिका हो तो न करें",
+          "पैर खींचकर या ज़बरदस्ती न चढ़ाएँ",
+          "पैर सुन्न हो तो खोल दें; देर तक न बैठें",
+          "योग में नए हों तो सुखासन से शुरू करें"
+        ],
+        "mr": [
+          "गुडघेदुखी, कमजोर गुडघे किंवा सायटिका असल्यास करू नका",
+          "पाय ओढून किंवा जबरदस्तीने वर घेऊ नका",
+          "पाय सुन्न झाल्यास आसन सोडा; जास्त वेळ बसू नका",
+          "योगात नवीन असाल तर सुखासनाने सुरुवात करा"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 113, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 41 (knee ligaments torn by forcing the legs), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Level B, ch. 5 (NIOS), p. 76, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Cramer et al., Adverse Events Associated with Yoga (PLOS ONE 2013), Discussion, https://pmc.ncbi.nlm.nih.gov/articles/PMC3797727/",
+        "Telles et al., Yoga: Minimizing Adverse Events (Frontiers in Psychology 2019), strain on a joint, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.00661/full",
+        "Yoga: Effectiveness and Safety (NCCIH, US National Institutes of Health), risks, https://www.nccih.nih.gov/health/yoga-effectiveness-and-safety"
+      ]
+    },
+    "makarasana": {
+      "body_parts": {
+        "en": [
+          "Whole body",
+          "Back",
+          "Shoulders"
+        ],
+        "hi": [
+          "पूरा शरीर",
+          "पीठ",
+          "कंधे"
+        ],
+        "mr": [
+          "संपूर्ण शरीर",
+          "पाठ",
+          "खांदे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Relaxes the whole body",
+          "Rests the back and shoulders"
+        ],
+        "hi": [
+          "पूरे शरीर को आराम देता है",
+          "पीठ और कंधों को आराम देता है"
+        ],
+        "mr": [
+          "संपूर्ण शरीराला आराम देते",
+          "पाठ आणि खांद्यांना आराम देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it in pregnancy",
+          "Skip it if a back bone has slipped forward (spondylolisthesis)",
+          "Skip it with heart disease",
+          "Skip it with a frozen shoulder"
+        ],
+        "hi": [
+          "गर्भावस्था में न करें",
+          "रीढ़ की हड्डी आगे खिसकी हो (स्पॉन्डिलोलिस्थेसिस) तो न करें",
+          "हृदय रोग हो तो न करें",
+          "कंधा जकड़ा हो तो न करें"
+        ],
+        "mr": [
+          "गर्भारपणात करू नका",
+          "मणका पुढे सरकला असल्यास (स्पॉन्डिलोलिस्थेसिस) करू नका",
+          "हृदयविकार असल्यास करू नका",
+          "खांदा आखडला असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 26, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 28-29, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Level C, ch. 5 (NIOS), p. 108, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_C/Yoga/Yoga_(Level-C)_ch-5-final.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Know the Asana: Makarasana, http://www.yogamag.net/archives/2010s/2011/1108/1108mak.html",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
       ]
     },
     "bhujangasana": {
       "body_parts": {
         "en": [
-          "Placeholder body part one",
-          "Placeholder body part two"
+          "Back",
+          "Chest",
+          "Shoulders",
+          "Arms"
         ],
         "hi": [
-          "नमूना अंग एक",
-          "नमूना अंग दो"
+          "पीठ",
+          "छाती",
+          "कंधे",
+          "बाँहें"
         ],
         "mr": [
-          "नमुना अवयव एक",
-          "नमुना अवयव दोन"
+          "पाठ",
+          "छाती",
+          "खांदे",
+          "हात"
         ]
       },
       "benefits": {
         "en": [
-          "Placeholder benefit"
+          "Makes the spine more flexible",
+          "Strengthens the arms and shoulders",
+          "Eases a stiff lower back"
         ],
         "hi": [
-          "नमूना लाभ"
+          "रीढ़ को लचीला बनाता है",
+          "बाँहें और कंधे मज़बूत करता है",
+          "कमर की जकड़न कम करता है"
         ],
         "mr": [
-          "नमुना फायदा"
+          "पाठीचा कणा लवचिक करते",
+          "हात आणि खांदे मजबूत करते",
+          "कंबरेचा ताठरपणा कमी करते"
         ]
       },
       "cautions": {
         "en": [
-          "Placeholder caution one",
-          "Placeholder caution two"
+          "Skip it in pregnancy and for three months after belly surgery",
+          "Skip it with a back injury; stop if the back hurts",
+          "Skip it with a hernia, stomach ulcer or overactive thyroid",
+          "With high blood pressure, do it only with the teacher"
         ],
         "hi": [
-          "नमूना सावधानी एक",
-          "नमूना सावधानी दो"
+          "गर्भावस्था में और पेट के ऑपरेशन के तीन महीने बाद तक न करें",
+          "पीठ में चोट हो तो न करें; पीठ दुखे तो रुक जाएँ",
+          "हर्निया, पेट का अल्सर या बढ़ा हुआ थायरॉइड (हाइपरथायरॉइड) हो तो न करें",
+          "उच्च रक्तचाप हो तो केवल शिक्षक के साथ करें"
         ],
         "mr": [
-          "नमुना सावधगिरी एक",
-          "नमुना सावधगिरी दोन"
+          "गर्भारपणात आणि पोटाच्या शस्त्रक्रियेनंतर तीन महिने करू नका",
+          "पाठीला दुखापत असल्यास करू नका; पाठ दुखल्यास थांबा",
+          "हर्निया, पोटाचा अल्सर किंवा हायपरथायरॉइड असल्यास करू नका",
+          "उच्च रक्तदाब असल्यास फक्त शिक्षकांसोबत करा"
         ]
       },
       "sources": [
-        "Placeholder source"
+        "Common Yoga Protocol (Ministry of AYUSH), p. 27-28, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 16, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 27-28, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 121, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Physical Education and Yog, Practical 19 (NIOS), contraindications, p. 52, https://digital.nios.ac.in/content/373en/Pract/19.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 94, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Bhujangasana: Pose of the Serpent, http://www.yogamag.net/archives/1980s/1982/8203/8203bhj1.html",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "shalabhasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Hips",
+          "Legs"
+        ],
+        "hi": [
+          "पीठ",
+          "कूल्हे",
+          "पैर"
+        ],
+        "mr": [
+          "पाठ",
+          "नितंब",
+          "पाय"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the lower back",
+          "Strengthens the hips and thighs"
+        ],
+        "hi": [
+          "कमर मज़बूत करता है",
+          "कूल्हे और जाँघें मज़बूत करता है"
+        ],
+        "mr": [
+          "कंबर मजबूत करते",
+          "नितंब आणि मांड्या मजबूत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With bad back pain, lift one leg only a little, or skip it",
+          "Skip it with high blood pressure or heart disease",
+          "Skip it in pregnancy and after recent surgery",
+          "Skip it with a hernia, stomach ulcer or asthma"
+        ],
+        "hi": [
+          "पीठ में ज़्यादा दर्द हो तो एक पैर थोड़ा ही उठाएँ, या न करें",
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "गर्भावस्था में और हाल के ऑपरेशन के बाद न करें",
+          "हर्निया, पेट का अल्सर या दमा हो तो न करें"
+        ],
+        "mr": [
+          "पाठ जास्त दुखत असल्यास एक पाय थोडाच उचला, किंवा करू नका",
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "गर्भारपणात आणि नुकत्याच झालेल्या शस्त्रक्रियेनंतर करू नका",
+          "हर्निया, पोटाचा अल्सर किंवा दमा असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 28-29, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 29-30, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 121-122, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 95, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 18, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga Postures (Ministry of External Affairs), Salabhasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "dhanurasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Chest",
+          "Shoulders",
+          "Legs"
+        ],
+        "hi": [
+          "पीठ",
+          "छाती",
+          "कंधे",
+          "पैर"
+        ],
+        "mr": [
+          "पाठ",
+          "छाती",
+          "खांदे",
+          "पाय"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Makes the spine more flexible",
+          "Strengthens the back",
+          "Opens the chest and shoulders"
+        ],
+        "hi": [
+          "रीढ़ को लचीला बनाता है",
+          "पीठ मज़बूत करता है",
+          "छाती और कंधे खोलता है"
+        ],
+        "mr": [
+          "पाठीचा कणा लवचिक करते",
+          "पाठ मजबूत करते",
+          "छाती आणि खांदे उघडते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high or low blood pressure, or heart disease",
+          "Skip it with back or neck pain, or a slipped disc",
+          "Skip it in pregnancy and after belly surgery",
+          "Skip it with a hernia, ulcer, appendicitis, colitis or migraine"
+        ],
+        "hi": [
+          "उच्च या कम रक्तचाप, या हृदय रोग हो तो न करें",
+          "पीठ या गर्दन में दर्द हो, या स्लिप डिस्क हो तो न करें",
+          "गर्भावस्था में और पेट के ऑपरेशन के बाद न करें",
+          "हर्निया, अल्सर, अपेंडिक्स या आँतों की सूजन, या माइग्रेन हो तो न करें"
+        ],
+        "mr": [
+          "उच्च किंवा कमी रक्तदाब, किंवा हृदयविकार असल्यास करू नका",
+          "पाठ किंवा मान दुखत असल्यास, किंवा स्लिप डिस्क असल्यास करू नका",
+          "गर्भारपणात आणि पोटाच्या शस्त्रक्रियेनंतर करू नका",
+          "हर्निया, अल्सर, अपेंडिक्स किंवा आतड्यांची सूज, किंवा मायग्रेन असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 19, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 31-32, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 122, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Postures (Ministry of External Affairs), Dhanurasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga Level B, ch. 5 (NIOS), p. 81, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "setu_bandhasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Hips",
+          "Legs",
+          "Chest"
+        ],
+        "hi": [
+          "पीठ",
+          "कूल्हे",
+          "पैर",
+          "छाती"
+        ],
+        "mr": [
+          "पाठ",
+          "नितंब",
+          "पाय",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the lower back",
+          "Stretches the chest and spine"
+        ],
+        "hi": [
+          "कमर मज़बूत करता है",
+          "छाती और रीढ़ में खिंचाव लाता है"
+        ],
+        "mr": [
+          "कंबर मजबूत करते",
+          "छाती आणि पाठीच्या कण्याला ताण देते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with high blood pressure or heart disease",
+          "Skip it with a neck or back injury; never turn the head",
+          "In pregnancy, skip it unless your doctor agrees",
+          "Skip it with a hernia or stomach ulcer"
+        ],
+        "hi": [
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "गर्दन या पीठ में चोट हो तो न करें; सिर कभी न घुमाएँ",
+          "गर्भावस्था में डॉक्टर की सहमति के बिना न करें",
+          "हर्निया या पेट का अल्सर हो तो न करें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "मान किंवा पाठीला दुखापत असल्यास करू नका; डोके कधीही वळवू नका",
+          "गर्भारपणात डॉक्टरांच्या होकाराशिवाय करू नका",
+          "हर्निया किंवा पोटाचा अल्सर असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 29-30, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 125, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 15, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en",
+        "Exercise in pregnancy (NHS), Exercise in later pregnancy, https://www.nhs.uk/pregnancy/keeping-well/exercise/"
+      ]
+    },
+    "uttanapadasana": {
+      "body_parts": {
+        "en": [
+          "Belly",
+          "Legs",
+          "Back"
+        ],
+        "hi": [
+          "पेट",
+          "पैर",
+          "पीठ"
+        ],
+        "mr": [
+          "पोट",
+          "पाय",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the belly muscles",
+          "Strengthens the pelvic floor"
+        ],
+        "hi": [
+          "पेट की मांसपेशियाँ मज़बूत करता है",
+          "पेड़ू की मांसपेशियाँ मज़बूत करता है"
+        ],
+        "mr": [
+          "पोटाचे स्नायू मजबूत करते",
+          "ओटीपोटाचे स्नायू मजबूत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With back pain or high blood pressure, lift one leg at a time",
+          "Do not hold the breath while the legs are up",
+          "Skip it in pregnancy",
+          "Skip it with a hernia or after belly surgery"
+        ],
+        "hi": [
+          "पीठ दर्द या उच्च रक्तचाप हो तो एक-एक पैर उठाएँ",
+          "पैर उठे हों तब साँस न रोकें",
+          "गर्भावस्था में न करें",
+          "हर्निया हो तो या पेट के ऑपरेशन के बाद न करें"
+        ],
+        "mr": [
+          "पाठदुखी किंवा उच्च रक्तदाब असल्यास एका वेळी एकच पाय उचला",
+          "पाय वर असताना श्वास रोखू नका",
+          "गर्भारपणात करू नका",
+          "हर्निया असल्यास किंवा पोटाच्या शस्त्रक्रियेनंतर करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 30-31, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 123, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 14, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Yoga and the Management of Back Pain (Part 2), http://www.yogamag.net/archives/2000s/2000/0007/0007ymb2.html",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "ardha_halasana": {
+      "body_parts": {
+        "en": [
+          "Legs",
+          "Belly",
+          "Back"
+        ],
+        "hi": [
+          "पैर",
+          "पेट",
+          "पीठ"
+        ],
+        "mr": [
+          "पाय",
+          "पोट",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the thighs and calves",
+          "Works the belly muscles"
+        ],
+        "hi": [
+          "जाँघें और पिंडलियाँ मज़बूत करता है",
+          "पेट की मांसपेशियों की कसरत होती है"
+        ],
+        "mr": [
+          "मांड्या आणि पोटऱ्या मजबूत करते",
+          "पोटाच्या स्नायूंना व्यायाम मिळतो"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With lower back pain, never lift both legs; one at a time, if the teacher agrees",
+          "With high blood pressure, do it only with the teacher",
+          "Skip it in pregnancy",
+          "Skip it with a hernia, after belly surgery, or with a belly, leg, hip or neck injury"
+        ],
+        "hi": [
+          "कमर दर्द हो तो दोनों पैर साथ न उठाएँ; शिक्षक की सहमति हो तो एक-एक पैर उठाएँ",
+          "उच्च रक्तचाप हो तो केवल शिक्षक के साथ करें",
+          "गर्भावस्था में न करें",
+          "हर्निया हो, पेट का ऑपरेशन हुआ हो, या पेट, पैर, कूल्हे या गर्दन में चोट हो तो न करें"
+        ],
+        "mr": [
+          "कंबर दुखत असल्यास दोन्ही पाय एकत्र उचलू नका; शिक्षकांचा होकार असल्यास एका वेळी एकच पाय उचला",
+          "उच्च रक्तदाब असल्यास फक्त शिक्षकांसोबत करा",
+          "गर्भारपणात करू नका",
+          "हर्निया असल्यास, पोटाच्या शस्त्रक्रियेनंतर, किंवा पोट, पाय, नितंब किंवा मानेला दुखापत असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 31, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Common Yoga Protocol (Ministry of AYUSH), p. 30 (belly muscles, from uttanapadasana), https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 123, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 14, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "pavanamuktasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Hips",
+          "Belly"
+        ],
+        "hi": [
+          "पीठ",
+          "कूल्हे",
+          "पेट"
+        ],
+        "mr": [
+          "पाठ",
+          "नितंब",
+          "पोट"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Stretches the lower back and hips",
+          "Tones the back muscles"
+        ],
+        "hi": [
+          "कमर और कूल्हों में खिंचाव लाता है",
+          "पीठ की मांसपेशियाँ मज़बूत करता है"
+        ],
+        "mr": [
+          "कंबर आणि नितंबांना ताण देते",
+          "पाठीचे स्नायू मजबूत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with sciatica, a slipped disc or bad back pain",
+          "Skip it in pregnancy, or with a hernia or belly injury",
+          "Skip it with high blood pressure",
+          "With neck pain, keep the head on the floor"
+        ],
+        "hi": [
+          "सायटिका, स्लिप डिस्क या पीठ में तेज़ दर्द हो तो न करें",
+          "गर्भावस्था में, या हर्निया या पेट में चोट हो तो न करें",
+          "उच्च रक्तचाप हो तो न करें",
+          "गर्दन में दर्द हो तो सिर ज़मीन पर रखें"
+        ],
+        "mr": [
+          "सायटिका, स्लिप डिस्क किंवा पाठीत तीव्र वेदना असल्यास करू नका",
+          "गर्भारपणात, किंवा हर्निया किंवा पोटाला दुखापत असल्यास करू नका",
+          "उच्च रक्तदाब असल्यास करू नका",
+          "मान दुखत असल्यास डोके जमिनीवर ठेवा"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 32, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 126, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 98, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 13, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf"
+      ]
+    },
+    "sarvangasana": {
+      "body_parts": {
+        "en": [
+          "Shoulders",
+          "Neck",
+          "Back"
+        ],
+        "hi": [
+          "कंधे",
+          "गर्दन",
+          "पीठ"
+        ],
+        "mr": [
+          "खांदे",
+          "मान",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the body",
+          "Calms the mind"
+        ],
+        "hi": [
+          "शरीर मज़बूत करता है",
+          "मन को शांत करता है"
+        ],
+        "mr": [
+          "शरीर मजबूत करते",
+          "मन शांत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Only with the teacher; skip it in pregnancy and during periods",
+          "Skip it with high blood pressure, heart disease, glaucoma or weak eyes",
+          "Skip it with neck or back pain, a slipped disc or sciatica",
+          "Skip it with epilepsy or an enlarged thyroid, liver or spleen"
+        ],
+        "hi": [
+          "केवल शिक्षक के साथ; गर्भावस्था और मासिक धर्म में न करें",
+          "उच्च रक्तचाप, हृदय रोग, काला मोतिया या कमज़ोर आँखें हों तो न करें",
+          "गर्दन या पीठ में दर्द, स्लिप डिस्क या सायटिका हो तो न करें",
+          "मिर्गी हो, या थायरॉइड, जिगर या तिल्ली बढ़ी हो तो न करें"
+        ],
+        "mr": [
+          "फक्त शिक्षकांसोबत; गर्भारपणात आणि पाळीत करू नका",
+          "उच्च रक्तदाब, हृदयविकार, काचबिंदू किंवा डोळे कमजोर असल्यास करू नका",
+          "मान किंवा पाठ दुखत असल्यास, स्लिप डिस्क किंवा सायटिका असल्यास करू नका",
+          "फिट्स येत असल्यास, किंवा थायरॉइड, यकृत किंवा प्लीहा वाढली असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 129, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 32-34, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 64 (strengthens the body), https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Physical Education and Yog, Practical 22 (NIOS), contraindications, p. 63, https://digital.nios.ac.in/content/373en/Pract/22.pdf",
+        "Yoga Postures (Ministry of External Affairs), Sarvangasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Glaucoma and Exercise (American Academy of Ophthalmology, EyeNet), Yoga, https://www.aao.org/eyenet/article/glaucoma-and-exercise",
+        "Yoga Magazine (Bihar School of Yoga), Yoga and the Management of Back Pain (Part 2), http://www.yogamag.net/archives/2000s/2000/0007/0007ymb2.html",
+        "Cramer et al., Adverse Events Associated with Yoga (PLOS ONE 2013), Discussion, https://pmc.ncbi.nlm.nih.gov/articles/PMC3797727/",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "matsyasana": {
+      "body_parts": {
+        "en": [
+          "Chest",
+          "Neck",
+          "Back"
+        ],
+        "hi": [
+          "छाती",
+          "गर्दन",
+          "पीठ"
+        ],
+        "mr": [
+          "छाती",
+          "मान",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Opens the chest",
+          "Makes the spine more flexible"
+        ],
+        "hi": [
+          "छाती खोलता है",
+          "रीढ़ को लचीला बनाता है"
+        ],
+        "mr": [
+          "छाती उघडते",
+          "पाठीचा कणा लवचिक करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with heart disease, high blood pressure or vertigo",
+          "Skip it with neck, back or other spine trouble",
+          "Skip it in pregnancy, or with a hernia or stomach ulcer",
+          "With knee or ankle trouble, do not fold the legs"
+        ],
+        "hi": [
+          "हृदय रोग, उच्च रक्तचाप या चक्कर की समस्या हो तो न करें",
+          "गर्दन, पीठ या रीढ़ की कोई समस्या हो तो न करें",
+          "गर्भावस्था में, या हर्निया या पेट का अल्सर हो तो न करें",
+          "घुटने या टखने की तकलीफ़ हो तो पैर न मोड़ें"
+        ],
+        "mr": [
+          "हृदयविकार, उच्च रक्तदाब किंवा चक्कर येण्याचा त्रास असल्यास करू नका",
+          "मान, पाठ किंवा मणक्याचा त्रास असल्यास करू नका",
+          "गर्भारपणात, किंवा हर्निया किंवा पोटाचा अल्सर असल्यास करू नका",
+          "गुडघा किंवा घोट्याचा त्रास असल्यास पाय दुमडू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 124-125, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 25-26, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Postures (Ministry of External Affairs), Matyasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "halasana": {
+      "body_parts": {
+        "en": [
+          "Back",
+          "Neck",
+          "Shoulders",
+          "Legs"
+        ],
+        "hi": [
+          "पीठ",
+          "गर्दन",
+          "कंधे",
+          "पैर"
+        ],
+        "mr": [
+          "पाठ",
+          "मान",
+          "खांदे",
+          "पाय"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Stretches the whole back",
+          "Keeps the spine flexible"
+        ],
+        "hi": [
+          "पूरी पीठ में खिंचाव लाता है",
+          "रीढ़ को लचीला रखता है"
+        ],
+        "mr": [
+          "संपूर्ण पाठीला ताण देते",
+          "पाठीचा कणा लवचिक ठेवते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Only with the teacher; skip it in pregnancy and during periods",
+          "Skip it with high blood pressure, heart disease or glaucoma",
+          "Skip it with neck or back pain, a slipped disc or sciatica",
+          "Skip it with a hernia or a stiff spine; never force the toes down"
+        ],
+        "hi": [
+          "केवल शिक्षक के साथ; गर्भावस्था और मासिक धर्म में न करें",
+          "उच्च रक्तचाप, हृदय रोग या काला मोतिया हो तो न करें",
+          "गर्दन या पीठ में दर्द, स्लिप डिस्क या सायटिका हो तो न करें",
+          "हर्निया हो या रीढ़ अकड़ी हो तो न करें; पंजे ज़बरदस्ती नीचे न लगाएँ"
+        ],
+        "mr": [
+          "फक्त शिक्षकांसोबत; गर्भारपणात आणि पाळीत करू नका",
+          "उच्च रक्तदाब, हृदयविकार किंवा काचबिंदू असल्यास करू नका",
+          "मान किंवा पाठ दुखत असल्यास, स्लिप डिस्क किंवा सायटिका असल्यास करू नका",
+          "हर्निया असल्यास किंवा कणा ताठर असल्यास करू नका; बोटे जबरदस्तीने खाली टेकवू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 124, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 42 (periods), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 34-36, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 98, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga Postures (Ministry of External Affairs), Halasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Yoga Level B, ch. 5 (NIOS), p. 84, https://www.nios.ac.in/media/documents/OBE_indian_knowledge_tradition/Level_B/Yoga/Yoga_(Level-B)_ch-5-final.pdf",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Jasien et al., Intraocular Pressure Rise during Four Common Yoga Positions (PLOS ONE 2015), Results, https://pmc.ncbi.nlm.nih.gov/articles/PMC4689525/",
+        "Yoga Magazine (Bihar School of Yoga), Yoga and the Management of Back Pain (Part 2), http://www.yogamag.net/archives/2000s/2000/0007/0007ymb2.html",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "shirshasana": {
+      "body_parts": {
+        "en": [
+          "Neck",
+          "Shoulders",
+          "Arms",
+          "Back"
+        ],
+        "hi": [
+          "गर्दन",
+          "कंधे",
+          "बाँहें",
+          "पीठ"
+        ],
+        "mr": [
+          "मान",
+          "खांदे",
+          "हात",
+          "पाठ"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Strengthens the spine",
+          "Helps concentration"
+        ],
+        "hi": [
+          "रीढ़ मज़बूत करता है",
+          "एकाग्रता में मदद करता है"
+        ],
+        "mr": [
+          "पाठीचा कणा मजबूत करते",
+          "एकाग्रतेला मदत करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Only with the teacher; skip it in pregnancy and during periods",
+          "Skip it with high blood pressure or heart disease",
+          "Skip it with glaucoma, weak eyes, or an eye, ear or sinus infection",
+          "Skip it with neck pain, headache, migraine or kidney disease"
+        ],
+        "hi": [
+          "केवल शिक्षक के साथ; गर्भावस्था और मासिक धर्म में न करें",
+          "उच्च रक्तचाप या हृदय रोग हो तो न करें",
+          "काला मोतिया, कमज़ोर आँखें, या आँख, कान या साइनस का संक्रमण हो तो न करें",
+          "गर्दन दर्द, सिरदर्द, माइग्रेन या गुर्दे की बीमारी हो तो न करें"
+        ],
+        "mr": [
+          "फक्त शिक्षकांसोबत; गर्भारपणात आणि पाळीत करू नका",
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास करू नका",
+          "काचबिंदू, डोळे कमजोर, किंवा डोळे, कान किंवा सायनसचा संसर्ग असल्यास करू नका",
+          "मानदुखी, डोकेदुखी, मायग्रेन किंवा मूत्रपिंडाचा आजार असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 130, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 71-73, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Postures (Ministry of External Affairs), Sirsasana, https://www.mea.gov.in/yoga-postures-17.htm",
+        "Glaucoma and Exercise (American Academy of Ophthalmology, EyeNet), Yoga, https://www.aao.org/eyenet/article/glaucoma-and-exercise",
+        "Cramer et al., Adverse Events Associated with Yoga (PLOS ONE 2013), Discussion, https://pmc.ncbi.nlm.nih.gov/articles/PMC3797727/",
+        "Yoga: Effectiveness and Safety (NCCIH, US National Institutes of Health), risks, https://www.nccih.nih.gov/health/yoga-effectiveness-and-safety",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "shavasana": {
+      "body_parts": {
+        "en": [
+          "Whole body"
+        ],
+        "hi": [
+          "पूरा शरीर"
+        ],
+        "mr": [
+          "संपूर्ण शरीर"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Rests the body and mind",
+          "Eases tiredness"
+        ],
+        "hi": [
+          "शरीर और मन को आराम देता है",
+          "थकान कम करता है"
+        ],
+        "mr": [
+          "शरीर आणि मनाला आराम देते",
+          "थकवा कमी करते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "After the third month of pregnancy, lie on the left side instead",
+          "With low blood pressure, skip it unless the teacher agrees",
+          "Get up slowly, rolling to one side first",
+          "With back pain, put a cushion under the knees"
+        ],
+        "hi": [
+          "गर्भावस्था के तीसरे महीने के बाद पीठ की जगह बाईं करवट लेटें",
+          "कम रक्तचाप हो तो शिक्षक की सहमति के बिना न करें",
+          "धीरे उठें, पहले एक करवट लें",
+          "पीठ में दर्द हो तो घुटनों के नीचे गद्दी रखें"
+        ],
+        "mr": [
+          "गर्भारपणाच्या तिसऱ्या महिन्यानंतर पाठीवर न झोपता डाव्या कुशीवर झोपा",
+          "कमी रक्तदाब असल्यास शिक्षकांच्या होकाराशिवाय करू नका",
+          "हळू उठा, आधी एका कुशीवर वळा",
+          "पाठ दुखत असल्यास गुडघ्यांखाली उशी ठेवा"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 33, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 36-37, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Exercise in pregnancy (NHS), Exercise in later pregnancy, https://www.nhs.uk/pregnancy/keeping-well/exercise/",
+        "Exercise During Pregnancy (ACOG), precautions, https://www.acog.org/womens-health/faqs/exercise-during-pregnancy",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 22, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf"
+      ]
+    },
+    "sectional_breathing": {
+      "body_parts": {
+        "en": [
+          "Belly",
+          "Chest"
+        ],
+        "hi": [
+          "पेट",
+          "छाती"
+        ],
+        "mr": [
+          "पोट",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Helps you breathe more deeply",
+          "Helps you breathe slowly and evenly"
+        ],
+        "hi": [
+          "साँस गहरी होने में मदद मिलती है",
+          "साँस धीमी और बराबर होती है"
+        ],
+        "mr": [
+          "श्वास खोल घ्यायला मदत होते",
+          "श्वास संथ आणि समान होतो"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Do not force the breath; stop if you feel dizzy",
+          "After the third month of pregnancy, do it sitting, not lying flat"
+        ],
+        "hi": [
+          "साँस पर ज़ोर न दें; चक्कर आए तो रुक जाएँ",
+          "गर्भावस्था के तीसरे महीने के बाद लेटकर नहीं, बैठकर करें"
+        ],
+        "mr": [
+          "श्वासावर जोर देऊ नका; चक्कर आल्यास थांबा",
+          "गर्भारपणाच्या तिसऱ्या महिन्यानंतर झोपून नाही, बसून करा"
+        ]
+      },
+      "sources": [
+        "Yoga Magazine (Bihar School of Yoga), Yogic Breathing, Total Breathing, Vertical Breathing, http://www.yogamag.net/archives/1980s/1982/8212/8212ybbb.html",
+        "Yoga Magazine (Bihar School of Yoga), Correct Breathing, http://www.yogamag.net/archives/2020s/2020/2006/2006crct.html",
+        "Yoga protocol for Pregnant Ladies (Morarji Desai National Institute of Yoga), by trimester, https://www.yogamdniy.nic.in/files/pdf/Yoga-protocol-for-Pregnant-Ladies.pdf",
+        "Exercise in pregnancy (NHS), Exercise in later pregnancy, https://www.nhs.uk/pregnancy/keeping-well/exercise/",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/"
+      ]
+    },
+    "kapalabhati": {
+      "body_parts": {
+        "en": [
+          "Belly",
+          "Chest",
+          "Nose"
+        ],
+        "hi": [
+          "पेट",
+          "छाती",
+          "नाक"
+        ],
+        "mr": [
+          "पोट",
+          "छाती",
+          "नाक"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Tones the belly muscles",
+          "Helps clear the nose"
+        ],
+        "hi": [
+          "पेट की मांसपेशियाँ मज़बूत होती हैं",
+          "नाक साफ़ होने में मदद मिलती है"
+        ],
+        "mr": [
+          "पोटाचे स्नायू मजबूत होतात",
+          "नाक मोकळे व्हायला मदत होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Only with the teacher; skip it in pregnancy and during periods",
+          "Skip it with high blood pressure, heart or lung disease, or after a stroke",
+          "Skip it with epilepsy, migraine, vertigo, nosebleeds or glaucoma",
+          "Skip it with a hernia, stomach ulcer, slipped disc or recent belly surgery"
+        ],
+        "hi": [
+          "केवल शिक्षक के साथ; गर्भावस्था और मासिक धर्म में न करें",
+          "उच्च रक्तचाप, हृदय या फेफड़ों का रोग हो, या लकवा (स्ट्रोक) हुआ हो तो न करें",
+          "मिर्गी, माइग्रेन, चक्कर की समस्या, नकसीर या काला मोतिया हो तो न करें",
+          "हर्निया, पेट का अल्सर, स्लिप डिस्क हो या हाल में पेट का ऑपरेशन हुआ हो तो न करें"
+        ],
+        "mr": [
+          "फक्त शिक्षकांसोबत; गर्भारपणात आणि पाळीत करू नका",
+          "उच्च रक्तदाब, हृदय किंवा फुप्फुसाचा आजार असल्यास, किंवा पक्षाघातानंतर (स्ट्रोक) करू नका",
+          "फिट्स, मायग्रेन, चक्कर, नाकातून रक्त येणे किंवा काचबिंदू असल्यास करू नका",
+          "हर्निया, पोटाचा अल्सर, स्लिप डिस्क असल्यास किंवा नुकतीच पोटाची शस्त्रक्रिया झाली असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 33-34, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 100, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 37-38, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 105, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 4 (no practice after surgery until an expert agrees), https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf",
+        "Cramer et al., Adverse Events Associated with Yoga (PLOS ONE 2013), Discussion, https://pmc.ncbi.nlm.nih.gov/articles/PMC3797727/",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "nadi_shodhana": {
+      "body_parts": {
+        "en": [
+          "Nose",
+          "Chest"
+        ],
+        "hi": [
+          "नाक",
+          "छाती"
+        ],
+        "mr": [
+          "नाक",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Calms the mind",
+          "Helps concentration"
+        ],
+        "hi": [
+          "मन शांत होता है",
+          "एकाग्रता में मदद मिलती है"
+        ],
+        "mr": [
+          "मन शांत होते",
+          "एकाग्रतेला मदत होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With high blood pressure or heart disease, never hold the breath",
+          "In pregnancy, never hold the breath",
+          "Do not force the breath; stop if you feel dizzy"
+        ],
+        "hi": [
+          "उच्च रक्तचाप या हृदय रोग हो तो साँस कभी न रोकें",
+          "गर्भावस्था में साँस कभी न रोकें",
+          "साँस पर ज़ोर न दें; चक्कर आए तो रुक जाएँ"
+        ],
+        "mr": [
+          "उच्च रक्तदाब किंवा हृदयविकार असल्यास श्वास कधीही रोखू नका",
+          "गर्भारपणात श्वास कधीही रोखू नका",
+          "श्वासावर जोर देऊ नका; चक्कर आल्यास थांबा"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 35-36, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Physical Education and Yog, Practical 25 (NIOS), contraindications, p. 75, https://digital.nios.ac.in/content/373en/Pract/25.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 131, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "ujjayi": {
+      "body_parts": {
+        "en": [
+          "Throat",
+          "Chest"
+        ],
+        "hi": [
+          "गला",
+          "छाती"
+        ],
+        "mr": [
+          "घसा",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Helps you breathe more deeply",
+          "Calms the body"
+        ],
+        "hi": [
+          "साँस गहरी होने में मदद मिलती है",
+          "शरीर शांत होता है"
+        ],
+        "mr": [
+          "श्वास खोल घ्यायला मदत होते",
+          "शरीर शांत होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "With high blood pressure, heart or lung disease, never hold the breath",
+          "With glaucoma, breathe out normally, without the throat sound",
+          "Skip it with low blood pressure",
+          "In pregnancy, never hold the breath"
+        ],
+        "hi": [
+          "उच्च रक्तचाप, हृदय या फेफड़ों का रोग हो तो साँस कभी न रोकें",
+          "काला मोतिया हो तो साँस सामान्य छोड़ें, गले की आवाज़ के बिना",
+          "कम रक्तचाप हो तो न करें",
+          "गर्भावस्था में साँस कभी न रोकें"
+        ],
+        "mr": [
+          "उच्च रक्तदाब, हृदय किंवा फुप्फुसाचा आजार असल्यास श्वास कधीही रोखू नका",
+          "काचबिंदू असल्यास श्वास नेहमीसारखा सोडा, घशातून आवाज न करता",
+          "कमी रक्तदाब असल्यास करू नका",
+          "गर्भारपणात श्वास कधीही रोखू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 132, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga Student Handbook, Class XI (CBSE), p. 81, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Yogic Breathing, Total Breathing, Vertical Breathing, http://www.yogamag.net/archives/1980s/1982/8212/8212ybbb.html",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Glaucoma and Exercise (American Academy of Ophthalmology, EyeNet), Yoga, https://www.aao.org/eyenet/article/glaucoma-and-exercise",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "bhramari": {
+      "body_parts": {
+        "en": [
+          "Throat",
+          "Nose",
+          "Chest"
+        ],
+        "hi": [
+          "गला",
+          "नाक",
+          "छाती"
+        ],
+        "mr": [
+          "घसा",
+          "नाक",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Calms the mind",
+          "Prepares you for meditation"
+        ],
+        "hi": [
+          "मन शांत होता है",
+          "ध्यान की तैयारी होती है"
+        ],
+        "mr": [
+          "मन शांत होते",
+          "ध्यानाची तयारी होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with an ear or nose infection",
+          "With heart disease, skip it unless your doctor agrees; never hold the breath",
+          "Do not press hard on the ears or eyes"
+        ],
+        "hi": [
+          "कान या नाक में संक्रमण हो तो न करें",
+          "हृदय रोग हो तो डॉक्टर की सहमति के बिना न करें; साँस कभी न रोकें",
+          "कान या आँखें ज़ोर से न दबाएँ"
+        ],
+        "mr": [
+          "कान किंवा नाकात संसर्ग असल्यास करू नका",
+          "हृदयविकार असल्यास डॉक्टरांच्या होकाराशिवाय करू नका; श्वास कधीही रोखू नका",
+          "कान किंवा डोळे जोरात दाबू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 37-38, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 66-67, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 134, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga for Family (Directorate of AYUSH, Delhi), p. 21, https://health.delhi.gov.in/sites/default/files/inline-files/yoga_for_family_english_final.pdf"
+      ]
+    },
+    "shitali": {
+      "body_parts": {
+        "en": [
+          "Throat",
+          "Chest"
+        ],
+        "hi": [
+          "गला",
+          "छाती"
+        ],
+        "mr": [
+          "घसा",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Cools the body",
+          "Calms the mind"
+        ],
+        "hi": [
+          "शरीर को ठंडक मिलती है",
+          "मन शांत होता है"
+        ],
+        "mr": [
+          "शरीराला थंडावा मिळतो",
+          "मन शांत होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with a cold, cough or sore throat",
+          "Skip it with asthma, bronchitis or low blood pressure",
+          "Skip it in cold weather or dirty air"
+        ],
+        "hi": [
+          "सर्दी, खाँसी या गले में ख़राश हो तो न करें",
+          "दमा, ब्रोंकाइटिस या कम रक्तचाप हो तो न करें",
+          "ठंड के मौसम या गंदी हवा में न करें"
+        ],
+        "mr": [
+          "सर्दी, खोकला किंवा घसा दुखत असल्यास करू नका",
+          "दमा, ब्राँकायटिस किंवा कमी रक्तदाब असल्यास करू नका",
+          "थंड हवेत किंवा प्रदूषित हवेत करू नका"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 36-37, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 67-68, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 133, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf"
+      ]
+    },
+    "bhastrika": {
+      "body_parts": {
+        "en": [
+          "Chest",
+          "Belly",
+          "Nose"
+        ],
+        "hi": [
+          "छाती",
+          "पेट",
+          "नाक"
+        ],
+        "mr": [
+          "छाती",
+          "पोट",
+          "नाक"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Warms the body",
+          "Exercises the breathing muscles"
+        ],
+        "hi": [
+          "शरीर में गर्मी आती है",
+          "साँस की मांसपेशियों की कसरत होती है"
+        ],
+        "mr": [
+          "शरीरात ऊब येते",
+          "श्वासाच्या स्नायूंना व्यायाम मिळतो"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Only with the teacher; skip it in pregnancy and during periods",
+          "Skip it with high blood pressure, heart or lung disease, or after a stroke",
+          "Skip it with epilepsy, vertigo, glaucoma or a brain tumour",
+          "Skip it with a hernia, ulcer, ear infection or recent belly surgery"
+        ],
+        "hi": [
+          "केवल शिक्षक के साथ; गर्भावस्था और मासिक धर्म में न करें",
+          "उच्च रक्तचाप, हृदय या फेफड़ों का रोग हो, या लकवा (स्ट्रोक) हुआ हो तो न करें",
+          "मिर्गी, चक्कर की समस्या, काला मोतिया या दिमाग का ट्यूमर हो तो न करें",
+          "हर्निया, अल्सर, कान का संक्रमण हो या हाल में पेट का ऑपरेशन हुआ हो तो न करें"
+        ],
+        "mr": [
+          "फक्त शिक्षकांसोबत; गर्भारपणात आणि पाळीत करू नका",
+          "उच्च रक्तदाब, हृदय किंवा फुप्फुसाचा आजार असल्यास, किंवा पक्षाघातानंतर (स्ट्रोक) करू नका",
+          "फिट्स, चक्कर, काचबिंदू किंवा मेंदूत गाठ असल्यास करू नका",
+          "हर्निया, अल्सर, कानात संसर्ग असल्यास किंवा नुकतीच पोटाची शस्त्रक्रिया झाली असल्यास करू नका"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 133, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 42 (high blood pressure; periods), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 41-42, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 65 (breathing muscles), https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Seven Classical Pranayamas, http://www.yogamag.net/archives/2000s/2009/0908/09087pr.html",
+        "Yoga Magazine (Bihar School of Yoga), Kapalbhati (a practice similar to bhastrika), http://www.yogamag.net/archives/1990s/1991/9105/9105kapl.html",
+        "Common Yoga Protocol (Ministry of AYUSH), p. 34 (kapalabhati: epilepsy, stroke, hernia), https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Swami Kuvalayananda, Courses in Yogic Physical Culture (Kaivalyadhama, 1935), Limitations, p. 5, https://pbfarchive.s3.amazonaws.com/PB's+Travel+Library+-+Searchable+PDFs/Kuvalayananda+Asanas+and+Pranayam+-+Text.pdf",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Cramer et al., Adverse Events Associated with Yoga (PLOS ONE 2013), Discussion, https://pmc.ncbi.nlm.nih.gov/articles/PMC3797727/",
+        "Yoga for pregnant women (Vikaspedia, Government of India; Ministry of Women and Child Development), Yoga Guidelines, https://en.vikaspedia.in/viewcontent/health/ayush/yoga-1/yoga-for-pregnant-women?lgn=en"
+      ]
+    },
+    "omkar": {
+      "body_parts": {
+        "en": [
+          "Throat",
+          "Chest"
+        ],
+        "hi": [
+          "गला",
+          "छाती"
+        ],
+        "mr": [
+          "घसा",
+          "छाती"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Lengthens the out-breath",
+          "Helps you relax"
+        ],
+        "hi": [
+          "छोड़ती साँस लंबी होती है",
+          "आराम महसूस करने में मदद मिलती है"
+        ],
+        "mr": [
+          "उच्छ्वास लांब होतो",
+          "शांत वाटायला मदत होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Do not strain for a long sound; stop if you feel dizzy",
+          "With knee, hip or back pain, sit on a chair"
+        ],
+        "hi": [
+          "लंबी आवाज़ के लिए ज़ोर न लगाएँ; चक्कर आए तो रुक जाएँ",
+          "घुटने, कूल्हे या पीठ में दर्द हो तो कुर्सी पर बैठें"
+        ],
+        "mr": [
+          "लांब आवाजासाठी जोर लावू नका; चक्कर आल्यास थांबा",
+          "गुडघे, नितंब किंवा पाठ दुखत असल्यास खुर्चीवर बसा"
+        ]
+      },
+      "sources": [
+        "Yoga Magazine (Bihar School of Yoga), Physiological Aspects, Explanation and Importance of Om, http://www.yogamag.net/archives/1970s/1976/7606/7606om.html",
+        "Yoga Magazine (Bihar School of Yoga), The Practice of Om, http://www.yogamag.net/archives/2020s/2020/2002/2002om.html",
+        "Yoga Student Handbook, Class XI (CBSE), p. 81, https://www.cbse.gov.in/cbsenew/skill-education/books/YogaXI.pdf",
+        "Therapeutic role of yoga in hypertension (review, PMC10989416), Precautions and contraindications, Table 3, https://pmc.ncbi.nlm.nih.gov/articles/PMC10989416/",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 113 (cross-legged sitting with knee or hip trouble), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf"
+      ]
+    },
+    "dhyana": {
+      "body_parts": {
+        "en": [
+          "Whole body"
+        ],
+        "hi": [
+          "पूरा शरीर"
+        ],
+        "mr": [
+          "संपूर्ण शरीर"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Calms the mind",
+          "Helps concentration",
+          "Rests the body"
+        ],
+        "hi": [
+          "मन शांत होता है",
+          "एकाग्रता में मदद मिलती है",
+          "शरीर को आराम मिलता है"
+        ],
+        "mr": [
+          "मन शांत होते",
+          "एकाग्रतेला मदत होते",
+          "शरीराला आराम मिळतो"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "If it upsets you, open your eyes, stop and tell the teacher",
+          "With a serious mental illness, ask your doctor first",
+          "With knee, hip or back pain, sit on a chair"
+        ],
+        "hi": [
+          "मन परेशान हो तो आँखें खोलें, रुकें और शिक्षक को बताएँ",
+          "गंभीर मानसिक बीमारी हो तो पहले डॉक्टर से पूछें",
+          "घुटने, कूल्हे या पीठ में दर्द हो तो कुर्सी पर बैठें"
+        ],
+        "mr": [
+          "मन अस्वस्थ झाल्यास डोळे उघडा, थांबा आणि शिक्षकांना सांगा",
+          "गंभीर मानसिक आजार असल्यास आधी डॉक्टरांना विचारा",
+          "गुडघे, नितंब किंवा पाठ दुखत असल्यास खुर्चीवर बसा"
+        ]
+      },
+      "sources": [
+        "Common Yoga Protocol (Ministry of AYUSH), p. 38-39, https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 44-45, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Meditation and Mindfulness: Effectiveness and Safety (NCCIH), Are they safe, https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 42 (psychiatric conditions), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 113 (cross-legged sitting with knee or hip trouble), https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf"
+      ]
+    },
+    "yoga_nidra": {
+      "body_parts": {
+        "en": [
+          "Whole body"
+        ],
+        "hi": [
+          "पूरा शरीर"
+        ],
+        "mr": [
+          "संपूर्ण शरीर"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Rests the whole body",
+          "Eases tiredness and tension"
+        ],
+        "hi": [
+          "पूरे शरीर को आराम मिलता है",
+          "थकान और तनाव कम होता है"
+        ],
+        "mr": [
+          "संपूर्ण शरीराला आराम मिळतो",
+          "थकवा आणि ताण कमी होतो"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "After the third month of pregnancy, lie on the left side instead",
+          "If it upsets you, open your eyes, stop and tell the teacher",
+          "With low blood pressure, skip it unless the teacher agrees; get up slowly",
+          "With back pain, put a cushion under the knees"
+        ],
+        "hi": [
+          "गर्भावस्था के तीसरे महीने के बाद पीठ की जगह बाईं करवट लेटें",
+          "मन परेशान हो तो आँखें खोलें, रुकें और शिक्षक को बताएँ",
+          "कम रक्तचाप हो तो शिक्षक की सहमति के बिना न करें; धीरे उठें",
+          "पीठ में दर्द हो तो घुटनों के नीचे गद्दी रखें"
+        ],
+        "mr": [
+          "गर्भारपणाच्या तिसऱ्या महिन्यानंतर पाठीवर न झोपता डाव्या कुशीवर झोपा",
+          "मन अस्वस्थ झाल्यास डोळे उघडा, थांबा आणि शिक्षकांना सांगा",
+          "कमी रक्तदाब असल्यास शिक्षकांच्या होकाराशिवाय करू नका; हळू उठा",
+          "पाठ दुखत असल्यास गुडघ्यांखाली उशी ठेवा"
+        ]
+      },
+      "sources": [
+        "Physical Education and Yog, Practical 33 (NIOS), Yoga Nidra, pp. 99-101, https://digital.nios.ac.in/content/373en/Pract/33.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 68-69, https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga: A Healthy Way of Living, Secondary Stage (NCERT), p. 37 (lying in shavasana with low blood pressure), https://cdnbbsr.s3waas.gov.in/s3kv011a358a349e495ac2b52530f9158b/uploads/2024/02/2024022625.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Yoga Nidra, http://www.yogamag.net/archives/2000s/2005/0505/0505yn.html",
+        "Exercise in pregnancy (NHS), Exercise in later pregnancy, https://www.nhs.uk/pregnancy/keeping-well/exercise/",
+        "Meditation and Mindfulness: Effectiveness and Safety (NCCIH), Are they safe, https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety"
+      ]
+    },
+    "trataka": {
+      "body_parts": {
+        "en": [
+          "Eyes"
+        ],
+        "hi": [
+          "आँखें"
+        ],
+        "mr": [
+          "डोळे"
+        ]
+      },
+      "benefits": {
+        "en": [
+          "Helps concentration",
+          "Helps the mind settle"
+        ],
+        "hi": [
+          "एकाग्रता में मदद मिलती है",
+          "मन स्थिर होता है"
+        ],
+        "mr": [
+          "एकाग्रतेला मदत होते",
+          "मन स्थिर होते"
+        ]
+      },
+      "cautions": {
+        "en": [
+          "Skip it with any eye disease or strong short sight",
+          "With glaucoma or epilepsy, skip it unless your doctor agrees",
+          "Skip it with a serious mental illness",
+          "Take off glasses or lenses; blink freely; stop if the eyes hurt"
+        ],
+        "hi": [
+          "आँखों की कोई बीमारी हो या चश्मे का माइनस नंबर ज़्यादा हो तो न करें",
+          "काला मोतिया या मिर्गी हो तो डॉक्टर की सहमति के बिना न करें",
+          "गंभीर मानसिक बीमारी हो तो न करें",
+          "चश्मा या लेंस उतारें; पलकें झपकाएँ; आँखें दुखें तो रुक जाएँ"
+        ],
+        "mr": [
+          "डोळ्यांचा कोणताही आजार किंवा चष्म्याचा मायनस नंबर जास्त असल्यास करू नका",
+          "काचबिंदू असल्यास किंवा फिट्स येत असल्यास डॉक्टरांच्या होकाराशिवाय करू नका",
+          "गंभीर मानसिक आजार असल्यास करू नका",
+          "चष्मा किंवा लेन्स काढा; पापण्या मिटा; डोळे दुखल्यास थांबा"
+        ]
+      },
+      "sources": [
+        "Consumer Information on Proper Use of Yoga (Morarji Desai National Institute of Yoga, Ministry of Ayush), p. 99, https://www.yogamdniy.nic.in/files/pdf/Consumer-Information-on-Proper-Use-of-Yoga.pdf",
+        "Physical Education and Yog, Practical 30 (NIOS), method and contraindications, pp. 91-92, https://digital.nios.ac.in/content/373en/Pract/30.pdf",
+        "Yoga Magazine (Bihar School of Yoga), Trataka: Concentrated Gazing, http://www.yogamag.net/archives/1990s/1991/9105/9105trtk.html"
       ]
     }
   }
