@@ -116,6 +116,10 @@ private fun Main(vm: AppViewModel, teacher: Boolean, onLanguage: (String) -> Uni
     val snackbar = remember { SnackbarHostState() }
     val error = vm.error?.let { errorText(it) }
 
+    LaunchedEffect(vm.openTab) {
+        vm.openTab?.let { wanted -> if (tabs.any { it.key == wanted }) tab = wanted }
+        vm.openTab = null
+    }
     LaunchedEffect(vm.notice) { vm.notice?.let { snackbar.showSnackbar(it); vm.notice = null } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) { // what this phone has yet to send, every two minutes while the app is in front

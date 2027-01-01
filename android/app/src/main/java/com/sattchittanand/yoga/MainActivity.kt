@@ -1,6 +1,7 @@
 package com.sattchittanand.yoga
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +20,11 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(newBase.inAppLanguage())
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        vm.openTab = intent.getStringExtra(TAB)
+    }
+
     override fun onResume() {
         super.onResume()
         vm.onResume()
@@ -27,6 +33,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) vm.openTab = intent.getStringExtra(TAB)
         setContent {
             YogaTheme {
                 App(vm) { lang ->
@@ -35,5 +42,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    companion object {
+        private const val TAB = "tab"
+
+        /** Opens the app on a tab, by its key: as it stands if it is open, else from its start. */
+        fun openOn(context: Context, tab: String): Intent = Intent(context, MainActivity::class.java).putExtra(TAB, tab)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

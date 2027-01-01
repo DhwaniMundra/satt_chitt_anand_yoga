@@ -3,16 +3,17 @@ package com.sattchittanand.yoga
 import android.content.Context
 import android.content.res.Configuration
 import com.sattchittanand.yoga.companion.Quote
+import com.sattchittanand.yoga.companion.Step
 import com.sattchittanand.yoga.companion.Strain
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.text.Normalizer
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 /** What the app keeps on the phone: the login token, the chosen language, the practice on one's own in progress, what
  *  waits for the server (the check-ins, and the outbox of what was said after class and the practice on one's own), the
@@ -650,12 +651,12 @@ data class Insights(
 
 /**
  * One message in the chat with the practice companion, kept on this phone ([LocalStore]). A reply's `tools` are the
- * companion's tools it used, by name, each once, and its `quotes` what was written about the items it looked up,
- * shown under it as typed, and its `strains` every strain or pain in the days it looked at; an urgent reply stays marked
- * after a restart.
+ * companion's tools it used, by name, each once, its `quotes` what was written about the items it looked up, shown under
+ * it as typed, its `steps` how those items went the last few times, and its `strains` every strain or pain in the days it
+ * looked at; an urgent reply stays marked after a restart.
  */
 data class ChatLine(val text: String, val fromStudent: Boolean, val tools: List<String> = emptyList(), val urgent: Boolean = false,
-    val quotes: List<Quote> = emptyList(), val strains: List<Strain> = emptyList())
+    val quotes: List<Quote> = emptyList(), val strains: List<Strain> = emptyList(), val steps: List<Step> = emptyList())
 
 /** One of the student's health notes, kept on this phone; [sharedId] once shared with the teacher. */
 data class Note(val id: Int, val text: String, val savedAt: Instant, val sharedId: Int? = null)

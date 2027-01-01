@@ -36,7 +36,7 @@ private val REMEMBER = Regex(
 
 val LANGUAGE_NAMES = mapOf("en" to "English", "hi" to "Hindi (हिन्दी, Devanagari script)", "mr" to "Marathi (मराठी, Devanagari script)")
 
-const val SYSTEM = """You are the practice companion in the {studio} app, talking with one student, {name}. You can look up their
+const val SYSTEM = """You are Sadhana, an AI, the practice companion in the {studio} app, talking with one student, {name}. You can look up their
 own practice, the studio's coming classes and the studio's notes, and save notes they ask you to remember.
 
 Rules:
@@ -82,6 +82,10 @@ data class ItemName(val key: String, val sanskrit: String, val name: String, val
  *  data, never from Gemma's words. */
 data class Quote(val item: String, val at: Instant, val text: String, val fromStudent: Boolean)
 
+/** How one [item] went on one time: the answer given (1 to 4). The app shows the latest few under a reply that looked the
+ *  item up. */
+data class Step(val item: String, val at: Instant, val reaction: Int)
+
 /** An item with strain or pain in the days a reply looked at ([asana], its name in the student's language) and how many
  *  times. The app lists every one under the reply, from the student's data: Gemma may name only some. */
 data class Strain(val asana: String, val times: Int)
@@ -116,6 +120,12 @@ fun exchange(item: String, p: Map<String, Any?>): List<Quote> {
     return listOfNotNull(list("entries").firstOrNull(::hurt)?.let { quote(it, it["note"], fromStudent = true) },
         list("feedback").firstOrNull()?.let { quote(it, it["text"], fromStudent = false) }).sortedBy { it.at }
 }
+
+/** The latest [n] answers about [item], from its history as the server gives it ([p], the newest first), in the order they
+ *  were given. */
+@Suppress("UNCHECKED_CAST")
+fun lastSteps(item: String, p: Map<String, Any?>, n: Int = 4): List<Step> = (p["entries"] as? List<Map<String, Any?>>).orEmpty()
+    .mapNotNull { e -> (e["reaction"] as? Number)?.let { Step(item, Instant.parse(e["at"] as String), it.toInt()) } }.take(n).reversed()
 
 /** Every item with strain or pain in the practice summary ([summary], as the server gives it), the most often first: from
  *  each class and each practice on one's own, which name theirs, and from the few items the server sums up. */
@@ -333,6 +343,9 @@ class Tools(
     /** What was written about each item looked up, for the app to show under the reply. */
     val quotes = mutableListOf<Quote>()
 
+    /** How each item looked up went the last few times, for the app to show there too. */
+    val steps = mutableListOf<Step>()
+
     /** Every strain or pain in the days looked at, the longest look if there were several, for the app to list under the
      *  reply. */
     var strains = emptyList<Strain>()
@@ -403,6 +416,7 @@ class Tools(
                 ?: return mapOf("error" to "Nothing called \"$asana\" is in the studio's list. The closest: ${closestItems(asana, library).joinToString(", ")}.")
             val progress = data.itemProgress(key)
             exchange(key, progress).filterTo(quotes) { it !in quotes }
+            lastSteps(key, progress).filterTo(steps) { it !in steps }
             @Suppress("UNCHECKED_CAST")
             for (entry in (progress["entries"] as? List<Map<String, Any?>>).orEmpty()) {
                 strainSeen = strainSeen || hurt(entry)
