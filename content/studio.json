@@ -6,6 +6,11 @@
     "name": "Ramit M Tippannavar",
     "short": {"en": "Ramit ji", "hi": "रमित जी", "mr": "रमित जी"},
     "title": {"en": "Founder & Lead Teacher", "hi": "संस्थापक एवं मुख्य शिक्षक", "mr": "संस्थापक व मुख्य शिक्षक"},
+    "known_for": {
+      "en": ["12+ years' training", "Kaivalyadhama", "Hatha yoga", "Pranayama"],
+      "hi": ["12+ वर्षों का प्रशिक्षण", "कैवल्यधाम", "हठ योग", "प्राणायाम"],
+      "mr": ["12+ वर्षांचे प्रशिक्षण", "कैवल्यधाम", "हठयोग", "प्राणायाम"]
+    },
     "bio": {
       "en": "More than 12 years of training in the Kaivalyadhama lineage, with certifications in classical Hatha and therapeutic Pranayama. His teaching joins precise alignment with breath.",
       "hi": "कैवल्यधाम परंपरा में 12 वर्षों से अधिक का प्रशिक्षण, शास्त्रीय हठ योग और चिकित्सीय प्राणायाम में प्रमाणपत्र। उनकी शिक्षा सटीक आसन-संरेखण को श्वास से जोड़ती है।",

@@ -79,6 +79,12 @@ class Prefs(context: Context) : SignupMemory, OutboxMemory {
         get() = store.getBoolean("asked_notifications", false)
         set(value) = store.edit().putBoolean("asked_notifications", value).apply()
 
+    /** The students (by id) who closed the card on the Today tab that reminds of a photo and details: kept through signing
+     *  out, so that it stays closed. */
+    var closedDetailsCard: Set<String>
+        get() = store.getStringSet("closed_details_card", null).orEmpty()
+        set(value) = store.edit().putStringSet("closed_details_card", value).apply()
+
     companion object {
         /** Read before the activity exists, to pick the language its resources load in. */
         fun lang(context: Context): String =
@@ -114,6 +120,9 @@ fun <T> JSONArray.map(transform: (JSONObject) -> T): List<T> = (0 until length()
 fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
 private fun JSONObject.list(key: String): JSONArray = optJSONArray(key) ?: JSONArray()
 
+/** Lines of text, none when the list is null or missing. */
+private fun JSONObject.lines(key: String): List<String> = list(key).let { a -> (0 until a.length()).map { a.optString(it).trim() } }.filter { it.isNotEmpty() }
+
 /** A key or the like, null when it is null, missing or empty. */
 private fun JSONObject.key(key: String): String? = str(key)?.trim()?.ifEmpty { null }
 
@@ -123,9 +132,11 @@ private fun JSONObject.moment(key: String): Instant? = str(key)?.let { runCatchi
 /** A user. A student's [batch] (a key) and since when, once the teacher has placed them; until then, the batch they
  *  asked for ([preferredBatch]), if any. [tag]: the level the teacher has noted for them (a key of the curricula),
  *  which sets the sequence they see and rate, and since when. A server that knows no tags gives none, and no batch
- *  asked for. */
+ *  asked for. [photoAt]: when their photo was set, null without one; [canHavePhoto]: the server keeps photos.
+ *  [statusSince]: since when [status] is what it is, where the server says. */
 data class User(val id: Int, val name: String, val phone: String, val role: String, val status: String, val batch: String?, val batchSince: Instant?,
-    val tag: String? = null, val tagSince: Instant? = null, val preferredBatch: String? = null) {
+    val tag: String? = null, val tagSince: Instant? = null, val preferredBatch: String? = null, val photoAt: Instant? = null,
+    val canHavePhoto: Boolean = false, val statusSince: Instant? = null) {
     val isTeacher get() = role == "teacher"
     val isApproved get() = status == "approved"
 
@@ -135,7 +146,8 @@ data class User(val id: Int, val name: String, val phone: String, val role: Stri
 
     companion object {
         fun from(o: JSONObject) = User(o.getInt("id"), o.text("name"), o.text("phone"), o.text("role"), o.text("status"),
-            o.key("batch"), o.str("batch_since")?.let(Instant::parse), o.key("tag"), o.moment("tag_since"), o.key("preferred_batch"))
+            o.key("batch"), o.str("batch_since")?.let(Instant::parse), o.key("tag"), o.moment("tag_since"), o.key("preferred_batch"),
+            o.moment("photo_at"), o.has("photo_at"), o.moment("status_since"))
     }
 }
 
@@ -202,8 +214,11 @@ data class ClassSession(
     }
 }
 
-/** An asana, pranayama or meditation of the studio's library. */
-data class LibraryItem(val key: String, val type: String, val sanskrit: String, val name: String, val english: String, val aliases: List<String>) {
+/** An asana, pranayama or meditation of the studio's library. What it does for the body ([bodyParts], [benefits]) and when
+ *  to take care ([cautions]) are there once the teacher has confirmed them. [hidden]: the teacher has deleted it, and it
+ *  is here only to name past practice. */
+data class LibraryItem(val key: String, val type: String, val sanskrit: String, val name: String, val english: String, val aliases: List<String>,
+    val bodyParts: List<String> = emptyList(), val benefits: List<String> = emptyList(), val cautions: List<String> = emptyList(), val hidden: Boolean = false) {
     /** Its name as the student reads it: "Vajrasana · Thunderbolt pose" in English, "वज्रासन" in Hindi and Marathi. */
     fun title(lang: String) = if (lang == "en") "$name · $english" else sanskrit
 
@@ -219,6 +234,19 @@ data class LibraryItem(val key: String, val type: String, val sanskrit: String, 
     }
 
     private fun fold(text: String) = Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+
+    companion object {
+        fun from(o: JSONObject) = LibraryItem(o.text("key"), o.text("type"), o.text("sanskrit"), o.text("name"), o.text("english"), o.lines("aliases"),
+            o.lines("body_parts"), o.lines("benefits"), o.lines("cautions"), o.optBoolean("hidden"))
+    }
+}
+
+/** An item of the library as the teacher sees it (GET /teacher/library): with its words as they stand, a draft until
+ *  [confirmed], and the keys of the sequences it is in. */
+data class LibraryEntry(val item: LibraryItem, val level: Int?, val confirmed: Boolean, val usedIn: List<String>) {
+    companion object {
+        fun from(o: JSONObject) = LibraryEntry(LibraryItem.from(o), o.intOrNull("level"), o.optBoolean("confirmed"), o.lines("used_in"))
+    }
 }
 
 /** One item of a curriculum: so many breaths, seconds, minutes, rounds or strokes, and how to do it. [dose] is null
@@ -236,11 +264,12 @@ data class Curriculum(val key: String, val name: String, val about: String, val 
 data class Curricula(val library: Map<String, LibraryItem>, val curricula: List<Curriculum>) {
     fun find(key: String?) = curricula.firstOrNull { it.key == key }
 
+    /** What there is to choose from: the library without what the teacher has deleted. */
+    val choices: List<LibraryItem> get() = library.values.filterNot { it.hidden }
+
     companion object {
         fun from(o: JSONObject) = Curricula(
-            o.list("library").map {
-                LibraryItem(it.text("key"), it.text("type"), it.text("sanskrit"), it.text("name"), it.text("english"), it.list("aliases").strings())
-            }.associateBy { it.key },
+            o.list("library").map(LibraryItem::from).associateBy { it.key },
             o.list("curricula").map { c ->
                 Curriculum(c.text("key"), c.text("name"), c.text("about"), c.list("items").map(PlanItem::from))
             },
@@ -248,7 +277,7 @@ data class Curricula(val library: Map<String, LibraryItem>, val curricula: List<
     }
 }
 
-/** What a student says after class about one item: reaction 1 (not yet) to 4 (at ease), strain or pain, a note. */
+/** What a student says after class about one item: reaction 1 (still learning) to 4 (at ease), strain or pain, a note. */
 data class ItemFeedback(val item: String, val reaction: Int?, val pain: Boolean, val note: String, val heldSeconds: Int = 0) {
     val said get() = reaction != null || pain || note.isNotBlank() || heldSeconds > 0
 
@@ -391,7 +420,7 @@ data class ClassReview(val curriculum: String?, val joined: Int, val answered: I
     }
 }
 
-/** One item of a class review: how many said each reaction (not yet … at ease), who felt strain or pain, the notes.
+/** One item of a class review: how many said each reaction (still learning … at ease), who felt strain or pain, the notes.
  *  A name the reply leaves out is null; the screen then names a former student. */
 data class ItemReview(val item: String, val reactions: List<Int>, val pain: List<Pair<String?, String?>>, val notes: List<Pair<String?, String>>)
 
@@ -411,25 +440,25 @@ data class Studio(val tagline: String, val teacherName: String, val teacherTitle
 }
 
 /** The studio's own words, in one language, from content/studio.json as the app bundles it. [name] holds the three
- *  parts of the studio's name: (Devanagari, Latin, meaning); [teacher] is how the app names the teacher. */
+ *  parts of the studio's name: (Devanagari, Latin, meaning); [teacher] is how the app names the teacher, and
+ *  [teacherKnownFor] his training, in a few words each. */
 data class StudioWords(
     val blessing: String,
     val blessingMeaning: String,
-    val nameIsAMap: String,
     val name: List<Triple<String, String, String>>,
-    val week: String,
     val teacherHeading: String,
     val teacher: String,
+    val teacherKnownFor: List<String>,
 ) {
     companion object {
         fun from(studio: JSONObject, lang: String): StudioWords {
             fun JSONObject.pick(key: String) = getJSONObject(key).let { it.optString(lang).ifEmpty { it.getString("en") } }
             val w = studio.getJSONObject("words")
-            val name = w.getJSONObject("name")
+            val teacher = studio.getJSONObject("teacher")
             return StudioWords(
-                w.getJSONObject("blessing").getString("sa"), w.pick("blessing"), name.pick("map"),
-                name.getJSONArray("parts").map { Triple(it.getString("sa"), it.getString("name"), it.pick("meaning")) },
-                w.pick("week"), w.pick("teacher"), studio.getJSONObject("teacher").pick("short"),
+                w.getJSONObject("blessing").getString("sa"), w.pick("blessing"),
+                w.getJSONObject("name").getJSONArray("parts").map { Triple(it.getString("sa"), it.getString("name"), it.pick("meaning")) },
+                w.pick("teacher"), teacher.pick("short"), teacher.getJSONObject("known_for").getJSONArray(lang).strings(),
             )
         }
     }
@@ -520,8 +549,9 @@ data class RefusedPractice(val at: Instant, val minutes: Int, val reason: String
 /** The class group's link, if the teacher gave one, and the group code (null if the owner cleared it in the Sheet). */
 data class TeacherSettings(val groupLink: String?, val groupCode: String?)
 
-/** A batch with its everyday Meet link, for its classes without their own. */
-data class BatchLink(val info: BatchInfo, val meetLink: String?)
+/** A batch with its everyday Meet link, for its classes without their own, and how many active students it has ([students];
+ *  null from a server that does not say). */
+data class BatchLink(val info: BatchInfo, val meetLink: String?, val students: Int? = null)
 
 /** The teacher's day: its classes, every batch's; today's classes already over ([earlier]), to give one a later time;
  *  the batches with their everyday links; the settings. */
@@ -537,7 +567,7 @@ data class TeacherHome(val sessions: List<ClassSession>, val batches: List<Batch
             val s = o.optJSONObject("settings") ?: JSONObject()
             return TeacherHome(
                 o.list("sessions").map(ClassSession::from),
-                o.list("batches").map { BatchLink(BatchInfo.from(it), it.str("meet_link")) },
+                o.list("batches").map { BatchLink(BatchInfo.from(it), it.str("meet_link"), it.intOrNull("students")) },
                 TeacherSettings(s.str("group_link"), s.str("group_code")),
                 o.optInt("pending_students"),
                 o.list("earlier").map(ClassSession::from),
@@ -580,7 +610,7 @@ data class Intake(val age: Int?, val heightCm: Int?, val weightKg: Int?, val foo
     }
 }
 
-/** How one assessment asana went in the intake: 1 (not yet) to 4 (at ease), and strain or pain. */
+/** How one assessment asana went in the intake: 1 (still learning) to 4 (at ease), and strain or pain. */
 data class IntakeRating(val item: String, val reaction: Int?, val pain: Boolean) {
     val said get() = reaction != null || pain
 }
@@ -588,12 +618,22 @@ data class IntakeRating(val item: String, val reaction: Int?, val pain: Boolean)
 data class SessionInsight(val id: Int, val startsAt: Instant, val className: String, val joined: Int, val moodBefore: Double?, val moodAfter: Double?)
 data class Feedback(val name: String, val text: String)
 
+/** How many students came to class on one day in India. */
+data class DayJoined(val date: LocalDate, val joined: Int)
+
+/** An answer with strain or pain: whose, about which item (its key), when, and their note, if any. */
+data class StrainReport(val studentId: Int, val name: String, val item: String, val at: Instant, val note: String?)
+
+/** The teacher's Insights (GET /teacher/insights). [days]: the last 14, those with no class too; [strains]: every strain or
+ *  pain in them, newest first; both null from a server that does not give them. */
 data class Insights(
     val approved: Int,
     val moodChange: Double?,
     val moodPairs: Int,
     val sessions: List<SessionInsight>,
     val feedback: List<Feedback>,
+    val days: List<DayJoined>? = null,
+    val strains: List<StrainReport>? = null,
 ) {
     companion object {
         fun from(o: JSONObject) = Insights(
@@ -602,6 +642,8 @@ data class Insights(
                 SessionInsight(it.getInt("id"), Instant.parse(it.getString("starts_at")), it.text("class"), it.optInt("joined"), it.dbl("mood_before"), it.dbl("mood_after"))
             },
             o.list("feedback").map { Feedback(it.text("name"), it.text("text")) },
+            o.optJSONArray("days")?.map { DayJoined(LocalDate.parse(it.getString("date")), it.optInt("joined")) },
+            o.optJSONArray("strains")?.map { StrainReport(it.getInt("student_id"), it.text("name"), it.text("item"), Instant.parse(it.getString("at")), it.key("note")) },
         )
     }
 }
@@ -618,9 +660,10 @@ data class ChatLine(val text: String, val fromStudent: Boolean, val tools: List<
 /** One of the student's health notes, kept on this phone; [sharedId] once shared with the teacher. */
 data class Note(val id: Int, val text: String, val savedAt: Instant, val sharedId: Int? = null)
 
-/** A note a student shared with the teacher, as the teacher's Students screen shows it (GET /teacher/shared). */
-data class SharedNote(val student: String, val text: String, val sharedAt: Instant) {
+/** A note a student shared with the teacher, as the teacher's Students screen shows it (GET /teacher/shared). [studentId]:
+ *  whose, where the server says. */
+data class SharedNote(val student: String, val text: String, val sharedAt: Instant, val studentId: Int? = null) {
     companion object {
-        fun from(o: JSONObject) = SharedNote(o.text("name"), o.text("text"), Instant.parse(o.getString("created_at")))
+        fun from(o: JSONObject) = SharedNote(o.text("name"), o.text("text"), Instant.parse(o.getString("created_at")), o.intOrNull("student_id"))
     }
 }

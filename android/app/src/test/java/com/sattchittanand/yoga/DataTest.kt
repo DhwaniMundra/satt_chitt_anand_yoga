@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalTime
@@ -281,5 +282,47 @@ class DataTest {
         assertEquals(run.copy(startedAt = start - 12_000, runningSince = start + 28_000), back.shifted(-12_000))
         assertNull(SoloRun.restore("not json"))
         assertNull(SoloRun.restore("""{"started_at": 1, "at": 3, "held_ms": [0], "said": [{"item": "x"}]}"""))
+    }
+
+    @Test fun aUsersPhotoAndWhetherTheServerKeepsPhotos() {
+        fun user(more: String) = User.from(json("""{"id": 3, "name": "Asha", "phone": "+91", "role": "student", "status": "approved", "batch": null, "batch_since": null$more}"""))
+        val with = user(""", "photo_at": "2027-01-01T04:00:00Z", "status_since": "2026-12-24T04:00:00Z"""")
+        assertEquals(Instant.parse("2027-01-01T04:00:00Z"), with.photoAt)
+        assertEquals(Instant.parse("2026-12-24T04:00:00Z"), with.statusSince)
+        assertEquals(null to true, user(""", "photo_at": null""").let { it.photoAt to it.canHavePhoto })
+        assertEquals("a server that knows no photos", null to false, user("").let { it.photoAt to it.canHavePhoto })
+    }
+
+    @Test fun anItemsBenefitsAreThereOnceConfirmedAndADeletedOneIsNoChoice() {
+        val c = Curricula.from(json("""{"library": [
+            {"key": "tadasana", "type": "asana", "sanskrit": "", "name": "Tadasana", "english": "", "body_parts": ["Legs"], "benefits": ["Steadies", " "], "cautions": []},
+            {"key": "vakrasana", "type": "asana", "sanskrit": "", "name": "Vakrasana", "english": "", "hidden": true}], "curricula": []}"""))
+        assertEquals(listOf("Legs") to listOf("Steadies"), c.library.getValue("tadasana").let { it.bodyParts to it.benefits })
+        assertEquals(emptyList<String>(), c.library.getValue("vakrasana").benefits)
+        assertEquals("it still names past practice", listOf("tadasana"), c.choices.map { it.key })
+    }
+
+    @Test fun theTeachersLibrarySaysWhatIsConfirmedAndWhereEachItemIsUsed() {
+        val entry = LibraryEntry.from(json("""{"key": "tadasana", "type": "asana", "level": 1, "sanskrit": "", "name": "Tadasana", "english": "", "body_parts": [],
+            "benefits": ["Steadies"], "cautions": [], "confirmed": false, "used_in": ["beginner", "pain_management"]}"""))
+        assertEquals(listOf("beginner", "pain_management"), entry.usedIn)
+        assertEquals(listOf("Steadies") to false, entry.item.benefits to entry.confirmed)
+    }
+
+    @Test fun insightsWithAndWithoutTheDaysAndTheStrains() {
+        val before = """{"students": {"approved": 2}, "mood_change": null, "mood_pairs": 0, "sessions": [], "feedback": []"""
+        assertEquals(null to null, Insights.from(json("$before}")).let { it.days to it.strains })
+        val now = Insights.from(json("""$before, "days": [{"date": "2026-12-31", "joined": 0}, {"date": "2027-01-01", "joined": 4}],
+            "strains": [{"student_id": 3, "name": "Asha", "item": "vajrasana", "at": "2027-01-01T04:00:00Z", "note": null}]}"""))
+        assertEquals(listOf(0, 4), now.days!!.map { it.joined })
+        assertEquals(StrainReport(3, "Asha", "vajrasana", Instant.parse("2027-01-01T04:00:00Z"), null), now.strains!!.single())
+    }
+
+    @Test fun theStudiosWordsAreThereInEachLanguage() {
+        val studio = JSONObject(File("../../content/studio.json").readText())
+        listOf("en", "hi", "mr").map { StudioWords.from(studio, it) }.forEach { words ->
+            assertEquals(3, words.name.size)
+            assertEquals(4, words.teacherKnownFor.filter { it.isNotBlank() }.size)
+        }
     }
 }
