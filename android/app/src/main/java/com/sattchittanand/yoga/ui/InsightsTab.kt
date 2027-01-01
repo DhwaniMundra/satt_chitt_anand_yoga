@@ -125,7 +125,7 @@ private fun Numbers(data: Insights, pages: Pages, openStudents: () -> Unit) {
     StatTiles(
         Stat("%d".format(locale(), data.approved), stringResource(R.string.students_title), Icons.Filled.Groups, open = openStudents),
         Stat(lift(data.moodChange), stringResource(R.string.mood_lift), faces = "😐 → 🙂",
-            spoken = pluralStringResource(R.plurals.mood_lift_from, data.moodPairs, lift(data.moodChange), data.moodPairs), open = { pages.open(What.CLASSES) }),
+            spoken = stringResource(R.string.mood_lift) + ", " + pluralStringResource(R.plurals.mood_from, data.moodPairs, data.moodPairs), open = { pages.open(What.CLASSES) }),
         Stat("%d".format(locale(), strains), stringResource(R.string.mark_strain), Icons.Filled.Healing, alarm = strains > 0, open = { pages.open(What.STRAINS) }),
     )
 }
@@ -296,7 +296,7 @@ fun StrainsPage(vm: AppViewModel, pages: Pages) {
 fun ClassesWentPage(vm: AppViewModel, pages: Pages) {
     OpenedPage(stringResource(R.string.classes_went), pages::back) {
         val data = vm.insights ?: return@OpenedPage Waiting(vm, vm::loadInsights, Modifier.fillMaxWidth())
-        if (data.moodPairs > 0) Text(pluralStringResource(R.plurals.mood_lift_from, data.moodPairs, lift(data.moodChange), data.moodPairs),
+        if (data.moodPairs > 0) Text("${stringResource(R.string.mood_lift)} ${lift(data.moodChange)}, ${pluralStringResource(R.plurals.mood_from, data.moodPairs, data.moodPairs)}",
             style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         val held = data.sessions.filter { it.joined > 0 }
         if (held.isEmpty()) Text(stringResource(R.string.no_data))

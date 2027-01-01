@@ -8,9 +8,9 @@
         <item quantity="one">%d विद्यार्थी बॅचच्या प्रतीक्षेत</item>
         <item quantity="other">%d विद्यार्थी बॅचच्या प्रतीक्षेत</item>
     </plurals>
-    <plurals name="mood_lift_from">
-        <item quantity="one">मूडमध्ये सुधारणा %1$s, वर्गाआधीच्या आणि नंतरच्या %2$d चेक-इनवरून</item>
-        <item quantity="other">मूडमध्ये सुधारणा %1$s, वर्गाआधीच्या आणि नंतरच्या %2$d चेक-इनवरून</item>
+    <plurals name="mood_from">
+        <item quantity="one">वर्गाआधीच्या आणि नंतरच्या %d चेक-इनवरून</item>
+        <item quantity="other">वर्गाआधीच्या आणि नंतरच्या %d चेक-इनवरून</item>
     </plurals>
     <string name="each_day">रोज वर्गातील विद्यार्थी</string>
     <string name="last_week">मागचा आठवडा</string>

@@ -8,9 +8,9 @@
         <item quantity="one">%d student waiting for a batch</item>
         <item quantity="other">%d students waiting for a batch</item>
     </plurals>
-    <plurals name="mood_lift_from">
-        <item quantity="one">Mood lift %1$s, from %2$d check-in before and after class</item>
-        <item quantity="other">Mood lift %1$s, from %2$d check-ins before and after class</item>
+    <plurals name="mood_from">
+        <item quantity="one">from %d check-in before and after class</item>
+        <item quantity="other">from %d check-ins before and after class</item>
     </plurals>
     <string name="each_day">Students in class each day</string>
     <string name="last_week">Last week</string>
