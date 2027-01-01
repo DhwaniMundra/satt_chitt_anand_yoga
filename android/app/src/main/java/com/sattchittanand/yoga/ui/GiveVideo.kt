@@ -53,7 +53,6 @@ import com.sattchittanand.yoga.clips.ClipsViewModel
 import com.sattchittanand.yoga.clips.PickedVideo
 import com.sattchittanand.yoga.clips.Upload
 import com.sattchittanand.yoga.clips.UploadStep
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Under an item's clip: the teacher's own video from the phone's photo picker, in place of the animation or of an earlier
@@ -157,7 +156,8 @@ private fun ColumnScope.Progress(upload: Upload) {
     val finishing = upload.step == UploadStep.FINISHING || upload.step == UploadStep.SENDING && !sending
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
         PartTitle(stringResource(if (finishing) R.string.clip_finishing else if (sending) R.string.uploading else R.string.preparing))
-        fun mb(bytes: Float) = "%.1f".format(Locale.US, bytes / 1_000_000)
+        val locale = locale()
+        fun mb(bytes: Float) = "%.1f".format(locale, bytes / 1_000_000)
         val far = if (sending) stringResource(R.string.mb_of, mb(upload.bytes * upload.fraction), mb(upload.bytes.toFloat())) else stringResource(R.string.percent, (upload.fraction * 100).roundToInt())
         if (!finishing) Text(far, style = MaterialTheme.typography.bodyMedium)
     }

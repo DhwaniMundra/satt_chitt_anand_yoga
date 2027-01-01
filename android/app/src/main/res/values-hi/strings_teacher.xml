@@ -171,6 +171,7 @@
     <!-- Library -->
     <string name="new_pose">नया आसन</string>
     <string name="search_poses">%1$d आसन और प्राणायाम में खोजें</string>
+    <string name="no_pose_found">इस नाम का कोई आसन नहीं।</string>
     <string name="your_video">आपका वीडियो</string>
     <string name="body_parts">शरीर के अंग</string>
     <string name="draft_hidden">मसौदा: विद्यार्थियों को अभी नहीं दिखता</string>
@@ -190,7 +191,7 @@
     <string name="add_to_library">लाइब्रेरी में जोड़ें</string>
     <string name="pose_added">आसन जुड़ गया</string>
     <string name="delete_pose">यह आसन हटाएँ</string>
-    <string name="delete_pose_from">यह इनमें है: %1$s। यह उनसे और आने वाली कक्षाओं से हट जाएगा।</string>
+    <string name="delete_pose_from">यह इनमें है: %1$s। यह वहाँ से और आने वाली कक्षाओं से हट जाएगा।</string>
     <string name="delete_pose_unused">यह किसी क्रम में नहीं है।</string>
     <string name="delete_pose_video">इसका आपका वीडियो भी हट जाएगा।</string>
     <string name="delete_pose_keeps">पिछले अभ्यास में इसका नाम रहेगा।</string>

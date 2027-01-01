@@ -30,7 +30,8 @@ val ITEM_TYPES = listOf("asana" to R.string.type_asana, "pranayama" to R.string.
  *  scrolls with the tiles; so does [key], which says what the [mark] in a tile's corner means. */
 @Composable
 fun PoseLibrary(items: List<LibraryItem>, lang: String, modifier: Modifier = Modifier, chosen: Collection<String>? = null, head: LazyGridScope.() -> Unit = {},
-    hint: String = stringResource(R.string.search_library), key: @Composable () -> Unit = {}, mark: (@Composable (String) -> Unit)? = null, pick: (String) -> Unit) {
+    hint: String = stringResource(R.string.search_library), none: String = stringResource(R.string.search_none), key: @Composable () -> Unit = {},
+    mark: (@Composable (String) -> Unit)? = null, pick: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableIntStateOf(0) }
     val found = if (query.isBlank()) items.filter { it.type == ITEM_TYPES[type].first } else items.filter { it.matches(query) }
@@ -41,7 +42,7 @@ fun PoseLibrary(items: List<LibraryItem>, lang: String, modifier: Modifier = Mod
         if (query.isBlank()) whole { Segments(ITEM_TYPES.map { stringResource(it.second) }, type) { type = it } }
         if (mark != null) whole(key)
         items(found, key = { it.key }) { item -> PoseTile(item.key, item.short(lang), chosen = chosen?.let { item.key in it }, mark = mark?.let { { it(item.key) } }) { pick(item.key) } }
-        if (found.isEmpty()) whole { Text(stringResource(R.string.search_none), style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+        if (found.isEmpty()) whole { Text(none, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
     }
 }
 

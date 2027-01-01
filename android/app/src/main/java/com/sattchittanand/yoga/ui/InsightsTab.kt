@@ -75,7 +75,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle as DayStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Where the teacher lands: who waits for a batch, the last two weeks in three numbers and a chart, and the day's classes.
@@ -109,7 +108,7 @@ fun InsightsTab(vm: AppViewModel, pages: Pages, openStudents: () -> Unit) {
             DaysClasses(vm, home.classes, now, pages)
             ListCard(
                 { ListRow(Icons.Filled.Mood, stringResource(R.string.classes_went)) { pages.open(What.CLASSES) } },
-                { ListRow(Icons.Filled.NoteAlt, stringResource(R.string.memory_title), vm.sharedCount.takeIf { it > 0 }?.toString().orEmpty()) { pages.open(What.NOTES) } },
+                { ListRow(Icons.Filled.NoteAlt, stringResource(R.string.memory_title), vm.sharedCount.takeIf { it > 0 }?.let { "%d".format(locale(), it) }.orEmpty()) { pages.open(What.NOTES) } },
                 { ListRow(Icons.Filled.Feedback, stringResource(R.string.students_wrote)) { pages.open(What.FEEDBACK) } },
             )
         }
@@ -117,16 +116,17 @@ fun InsightsTab(vm: AppViewModel, pages: Pages, openStudents: () -> Unit) {
 }
 
 /** A change of mood as it is written: "+1.1". */
-private fun lift(change: Double?) = change?.let { String.format(Locale.US, "%+.1f", it) } ?: "–"
+@Composable
+private fun lift(change: Double?) = change?.let { String.format(locale(), "%+.1f", it) } ?: "–"
 
 @Composable
 private fun Numbers(data: Insights, pages: Pages, openStudents: () -> Unit) {
     val strains = data.strains.orEmpty().size
     StatTiles(
-        Stat(data.approved.toString(), stringResource(R.string.students_title), Icons.Filled.Groups, open = openStudents),
+        Stat("%d".format(locale(), data.approved), stringResource(R.string.students_title), Icons.Filled.Groups, open = openStudents),
         Stat(lift(data.moodChange), stringResource(R.string.mood_lift), faces = "😐 → 🙂",
             spoken = pluralStringResource(R.plurals.mood_lift_from, data.moodPairs, lift(data.moodChange), data.moodPairs), open = { pages.open(What.CLASSES) }),
-        Stat(strains.toString(), stringResource(R.string.mark_strain), Icons.Filled.Healing, alarm = strains > 0, open = { pages.open(What.STRAINS) }),
+        Stat("%d".format(locale(), strains), stringResource(R.string.mark_strain), Icons.Filled.Healing, alarm = strains > 0, open = { pages.open(What.STRAINS) }),
     )
 }
 
@@ -315,7 +315,8 @@ fun ClassesWentPage(vm: AppViewModel, pages: Pages) {
 }
 
 /** An average mood as its face and number: "🙂 4.2". */
-private fun mood(average: Double?) = average?.let { MOODS[(it.roundToInt() - 1).coerceIn(0, 4)] + String.format(Locale.US, " %.1f", it) } ?: "–"
+@Composable
+private fun mood(average: Double?) = average?.let { MOODS[(it.roundToInt() - 1).coerceIn(0, 4)] + String.format(locale(), " %.1f", it) } ?: "–"
 
 /** The health notes students chose to share, newest first. */
 @Composable
