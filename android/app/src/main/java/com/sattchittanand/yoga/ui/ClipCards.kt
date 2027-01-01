@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -84,7 +83,7 @@ fun ClipCard(item: String, title: String, sequence: String? = null, vm: ClipsVie
         ClipPlayer(animation, stringResource(R.string.animation_of, title), atOnce = moves, hasSound = false,
             label = { ClipLabel(Icons.Filled.SlowMotionVideo, stringResource(R.string.animation)) }, poster = still)
     } else {
-        Box(Modifier.fillMaxWidth().height(CLIP_HEIGHT).clip(MaterialTheme.shapes.medium).background(CLIP_GROUND), contentAlignment = Alignment.Center) { still() }
+        Box(Modifier.clipFrame(), contentAlignment = Alignment.Center) { still() }
     }
 }
 

@@ -5,6 +5,7 @@ import android.view.TextureView
 import android.view.View
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -137,7 +138,7 @@ fun ClipPlayer(source: Uri, title: String, modifier: Modifier = Modifier, startM
     }
 
     val state = stringResource(if (playing) R.string.clip_playing else R.string.clip_paused)
-    Box(modifier.fillMaxWidth().height(CLIP_HEIGHT).clip(MaterialTheme.shapes.medium).background(CLIP_GROUND)) {
+    Box(modifier.clipFrame()) {
         Box(
             Modifier.matchParentSize()
                 .clickable(onClickLabel = stringResource(if (playing) R.string.clip_pause else R.string.clip_play), role = Role.Button) {
@@ -198,7 +199,11 @@ fun ClipButton(icon: ImageVector, words: String, modifier: Modifier = Modifier, 
     }
 }
 
-val CLIP_HEIGHT = 220.dp
-/** What the animations are drawn on, so that one fills its card to the edges. */
-val CLIP_GROUND = Color(0xFFF4EFE4)
+/** Where a clip or a still shows: the width of the screen, on the colour the animations are drawn on, so that one fills it
+ *  to the edges. */
+@Composable
+fun Modifier.clipFrame() = fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.medium).background(Color(0xFFF7F0E8))
+    .border(1.dp, Palette.line, MaterialTheme.shapes.medium)
+
+/** Behind what is written or tapped over a clip. */
 val OVER_CLIP = Color(0xD12B2A26)
