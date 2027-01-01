@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from poses.body import Body, Pose, pose, solve, swing
 from poses.breathing import AIR_OUT, TONGUE, stroke
 from poses.clip import Box, Clip
-from poses.figure import FLAME, SHIRT, Breath, Camera, Painter, View, draw_body, draw_box, every_ball
+from poses.figure import FLAME, SHIRT, Breath, Camera, Painter, View, draw_body, draw_props, every_ball
 from poses.library import CLIPS
 from poses.seats import CROSSED
 
@@ -18,7 +18,8 @@ LARGEST = 250  # pixels to a metre, so that a seated figure stays in proportion 
 BOLD = 1.9
 
 # Seen so small, a few poses are clearer from another side than in their clip.
-VIEWS = {"vakrasana": Camera(60, 16), "ardha_matsyendrasana": Camera(66, 16), "makarasana": Camera(24, 34), "nadi_shodhana": Camera(90, 10)}
+VIEWS = {"vakrasana": Camera(60, 16), "ardha_matsyendrasana": Camera(66, 16), "makarasana": Camera(24, 34), "nadi_shodhana": Camera(90, 10),
+         "nadi_shodhana__pain_management": Camera(62, 12), "vakrasana__pain_management": Camera(64, 12)}
 # When the sound, the air or the light that tells a practice apart is plainest, in seconds.
 MOMENTS = {"omkar": 5.5, "nadi_shodhana": 2.6, "bhramari": 5.0, "trataka": 2.0}
 FULL = {"sectional_breathing": Breath(1.0, 0.75, 0.25)}
@@ -91,7 +92,8 @@ class Scene:
 
     @property
     def key(self) -> str:
-        return self.clip.key if self.clip else "generic"
+        """The item shown; a version for one sequence has the marks of the item itself."""
+        return self.clip.key.partition("__")[0] if self.clip else "generic"
 
 
 def scene(key: str) -> Scene:
@@ -103,8 +105,7 @@ def scene(key: str) -> Scene:
 
 
 def paint(image: Image.Image, view: View, shown: Scene, body: Body, boxes: tuple) -> None:
-    for box in boxes:
-        draw_box(image, view, box.low, box.high, box.side, box.top)
+    draw_props(image, view, boxes)
     clip, t = shown.clip, MOMENTS.get(shown.key, 0.0)
     breath = FULL.get(shown.key, Breath())
     if not clip:
@@ -131,7 +132,7 @@ def cut_out(view: View, shown: Scene, body: Body, boxes: tuple) -> np.ndarray:
 def still(key: str) -> Image.Image:
     shown = scene(key)
     body = solve([(shown.pose, 1.0)])
-    boxes: tuple[Box, ...] = shown.clip.props if key in PROPS else ()
+    boxes: tuple[Box, ...] = shown.clip.props if key in PROPS or "__" in key else ()
     right, up, _ = shown.camera.axes()
     points = np.array([(p @ right, p @ up) for p, _ in every_ball(body, Breath())])
     middle = (points.min(axis=0) + points.max(axis=0)) / 2

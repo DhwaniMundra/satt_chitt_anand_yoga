@@ -24,12 +24,14 @@ class Step:
 
 @dataclass(frozen=True)
 class Box:
-    """A block from one corner to the opposite one, in metres, in a colour for its side and one for its top."""
+    """A block from one corner to the opposite one, in metres, in a colour for its side and one for its top, with its edges
+    rounded by `soft`."""
 
     low: tuple
     high: tuple
     side: tuple
     top: tuple
+    soft: float = 0.008
 
 
 def ground(boxes: tuple, x: float, z: float) -> float:

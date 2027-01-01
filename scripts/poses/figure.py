@@ -350,12 +350,16 @@ def draw_mat(image: Image.Image, view: View, half: tuple, centre: tuple = (0.0, 
         pen.polygon(view.shape(balls), fill=colour)
 
 
-def draw_box(image: Image.Image, view: View, low: tuple, high: tuple, side: tuple, top: tuple) -> None:
-    """A block standing on the mat: its outline, then its upper face."""
+def draw_props(image: Image.Image, view: View, boxes: tuple) -> None:
+    """Blocks, the farthest first: the outline of each, then its upper face."""
     pen = ImageDraw.Draw(image)
-    corners = [np.array([x, y, z]) for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])]
-    for chosen, colour in ((corners, side), ([c for c in corners if c[1] == high[1]], top)):
-        pen.polygon(view.shape([(c, 0.008, 0.0) for c in chosen]), fill=colour)
+    for box in sorted(boxes, key=lambda b: float((np.array(b.low) + np.array(b.high)) @ view.towards)):
+        r = box.soft
+        corners = [np.array([x, y, z]) for x in (box.low[0] + r, box.high[0] - r) for y in (box.low[1] + r, box.high[1] - r)
+                   for z in (box.low[2] + r, box.high[2] - r)]
+        level = max(c[1] for c in corners)
+        for chosen, colour in ((corners, box.side), ([c for c in corners if c[1] == level], box.top)):
+            pen.polygon(view.shape([(c, r, 0.0) for c in chosen]), fill=colour)
 
 
 def draw_shadow(image: Image.Image, view: View, body: Body, breath: Breath) -> None:

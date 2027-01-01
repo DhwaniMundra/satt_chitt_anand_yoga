@@ -165,15 +165,19 @@ def hum(t: float) -> Breath:
     return whole(0.0 if not 0 <= s < 2 * HUM else wave(s % HUM, 0.0, 1.6, 0.2, 3.0))
 
 
-def hum_sound(painter: Painter, body: Body, breath: Breath, t: float) -> None:
+def hum_sound(painter: Painter, body: Body, s: float, t: float, begin: float, end: float) -> None:
+    """Sound over the head from `begin` to `end` of a breath, `s` seconds into it."""
+    ripples(painter, body.head, t, ease((s - begin) / 0.4) * ease((end - s) / 0.5), (52, 128), 0.17, half=24, step=0.05)
+
+
+def closed_in_hum(painter: Painter, body: Body, breath: Breath, t: float) -> None:
     s = t - 0.3 - 1.4
     if 0 <= s < 2 * HUM:
-        s %= HUM
-        ripples(painter, body.head, t, ease((s - 1.8) / 0.4) * ease((HUM - s) / 0.5), (52, 128), 0.17, half=24, step=0.05)
+        hum_sound(painter, body, s % HUM, t, 1.8, HUM)
 
 
 BHRAMARI = Clip("bhramari", FRONT, CROSSED, (Step(CLOSED_IN, 1.4, 2 * HUM), Step(CROSSED, 1.4, 0.2)), rest=0.3,
-                mat=SEAT_MAT, mat_at=SEAT_AT, breathing=hum, glow=0.6, hands={"hand_r": SHANMUKHI, "hand_l": SHANMUKHI}, marks=hum_sound,
+                mat=SEAT_MAT, mat_at=SEAT_AT, breathing=hum, glow=0.6, hands={"hand_r": SHANMUKHI, "hand_l": SHANMUKHI}, marks=closed_in_hum,
                 room=(0.17, 0.0),
                 lifts={"hand_r": 0.3, "hand_l": 0.3}, icon=1)
 
