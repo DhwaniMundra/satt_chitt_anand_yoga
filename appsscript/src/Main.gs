@@ -129,6 +129,7 @@ function routes_() {
     ['POST', '/me/password', changePassword_, OWN_REPLAY_],
     ['GET', '/home', home_],
     ['GET', '/curricula', curricula_],
+    ['GET', '/clips', clips_],
     ['POST', '/sessions/{session_id}/checkin', checkin_],
     ['POST', '/sessions/{session_id}/practice', sessionPractice_, OWN_REPLAY_],
     ['POST', '/feedback', feedback_, OWN_REPLAY_],
@@ -151,6 +152,9 @@ function routes_() {
     ['GET', '/teacher/students/{user_id}/asanas', studentItems_],
     ['GET', '/teacher/students/{user_id}/asanas/{item}', studentItem_],
     ['POST', '/teacher/students/{user_id}/feedback', itemFeedback_, LOCK_],
+    ['POST', '/teacher/clips', startClip_],
+    ['POST', '/teacher/clips/{clip_id}/finish', finishClip_],
+    ['DELETE', '/teacher/clips/{clip_id}', removeClip_],
     ['GET', '/teacher/insights', insights_],
     ['GET', '/teacher/shared', sharedNotes_],
   ];

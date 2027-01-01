@@ -4,7 +4,7 @@
 // set up before v1.1, with a batch per level, moves to the batches of content/studio.json with updateTo11() (Update.gs).
 
 const DATA_TABS_ = ['users', 'class_sessions', 'checkins', 'practice', 'solo_sessions', 'asana_feedback', 'batch_changes', 'intake',
-  'intake_ratings', 'feedback', 'shared_notes', 'tokens', 'settings'];
+  'intake_ratings', 'feedback', 'shared_notes', 'tokens', 'settings', 'clips'];
 const CURRICULUM_TABS_ = ['library', 'curricula', 'curriculum_items'];
 const OWNER_TABS_ = ['batches'].concat(CURRICULUM_TABS_); // the owner's to edit: no warning on hand edits
 const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'tokens', 'settings']; // health answers, login-token hashes, the codes

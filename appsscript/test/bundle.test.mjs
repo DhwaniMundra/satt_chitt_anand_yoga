@@ -21,12 +21,14 @@ test('the studio and curriculum constants are their content files, in a fresh bu
   assert.deepEqual(JSON.parse(b.evaluate('JSON.stringify(CURRICULUM)')), content('curriculum.json'));
 });
 
-test('the bundle asks for this spreadsheet only', () => {
+test('the bundle asks for this spreadsheet, the Drive files it makes itself, and calls to Google\'s Drive alone', () => {
   const code = readFileSync(CODE_PATH, 'utf8');
   assert.match(code.slice(0, 200), /@OnlyCurrentDoc/);
-  assert.doesNotMatch(code, /DriveApp|UrlFetchApp|GmailApp|openById|openByUrl/);
+  assert.doesNotMatch(code, /DriveApp|GmailApp|openById|openByUrl/);
+  assert.equal(code.match(/UrlFetchApp\.fetch/g).length, 1, 'every call out goes through drive_');
+  assert.equal(code.match(/getOAuthToken/g).length, 1);
   const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
-  assert.deepEqual(manifest.oauthScopes, ['https://www.googleapis.com/auth/spreadsheets.currentonly']);
+  assert.deepEqual(manifest.oauthScopes, ['spreadsheets.currentonly', 'drive.file', 'script.external_request'].map((s) => 'https://www.googleapis.com/auth/' + s));
   assert.equal(manifest.timeZone, 'Asia/Kolkata');
   assert.deepEqual(manifest.webapp, { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' });
 });

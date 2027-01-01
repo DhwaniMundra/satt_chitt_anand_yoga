@@ -75,6 +75,9 @@ const BODY_ = {
   // A class's own start in India ("18:30"), on its own date, and its length: 10 minutes (after class opens as it
   // starts) to 3 hours.
   time: { time: F_.str({ required: true, min: 1, max: 5 }), duration_min: F_.int({ required: true, ge: 10, le: 180 }) },
+  // A clip about to be uploaded: the library item it shows and the file's size, 20 MB at most (20 seconds at 720p
+  // are 6 to 8 MB).
+  clip: { item: F_.str({ required: true, min: 1, max: 40 }), bytes: F_.int({ required: true, ge: 1, le: 20 * 1024 * 1024 }) },
   itemFeedback: { item: F_.str({ required: true, min: 1, max: 40 }), text: F_.str({ required: true, min: 1, max: 1000 }) },
   practice: {
     entries: F_.list({
@@ -105,6 +108,7 @@ const QUERY_LANG_ = { lang: F_.oneOf(LANGS_, { def: 'en' }) };
 const PATH_SESSION_ = { session_id: F_.int(REQUIRED_) };
 const PATH_USER_ = { user_id: F_.int(REQUIRED_) };
 const PATH_BATCH_ = { key: F_.str({ required: true, min: 1, max: 40 }) };
+const PATH_CLIP_ = { clip_id: F_.int(REQUIRED_) };
 const PATH_ITEM_ = { item: F_.str({ required: true, min: 1, max: 40 }) };
 
 function validateBody_(fields, body, errors) {

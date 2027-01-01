@@ -68,6 +68,10 @@ const TABLES_ = {
   solo_sessions: [['id', 'int'], ['user_id', 'int'], ['started_at', 'time'], ['ended_at', 'time'], ['request_id', 'text?', LATER_]],
   // The teacher's word to one student about one item of the library.
   asana_feedback: [['id', 'int'], ['student_id', 'int'], ['item', 'text'], ['text', 'text'], ['created_at', 'time']],
+  // The teacher's video clips for items of the library, one row per upload (Clips.gs): the file's id in Drive, and the
+  // id of the permission that lets anyone with the link read it.
+  clips: [['id', 'int'], ['item', 'text'], ['state', 'text'], ['file_id', 'text'], ['link_id', 'text?'], ['bytes', 'int'],
+    ['created_at', 'time'], ['changed_at', 'time']],
 };
 
 const LOCK_WAIT_MS_ = 20000;

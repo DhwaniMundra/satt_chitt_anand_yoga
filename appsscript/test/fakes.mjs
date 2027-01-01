@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { FakeDrive } from './drive.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -281,6 +282,7 @@ export function loadBackend({ code, now, staleReads = staleReadsFromEnv() } = {}
   }
   const cache = new FakeCache(clock);
   const props = new FakeProperties();
+  const drive = new FakeDrive();
   // The Sheet's calls by kind (read: a getValues; write: a setValue(s); structural: rows inserted or deleted; flush),
   // all of them and those made while the lock was held: what a route costs, and how long it holds everyone else up.
   const counts = () => ({ read: 0, write: 0, structural: 0, flush: 0 });
@@ -351,6 +353,8 @@ export function loadBackend({ code, now, staleReads = staleReadsFromEnv() } = {}
     LockService: { getScriptLock: () => lock },
     CacheService: { getScriptCache: () => cache },
     PropertiesService: { getScriptProperties: () => props },
+    ScriptApp: { getOAuthToken: () => drive.token },
+    UrlFetchApp: { fetch: (url, options) => drive.fetch(url, options) },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'SHA_256' },
       Charset: { UTF_8: 'UTF_8' },
@@ -411,7 +415,7 @@ export function loadBackend({ code, now, staleReads = staleReadsFromEnv() } = {}
      * execution, for meanwhile(). */
     const twin = () => instance();
 
-    return { ss, state, cache, props, context, evaluate, call, execution, meanwhile, twin, Date: ShiftedDate, clock };
+    return { ss, state, cache, props, drive, context, evaluate, call, execution, meanwhile, twin, Date: ShiftedDate, clock };
   }
 
   return instance();
