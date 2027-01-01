@@ -32,10 +32,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.JoinedClass
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.RefusedPractice
@@ -120,11 +120,10 @@ private fun PractiseCard(onClick: () -> Unit) {
 
 /** A practice on one's own: its length, [moment] (its day, or its time of day) and its items, cut to [lines]. */
 @Composable
-fun SoloDay(s: SoloSession, moment: String, lines: Int = 2) {
+fun SoloDay(s: SoloSession, moment: String, curricula: Curricula?) {
     Column {
         Text(stringResource(R.string.solo_row, stringResource(R.string.minutes, s.minutes)), style = MaterialTheme.typography.bodyLarge)
-        Text(moment + " · " + s.items.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Palette.muted,
-            maxLines = lines, overflow = TextOverflow.Ellipsis)
+        PoseNames("$moment · ", s.items.map { it to it }, curricula, color = Palette.muted)
         if (s.notSent) NotSent()
     }
 }

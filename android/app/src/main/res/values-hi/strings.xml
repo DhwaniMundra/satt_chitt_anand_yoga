@@ -217,7 +217,6 @@
     <string name="mark_class">कक्षा</string>
     <string name="mark_alone">स्वयं अभ्यास</string>
     <string name="mark_strain">खिंचाव या दर्द</string>
-    <string name="strain_in">खिंचाव या दर्द: %1$s</string>
     <string name="memory_title">स्वास्थ्य नोट्स</string>
     <string name="notes_help">सिर्फ़ इसी फ़ोन पर, जब तक आप %1$s से साझा न करें।</string>
     <string name="privacy">%1$s आपकी जानकारी, फ़ोटो और अभ्यास देखते हैं; ये स्टूडियो की Google Sheet में रहते हैं। चैट इसी फ़ोन पर रहती है; स्वास्थ्य नोट्स भी, जब तक आप साझा न करें।</string>

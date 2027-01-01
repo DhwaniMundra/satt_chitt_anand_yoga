@@ -32,6 +32,14 @@ class PoseArtTest {
 
     @Test fun anItemInNoSequenceHasNoWords() = assertEquals(Practised(null, null), curricula.practised("lolasana", "beginner", "advanced"))
 
+    @Test fun anItemIsFoundByTheNameItIsWrittenWith() {
+        fun item(key: String, name: String, sanskrit: String) = key to LibraryItem(key, "asana", sanskrit, name, "", emptyList())
+        val library = Curricula(mapOf(item("vajrasana", "Vajrasana", "वज्रासन"), item("lolasana", "Lolasana", "")), emptyList())
+        listOf("Vajrasana", "वज्रासन", "vajrasana").forEach { assertEquals("vajrasana", library.keyOf(it)) }
+        assertEquals("the teacher's own, with no name in Devanagari", "lolasana", library.keyOf("Lolasana"))
+        assertNull(library.keyOf("Mayurasana"))
+    }
+
     @Test fun aSequencesOwnAnimationComesFirst() {
         val there = setOf("bhujangasana", "bhujangasana__pain_management", "tadasana")
         assertEquals("bhujangasana__pain_management", animationName("bhujangasana", "pain_management", there))

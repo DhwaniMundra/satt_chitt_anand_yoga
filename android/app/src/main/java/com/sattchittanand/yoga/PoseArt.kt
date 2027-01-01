@@ -22,6 +22,9 @@ fun Curricula.practised(item: String, sequence: String?, tag: String?): Practise
     (listOfNotNull(find(sequence), find(tag)) + curricula).firstNotNullOfOrNull { c -> c.items.firstOrNull { it.item == item }?.let { Practised(c.key, it) } }
         ?: Practised(null, null)
 
+/** The key of the item the server or this phone calls [name], in whichever language; null for one the library does not have. */
+fun Curricula.keyOf(name: String): String? = library.values.firstOrNull { name == it.name || name == it.sanskrit || name == it.key }?.key
+
 /** The names a picture of [item] in a [sequence] may have, the one to look for first first. */
 fun artNames(item: String, sequence: String?): List<String> = listOfNotNull(sequence?.let { "${item}__$it" }, item)
 

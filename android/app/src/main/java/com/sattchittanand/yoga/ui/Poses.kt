@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EditNote
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.filled.Healing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,15 +46,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.ItemFeedback
 import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.PoseArt
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.keyOf
 
 /** An item's still on a light tile, as large as [modifier] makes it: a picture beside the item's name, so a screen reader
  *  passes over it. [sequence]: the one it is shown in, which may have a still of its own. */
@@ -62,6 +72,27 @@ fun PosePicture(item: String, modifier: Modifier = Modifier, sequence: String? =
     Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(percent = 24)).background(background), contentAlignment = Alignment.Center) {
         Image(painterResource(still), null, Modifier.fillMaxSize().padding(4.dp))
     }
+}
+
+/** Items in a sentence, after the words [before]: each as its name, as the server gives it, and what to write for it. A small
+ *  icon stands before each, in place of the comma, which a screen reader still hears. */
+@Composable
+fun PoseNames(before: String, names: List<Pair<String, String>>, curricula: Curricula?, style: TextStyle = MaterialTheme.typography.bodyMedium, color: Color = Palette.ink) {
+    val context = LocalContext.current
+    val icons = names.map { (name, _) -> curricula?.keyOf(name) ?: "generic" }.distinct().associateWith { key ->
+        InlineTextContent(Placeholder(1.35.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
+            Icon(painterResource(remember(key) { PoseArt.icon(context, key) }), null, Modifier.fillMaxSize(), tint = color)
+        }
+    }
+    val words = buildAnnotatedString {
+        append(before)
+        names.forEachIndexed { i, (name, written) ->
+            if (i > 0) append(' ')
+            appendInlineContent(curricula?.keyOf(name) ?: "generic", if (i > 0) ",\u00A0" else "\u00A0") // the space holds it to its name
+            append(written)
+        }
+    }
+    Text(words, style = style, color = color, inlineContent = icons)
 }
 
 /** An item as a tile to tap: its still, its name and one line under it. [chosen]: picked among others, with a tick; null

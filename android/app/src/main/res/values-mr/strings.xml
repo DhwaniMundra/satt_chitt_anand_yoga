@@ -217,7 +217,6 @@
     <string name="mark_class">वर्ग</string>
     <string name="mark_alone">स्वतः सराव</string>
     <string name="mark_strain">ताण किंवा वेदना</string>
-    <string name="strain_in">ताण किंवा वेदना: %1$s</string>
     <string name="memory_title">आरोग्याच्या नोंदी</string>
     <string name="notes_help">फक्त याच फोनवर, तुम्ही %1$s यांच्याशी शेअर करेपर्यंत.</string>
     <string name="privacy">%1$s तुमची माहिती, फोटो आणि सराव पाहतात; ते स्टुडिओच्या Google Sheet मध्ये राहतात. चॅट याच फोनवर राहते; आरोग्याच्या नोंदीही, तुम्ही शेअर करेपर्यंत.</string>

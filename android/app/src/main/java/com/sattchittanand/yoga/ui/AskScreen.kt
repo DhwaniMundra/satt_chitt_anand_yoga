@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.ChatLine
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.companion.CompanionNotice
@@ -257,7 +258,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
                     (line.steps.map { it.item } + line.quotes.map { it.item }).distinct().forEach { item ->
                         ItemCard(item, vm.curricula?.library?.get(item)?.short(vm.prefs.lang), line.steps.filter { it.item == item }, line.quotes.filter { it.item == item })
                     }
-                    if (line.strains.isNotEmpty()) StrainsCard(line.strains)
+                    if (line.strains.isNotEmpty()) StrainsCard(line.strains, vm.curricula)
                 }
             }
             if (vm.asking) item { Thinking() }
@@ -383,10 +384,10 @@ private fun ItemCard(item: String, name: String?, steps: List<Step>, quotes: Lis
 
 /** Every strain or pain in the days a reply looked at: "Setu Bandhasana (5 times), Vajrasana". */
 @Composable
-private fun StrainsCard(strains: List<Strain>) = DataCard {
+private fun StrainsCard(strains: List<Strain>, curricula: Curricula?) = DataCard {
     Column {
         Text(stringResource(R.string.strains_title), style = MaterialTheme.typography.labelMedium, color = Palette.danger)
-        Text(strains.map { if (it.times == 1) it.asana else stringResource(R.string.strain_times, it.asana, it.times) }.joinToString(", "),
+        PoseNames("", strains.map { it.asana to if (it.times == 1) it.asana else stringResource(R.string.strain_times, it.asana, it.times) }, curricula,
             style = MaterialTheme.typography.bodyLarge)
     }
 }

@@ -225,7 +225,6 @@
     <string name="mark_class">Class</string>
     <string name="mark_alone">On your own</string>
     <string name="mark_strain">Strain or pain</string>
-    <string name="strain_in">Strain or pain: %1$s</string>
     <string name="memory_title">Health notes</string>
     <string name="notes_help">Only on this phone, until you share one with %1$s.</string>
     <string name="privacy">%1$s sees your details, photo and practice, kept in the studio\'s Google Sheet. Chats stay on this phone; so do health notes, until you share one.</string>
