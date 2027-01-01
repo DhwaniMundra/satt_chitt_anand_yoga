@@ -11,7 +11,7 @@ const NUMBERS_ABOUT_ = 'Counts only. Left out: the teacher, anyone whose name st
   'The total may be quoted, a single week not: when one student came in it, its numbers are that student\'s.';
 // The columns after the week's Monday: [what numbers_ counts, the heading, the definition under it].
 const NUMBERS_ = [
-  ['classes', 'Classes', 'Classes at least one student came to: checked in before, or said after it how it went.'],
+  ['classes', 'Classes', 'Classes at least one student came to: checked in, before it or after, or said how it went.'],
   ['students', 'Students', 'Different students who came to a class or practised on their own. The total counts each student once, so it is not ' +
     'the sum of the weeks.'],
   ['attendances', 'Attendances', 'Students at each class, added up: five students at one class are 5.'],

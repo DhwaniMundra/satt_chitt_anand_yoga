@@ -9,6 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,13 +78,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.sattchittanand.yoga.AFTER_CLASS_S
 import com.sattchittanand.yoga.AppViewModel
 import com.sattchittanand.yoga.ClassSession
 import com.sattchittanand.yoga.Home
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.RecentClass
 import com.sattchittanand.yoga.User
 import com.sattchittanand.yoga.planOf
+import com.sattchittanand.yoga.toAsk
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -101,8 +104,8 @@ fun rememberNow(): Instant {
     return now
 }
 
-/** The student's day: how the last class went, the next class, its sequence, the week ahead, and the class group, calendar
- *  and reminder. While the next class is within the hour or under way, the tab is read again every two minutes, so a link
+/** The student's day: how the last class went, the next class, its sequence, the week ahead, the classes of the week before,
+ *  and the class group, calendar and reminder. While the next class is within the hour or under way, the tab is read again every two minutes, so a link
  *  the teacher has just shared appears; coming back to the app reads it again too ([AppViewModel.onResume]). What this
  *  phone has yet to send goes every two minutes while the app is open ([Main]). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -110,7 +113,8 @@ fun rememberNow(): Instant {
 fun TodayScreen(vm: AppViewModel, openMe: () -> Unit) {
     val home = vm.home ?: return Waiting(vm, vm::refresh)
     val now = rememberNow()
-    var afterClass by rememberSaveable { mutableStateOf(false) }
+    var sayOf by rememberSaveable { mutableStateOf<Int?>(null) } // the class whose form is open
+    var earlier by rememberSaveable { mutableStateOf(false) }
     var aboutMe by rememberSaveable { mutableStateOf(false) }
     var sequence by rememberSaveable { mutableStateOf(false) }
     val next = home.sessions.firstOrNull()
@@ -125,12 +129,11 @@ fun TodayScreen(vm: AppViewModel, openMe: () -> Unit) {
         }
     }
     if (aboutMe) return IntakeScreen(vm) { aboutMe = false }
-    val after = home.afterClass
-    if (afterClass && after != null) {
-        BackHandler { afterClass = false }
-        AfterClassScreen(vm, after, home.afterSaid) { afterClass = false }
-        return
+    home.recent.firstOrNull { it.id == sayOf }?.let { c ->
+        BackHandler { sayOf = null }
+        return AfterClassScreen(vm, c) { sayOf = null }
     }
+    if (earlier) return EarlierClassesPage(vm, home.recent, say = { sayOf = it.id }) { earlier = false }
     if (sequence && next != null) return SequencePage(vm, next, sequenceTitle(next)) { sequence = false }
     if (home.batch != null) AskOnceForReminders(vm)
     CalendarChoice(vm)
@@ -142,23 +145,27 @@ fun TodayScreen(vm: AppViewModel, openMe: () -> Unit) {
                 Text(stringResource(R.string.greeting, user.name.substringBefore(' ')), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 IconButton(onClick = openMe) { ProfilePhoto(vm.photos.of(user), 44.dp, description = stringResource(R.string.tab_me)) }
             }
-            if (after != null) AfterClassCard(vm, after, said = home.afterSaid != null) { afterClass = true }
+            val asked = home.toAsk(now, vm.classesAside)
+            if (asked != null) RecentClassCard(vm, asked, home.later) { sayOf = asked.id }
             if (user.isWaiting) WaitingCard(vm) { aboutMe = true }
             SendError(vm)
             next?.let { NextClassCard(vm, it, now) }
             AddDetails(vm, user, openMe)
             next?.let { s -> SequenceCard(vm, s) { sequence = true } }
             if (home.batch != null) NextDays(home.sessions, now)
+            if (home.later && home.recent.any { it.id != asked?.id }) EarlierClassesRow { earlier = true }
             QuickTiles(vm, home)
         }
     }
 }
 
-/** The class that has just been: how did it go, or, said already, that it can be changed until 12 hours after class, or
- *  that the teacher has added poses since. One who did not check in may have joined from the class's message: asked
- *  whether they came. */
+/** One class that is over, and one question: were you there, where the student did not check in (they may have joined from
+ *  the class's message); then how it went, which can wait. Once said: that it can still be changed, or that the teacher
+ *  has added poses since. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AfterClassCard(vm: AppViewModel, s: ClassSession, said: Boolean, open: () -> Unit) {
+private fun RecentClassCard(vm: AppViewModel, c: RecentClass, canComeLater: Boolean, say: () -> Unit) {
+    val (s, said) = c.session to (c.said != null)
     val added = if (said) vm.posesAdded(s) else 0
     SectionCard(tint = if (said && added == 0) Palette.mossLight else Palette.saffronLight) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -167,16 +174,27 @@ private fun AfterClassCard(vm: AppViewModel, s: ClassSession, said: Boolean, ope
                     style = MaterialTheme.typography.titleMedium)
                 val line = when {
                     added > 0 -> pluralStringResource(R.plurals.poses_added, added, LocalTeacher.current, added)
-                    said -> stringResource(R.string.change_until, momentLabel(s.endsAt.plusSeconds(AFTER_CLASS_S), midSentence = true))
+                    said -> stringResource(R.string.change_until, momentLabel(c.closesAt, midSentence = true))
                     else -> "${s.batch.name} · ${momentLabel(s.startsAt)}"
                 }
                 Text(line, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-                if (said && vm.afterNotSent(s.id)) NotSent()
+                if (vm.afterNotSent(s.id)) NotSent()
             }
-            if (said && added == 0) TextButton(onClick = open) { Text(stringResource(R.string.change)) }
+            if (said && added == 0) TextButton(onClick = say) { Text(stringResource(R.string.change)) }
         }
-        if (!said || added > 0) {
-            Button(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.tell_teacher, LocalTeacher.current)) }
+        when {
+            said && added == 0 -> Unit
+            said -> Button(onClick = say, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.tell_teacher, LocalTeacher.current)) }
+            else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // A server that cannot be told of coming alone learns it with how the class went.
+                val yes = { if (s.checkedIn || !canComeLater) say() else vm.cameTo(c, true) }
+                Button(onClick = yes, modifier = Modifier.heightIn(min = 52.dp)) {
+                    Text(if (s.checkedIn) stringResource(R.string.tell_teacher, LocalTeacher.current) else stringResource(R.string.i_was_there))
+                }
+                TextButton(onClick = { vm.putAside(s.id) }, modifier = Modifier.heightIn(min = 52.dp)) {
+                    Text(stringResource(if (s.checkedIn) R.string.later else R.string.not_this_time))
+                }
+            }
         }
     }
 }

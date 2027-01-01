@@ -49,12 +49,13 @@ class DataTest {
     @Test fun theTodayTabOffersTheClassToSayHowItWentEvenWithoutACheckIn() {
         val home = Home.from(json("""{"user": $user, "batch": null, "studio": $studio, "sessions": [${session(5, ", \"checked_in\": false")}],
             "after_checkin": null, "after_class": ${session(4, ", \"checked_in\": false, \"curriculum\": \"beginner\", \"said\": null")}, "group_link": null}"""))
-        assertEquals(4, home.afterClass!!.id)
-        assertFalse(home.afterClass.checkedIn)
-        assertNull(home.afterSaid)
+        val over = home.recent.single()
+        assertEquals(4, over.id)
+        assertFalse(over.session.checkedIn)
+        assertNull(over.said)
         assertEquals("", home.studio.teacherTitle)
         assertEquals(true, home.checkedIn(5, true).sessions.single().checkedIn)
-        assertEquals("the class to say how it went too", true, home.checkedIn(4, true).afterClass!!.checkedIn)
+        assertEquals("the class to say how it went too", true, home.checkedIn(4, true).recent.single().session.checkedIn)
     }
 
     @Test fun aCheckInNotYetConfirmedIsKeptWithItsRequestId() {
@@ -68,8 +69,8 @@ class DataTest {
         val home = Home.from(json("""{"user": $user, "batch": null, "studio": $studio, "sessions": [],
             "after_checkin": ${session(4, ", \"said\": {\"mood\": 4, \"items\": [{\"item\": \"tadasana\", \"reaction\": null, \"pain\": 1, \"note\": null}]}")},
             "group_link": "https://t.me/x"}"""))
-        assertTrue(home.afterClass!!.checkedIn)
-        assertEquals(Said(4, listOf(ItemFeedback("tadasana", null, true, ""))), home.afterSaid)
+        assertTrue(home.recent.single().session.checkedIn)
+        assertEquals(Said(4, listOf(ItemFeedback("tadasana", null, true, ""))), home.recent.single().said)
         assertEquals("https://t.me/x", home.groupLink)
     }
 

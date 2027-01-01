@@ -621,6 +621,8 @@ fun errorText(code: String): String {
             "teacher_exists" -> R.string.err_teacher_exists
             "checkin_closed" -> R.string.err_checkin_closed
             "after_closed" -> R.string.err_after_closed
+            "faces_closed" -> R.string.err_faces_closed
+            "already_said" -> R.string.err_already_said
             "other_batch" -> R.string.err_other_batch
             "needs_batch" -> R.string.err_needs_batch
             "no_batch" -> R.string.err_no_batch

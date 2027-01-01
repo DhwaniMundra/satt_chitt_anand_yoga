@@ -245,8 +245,8 @@ Keywords: app, link, meet, whatsapp, group, code, check in, mood, password, logi
 
 - Today's class card shows the Google Meet link. Tap "Join class" a few minutes before your batch's class time.
 - Before joining, the app asks how you feel (one tap), and after class it asks again. This helps Ramit ji see how
-  the classes help, and you see your own progress. Joined from the shared message without the app? You can still say
-  afterwards how it went.
+  the classes help, and you see your own progress. Joined from the shared message, without checking in? For 7 days
+  after a class you can say "I was there" on the Today tab, and how it went.
 - Forgot your password? Ask the teacher, who can give you a new one. You can change it yourself on the Me tab.
 
 ## Signing up and what is optional
@@ -256,7 +256,7 @@ Keywords: sign up, signup, register, registration, account, optional, compulsory
   group, or however your class keeps in touch) and the batch you would like. Then you wait for the teacher to
   confirm your batch.
 - Everything else the app asks about you (age, height, weight, food, any pain, a few poses to try) is optional.
-  Answer what you like, whenever you like, under "About me" on the Me tab. Your answers go to the teacher.
+  Answer what you like, whenever you like, under "About you" on the Me tab. Your answers go to the teacher.
 
 ## Calendar and reminders
 Keywords: calendar, remind, reminder, notification, alarm, daylight saving, clocks, abroad, timezone, कैलेंडर, रिमाइंडर, सूचना, नोटिफिकेशन, कॅलेंडर, आठवण

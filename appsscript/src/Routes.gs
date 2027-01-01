@@ -212,8 +212,9 @@ function home_(ctx) {
     if (c.phase === 'before') joined[c.session_id] = true;
     else answered[c.session_id] = true;
   });
-  ctx.db.t('practice').rows.forEach((p) => {
-    if (p.user_id === user.id) answered[p.session_id] = true;
+  const practice = ctx.db.t('practice').rows.filter((p) => p.user_id === user.id);
+  practice.forEach((p) => {
+    answered[p.session_id] = true;
   });
   const plan = sessionCurricula_(ctx, user); // each class's sequence for this student
   const sessions = coming.map((r) => {
@@ -226,7 +227,8 @@ function home_(ctx) {
   // The class to say how it went: the latest whose after-class window is open, with what was said about it so far
   // (null before an answer), so it can be said or changed. `after_checkin` is one the student checked in to;
   // `after_class` may also be one of theirs (ownClasses_) that they did not check in to (having joined
-  // from the class's message), with `checked_in` saying which.
+  // from the class's message), with `checked_in` saying which. `recent` is every class of theirs that has ended and can
+  // still be answered (answersClose_), the newest first, with `mood_open` while the mood after it can be too.
   const all = ctx.db.t('class_sessions').rows;
   const latest = (list) => list.filter((s) => afterOpen_(s, ctx.now)).sort((a, b) => b.starts_at - a.starts_at)[0];
   const said = (open) => {
@@ -238,7 +240,7 @@ function home_(ctx) {
     const mood = checkins.filter((c) => c.session_id === open.id && c.phase === 'after').map((c) => c.mood)[0];
     out.said = !answered[open.id] ? null : {
       mood: mood === undefined ? null : mood,
-      items: ctx.db.t('practice').rows.filter((p) => p.user_id === user.id && p.session_id === open.id)
+      items: practice.filter((p) => p.session_id === open.id)
         .map((p) => ({ item: p.item, reaction: p.reaction, pain: p.pain, note: p.note })),
     };
     return out;
@@ -246,6 +248,9 @@ function home_(ctx) {
   const own = ownClasses_(ctx, user);
   const afterJoined = latest(all.filter((s) => joined[s.id]));
   const afterOwn = latest(all.filter((s) => joined[s.id] || own(s)));
+  const recent = all.filter((s) => endOf_(s) <= ctx.now && answersOpen_(s, ctx.now) && (joined[s.id] || own(s)))
+    .sort((a, b) => b.starts_at - a.starts_at)
+    .map((s) => Object.assign(said(s), { mood_open: afterOpen_(s, ctx.now), closes_at: isoTime_(answersClose_(s)) }));
   // Classes are for approved students only: one waiting or removed gets none, nor a class to say how it went.
   return {
     user: userJson_(user),
@@ -254,6 +259,7 @@ function home_(ctx) {
     sessions: sessions,
     after_checkin: member ? said(afterJoined) : null,
     after_class: member ? said(afterOwn) : null,
+    recent: member ? recent : [],
     group_link: member ? ctx.db.setting('group_link') : null,
   };
 }
@@ -270,8 +276,6 @@ function checkin_(ctx) {
   // to can be answered after it in any case.
   const own = ownClasses_(ctx, user)(row);
   if (body.phase === 'before' && user.role === 'student' && !own) throw new HttpError_(403, 'other_batch');
-  const start = row.starts_at;
-  const end = start + row.duration_min * 60000;
   const entry = (phase, mood) => Object.assign({ user_id: user.id, session_id: row.id, phase: phase, mood: mood, created_at: ctx.now },
     checkinCopy_(ctx, row));
   const before = entry('before', body.phase === 'before' ? body.mood : null);
@@ -282,7 +286,7 @@ function checkin_(ctx) {
     const mine = (phase) => checkins.rows.filter((c) => c.user_id === user.id && c.session_id === row.id && c.phase === phase)[0];
     const joined = mine('before');
     const open = body.phase === 'before'
-      ? start - CHECKIN_BEFORE_MIN_ * 60000 <= ctx.now && ctx.now <= end
+      ? row.starts_at - CHECKIN_BEFORE_MIN_ * 60000 <= ctx.now && ctx.now <= endOf_(row)
       : afterOpen_(row, ctx.now) && Boolean(joined || own);
     if (!open) throw new HttpError_(400, 'checkin_closed');
     const existing = mine(body.phase);
@@ -293,6 +297,35 @@ function checkin_(ctx) {
     else checkins.insert(joined ? [after] : [before, after]);
   }, true);
   return { ok: true, stats: practiceStats_(ctx, user) };
+}
+
+/** "I was in class": records that the student came to a class of theirs, as a check-in with no mood, from its start until
+ * answersClose_; said again, it changes nothing. `came` false takes that back, while nothing is said of the class, unless
+ * they had checked in before the class ended; a student who never said they came is not noted as away. */
+function came_(ctx) {
+  const user = currentUser_(ctx);
+  const { path, body } = ctx.check({ path: PATH_SESSION_, body: BODY_.came });
+  if (user.status !== 'approved') throw new HttpError_(403, 'pending');
+  const row = sessionRow_(ctx, path.session_id);
+  const own = ownClasses_(ctx, user)(row);
+  const coming = cameRow_(ctx, user, row);
+  return ctx.lock(() => {
+    const kept = replayed_(ctx.request); // a copy of this send, with its request id, that had the lock first
+    if (kept) return kept;
+    const checkins = ctx.db.t('checkins');
+    const mine = checkins.rows.filter((c) => c.user_id === user.id && c.session_id === row.id);
+    const joined = mine.filter((c) => c.phase === 'before')[0];
+    if (!(joined || own)) throw new HttpError_(403, 'other_batch');
+    if (ctx.now < row.starts_at) throw new HttpError_(400, 'checkin_closed');
+    if (ctx.now > answersClose_(row)) throw new HttpError_(400, 'after_closed');
+    if (body.came && !joined) checkins.insert([coming]);
+    if (!body.came && joined) {
+      const said = mine.length > 1 || ctx.db.t('practice').rows.some((p) => p.user_id === user.id && p.session_id === row.id);
+      if (said || joined.created_at <= endOf_(row)) throw new HttpError_(409, 'already_said');
+      checkins.remove([joined]);
+    }
+    return keepAnswer_(ctx.request, { ok: true, stats: practiceStats_(ctx, user) });
+  }, true);
 }
 
 /** Feedback on the app. The lock holds the feedback tab alone. */

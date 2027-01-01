@@ -133,6 +133,7 @@ function routes_() {
     ['GET', '/curricula', curricula_],
     ['GET', '/clips', clips_],
     ['POST', '/sessions/{session_id}/checkin', checkin_],
+    ['POST', '/sessions/{session_id}/came', came_, OWN_REPLAY_],
     ['POST', '/sessions/{session_id}/practice', sessionPractice_, OWN_REPLAY_],
     ['POST', '/feedback', feedback_, OWN_REPLAY_],
     ['GET', '/teacher/home', teacherHome_],
