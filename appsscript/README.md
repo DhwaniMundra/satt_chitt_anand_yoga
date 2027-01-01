@@ -327,7 +327,7 @@ a POST to the web app URL whose body is one JSON object, and every answer is HTT
 | `query` | object, optional | Query parameters, e.g. `{"lang": "hi", "days": 30}`. Values are read as text; they win over the same name in `path`. |
 | `token` | string, optional | The login token from sign-up or login, with or without `Bearer `. Empty or absent when signed out. |
 | `body` | object or `null`, optional | The JSON body of the route. |
-| `app` | number, optional | The app's version code (7 for v1.1; the app of v1.0 sends none). Not read: for the execution log, should it ever be needed. |
+| `app` | number, optional | The app's version code (8 for v1.2, 7 for v1.1; the app of v1.0 sends none). Not read: for the execution log, should it ever be needed. |
 | `request_id` | string, optional | For a write: the same id for each try of the same action, so it is written once (above). For sign-up and login, the same id with the same phone number. |
 
 **Answer:**
