@@ -145,7 +145,7 @@ Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana
   hip or back pain, sit on a chair.
 
 ## Back pain
-Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi, sore back, knees to chest, knee to chest, pavanamuktasana, पवनमुक्तासन
+Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi, sore back, knees to chest, pavanamuktasana, पवनमुक्तासन
 
 - Severe or sudden back pain, pain that runs down a leg, or pain with numbness, tingling, weakness or fever, or after
   a fall or an injury: stop, do no poses, see a doctor and tell Ramit ji.
@@ -181,7 +181,7 @@ Keywords: neck pain, shoulder, desk, laptop, posture, गर्दन दर्�
 - With neck pain, also skip Matsyasana (fish), deep forward bends and strong backbends. Never drop the head back.
 
 ## High blood pressure and the heart
-Keywords: blood pressure, BP, hypertension, heart, cardiac, kapalbhati, kapalabhati, bhastrika, रक्तचाप, बीपी, दिल, हृदय, रक्तदाब, high bp, heart disease, उच्च रक्तचाप, कम रक्तचाप, हृदय रोग, उच्च रक्तदाब, कमी रक्तदाब, हृदयविकार, raktachap, raktadab, hriday
+Keywords: blood pressure, BP, hypertension, heart, cardiac, रक्तचाप, बीपी, दिल, हृदय, रक्तदाब, high bp, heart disease, heart attack, stroke, bypass, stent, उच्च रक्तचाप, कम रक्तचाप, हृदय रोग, उच्च रक्तदाब, कमी रक्तदाब, हृदयविकार, raktachap, raktadab, hriday
 
 - Gentle yoga, slow breathing and relaxation suit many people with controlled blood pressure, as a complement to
   the doctor's treatment, never instead of it.

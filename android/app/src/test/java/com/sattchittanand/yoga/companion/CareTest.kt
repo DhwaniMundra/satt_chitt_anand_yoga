@@ -75,6 +75,15 @@ class CareTest {
         assertEquals(Care.ANY_POSE, care("How do I do the tree pose?"))
     }
 
+    /** As students put it: "safe" and "good" stand in many sections, and say nothing of the topic. */
+    @Test fun askedWhetherItIsSafeTheIllnessIsFound() {
+        for ((message, care) in listOf(
+            "Is yoga safe with high blood pressure?" to Care.HEART, "Is it safe with heart disease?" to Care.HEART, "I had a heart attack, can I join?" to Care.HEART,
+            "Is yoga safe in pregnancy?" to Care.PREGNANCY, "Is yoga good for the back?" to Care.BACK, "Which class is good for knee pain?" to Care.KNEES,
+            "Is Kapalabhati safe?" to Care.PRANAYAMA, "Is headstand safe?" to Care.NECK,
+        )) assertEquals(message, care, care(message))
+    }
+
     @Test fun theGeneralCardGivesWayToATopicsOwn() {
         assertEquals(Care.ANY_POSE, care("Can I do chair yoga with diabetes?"))
         assertEquals(Care.KNEES, care("Can I do chair yoga with diabetes?", "en", "knee pain arthritis"))

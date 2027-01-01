@@ -10,7 +10,7 @@ import kotlin.math.ln
 
 val STOPWORDS: Set<String> = (
     ("a am an and are as at be but by can do does for from how i if in is it its me my of on or should so that the this " +
-        "to was what when where which who why will with you your yoga").split(" ") +
+        "to was what when where which who why will with you your yoga good safe").split(" ") +
         // Common Hindi and Marathi function words.
         ("का की के को में से है हैं पर और या क्या कैसे करें कर मैं मुझे मेरा मेरी भी तो यह वह लिए नहीं " +
             "आहे आहेत मला माझा माझी मी ला ने चा ची चे मध्ये साठी आणि किंवा कसे काय करू करा शकते शकतो नाही").split(" ") +
