@@ -162,7 +162,7 @@ private fun Given(what: String, edit: String, change: () -> Unit, value: @Compos
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(what, Modifier.widthIn(min = 52.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         Row(Modifier.weight(1f)) { value() }
-        EditButton(edit, change)
+        EditButton(edit, onClick = change)
     }
 }
 

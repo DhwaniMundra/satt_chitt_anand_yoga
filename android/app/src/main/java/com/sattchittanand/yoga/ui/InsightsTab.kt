@@ -150,7 +150,7 @@ private fun DayChart(weeks: List<List<ChartDay>>) {
     val most = days.maxOf { it.joined ?: 0 }
     val lines = chartLines(most)
     var tapped by rememberSaveable { mutableStateOf<LocalDate?>(null) }
-    val labelled = setOfNotNull(days.first { it.joined == most }.date, days.last { it.joined != null }.date, tapped)
+    val labelled = setOfNotNull(days.first { it.joined == most }.date, days.last { it.joined != null }.takeIf { it.joined != 0 }?.date, tapped)
     val locale = locale()
     val names = listOf(stringResource(R.string.last_week), stringResource(R.string.this_week))
     val full = dateFormat("EEEE d MMMM")

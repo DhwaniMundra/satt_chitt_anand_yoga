@@ -45,6 +45,7 @@
     <string name="share_with_class">Share with the class</string>
     <string name="share_class">Share %1$s with the class</string>
     <string name="class_follows">Sequence</string>
+    <string name="back_to_tags_ask">Back to each student\'s tag?</string>
     <string name="by_tag">By student\'s tag</string>
     <string name="one_for_all">One for all</string>
     <string name="no_tag_sees">No tag: %1$s</string>

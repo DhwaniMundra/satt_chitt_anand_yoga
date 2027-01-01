@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -208,8 +209,15 @@ fun WideTextButton(words: String, onClick: () -> Unit, saving: Boolean = false, 
 
 /** The pencil beside what can be changed; [words] says what, for a screen reader. */
 @Composable
-fun EditButton(words: String, onClick: () -> Unit) {
-    IconButton(onClick) { Icon(Icons.Filled.Edit, words, Modifier.size(22.dp), tint = Palette.moss) }
+fun EditButton(words: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    IconButton(onClick, modifier) { Icon(Icons.Filled.Edit, words, Modifier.size(22.dp), tint = Palette.moss) }
+}
+
+/** For a button in a line of words: it stays as tall as a finger needs, and the line takes 12 dp less above and below it. */
+fun Modifier.slim() = layout { measurable, constraints ->
+    val placed = measurable.measure(constraints)
+    val cut = 12.dp.roundToPx()
+    layout(placed.width, (placed.height - 2 * cut).coerceAtLeast(0)) { placed.place(0, -cut) }
 }
 
 /** A heading over a part of a page. */

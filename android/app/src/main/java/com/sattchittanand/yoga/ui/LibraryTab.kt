@@ -190,7 +190,7 @@ private fun EntriesCard(title: Int, lines: List<String>, edit: () -> Unit, show:
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PartTitle(stringResource(title), Modifier.weight(1f))
-            EditButton(stringResource(R.string.edit_what, stringResource(title)), edit)
+            EditButton(stringResource(R.string.edit_what, stringResource(title)), Modifier.slim(), edit)
         }
         if (lines.isEmpty()) Text(stringResource(R.string.nothing_here), style = MaterialTheme.typography.bodyMedium, color = Palette.muted) else show(lines)
     }

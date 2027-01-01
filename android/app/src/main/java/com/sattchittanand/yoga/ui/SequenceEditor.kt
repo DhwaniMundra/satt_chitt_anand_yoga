@@ -96,7 +96,7 @@ fun SequenceEditor(vm: AppViewModel, session: ClassSession, format: String, clos
                 }
             }
             if (open == null) {
-                OutlinedButton(onClick = { addAt = list.size }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.add_pose)) }
+                LesserButton(stringResource(R.string.add_pose)) { addAt = list.size }
             }
         }
     }
@@ -154,7 +154,7 @@ fun StartFrom(curricula: Curricula, choose: (String) -> Unit, close: () -> Unit)
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 curricula.curricula.forEach { c ->
-                    OutlinedButton(onClick = { choose(c.key) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(c.name) }
+                    LesserButton(c.name) { choose(c.key) }
                 }
             }
         },

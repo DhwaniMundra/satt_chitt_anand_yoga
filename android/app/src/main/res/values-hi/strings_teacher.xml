@@ -44,6 +44,7 @@
     <string name="share_with_class">कक्षा से शेयर करें</string>
     <string name="share_class">%1$s कक्षा से शेयर करें</string>
     <string name="class_follows">क्रम</string>
+    <string name="back_to_tags_ask">हर विद्यार्थी के टैग पर वापस जाएँ?</string>
     <string name="by_tag">विद्यार्थी के टैग से</string>
     <string name="one_for_all">सबके लिए एक</string>
     <string name="no_tag_sees">टैग नहीं: %1$s</string>
