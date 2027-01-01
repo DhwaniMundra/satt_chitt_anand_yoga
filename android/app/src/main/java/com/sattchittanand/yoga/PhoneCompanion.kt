@@ -15,6 +15,7 @@ import com.sattchittanand.yoga.companion.URGENT_REPLY
 import com.sattchittanand.yoga.companion.UpcomingClass
 import com.sattchittanand.yoga.companion.isUrgent
 import com.sattchittanand.yoga.companion.noteToSave
+import com.sattchittanand.yoga.companion.withTheirName
 import com.sattchittanand.yoga.companion.withoutDegree
 import com.sattchittanand.yoga.companion.withoutGlosses
 import kotlinx.coroutines.CancellationException
@@ -35,7 +36,7 @@ class PhoneCompanion(context: Context, private val api: Api, studio: JSONObject)
     init {
         fun asset(name: String) = context.assets.open("studio/$name").bufferedReader().use { it.readText() }
         companion = PracticeCompanion(
-            StudioNotes(asset("yoga_health.md"), asset("yoga_health.mr.md")),
+            StudioNotes(asset("yoga_health.md"), asset("yoga_health.mr.md"), asset("yoga_health.hi.md")),
             studio.getJSONObject("name").getString("en"),
             studio.getJSONObject("teacher").getJSONObject("short").let { names -> names.keys().asSequence().associateWith(names::getString) },
         )
@@ -66,7 +67,7 @@ suspend fun PracticeCompanion.reply(
             answeredCall(message, lang, tools) to system(firstName, message, lang, tools, batch, level)
         }
         val reply = ask(system, history.takeLast(HISTORY_TURNS).map { it.fromStudent to it.text }, answered, tools)
-        val clean = if (lang == "en") reply else withoutGlosses(reply)
+        val clean = withTheirName(if (lang == "en") reply else withoutGlosses(reply), firstName)
         val text = if (tools.strainSeen) withoutDegree(clean, tools.notesRead + message) else clean
         check(text.isNotBlank()) { "empty reply" }
         noteToSave(message, tools.used)?.let { data.saveNote(it); tools.used += "save_my_note" }

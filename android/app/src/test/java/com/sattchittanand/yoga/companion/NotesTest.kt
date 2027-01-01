@@ -8,7 +8,7 @@ import java.io.File
 
 /** The studio's notes in content/knowledge (tests run in android/app), the files Gradle copies into the app's assets. */
 val KNOWLEDGE = File("../../content/knowledge")
-val NOTES = StudioNotes(File(KNOWLEDGE, "yoga_health.md").readText(), File(KNOWLEDGE, "yoga_health.mr.md").readText())
+val NOTES = listOf("yoga_health.md", "yoga_health.mr.md", "yoga_health.hi.md").map { File(KNOWLEDGE, it).readText() }.let { (en, mr, hi) -> StudioNotes(en, mr, hi) }
 
 /** The search over the notes, and the emergency check. */
 class NotesTest {
@@ -71,7 +71,7 @@ class NotesTest {
     /** The notes name no class time: a batch's days and time are the Sheet's, and the app shows them on the student's
      *  own clock. Nor any batch by level: the batches are times of the week. */
     @Test fun theNotesGiveNoClassTimesAndNoBatchesByLevel() {
-        for (notes in listOf("yoga_health.md", "yoga_health.mr.md").map { File(KNOWLEDGE, it).readText() }) {
+        for (notes in listOf("yoga_health.md", "yoga_health.mr.md", "yoga_health.hi.md").map { File(KNOWLEDGE, it).readText() }) {
             assertFalse(Regex("\\b\\d{1,2}([:.]\\d{2})? ?(AM|PM|am|pm)\\b").containsMatchIn(notes))
             assertFalse(Regex("\\b(0?7|10|19):[03]0\\b").containsMatchIn(notes))
             assertFalse("four batches" in notes || "batches by level" in notes || "चार बॅच" in notes)
@@ -105,6 +105,17 @@ class NotesTest {
 
     @Test fun marathiNotesHaveEverySection() {
         assertEquals(NOTES.retriever.sections.map { it.title }.toSet(), NOTES.translations.getValue("mr").keys)
+    }
+
+    /** In Hindi, those that say who should skip what, as many lines as the English has. */
+    @Test fun hindiNotesHaveEveryHealthSection() {
+        val hindi = NOTES.translations.getValue("hi")
+        val sections = NOTES.retriever.sections.associateBy { it.title }
+        assertTrue(hindi.keys.toString(), hindi.keys.containsAll(Care.entries.flatMap { it.sections.toList() }))
+        for ((title, text) in hindi) {
+            assertEquals(title, sections.getValue(title).text.lines().count { it.startsWith("- ") }, text.lines().count { it.startsWith("- ") })
+            assertFalse(title, text.any { it in 'a'..'z' })
+        }
     }
 
     @Test fun inflectedWordsFindTheirStem() {

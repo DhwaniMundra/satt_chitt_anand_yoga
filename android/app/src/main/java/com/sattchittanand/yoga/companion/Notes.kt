@@ -99,11 +99,11 @@ class Retriever(val sections: List<Section>, private val k1: Double = 1.5, priva
     }
 }
 
-/** The English notes and, for Marathi, a translation made by a person, which the companion copies from: Gemma
- *  translating the English notes itself changed facts. */
-class StudioNotes(english: String, marathi: String) {
+/** The English notes and the translations the companion copies from, all of them in Marathi and the health sections in Hindi:
+ *  Gemma translating the English notes itself changed facts, and names of poses to skip. */
+class StudioNotes(english: String, marathi: String, hindi: String) {
     val retriever = Retriever(loadSections(english))
-    val translations: Map<String, Map<String, String>> = mapOf("mr" to loadTranslation(marathi))
+    val translations: Map<String, Map<String, String>> = mapOf("mr" to loadTranslation(marathi), "hi" to loadTranslation(hindi))
 
     /** A section's text in [lang] when the notes exist in it, else in English. */
     fun text(section: Section, lang: String): String = translations[lang]?.get(section.title) ?: section.text

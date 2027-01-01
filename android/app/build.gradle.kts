@@ -28,7 +28,7 @@ abstract class CopyStudioContent : DefaultTask() {
 
 val content = rootDir.resolve("../content")
 val copyStudioContent = tasks.register<CopyStudioContent>("copyStudioContent") {
-    files.from(content.resolve("knowledge/yoga_health.md"), content.resolve("knowledge/yoga_health.mr.md"), content.resolve("studio.json"))
+    files.from(listOf("knowledge/yoga_health.md", "knowledge/yoga_health.mr.md", "knowledge/yoga_health.hi.md", "studio.json").map(content::resolve))
 }
 
 // The backend's address is fixed at build time. Debug builds use the dev backend on the laptop (10.0.2.2 is the laptop

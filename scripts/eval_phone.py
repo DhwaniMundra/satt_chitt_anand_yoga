@@ -95,7 +95,7 @@ ADDED = [
      ["शीर्षासन", "सर्वांगासन", "सर्वाङ्गासन", "सेतु"], []),
     ("mr-knee", "9800000002", "mr", "sugg_knee_ask", ["search_studio_notes"], ["वज्रासन"], []),
     ("mr-back", "9800000002", "mr", "Kambardukhi asel tar kay karu naye?", ["search_studio_notes"], ["डॉक्टर", "रमित"], []),
-    ("en-learning", "9800000003", "en", "How has my Trikonasana been going?", ["asana_progress"], [["Trikonasana"], ["learning"]],
+    ("en-learning", "9800000003", "en", "How has my Trikonasana been going?", ["asana_progress"], [["Trikonasana"], ["learning", "easier"]],
      ["not yet", "1.0", "3.0"]),
 ]
 CONVERSATIONS = COMPARED + ADDED

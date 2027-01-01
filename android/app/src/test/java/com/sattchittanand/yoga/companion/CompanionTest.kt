@@ -92,7 +92,7 @@ class CompanionTest {
 
     @Test fun matchingNotesAreHandedOverUpFront() {
         val used = mutableListOf<String>()
-        assertTrue("पाठीवर" in companion.preloadedNotes("पाठदुखीसाठी योग?", "mr", used))
+        assertTrue("पाठीच्या" in companion.preloadedNotes("पाठदुखीसाठी योग?", "mr", used))
         assertEquals(listOf("search_studio_notes"), used)
         assertEquals("", companion.preloadedNotes("How was my practice this week?", "en", mutableListOf()))
         assertTrue("### Pregnancy" in companion.preloadedNotes("I am pregnant, can I join?", "en", mutableListOf()))
@@ -107,7 +107,7 @@ class CompanionTest {
 
     @Test fun theNotesSectionReadsAsOnTheServer() {
         assertTrue(companion.preloadedNotes("Yoga for back pain?", "en", mutableListOf()).startsWith(
-            "\n\nThe studio's notes on what the student asks about. Answer from them:\n### Back pain\n- Severe or sudden back pain, pain that runs"))
+            "\n\nThe studio's notes on what the student asks about. Tell the student now what they say, first what to skip:\n### Back pain\n- Severe or sudden back pain, pain that runs"))
     }
 
     @Test fun aMessageAboutClassesGetsTheScheduleWithUnambiguousDays() {
@@ -122,7 +122,7 @@ class CompanionTest {
         assertFalse("Wednesday 25 November" in system) // the next five classes only
         assertFalse("### About the studio and classes" in system)
         assertEquals(listOf("get_upcoming_classes"), t.used)
-        assertTrue(system.startsWith("You are Sadhana, an AI, the practice companion in the Lotus Yoga app, talking with one student, Asha."))
+        assertTrue(system.startsWith("You are the practice companion in the Lotus Yoga app, talking with one student, Asha."))
         assertTrue(system.contains("tell\n   Teacher One before class") && system.contains("7. Reply only in English."))
     }
 
@@ -174,7 +174,7 @@ class CompanionTest {
         @Suppress("UNCHECKED_CAST")
         val notes = t.searchStudioNotes("back pain")["notes"] as List<Map<String, String>>
         assertEquals("Back pain", notes.first()["title"])
-        assertTrue("पाठीवर" in notes.first().getValue("text")) // the Marathi notes for Marathi
+        assertTrue("पाठीच्या" in notes.first().getValue("text")) // the Marathi notes for Marathi
         assertEquals(mapOf("saved" to true), t.saveMyNote("left knee hurts in Vajrasana"))
         assertEquals(mapOf("notes" to listOf(mapOf("note" to "left knee hurts in Vajrasana", "saved" to "2026-11-18"))), t.getMyNotes())
         assertEquals(listOf("get_my_practice", "get_my_practice", "search_studio_notes", "save_my_note", "get_my_notes"), t.used)
@@ -407,6 +407,25 @@ class CompanionTest {
         val en = companion.system("Asha", "Hello", "en", tools())
         assertTrue("If something hurts in practice, say to stop and to tell Teacher One." in en)
         assertTrue("You cannot reach Teacher One or anyone else" in en)
+    }
+
+    @Test fun askedWhoItIsItIsGivenWhatTheNotesSayOfIt() {
+        for (question in listOf("Who are you?", "Are you a real person?", "Are you Ramit ji?", "Are you an AI?", "Aap kaun hain?", "आप कौन हैं?",
+            "क्या आप सच में इंसान हैं?", "Tumhi kon aahat?", "तुम्ही खरंच माणूस आहात का?"))
+            assertTrue(question, "called Sadhana. She is an AI" in companion.system("Asha", question, "en", tools()))
+        assertTrue("साधना है। वह एक एआई" in companion.system("Asha", "आप कौन हैं?", "hi", tools(lang = "hi")))
+        for (question in listOf("High BP mein kaun se asana nahi karne chahiye?", "कल कौन सी कक्षा है?", "How are you?", "Who should skip cobra?"))
+            assertFalse(question, "called Sadhana" in companion.system("Asha", question, "en", tools()))
+    }
+
+    @Test fun theStudentIsNotCalledByItsName() {
+        for ((said, left) in listOf(
+            "Sadhana, that is a beautiful concept!" to "Asha, that is a beautiful concept!",
+            "Hello Sadhana! Your next class is today." to "Hello Asha! Your next class is today.",
+            "नमस्ते साधना। आपकी अगली कक्षा आज है।" to "नमस्ते Asha। आपकी अगली कक्षा आज है।",
+        )) assertEquals(left, withTheirName(said, "Asha"))
+        for (own in listOf("Hello Asha! I am Sadhana, your AI practice companion.", "Sadhana, an AI on your phone.", "मैं साधना हूँ।", "Your sadhana, well kept, grows."))
+            assertEquals(own, withTheirName(own, "Asha"))
     }
 
     @Test fun englishGlossesLeaveHindiAndMarathiReplies() {

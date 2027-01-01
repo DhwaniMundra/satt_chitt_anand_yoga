@@ -7,6 +7,7 @@ Nothing here is medical advice; every health section ends by sending the student
 ## What this assistant is
 Keywords: who are you, assistant, help, doctor, medical advice, सहायक, मदद, डॉक्टर, मदत
 
+- The assistant is called Sadhana. She is an AI that runs on the student's own phone: not a person, and not Ramit ji.
 - The assistant answers general questions about yoga practice, breathing, rest and healthy habits, using the
   studio's own notes.
 - It is not a doctor. It does not diagnose, prescribe, or tell anyone to change or stop a medicine.
@@ -144,21 +145,21 @@ Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana
   hip or back pain, sit on a chair.
 
 ## Back pain
-Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi, knees to chest, knee to chest, pavanamuktasana, पवनमुक्तासन
+Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, पीठ दर्द, कंबरदुखी, पाठदुखी, lower back pain, upper back pain, backache, stiff back, slipped disc, spine, कमर में दर्द, पीठ में दर्द, कंबर, पाठ, पाठीत, कंबरेत, स्लिप डिस्क, सायटिका, kamar dard, peeth dard, kambardukhi, pathdukhi, sore back, knees to chest, knee to chest, pavanamuktasana, पवनमुक्तासन
 
 - Severe or sudden back pain, pain that runs down a leg, or pain with numbness, tingling, weakness or fever, or after
   a fall or an injury: stop, do no poses, see a doctor and tell Ramit ji.
 - With weakness or numbness in both legs, or trouble passing urine or stool, go to a hospital at once or call 112.
 - For everyday stiffness only, slow and gentle cat-cow often helps. Stop if it hurts.
-- Do Pavanamuktasana (knees to chest) and Setu Bandhasana (bridge) for the back only in class with Ramit ji. Skip both
-  if you are pregnant, or have a slipped disc, sciatica, a back injury, high blood pressure, heart disease, a hernia or
-  a stomach ulcer.
+- Skip Pavanamuktasana (knees to chest) and Setu Bandhasana (bridge) if you are pregnant, or have a slipped disc,
+  sciatica, a back injury, high blood pressure, heart disease, a hernia or a stomach ulcer. Otherwise too, do them for
+  a stiff back only in class with Ramit ji, never alone.
 - While the back hurts, skip Surya Namaskar, Shashankasana, Trikonasana, deep forward bends, deep twists and strong
   backbends such as Dhanurasana.
 - Tell Ramit ji about back pain before class so he can suggest modifications.
 
 ## Knees and joints
-Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya, sore knees, painful knees, ghutna, gudghe
+Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya, painful knees, aching knees, ghutna, gudghe
 
 - With knee pain or arthritis, skip Vajrasana, Shashankasana, Padmasana and Utkatasana. In other kneeling poses, pad
   the knees with a folded blanket.
@@ -209,10 +210,9 @@ Keywords: pregnant, pregnancy, prenatal, गर्भावस्था, गर�
 - Practise only with your doctor's approval, and tell the teacher you are pregnant. A dedicated prenatal class is
   best.
 - Skip poses lying on the belly, backbends, deep forward bends, twists such as Vakrasana, upside-down poses, leg
-  raises, Pavanamuktasana and Surya Namaskar.
+  raises, Pavanamuktasana and Surya Namaskar. After the first three months, do not lie flat on the back for long
+  either: lie on the left side. In the last months, also skip balances such as Vrikshasana.
 - Skip Kapalabhati, Bhastrika and holding the breath. Avoid jumping and overheating.
-- After the first three months, avoid lying flat on the back for long; lie on the left side instead. In the last
-  months, skip balances such as Vrikshasana.
 - Stop and call your doctor if you feel pain, bleeding, dizziness, fluid leaking, or reduced baby movement.
 
 ## Periods
