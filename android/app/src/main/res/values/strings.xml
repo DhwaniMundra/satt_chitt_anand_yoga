@@ -191,7 +191,7 @@
     <string name="sadhana_download_note">For your phone, one time</string>
     <string name="ask_hint">Ask Sadhana…</string>
     <string name="ask_send">Send</string>
-    <string name="ask_disclaimer">Not medical advice. For pain, ask %1$s or a doctor.</string>
+    <string name="ask_disclaimer">Sadhana is an AI and can be wrong. Not medical advice: for pain, ask %1$s or a doctor.</string>
     <string name="sugg_class">My next class?</string>
     <string name="sugg_class_ask">When is my next class?</string>
     <string name="sugg_knee">Knee hurts?</string>

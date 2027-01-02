@@ -187,7 +187,7 @@
     <string name="sadhana_download_note">आपके फ़ोन के लिए, एक बार</string>
     <string name="ask_hint">साधना से पूछिए…</string>
     <string name="ask_send">भेजें</string>
-    <string name="ask_disclaimer">चिकित्सा सलाह नहीं। दर्द हो तो %1$s या डॉक्टर से पूछिए।</string>
+    <string name="ask_disclaimer">साधना एक AI है और गलत भी हो सकती है। यह चिकित्सा सलाह नहीं: दर्द हो तो %1$s या डॉक्टर से पूछिए।</string>
     <string name="sugg_class">मेरी अगली कक्षा?</string>
     <string name="sugg_class_ask">मेरी अगली कक्षा कब है?</string>
     <string name="sugg_knee">घुटने में दर्द?</string>
