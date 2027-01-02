@@ -454,17 +454,24 @@ class CompanionTest {
 
     @Test fun theStudentIsNotCalledByItsName() {
         for ((said, left) in listOf(
-            "Sadhana, that is a beautiful concept!" to "Asha, that is a beautiful concept!",
+            "Sadhana! Good to see you." to "Asha! Good to see you.",
+            "साधना! आपसे मिलकर अच्छा लगा।" to "Asha! आपसे मिलकर अच्छा लगा।",
             "Hello Sadhana! Your next class is today." to "Hello Asha! Your next class is today.",
             "नमस्ते साधना। आपकी अगली कक्षा आज है।" to "नमस्ते Asha। आपकी अगली कक्षा आज है।",
         )) assertEquals(left, withTheirName(said, "Asha"))
-        for (own in listOf("Hello Asha! I am Sadhana, your AI practice companion.", "Sadhana, an AI on your phone.", "मैं साधना हूँ।", "Your sadhana, well kept, grows."))
+        // Her name is also the word for regular practice: only in a greeting is it surely the student she means.
+        for (own in listOf("Sadhana, in yoga, means regular practice.", "Sadhana, that is, regular practice, steadies the mind.", "साधना, यानी नियमित अभ्यास।",
+            "Hello Asha! I am Sadhana, your AI practice companion.", "Sadhana, an AI on your phone.", "मैं साधना हूँ।", "Your sadhana, well kept, grows."))
             assertEquals(own, withTheirName(own, "Asha"))
     }
 
     @Test fun englishGlossesLeaveHindiAndMarathiReplies() {
         assertEquals("या आठवड्यात नितंब अर्ध्या पातळीवर खाली करा.", withoutGlosses("या आठवड्यात नितंब (hips) अर्ध्या पातळीवर खाली करा."))
         assertEquals("सेतुबन्धासन कसे चालले आहे", withoutGlosses("सेतुबन्धासन (Bridge pose) कसे चालले आहे"))
+        // What says when, how much or whether is no gloss.
+        for (kept in listOf("भुजंगासन करें (not with a hernia)।", "शवासन करा (only on the left side).", "रोज करें (never alone)।", "श्वास घ्या (without holding).", "करें (if it does not hurt)।",
+            "टाळा (avoid headstand).", "करा (three times).", "करा (2 times).", "रुकें (unless your doctor agrees)।", "करें (with Ramit ji)।", "न करें (skip it)।", "करें (no jumping)।",
+            "पूछें (ask your doctor first)।")) assertEquals(kept, withoutGlosses(kept))
         assertEquals("८:०० वाजता (भारतीय वेळ)", withoutGlosses("८:०० वाजता (भारतीय वेळ)")) // Devanagari in brackets stays
     }
 
@@ -491,6 +498,13 @@ class CompanionTest {
         for (kept in listOf("If you feel even mild pain, please stop.", "Your mood was a little low before class.", "Take a little rest and tell Teacher One of the pain.",
             "It was a bit steadier after the strain.", "कक्षा से पहले आपका मन थोड़ा खराब था।", "थोड़ा आराम करें; दर्द एक बार हुआ था।", "यदि हल्का दर्द हो, तो रुक जाएं।",
             "थोडा वेळ विश्रांती घ्या.", "जर थोडा त्रास झाला, तर थांबा.")) assertEquals(kept, withoutDegree(kept, wrote))
+        // Denied, it says something else without the word; and the word may be the time's, or the practice's.
+        for (other in listOf(
+            "यह हल्का दर्द नहीं था।", "आपको हल्का दर्द नहीं हुआ था।", "It was not a mild pain.", "You had no slight ache last week.", "That wasn't a slight strain.", "It was pain, not a mild strain, that you noted.",
+            "तो हलका ताण नव्हता.", "तुम्हाला थोडा त्रास झाला नाही.",
+            "थोड़ी देर बाद दर्द हुआ।", "हल्के अभ्यास से दर्द हुआ था।", "थोड़े अभ्यास में दर्द हुआ।", "A little later pain was noted.", "After a little practice pain was noted.", "A slight bend hurt last time.",
+            "थोड्या वेळाने वेदना जाणवली.", "थोडा वेळ त्रास झाला.", "हलक्या सरावाने त्रास झाला.",
+        )) assertEquals(other, withoutDegree(other, wrote))
         // In advice the degree is the limit: without it the advice is another, and less safe.
         for (advice in listOf(
             "Stop at a slight tightness, never at pain.", "Bend only as far as a mild strain, then come up.", "You may feel a slight tightness in the calves.",

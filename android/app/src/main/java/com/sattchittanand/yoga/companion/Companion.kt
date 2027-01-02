@@ -710,10 +710,10 @@ private val WHO = Regex(
     RegexOption.IGNORE_CASE,
 )
 
-/** A reply that greets the student ([firstName]) by the companion's own name, as Gemma sometimes does ("Sadhana, that is a
- *  beautiful concept!"), with theirs. */
+/** A reply that greets the student ([firstName]) by the companion's own name, as Gemma sometimes does ("Hello Sadhana!"),
+ *  with theirs. Only a greeting: the name is also the word for regular practice. */
 fun withTheirName(reply: String, firstName: String): String = reply.replaceFirst(
-    Regex("^((?:(?:Hello|Hi|Namaste|Thank you|नमस्ते|नमस्कार|धन्यवाद),? )?)(?:Sadhana|साधना)(?=[!।]|,(?! (?:an|your|the|एक|आपकी|तुमची) ))"), "$1$firstName",
+    Regex("^((?:Hello|Hi|Namaste|Thank you|नमस्ते|नमस्कार|धन्यवाद),? |(?=[\\p{L}\\p{M}]+!))(?:Sadhana|साधना)(?=[!।]|,(?! (?:an|your|the|एक|आपकी|तुमची) ))"), "$1$firstName",
 )
 
 /** What ends a verb of a man speaking of himself, and of a woman. In Hindi only the speaker takes हूँ and -ऊँगा; in Marathi
@@ -726,18 +726,27 @@ private val HER_VOICE = mapOf(
 /** A Hindi or Marathi reply in which Sadhana speaks of herself as a woman: Gemma now and then does as a man ("मैं देख सकता हूँ"). */
 fun inHerVoice(reply: String, lang: String): String = HER_VOICE[lang].orEmpty().fold(reply) { said, (his, hers) -> said.replace(his, hers) }
 
-/** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
- *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. */
-fun withoutGlosses(reply: String): String = reply.replace(Regex("[ \\t]*\\([A-Za-z][A-Za-z ,'/-]*\\)"), "")
+/** What makes English words in brackets more than a name: what not to do, when, with whom or how much. */
+private const val SAYS_MORE = "not|no|don't|do|does|never|only|always|must|should|may|can|without|with|if|unless|until|till|when|while|before|after|during|except|but|avoid|skip|stop|ask|see|call|tell|" +
+    "less|more|most|least|one|two|three|four|five|six|seven|eight|nine|ten|once|twice|thrice|half|first|last|each|every|daily"
+private val GLOSS = Regex("[ \\t]*\\((?![^)]*\\b(?:$SAYS_MORE)\\b)[a-z][a-z'-]*(?:[ /][a-z][a-z'-]*){0,3}\\)", RegexOption.IGNORE_CASE)
 
-private const val WORD = "[\\p{L}\\p{M}]+"
+/** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
+ *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. Only a bare
+ *  name or word goes: "(not with a hernia)" is no gloss. */
+fun withoutGlosses(reply: String): String = reply.replace(GLOSS, "")
+
 private const val HURTS = "(?:(?:strain|strained|pain|painful|ache|aches|aching|discomfort|sore|soreness|stiff|stiffness|tight|tightness|hurt|twinge)\\b|" +
     "खिंचाव|तनाव|दर्द|अकड\u093Cन|जकड\u093Cन|तकलीफ|परेशानी|ताण|वेदना|दुख|त्रास|जकड)"
+/** What may stand between such a word and the strain it speaks of: where it was, and nothing else, as in "a little practice
+ *  hurt" or "थोड़ी देर बाद दर्द" the word is the practice's or the time's. */
+private const val WHERE = "(?:(?:lower|upper|left|right|inner|outer|muscle|joint|feeling|sense|amount|of|back|neck|shoulder|knee|wrist|ankle|elbow|hip|leg|foot|hand|arm|calf|thigh|spine|head|" +
+    "(?:बाए|बाई|दाए|दाई|डाव|उजव|निचल|खालच|ऊपर|वरच|पीठ|पाठ|कमर|कंबर|गर्दन|मान|कंध|खांद|घुटन|गुडघ|कलाई|मनगट|टखन|घोट|कूल्ह|नितंब|पैर|पाय|हाथ|हात|जांघ|जाँघ|मांड|सिर|डोक|पेट|पोट|मांसपेश|स्नायू)[\\p{L}\\p{M}]*) (?:(?:में|के|का|की) )?)"
 /** A word that makes a strain small, with "a" or "an" before it apart, up to two words before the strain. */
 private val DEGREE = Regex(
     "(?:\\ba (?:little |tiny )?bit (?:of )?|\\ba little |\\b(an? )?(?:slight|slightly|mild|mildly|minor) |" +
         "(?:(?:हल्क|हलक|थोड\u093C|थोड|मामूल)[ािीे](?:[ -]?[सश][ािीे])?|किंचित|सौम्य)[ -])" +
-        "(?=(?:(?!(?:and|or|और|या|आणि|किंवा) )$WORD ){0,2}$HURTS)",
+        "(?=$WHERE{0,2}$HURTS)",
     RegexOption.IGNORE_CASE,
 )
 /** What says that a strain was felt: a past or perfect form, and not "feel", "जाणवेल" or "महसूस हो". */
@@ -755,19 +764,30 @@ private val ADVISED = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+/** What denies it, or sets it against something else. */
+private val DENIED = Regex(
+    "\\b(?:not|no|never|none|nothing|without|cannot|hardly)\\b|n['’]t\\b|(?<![\\p{L}\\p{M}])(?:नहीं|नही|न|ना|मत|बिना|बगैर|नाही[\\p{L}\\p{M}]*|नव्ह[\\p{L}\\p{M}]*|नको|नका|विना)(?![\\p{L}\\p{M}])|शिवाय",
+    RegexOption.IGNORE_CASE,
+)
+
 /** A reply about a strain or pain the student had, without a word that makes it small: the app asks only whether there
  *  was any, and Gemma, told of one, calls it slight all the same ("a slight ache in your wrists"). Only in a clause that
  *  reports it as felt: in advice the word is the limit itself ("stop at a slight tightness"), and where it is not clear
- *  which, the word stays. Left as it is, too, when the student [wrote] such a word of it. */
+ *  which, the word stays. A sentence that denies it stays whole ("it was not a slight ache"), as it does when the student
+ *  [wrote] such a word of it. */
 fun withoutDegree(reply: String, wrote: List<String>): String {
     if (wrote.any(DEGREE::containsMatchIn)) return reply
-    return Regex("[^.!?।,;:\n]+").replace(reply) { clause ->
-        if (!REPORTED.containsMatchIn(clause.value) || ADVISED.containsMatchIn(clause.value)) clause.value
-        else DEGREE.replace(clause.value) { found ->
-            val article = found.groupValues[1]
-            val next = clause.value[found.range.last + 1]
-            if (article.isEmpty()) "" else article.take(1) + if (next.lowercaseChar() in "aeiou") "n " else " "
-        }
+    return Regex("[^.!?।\n]+").replace(reply) { sentence ->
+        if (DENIED.containsMatchIn(sentence.value)) sentence.value else Regex("[^,;:]+").replace(sentence.value) { clause -> withoutDegreeIn(clause.value) }
+    }
+}
+
+private fun withoutDegreeIn(clause: String): String {
+    if (!REPORTED.containsMatchIn(clause) || ADVISED.containsMatchIn(clause)) return clause
+    return DEGREE.replace(clause) { found ->
+        val article = found.groupValues[1]
+        val next = clause[found.range.last + 1]
+        if (article.isEmpty()) "" else article.take(1) + if (next.lowercaseChar() in "aeiou") "n " else " "
     }
 }
 
