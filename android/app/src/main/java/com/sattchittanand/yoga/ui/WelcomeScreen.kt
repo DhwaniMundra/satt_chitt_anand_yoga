@@ -181,7 +181,7 @@ fun WelcomeScreen(vm: AppViewModel, onLanguage: (String) -> Unit) {
                 when {
                     batches.isNotEmpty() -> {
                         Text(stringResource(R.string.preferred_batch_help, LocalTeacher.current), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-                        BatchChoices(batches, wanted, about = true) { batch = it }
+                        BatchChoices(batches, wanted) { batch = it }
                     }
                     vm.studioFailed -> {
                         Text(stringResource(R.string.batches_not_loaded), style = MaterialTheme.typography.bodyMedium)

@@ -136,6 +136,13 @@ def words(lang: str) -> dict[str, str]:
     return found
 
 
+def word_lists(lang: str, start: str) -> dict[str, list[str]]:
+    """The app's lists of lines whose names begin with `start`, in one language, as the screen shows them."""
+    folder = RES / ("values" if lang == "en" else f"values-{lang}")
+    return {node.get("name"): [re.sub(r"\\(['\"])", r"\1", "".join(item.itertext())) for item in node.iter("item")]
+            for file in sorted(folder.glob("strings*.xml")) for node in ET.parse(file).getroot().iter("string-array") if node.get("name").startswith(start)}
+
+
 def adb(*args: str, capture: bool = True) -> str:
     return subprocess.run(["adb", *args], check=True, capture_output=capture, text=True).stdout if capture else ""
 

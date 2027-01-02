@@ -17,7 +17,7 @@ enum class Care(@param:ArrayRes val lines: Int, vararg val sections: String) {
     PRANAYAMA(R.array.care_pranayama, "Pranayama practices"),
 
     /** For the sections with no lines of their own: shown only when none of the others fits. */
-    ANY_POSE(R.array.care_any_pose, "Common poses (asanas)", "Diabetes", "Older adults and chair yoga");
+    ANY_POSE(R.array.care_any_pose, "Common poses (asanas)", "Diabetes", "Older adults and chair yoga", "When to stop and get help");
 
     companion object {
         /** The care that goes with [section]; null for one that needs none. */

@@ -66,7 +66,7 @@ import com.sattchittanand.yoga.formatPhone
 fun StudentPage(vm: AppViewModel, id: Int, pages: Pages) {
     val s = vm.students.firstOrNull { it.user.id == id }
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(s == null) { if (s == null) vm.loadStudents() else if (vm.itemsOf(id) == null) vm.loadItems(id) }
+    LaunchedEffect(s == null) { if (s == null) vm.loadStudents() else vm.loadItems(id) } // each time it opens: what is here shows meanwhile
     val context = LocalContext.current
     OpenedPage(stringResource(R.string.student), pages::back, trailing = {
         if (s != null) IconButton(onClick = { dial(context, s.user.phone) }) { Icon(Icons.Filled.Phone, stringResource(R.string.call_student, s.user.name), tint = Palette.moss) }

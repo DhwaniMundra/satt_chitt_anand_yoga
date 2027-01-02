@@ -18,7 +18,7 @@ Keywords: who are you, assistant, help, doctor, medical advice, सहायक,
 Keywords: studio, classes, batch, schedule, timing, time, when, Ramit, teacher, Google Meet, Zoom, free class, level, tag, कक्षा, बैच, समय, शिक्षक, स्तर, टैग, वर्ग, बॅच, वेळ, गुरुजी, टॅग
 
 - Satt Chitt Anand Yoga Classes has run since 1994. Sat-Chit-Ananda means truth, consciousness and bliss.
-- Classes are live online on Google Meet, in three batches by day and time. Each batch meets on its own weekdays,
+- Classes are live online on Google Meet, in batches by day and time. Each batch meets on its own weekdays,
   at its own time in India, and all levels practise together in it. The app shows your batch's schedule on your
   phone's own clock, with India's time beside it when you are abroad.
 - When you sign up, you choose the batch whose schedule suits you, and the teacher confirms it. To change your
@@ -125,7 +125,8 @@ Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana
 - Tadasana (mountain): stand tall, feet together or hip-width, weight even, arms by the sides. Teaches posture. Stand
   by a wall if unsteady.
 - Vrikshasana (tree): balance on one leg, the other foot on the inner calf or thigh (never on the knee). Hold a wall
-  if needed. Not with vertigo or arthritis; with high blood pressure, hands at the chest.
+  if needed. Not with vertigo or arthritis, or in the last months of pregnancy; with high blood pressure, hands at
+  the chest.
 - Trikonasana (triangle): legs wide, reach sideways and rest the hand on the shin or a block. Keep the neck easy. Not
   with back pain, a slipped disc or sciatica.
 - Bhujangasana (cobra): lie on the belly, hands under the shoulders, lift the chest gently using the back. Keep the
@@ -134,11 +135,13 @@ Keywords: asana, pose, posture, tadasana, vrikshasana, trikonasana, bhujangasana
 - Adho Mukha Svanasana (downward dog): hands and feet on the floor, hips lifted. Bend the knees freely. Not with high
   blood pressure, heart disease or glaucoma.
 - Setu Bandhasana (bridge): lie on the back, knees bent, lift the hips. Do not turn the head while in the pose. Not
-  when pregnant, or with high blood pressure, heart disease, a hernia, or a neck or back injury.
+  when pregnant, or with high blood pressure, heart disease, a hernia, a stomach ulcer, a slipped disc, sciatica, or
+  a neck or back injury. For a stiff back, only in class with Ramit ji.
 - Marjaryasana-Bitilasana (cat-cow): on hands and knees, round and arch the back with the breath. Good warm-up for
   the spine. Stop if it hurts.
 - Shashankasana (hare pose, like child's pose): kneel, sit back on the heels, rest the forehead down. A resting pose.
-  Not with high blood pressure, glaucoma or vertigo, or with back, neck or knee pain.
+  Not with high blood pressure, heart disease, glaucoma, vertigo, arthritis, a slipped disc or sciatica, or with
+  back, neck or knee pain.
 - Shavasana (corpse pose): lie on the back, still and relaxed, at the end of every practice. When more than three
   months pregnant, lie on the left side; with low blood pressure, ask Ramit ji first.
 - Sukhasana (easy seated pose): cross-legged, sitting on a cushion so the knees are lower than the hips. With knee,
@@ -152,17 +155,19 @@ Keywords: back pain, lower back, slip disc, sciatica, कमर दर्द, �
 - With weakness or numbness in both legs, or trouble passing urine or stool, go to a hospital at once or call 112.
 - For everyday stiffness only, slow and gentle cat-cow often helps. Stop if it hurts.
 - Skip Pavanamuktasana (knees to chest) and Setu Bandhasana (bridge) if you are pregnant, or have a slipped disc,
-  sciatica, a back injury, high blood pressure, heart disease, a hernia or a stomach ulcer. Otherwise too, do them for
-  a stiff back only in class with Ramit ji, never alone.
-- While the back hurts, skip Surya Namaskar, Shashankasana (child's pose), Trikonasana, deep forward bends, deep twists
-  and strong backbends such as Dhanurasana.
+  sciatica, a neck or back injury, high blood pressure, heart disease, a hernia or a stomach ulcer. Otherwise too, do
+  them for a stiff back only in class with Ramit ji, never alone.
+- While the back hurts, or with a slipped disc or sciatica, skip Surya Namaskar, Shashankasana (child's pose),
+  Trikonasana, upside-down poses, deep forward bends, deep twists and strong backbends such as Dhanurasana. With a
+  slipped disc, skip Kapalabhati and Bhastrika too; with a back injury, Bhujangasana. Sit on a chair, not
+  cross-legged.
 - Tell Ramit ji about back pain before class so he can suggest modifications.
 
 ## Knees and joints
 Keywords: knee pain, joints, arthritis, घुटने का दर्द, जोड़ों का दर्द, गुडघेदुखी, सांधेदुखी, knees, sore knee, घुटने, घुटनों, गठिया, गुडघा, गुडघे, संधिवात, ghutne, gudghedukhi, sandhivat, gathiya, painful knees, aching knees, ghutna, gudghe
 
-- With knee pain or arthritis, skip Vajrasana, Shashankasana (child's pose), Padmasana and Utkatasana. In other
-  kneeling poses, pad the knees with a folded blanket.
+- With knee pain or arthritis, skip Vajrasana, Shashankasana (child's pose), Padmasana and Utkatasana; with
+  arthritis, Vrikshasana too. In other kneeling poses, pad the knees with a folded blanket.
 - Sit on a chair if cross-legged sitting hurts the knees.
 - In standing poses keep the knee in line with the second toe, and do not lock the knees straight. In Virabhadrasana,
   bend the front knee only a little.
@@ -179,7 +184,8 @@ Keywords: neck pain, shoulder, desk, laptop, posture, गर्दन दर्�
 - Skip Shirshasana (headstand), Sarvangasana (shoulder stand) and Halasana (plough) during periods, if you are
   pregnant, or if you have neck or back pain, high blood pressure, heart disease or glaucoma. Others do them only with
   Ramit ji, never alone.
-- With neck pain, also skip Matsyasana (fish), deep forward bends and strong backbends. Never drop the head back.
+- With neck pain, also skip Shashankasana (child's pose), Matsyasana (fish), deep forward bends and strong backbends.
+  With a neck injury, skip Setu Bandhasana too. Never drop the head back.
 
 ## High blood pressure and the heart
 Keywords: blood pressure, BP, hypertension, heart, cardiac, रक्तचाप, बीपी, दिल, हृदय, रक्तदाब, high bp, heart disease, heart attack, stroke, bypass, stent, उच्च रक्तचाप, कम रक्तचाप, हृदय रोग, उच्च रक्तदाब, कमी रक्तदाब, हृदयविकार, raktachap, raktadab, hriday
@@ -188,9 +194,10 @@ Keywords: blood pressure, BP, hypertension, heart, cardiac, रक्तचा�
   the doctor's treatment, never instead of it.
 - Skip poses with the head down: Shirshasana, Sarvangasana, Halasana, Padahastasana, Adho Mukha Svanasana and
   Shashankasana. Skip Surya Namaskar, Setu Bandhasana, Pavanamuktasana and strong backbends too (Ushtrasana,
-  Dhanurasana, Shalabhasana, Matsyasana).
-- Skip Kapalabhati and Bhastrika, never hold the breath, and do not strain. With heart disease, do Bhramari only if
-  your doctor agrees.
+  Dhanurasana, Shalabhasana, Matsyasana). With high blood pressure, do Bhujangasana only with Ramit ji, and
+  Vrikshasana with the hands at the chest.
+- Skip Kapalabhati and Bhastrika, after a stroke too, never hold the breath, and do not strain. With heart disease,
+  do Bhramari only if your doctor agrees.
 - Keep the head above the heart and come up slowly from lying down.
 - Keep taking your medicine as your doctor prescribed. Ask your doctor before starting, and tell the teacher.
 - With low blood pressure, skip Ujjayi, Shitali and Dhanurasana, and ask Ramit ji before Shavasana or Yoga Nidra.
@@ -210,9 +217,9 @@ Keywords: pregnant, pregnancy, prenatal, गर्भावस्था, गर�
 
 - Practise only with your doctor's approval, and tell the teacher you are pregnant. A dedicated prenatal class is
   best.
-- Skip poses lying on the belly, backbends, deep forward bends, twists such as Vakrasana, upside-down poses, leg
-  raises, Pavanamuktasana and Surya Namaskar. After the first three months, do not lie flat on the back for long
-  either: lie on the left side. In the last months, also skip balances such as Vrikshasana.
+- Skip poses lying on the belly, backbends such as Setu Bandhasana, deep forward bends, twists such as Vakrasana,
+  upside-down poses, leg raises, Pavanamuktasana and Surya Namaskar. After the first three months, do not lie flat on
+  the back for long either: lie on the left side. In the last months, also skip balances such as Vrikshasana.
 - Skip Kapalabhati, Bhastrika and holding the breath. Avoid jumping and overheating.
 - Stop and call your doctor if you feel pain, bleeding, dizziness, fluid leaking, or reduced baby movement.
 
@@ -295,7 +302,7 @@ Keywords: sign up, signup, register, registration, account, optional, compulsory
   Answer what you like, whenever you like, under "About you" on the Me tab. Your answers go to the teacher.
 
 ## Calendar and reminders
-Keywords: calendar, remind, reminder, notification, alarm, daylight saving, clocks, abroad, timezone, कैलेंडर, रिमाइंडर, सूचना, नोटिफिकेशन, कॅलेंडर, आठवण
+Keywords: calendar, remind, reminder, notification, alarm, daylight saving, clocks, abroad, timezone, living abroad, कैलेंडर, रिमाइंडर, सूचना, नोटिफिकेशन, कॅलेंडर, आठवण
 
 - Class times are India's. The app shows each class on your phone's own clock, with India's time beside it when you
   are abroad, so you never have to work the time out yourself.
