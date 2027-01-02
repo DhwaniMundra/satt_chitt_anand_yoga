@@ -8,8 +8,7 @@ works in English, Hindi and Marathi, with a private AI assistant that runs on th
 ![Android 8 or later](https://img.shields.io/badge/Android-8%2B-3F5B45)
 ![English, Hindi, Marathi](https://img.shields.io/badge/languages-English%20%C2%B7%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80%20%C2%B7%20%E0%A4%AE%E0%A4%B0%E0%A4%BE%E0%A4%A0%E0%A5%80-3F5B45)
 
-**[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · [Release log](#release-log) ·
-[Watch the 2:43 film](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/download/v0.9.1/satt_chitt_anand_film_720p.mp4) (recorded on v0.9.1)
+**[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · [What is new in v1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2) · [Release log](#release-log)
 
 ## The problem
 
