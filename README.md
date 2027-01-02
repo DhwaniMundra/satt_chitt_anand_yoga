@@ -56,7 +56,7 @@ Sadhana answers questions in the app's Ask tab, such as "How is my Trikonasana g
 studio's notes. She runs on the phone, and the chat stays there. She is optional: a 2.6 GB download, for phones with 6 GB of
 memory. Under an answer about health, the app itself, not the AI, shows who should skip what.
 
-She makes mistakes: read by hand, 18 of 21 answers to the standard test questions held, and 6 of 12 to new ones on poses and
+She makes mistakes, and the app says so under every chat. Read by hand, 18 of 21 answers to the standard test questions held, and 6 of 12 to new ones on poses and
 illnesses ([every answer](docs/evals/companion_v1.2_phone.md)).
 
 ## Privacy and health

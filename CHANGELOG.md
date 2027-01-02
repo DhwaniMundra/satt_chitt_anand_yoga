@@ -28,7 +28,7 @@ From the class's use of v1.1.
 **Changed**
 - The teacher's app has four tabs, Insights, Batches, Students and Library, and opens on Insights.
 - The Today tab shows the next class and its poses in pictures, in place of the full list.
-- The practice companion is called Sadhana. She says that she is an AI on the phone.
+- The practice companion is called Sadhana. She says that she is an AI on the phone. A line under the chat says that she can be wrong.
 - The reaction "Not yet" is "Still learning".
 - A student with no tag sees nothing about tags.
 - What the teacher wrote about a pose shows under Sadhana's answer only when the question is how that pose has gone, not under one
