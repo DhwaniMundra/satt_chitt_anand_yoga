@@ -5,8 +5,7 @@ class, and the teacher sees any strain or pain and replies.
 
 [![Latest release](https://img.shields.io/github/v/release/DhwaniMundra/satt_chitt_anand_yoga?label=release&color=3F5B45)](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest) ![Android 8 or later](https://img.shields.io/badge/Android-8%2B-3F5B45) ![English, Hindi, Marathi](https://img.shields.io/badge/languages-English%20%C2%B7%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80%20%C2%B7%20%E0%A4%AE%E0%A4%B0%E0%A4%BE%E0%A4%A0%E0%A5%80-3F5B45)
 
-<!-- VIDEO: when the video is up, put its link in the line below, after Download: · **[Watch the video](its address)** -->
-**[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · [What is new in v1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)
+**[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · **[Watch the video](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/download/v1.2/satt_chitt_anand_v1.2.mp4)** (1:30) · [What is new in v1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)
 
 <p>
   <img src="docs/media/readme/app_loop.webp" width="100%" alt="The app at work, with made-up students. Join class in one tap. Check in, even after class. Say how each pose felt: with effort, strain, and a note. Your teacher sees it, and replies. Practise on your own, with an animation and a stopwatch. See your whole month. Ask Sadhana, your AI companion. For teachers: batches, students, poses. In English, Hindi and Marathi.">
@@ -18,6 +17,10 @@ Online yoga classes run on a video call and a chat group. How each pose felt goe
 to week. This app keeps that record, shows students their own progress, and brings any strain or pain to the teacher, who
 replies. It was made with Satt Chitt Anand Yoga Classes, and about 20 people there, the teacher and the students, have used it
 since 21 November 2026, with their consent. The people in the pictures are made up.
+
+<p>
+  <a href="https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/download/v1.2/satt_chitt_anand_v1.2.mp4"><img src="docs/media/readme/video_v1.2.jpg" width="60%" alt="Watch the video of the app, 1 minute 30 seconds, without sound"></a>
+</p>
 
 ## For students
 
