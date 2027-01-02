@@ -836,4 +836,7 @@ Closing and opening the app sent nothing more.
 **The teacher, on a 2 GB phone.** Logged in on v1.1, then v1.2 over it: still signed in, on Insights, with the three batches,
 the students and the library there.
 
+**The release itself, `028e5a6`,** adds to f8a2de8 only the line under the chat that says Sadhana is an AI and can be wrong.
+Installed over f8a2de8 on the 6 GB phone, the student stayed signed in and her chat was the same.
+
 **Not tried:** a real phone, the live backend, and a form left half answered in v1.1.
