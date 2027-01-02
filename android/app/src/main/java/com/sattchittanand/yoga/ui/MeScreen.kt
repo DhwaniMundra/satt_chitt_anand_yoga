@@ -205,7 +205,7 @@ fun ChangePassword(vm: AppViewModel, back: () -> Unit) {
     val differ = again.isNotEmpty() && again != new
     Page(stringResource(R.string.change_password), back) {
         PasswordField(current, { current = it }, R.string.current_password)
-        PasswordField(new, { new = it }, R.string.password)
+        PasswordField(new, { new = it }, R.string.new_password_box)
         PasswordField(again, { again = it }, R.string.new_password_again, if (differ) R.string.passwords_differ else null)
         val saving = vm.saving("password")
         Button(onClick = { if (!saving) vm.changePassword(current, new, changed, back) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),

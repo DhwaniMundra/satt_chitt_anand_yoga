@@ -25,6 +25,7 @@ RES = ROOT / "android" / "app" / "src" / "main" / "res"
 STUDENT_TABS = ("tab_today", "tab_practice", "tab_studio", "tab_ask", "tab_me")
 TEACHER_TABS = ("tab_insights", "tab_batches", "tab_students", "tab_library")
 LANGUAGES = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
+DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")  # which the app writes in Marathi
 PORT = os.environ.get("PORT", "8000")  # the dev backend's port, as scripts/dev_backend.mjs reads it: set PORT when 8000 is taken
 BACKEND = f"http://localhost:{PORT}"  # the dev backend as this laptop sees it; the emulator reaches it at 10.0.2.2:<PORT>
 
@@ -247,8 +248,9 @@ def type_text(value: str) -> None:
 
 
 def tap_under(anchor: str, label: str) -> None:
-    """Taps the first `label` below the element containing `anchor` (an answer on one pose's card, say), scrolling a
-    little at a time until both are on screen. Both are words on the screen, or those of a picture or an icon."""
+    """Taps the first `label` beside the element containing `anchor` or below it (an answer on one pose's card, say),
+    scrolling a little at a time until both are on screen. Both are words on the screen, or those of a picture or an
+    icon."""
     tap_xy(*center(under(anchor, lambda n: (n.get("text") or n.get("content-desc")) == label, label)))
 
 
@@ -260,11 +262,12 @@ def type_under(anchor: str, value: str) -> None:
 
 
 def under(anchor: str, wanted: Callable[[ET.Element], bool], what: str) -> ET.Element:
-    """The first element below the one containing `anchor` that is `wanted`, scrolling a little at a time."""
+    """The first element that is `wanted` in the row of the one containing `anchor`, or below it, scrolling a little at a
+    time."""
     for _ in range(12):
-        found = nodes()
-        tops = [center(n)[1] for n, _ in found if anchor in label(n)]
-        below = [(center(n)[1], n) for n, _ in found if tops and wanted(n) and center(n)[1] > tops[0]]
+        found = [n for n, _ in nodes()]
+        rows = [center(n)[1] - 20 for n in found if anchor in label(n)]  # two sizes of text in a row differ by a few pixels
+        below = [(center(n)[1], n) for n in found if rows and wanted(n) and anchor not in label(n) and center(n)[1] > rows[0]]
         if below:
             return min(below, key=lambda pair: pair[0])[1]
         adb("shell", "input", "swipe", "540", "1500", "540", "1000", "400")
@@ -331,11 +334,15 @@ def is_on(node: ET.Element, root: ET.Element) -> bool:
 
 
 def choose_time(at: datetime) -> None:
-    """Types a time of day into the app's dialog for one (hour, minutes, AM or PM), and OK."""
-    for part, digits in (("hour", f"{at:%I}"), ("minute", f"{at:%M}")):
-        tap(part)  # "Select hour", or "for hour" while it is the one typed in; "Hour" under it is not matched
-        adb("shell", "input", "keyevent", *["KEYCODE_DEL"] * 3, *["KEYCODE_FORWARD_DEL"] * 3)
-        type_text(digits)
+    """Types a time of day into the app's dialog for one, just opened, as a hand does: the hour, which goes on to the
+    minutes by itself (after 1 it waits for a second digit), then the minutes, AM or PM, and OK."""
+    find("for hour")
+    for digit in f"{at:%I}":
+        type_text(digit)
+    if at.hour % 12 == 1:
+        tap("minute")
+    for digit in f"{at:%M}":
+        type_text(digit)
     hide_keyboard()
     tap(f"{at:%p}", exact=True)
     tap("OK", exact=True)

@@ -416,6 +416,7 @@
     <string name="range_hint">%1$d to %2$d</string>
     <string name="change_password">Change password</string>
     <string name="current_password">Current password</string>
+    <string name="new_password_box">New password (6 or more letters)</string>
     <string name="new_password_again">New password again</string>
     <string name="passwords_differ">The two new passwords are not the same.</string>
     <string name="password_changed">Password changed</string>
@@ -430,8 +431,8 @@
     <string name="err_empty_note">The note is empty.</string>
     <string name="err_unknown_item">Something in it is no longer in the studio\'s library.</string>
     <string name="err_gave_up">The studio\'s server kept failing, so this was not sent. Please try again later.</string>
-    <string name="err_bad_time">Type the time as hours:minutes, like 18:30.</string>
-    <string name="err_class_past">That time has already passed today. Times are 24-hour: 6:30 PM is 18:30.</string>
+    <string name="err_bad_time">Choose the time again.</string>
+    <string name="err_class_past">That time has already passed today. Is it AM or PM?</string>
     <string name="err_class_overlap">That would overlap another class of this batch.</string>
     <string name="err_class_answered">Students have already said how this class went, so its time stays.</string>
     <string name="err_field_too_long">%1$s is too long: %2$d letters at most.</string>

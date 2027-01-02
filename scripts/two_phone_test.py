@@ -211,7 +211,7 @@ def main() -> None:
     short = args.version.removesuffix("-two-phones")
     out = viz.fresh_screens(args.version)  # swapped in for screens/<version>/ at the end of a run that finishes
     started = datetime.now(IST)
-    runs = []
+    runs, video = [], None
     for build, apk in builds:
         sheet = ROOT / "data" / f"two_phones_{build}.json"
         run = Run(build, out, sheet)
@@ -230,18 +230,21 @@ def main() -> None:
                 p.allow_reminders_and_calendar()
                 if serial == STUDENT:
                     p.test_calendar()  # somewhere for "Add to my calendar" to write, with no class left in it
-            video = SideBySide(viz.tours(args.version)) if build == "debug" else None
+            if build == "debug":
+                video = SideBySide(viz.tours(args.version))
             try:
                 loop(run, backend, args.teacher_code, debug=build == "debug")
             finally:
                 if video:
-                    video.save(f"two_phones_{short}.mp4")
+                    video.stop()
     report = ROOT / "docs" / "evals" / f"two_phones_{short}.md"
     report.write_text(summary(args.version, runs, started), encoding="utf-8", newline="\n")
     viz.keep_screens(args.version, carry=lambda name: "fail_" not in name)  # a failure's screen belongs to its own run
     for run in runs:
         print(f"{run.build}: {sum(ok for _, ok, _ in run.results)}/{len(run.results)} passed")
     print(report)
+    if video:
+        video.save(f"two_phones_{short}.mp4")
 
 
 def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> None:
@@ -944,7 +947,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tab("Me")
         p.tap_scrolling("Change password", exact=True)
         p.type_into("Current password", new_password)
-        p.type_into("Password (6", OWN_PASSWORD)
+        p.type_into("New password (6", OWN_PASSWORD)
         p.type_into("New password again", OWN_PASSWORD)
         p.hide_keyboard()
         run.shot("34_student_change_password")
@@ -2061,8 +2064,10 @@ def open_pose(name: str, search: str) -> None:
 
 
 def class_card(session: dict, lang: str = "en") -> tuple[str, str, str]:
-    """A class as its card on Insights says it: ("7:00", "AM", "Batch 1")."""
+    """A class as its card on Insights says it: ("7:00", "AM", "Batch 1"), its time in Marathi in that language's digits."""
     time_of_day, half = clock(session["starts_at"]).split()
+    if lang == "mr":
+        time_of_day = time_of_day.translate(p.DEVANAGARI_DIGITS)
     key = session["batch"]["key"]
     return time_of_day, half, BATCHES[key]["name"][lang] if key in BATCHES else session["batch"]["name"]
 
@@ -2427,7 +2432,7 @@ def api_login(number: str, password: str = PASSWORD) -> str:
 
 class SideBySide:
     """Both screens recorded at once in parts that start together (screenrecord stops by itself after 3 minutes), each
-    pulled into `out` as it ends; save() sets them side by side, the teacher on the left, into one video."""
+    pulled into `out` as it ends, until stop(); save() sets them side by side, the teacher on the left, into one video."""
 
     PART_S = 170
 
@@ -2466,19 +2471,23 @@ class SideBySide:
                 return
             recording = following
 
-    def save(self, name: str) -> None:
+    def stop(self) -> None:
         self.stopping.set()
         self.thread.join()
+
+    def save(self, name: str) -> None:
         joined = []
-        fit = "scale=540:1200:force_original_aspect_ratio=decrease,pad=540:1200:(ow-iw)/2:(oh-ih)/2:color=black,fps=24"
+        fit = "scale=540:1200:force_original_aspect_ratio=decrease,pad=540:1200:(ow-iw)/2:(oh-ih)/2:color=black"
         for part in range(self.parts):
             teacher, student = (self.out / f"part{part}_{who}.mp4" for who in ("teacher", "student"))
             if not (teacher.exists() and student.exists()):
                 continue
             joined.append(self.out / f"part{part}.mp4")
-            subprocess.run(  # a part begun with the phone turned is landscape: each is fitted into the same frame
+            # A part begun with the phone turned is landscape: each is fitted into the same frame. A recording ends with
+            # the last change on its screen, which then stays beside the other's.
+            subprocess.run(
                 ["ffmpeg", "-y", "-loglevel", "error", "-i", str(teacher), "-i", str(student), "-filter_complex",
-                 f"[0:v]{fit}[a];[1:v]{fit}[b];[a][b]hstack=inputs=2:shortest=1[v]",
+                 f"[0:v]{fit}[a];[1:v]{fit}[b];[a][b]hstack=inputs=2,fps=24[v]",
                  "-map", "[v]", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-an", str(joined[-1])],
                 check=True,
             )

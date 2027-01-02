@@ -35,7 +35,6 @@ WEEKDAYS = {"en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satu
             "hi": ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
             "mr": ["सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]}
 TEACHER = json.loads((p.ROOT / "content/studio.json").read_text(encoding="utf-8"))["teacher"]["short"]  # his name in each language
-DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 
 # (id, student's number, language, the question: text typed, or a chip by name, tools expected, any of these words, none of these)
 COMPARED = [
@@ -170,7 +169,7 @@ def next_class(number):
     starts = [datetime.fromisoformat(c["starts_at"].replace("Z", "+00:00")) for c in p.call("GET", "/home", token)["sessions"]]
     start = min(t for t in starts if t > now).astimezone(timezone(timedelta(hours=5, minutes=30)))
     times = {f"{start.hour % 12 or 12}:{start.minute:02d}", f"{start.hour}:{start.minute:02d}"}
-    return [[days[start.weekday()] for days in WEEKDAYS.values()], sorted(times | {t.translate(DEVANAGARI_DIGITS) for t in times})]
+    return [[days[start.weekday()] for days in WEEKDAYS.values()], sorted(times | {t.translate(p.DEVANAGARI_DIGITS) for t in times})]
 
 
 def needed(any_words, number):
