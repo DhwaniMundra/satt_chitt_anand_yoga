@@ -2,28 +2,42 @@ package com.sattchittanand.yoga.ui
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,101 +45,70 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
-import com.sattchittanand.yoga.Curricula
-import com.sattchittanand.yoga.Limits
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.SoloRun
+import com.sattchittanand.yoga.practised
 import kotlinx.coroutines.delay
 
-private val TYPES = listOf("asana" to R.string.type_asana, "pranayama" to R.string.type_pranayama, "meditation" to R.string.type_meditation)
-
-/** Choosing what to practise on one's own: the last class again, a whole sequence, or items found in the library.
- *  [close] when leaving it, or once the practice has started. */
+/** Choosing what to practise on one's own: poses from the library, each with a tap, in the order tapped; or the last class
+ *  or a whole sequence, to start from. [close] when leaving it, or once the practice has started. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SoloChoose(vm: AppViewModel, close: () -> Unit) {
     BackHandler(onBack = close)
     val curricula = vm.curricula ?: return Waiting(vm, vm::refresh)
-    val lang = vm.prefs.lang
     var chosen by rememberSaveable { mutableStateOf(listOf<String>()) }
     var from by rememberSaveable { mutableStateOf<String?>(null) } // the sequence repeated, for its doses and cues
-    val repeat = { key: String? ->
-        from = key
-        chosen = curricula.find(key)?.items?.map { it.item }.orEmpty()
+    var start by rememberSaveable { mutableStateOf<String?>(null) } // what the list was filled with: a sequence, or the last class
+    val last = vm.practice.firstOrNull { it.curriculum != null || it.sequence.isNotEmpty() }
+    val fill = { name: String, sequence: String?, items: List<String> ->
+        val again = start == name // a second tap empties the list
+        start = name.takeUnless { again }
+        from = sequence.takeUnless { again }
+        chosen = if (again) emptyList() else items.distinct().filter { curricula.library[it]?.hidden != true }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        BackHeader(stringResource(R.string.practise_alone), close)
-        Text(stringResource(R.string.solo_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-        vm.practice.firstOrNull { it.curriculum != null || it.sequence.isNotEmpty() }?.let { last ->
-            OutlinedButton(onClick = { repeat(last.curriculum); if (last.sequence.isNotEmpty()) chosen = last.sequence.distinct() }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.repeat_last, last.name), textAlign = TextAlign.Center)
-            }
-        }
-        Label(stringResource(R.string.repeat_sequence))
-        val keys = curricula.curricula.map { it.key }
-        Choices(curricula.curricula.map { it.name }, keys.indexOf(from).takeIf { it >= 0 }, perRow = 2) { repeat(keys[it]) }
-        Label(stringResource(R.string.choose_items))
-        LibrarySearch(curricula, lang, without = chosen) { chosen = chosen + it }
-        Button(onClick = { vm.solo = SoloRun.start(chosen, from, SystemClock.elapsedRealtime()); close() }, enabled = chosen.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.start_count, chosen.size))
-        }
-        if (chosen.isNotEmpty()) {
-            Label(stringResource(R.string.your_list))
-            SectionCard {
-                chosen.forEachIndexed { i, key ->
-                    if (i > 0) HorizontalDivider(color = Palette.line)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(curricula.library[key]?.title(lang) ?: key, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        TextButton(onClick = { chosen = chosen - key }) { Text(stringResource(R.string.remove)) }
+    Column(Modifier.fillMaxSize()) {
+        PoseLibrary(curricula.choices, vm.prefs.lang, Modifier.weight(1f), chosen, head = {
+            whole { BackHeader(stringResource(R.string.practise_alone), close) }
+            whole {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (last != null) {
+                        StartChip(stringResource(R.string.last_class), start == LAST) {
+                            fill(LAST, last.curriculum, last.sequence.ifEmpty { curricula.find(last.curriculum)?.items?.map { it.item }.orEmpty() })
+                        }
                     }
+                    curricula.curricula.forEach { c -> StartChip(c.name, start == c.key) { fill(c.key, c.key, c.items.map { it.item }) } }
                 }
             }
-        }
+        }) { item -> chosen = if (item in chosen) chosen - item else chosen + item }
+        Button(
+            onClick = { vm.solo = SoloRun.start(chosen, from, SystemClock.elapsedRealtime()); close() }, enabled = chosen.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).heightIn(min = 52.dp),
+        ) { Text(stringResource(R.string.start_count, chosen.size)) }
     }
 }
 
-/** The studio's library, searched by any name of an item in any of the languages: those found, less the ones listed
- *  already ([without]), each added with a tap. */
+private const val LAST = "last"
+
 @Composable
-fun LibrarySearch(curricula: Curricula, lang: String, without: List<String>, add: (String) -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
-    OutlinedTextField(query, { query = it }, placeholder = { Text(stringResource(R.string.search_library)) }, singleLine = true,
-        modifier = Modifier.fillMaxWidth())
-    val found = curricula.library.values.filter { it.key !in without && it.matches(query) }
-    if (found.isEmpty()) Text(stringResource(R.string.search_none), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-    TYPES.forEach { (type, heading) ->
-        val some = found.filter { it.type == type }
-        if (some.isNotEmpty()) {
-            Text(stringResource(heading), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
-            some.forEach { item ->
-                Text("+ " + item.title(lang), Modifier.fillMaxWidth().clickable { add(item.key) }.padding(vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge, color = Palette.moss)
-            }
-        }
-    }
-}
+private fun StartChip(words: String, on: Boolean, onClick: () -> Unit) = Toggle(words, on, Palette.moss, onClick = onClick)
 
-/** One item at a time: its dose and cue when it comes from a sequence, the stopwatch, how it went, strain or pain and
- *  a note; Back, Next, and Finish, which sends it all. Leaving before Finish asks first: nothing is saved until then. */
+/** One pose at a time: how it moves, how much and how, the stopwatch, how it went, strain or pain and a note; then the
+ *  next, and Finish, which sends it all. The cross asks first: nothing is saved until the practice is finished. */
 @Composable
 fun SoloPractise(vm: AppViewModel, run: SoloRun) {
     var leaving by remember { mutableStateOf(false) }
-    BackHandler { leaving = true }
-    if (leaving) {
-        AlertDialog(
-            onDismissRequest = { leaving = false },
-            title = { Text(stringResource(R.string.leave_title)) },
-            text = { Text(stringResource(R.string.leave_body)) },
-            confirmButton = { TextButton(onClick = { leaving = false; vm.solo = null }) { Text(stringResource(R.string.leave)) } },
-            dismissButton = { TextButton(onClick = { leaving = false }) { Text(stringResource(R.string.keep_going)) } },
-        )
-    }
     val saved = stringResource(R.string.solo_saved)
+    BackHandler { leaving = true }
+    if (leaving) Leaving(something = run.entries().isNotEmpty(), finish = { vm.finishSolo(saved) }, leave = { vm.solo = null }) { leaving = false }
     val curricula = vm.curricula ?: return Waiting(vm, vm::refresh)
     val f = run.current
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -140,37 +123,71 @@ fun SoloPractise(vm: AppViewModel, run: SoloRun) {
             delay(200)
         }
     }
-    val update = { next: SoloRun -> vm.solo = next }
+    val lang = vm.prefs.lang
+    val about = curricula.library[f.item]
+    val name = about?.short(lang) ?: f.item
+    val practised = curricula.practised(f.item, run.curriculum, vm.user?.tag)
     val last = run.at == run.said.size - 1
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Label(stringResource(R.string.item_of, run.at + 1, run.said.size))
-        Text(curricula.library[f.item]?.title(vm.prefs.lang) ?: f.item, style = MaterialTheme.typography.headlineSmall)
-        curricula.find(run.curriculum)?.items?.firstOrNull { it.item == f.item }?.let {
-            Text(listOf(doseLabel(it), it.cue).filter(String::isNotBlank).joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
-                color = Palette.muted)
+    fun go(to: Int) { vm.solo = run.moved(to, SystemClock.elapsedRealtime()) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(start = 8.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            IconButton(onClick = { leaving = true }) { Icon(Icons.Filled.Close, stringResource(R.string.leave), tint = Palette.moss) }
+            LinearProgressIndicator({ (run.at + 1f) / run.said.size }, Modifier.weight(1f).clearAndSetSemantics { }, color = Palette.moss, trackColor = Palette.line, drawStopIndicator = {})
+            Text(stringResource(R.string.item_of, run.at + 1, run.said.size), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge, color = Palette.muted)
         }
-        Text(stopwatch((run.held(now) / 1000).toInt()), Modifier.fillMaxWidth(), style = MaterialTheme.typography.displayMedium, textAlign = TextAlign.Center)
-        Button(onClick = { update(run.toggled(SystemClock.elapsedRealtime())) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(if (run.runningSince == null) R.string.watch_start else R.string.watch_stop))
+        key(run.at) { // each pose from its top
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ClipCard(f.item, name, practised.sequence)
+                HowToPractise(practised) {
+                    Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                    if (lang == "en" && about != null) Text(about.english, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                }
+                Stopwatch((run.held(now) / 1000).toInt(), running = run.runningSince != null) { vm.solo = run.toggled(SystemClock.elapsedRealtime()) }
+                Text(stringResource(R.string.how_did_it_go), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                Answers(f.reaction) { vm.solo = run.changed(f.copy(reaction = it)) }
+                StrainAndNote(f) { vm.solo = run.changed(it) }
+            }
         }
-        Label(stringResource(R.string.how_did_it_go))
-        Choices(REACTIONS.map { stringResource(it) }, f.reaction?.minus(1)) { i ->
-            update(run.changed(f.copy(reaction = if (f.reaction == i + 1) null else i + 1)))
-        }
-        FilterChip(
-            selected = f.pain, onClick = { update(run.changed(f.copy(pain = !f.pain))) }, label = { Text(stringResource(R.string.pain_flag)) },
-            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Palette.danger, selectedLabelColor = Color.White),
-        )
-        LimitedField(f.note, { update(run.changed(f.copy(note = it))) }, Limits.NOTE, placeholder = { Text(stringResource(R.string.add_note)) }, minLines = 2)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (run.at > 0) {
-                OutlinedButton(onClick = { update(run.moved(run.at - 1, SystemClock.elapsedRealtime())) }, Modifier.weight(1f)) { Text(stringResource(R.string.back)) }
+                OutlinedIconButton(onClick = { go(run.at - 1) }, Modifier.size(52.dp), border = BorderStroke(1.5.dp, Palette.edge)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.pose_before), tint = Palette.moss) }
             }
-            Button(onClick = { if (last) vm.finishSolo(saved) else update(run.moved(run.at + 1, SystemClock.elapsedRealtime())) },
-                Modifier.weight(1f)) {
-                Text(stringResource(if (last) R.string.finish else R.string.next))
+            Button(onClick = { if (last) vm.finishSolo(saved) else go(run.at + 1) }, Modifier.weight(1f).heightIn(min = 52.dp)) {
+                Text(stringResource(if (last) R.string.finish else R.string.next_pose))
+                if (!last) {
+                    Spacer(Modifier.width(10.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(22.dp))
+                }
             }
         }
-        if (!last) TextButton(onClick = { vm.finishSolo(saved) }) { Text(stringResource(R.string.finish_here)) }
     }
+}
+
+@Composable
+private fun Stopwatch(seconds: Int, running: Boolean, toggle: () -> Unit) {
+    Surface(color = Palette.mossLight, shape = MaterialTheme.shapes.medium) {
+        Row(Modifier.padding(start = 20.dp, top = 8.dp, bottom = 8.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            FitText(stopwatch(seconds), Modifier.weight(1f), TextStyle(fontSize = 42.sp, lineHeight = 50.sp, fontFeatureSettings = "tnum"), Palette.ink)
+            FilledIconButton(onClick = toggle, Modifier.size(60.dp)) {
+                Icon(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, stringResource(if (running) R.string.watch_stop else R.string.watch_start), Modifier.size(32.dp))
+            }
+        }
+    }
+}
+
+/** Leaving a practice under way: to keep what was done so far ([something]), to let it go, or to go on. */
+@Composable
+private fun Leaving(something: Boolean, finish: () -> Unit, leave: () -> Unit, stay: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = stay,
+        title = { Text(stringResource(R.string.leave_title)) },
+        text = { Text(stringResource(R.string.leave_body)) },
+        confirmButton = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+                if (something) Button(onClick = { stay(); finish() }) { Text(stringResource(R.string.finish_here)) }
+                TextButton(onClick = stay) { Text(stringResource(R.string.keep_going)) }
+                TextButton(onClick = { stay(); leave() }) { Text(stringResource(R.string.leave), color = Palette.danger) }
+            }
+        },
+    )
 }

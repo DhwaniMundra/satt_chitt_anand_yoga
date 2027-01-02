@@ -4,10 +4,10 @@
 // set up before v1.1, with a batch per level, moves to the batches of content/studio.json with updateTo11() (Update.gs).
 
 const DATA_TABS_ = ['users', 'class_sessions', 'checkins', 'practice', 'solo_sessions', 'asana_feedback', 'batch_changes', 'intake',
-  'intake_ratings', 'feedback', 'shared_notes', 'tokens', 'settings'];
+  'intake_ratings', 'photos', 'feedback', 'shared_notes', 'tokens', 'settings', 'clips'];
 const CURRICULUM_TABS_ = ['library', 'curricula', 'curriculum_items'];
 const OWNER_TABS_ = ['batches'].concat(CURRICULUM_TABS_); // the owner's to edit: no warning on hand edits
-const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'tokens', 'settings']; // health answers, login-token hashes, the codes
+const HIDDEN_TABS_ = ['intake', 'intake_ratings', 'photos', 'tokens', 'settings']; // health answers, photos, login-token hashes, the codes
 const SETTING_NOTES_ = [
   ['teacher_code', 'The one-time code the teacher signs up with. It stops working once the teacher has an account.'],
   ['group_code', 'Students sign up with this code, which the teacher gives them with the invite; the teacher then places them in a batch. The teacher can change it in the app.'],
@@ -38,7 +38,8 @@ function setup() {
   }
   const message = 'Set up. Teacher sign-up code: ' + codes.teacher_code + ' (for ' + STUDIO.teacher.short.en + ', used once). Group code: ' +
     codes.group_code + '. Both are kept in the hidden "settings" tab (View > Hidden sheets). ' +
-    'Next: Deploy > New deployment > Web app, Execute as Me, Who has access Anyone.';
+    'Next, the first time: Deploy > New deployment > Web app, Execute as Me, Who has access Anyone. For an update: Deploy > Manage ' +
+    'deployments > the pencil > New version, which keeps the address the app calls.';
   Logger.log(message);
   return message;
 }
@@ -206,7 +207,7 @@ function dashboardBlocks_(ss) {
   const names = '{' + col('users', u.id) + ', ' + col('users', u.name) + '}';
   const nameOf = (tab, letter) => 'ARRAYFORMULA(IFERROR(VLOOKUP(' + col(tab, letter) + ', ' + names + ', 2, FALSE), ""))';
   return [
-    ['A5', 'Students by status', 'Students only, not the teacher.',
+    ['A5', 'Students by status', 'Students only, not the teacher. "rejected" is what the app calls deactivated.',
       '=IFERROR(QUERY(' + users + ', "select ' + u.status + ', count(' + u.id + ') where ' + u.role + " = 'student' group by " +
         u.status + ' label ' + u.status + " 'status', count(" + u.id + ") 'students'\", 1), \"No students yet\")", {}],
     ['H5', 'Students per batch', 'Approved students in each batch.',
@@ -227,15 +228,15 @@ function dashboardBlocks_(ss) {
     ['D5', 'Mood per class', 'Average mood after and before class, all classes so far. 1 very low to 5 great.',
       '=IFERROR(QUERY(' + checkins + ', "select ' + c.class + ', avg(' + c.mood + ') where ' + c.user_id + ' is not null group by ' +
         c.class + ' pivot ' + c.phase + '", 1), "No check-ins yet")', { 'E6:F13': '0.0' }],
-    ['A16', 'Students', 'Every student, newest first, with their batch and the number of classes they came to: checked in ' +
-      'before, or said after class how it went.',
+    ['A16', 'Students', 'Every student, newest first, with their batch and the number of classes they came to: checked in, ' +
+      'before class or after it, or said how it went.',
       '=IFERROR(QUERY({' + [col('users', u.name), col('users', u.phone), col('users', u.status), col('users', u.batch), col('users', u.lang),
         'ARRAYFORMULA(IF(' + col('users', u.id) + ' = "", , COUNTIFS(' + col('checkins', c.user_id) + ', ' + col('users', u.id) + ', ' +
           col('checkins', c.phase) + ', "before")))', col('users', u.created_at), col('users', u.role)].join(', ') +
         "}, \"select Col1, Col2, Col3, Col4, Col5, Col6, Col7 where Col8 = 'student' order by Col7 desc label Col1 'name', Col2 'phone', " +
         "Col3 'status', Col4 'batch', Col5 'language', Col6 'classes joined', Col7 'signed up'\", 0), \"No students yet\")", { 'G17:G': DATE_FORMAT_ }],
-    ['H16', 'Attendance per class', 'Everyone who came to each class, newest first: who checked in before it, and who said ' +
-      'after it how it went without checking in.',
+    ['H16', 'Attendance per class', 'Everyone who came to each class, newest first: who checked in, before it or after, and ' +
+      'who said how it went without checking in.',
       '=IFERROR(QUERY(' + checkins + ', "select ' + c.class_date + ', ' + c.class + ', count(' + c.user_id + ') where ' + c.phase +
         " = 'before' group by " + c.class_date + ', ' + c.class + ' order by ' + c.class_date + ' desc label count(' + c.user_id +
         ") 'joined'\", 1), \"No check-ins yet\")", { 'H17:H': 'ddd d mmm yyyy' }],
@@ -256,7 +257,7 @@ function dashboardBlocks_(ss) {
         col('practice', p.note), col('practice', p.pain)].join(', ') + "}, \"select Col1, Col2, Col3, Col4 where Col5 = 1 and Col1 >= " +
         "datetime '\" & TEXT(TODAY() - 14, \"yyyy-mm-dd hh:mm:ss\") & \"' order by Col1 desc label Col1 'when', Col2 'student', " +
         "Col3 'item', Col4 'note'\", 0), \"No strain or pain in the last 14 days\")", { 'Z17:Z': 'yyyy-mm-dd hh:mm' }],
-    ['AE16', 'Reactions per item, week by week', 'Average reaction, after class or on their own: 1 not yet, 2 with effort, 3 steady, 4 at ease. ' +
+    ['AE16', 'Reactions per item, week by week', 'Average reaction, after class or on their own: 1 still learning, 2 with effort, 3 steady, 4 at ease. ' +
       'One column per week, headed by its Monday.',
       '=IFERROR(QUERY(practice!A1:' + p._last + ', "select ' + p.item_name + ', avg(' + p.reaction + ') where ' + p.reaction +
         ' is not null group by ' + p.item_name + ' pivot ' + p.week + '", 1), "No reactions yet")', { 'AF17:CB': '0.0', 'AF16:CB16': 'd mmm' }],

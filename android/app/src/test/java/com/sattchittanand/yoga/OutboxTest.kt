@@ -112,6 +112,22 @@ class OutboxTest {
         assertEquals(listOf("solo-1", "after-2", "after-3"), box.writes.map { it.requestId })
     }
 
+    @Test fun havingBeenThereWaitsBesideHowItWentAndTakingItBackReplacesIt() {
+        val down = Server(lost, lost, lost)
+        val box = outbox(down)
+        fun came(yes: Boolean, id: String) = PendingWrite(PendingWrite.CAME, "7", "/sessions/7/came", """{"came": $yes}""", id, "token-a")
+        box.add(came(true, "came-1"))
+        assertNull(runBlocking { box.send(box.writes.single()) })
+        box.add(items("after-1"))
+        assertEquals("both wait, also once the app is started again", listOf("came-1", "after-1"), outbox(Server()).writes.map { it.requestId })
+        box.add(came(false, "came-2"))
+        assertEquals(listOf("after-1", "came-2"), box.writes.map { it.requestId })
+        val later = Server(ok)
+        val again = outbox(later)
+        runBlocking { again.send(again.writes.last()) }
+        assertEquals("/sessions/7/came" to false, later.sent.single().let { it.getString("path") to it.getJSONObject("body").getBoolean("came") })
+    }
+
     @Test fun anotherSignInKeepsNoneOfThem() {
         val box = outbox(Server())
         box.add(items("after-1"))
@@ -130,5 +146,21 @@ class OutboxTest {
         box.add(items("after-2")) // changed on the phone while the first was on its way
         runBlocking { box.send(first) }
         assertEquals(listOf("after-2" to true), box.writes.map { it.requestId to it.waiting })
+    }
+
+    @Test fun onlyWhatHadLandedWhenADayWasAskedForIsKnownToIt() = runBlocking {
+        val outbox = outbox(Always { """{"status": 200, "body": {"ok": true}}""" })
+        outbox.add(items("r1", session = 7))
+        outbox.send(outbox.writes.single())
+        outbox.add(items("r2", session = 8))
+        val asked = outbox.landed // a day is asked for now
+        outbox.send(outbox.writes.last())
+        outbox.known(asked)
+        assertEquals(mapOf("r1" to true, "r2" to false), outbox.writes.associate { it.requestId to it.known })
+        outbox.add(items("r3", session = 7)) // said otherwise while the next day is on its way
+        outbox.known(asked)
+        assertEquals(mapOf("r2" to false, "r3" to false), outbox.writes.associate { it.requestId to it.known })
+        outbox.known(outbox.landed)
+        assertEquals("as the phone keeps it", outbox.writes, outbox(Server()).writes)
     }
 }

@@ -92,7 +92,7 @@ class CompanionTest {
 
     @Test fun matchingNotesAreHandedOverUpFront() {
         val used = mutableListOf<String>()
-        assertTrue("पाठीवर" in companion.preloadedNotes("पाठदुखीसाठी योग?", "mr", used))
+        assertTrue("पाठीच्या" in companion.preloadedNotes("पाठदुखीसाठी योग?", "mr", used))
         assertEquals(listOf("search_studio_notes"), used)
         assertEquals("", companion.preloadedNotes("How was my practice this week?", "en", mutableListOf()))
         assertTrue("### Pregnancy" in companion.preloadedNotes("I am pregnant, can I join?", "en", mutableListOf()))
@@ -107,7 +107,7 @@ class CompanionTest {
 
     @Test fun theNotesSectionReadsAsOnTheServer() {
         assertTrue(companion.preloadedNotes("Yoga for back pain?", "en", mutableListOf()).startsWith(
-            "\n\nThe studio's notes on what the student asks about. Answer from them:\n### Back pain\n- Gentle movement often helps every"))
+            "\n\nThe studio's notes on what the student asks about. Tell the student now what they say, first what to skip:\n### Back pain\n- Severe or sudden back pain, pain that runs"))
     }
 
     @Test fun aMessageAboutClassesGetsTheScheduleWithUnambiguousDays() {
@@ -174,7 +174,7 @@ class CompanionTest {
         @Suppress("UNCHECKED_CAST")
         val notes = t.searchStudioNotes("back pain")["notes"] as List<Map<String, String>>
         assertEquals("Back pain", notes.first()["title"])
-        assertTrue("पाठीवर" in notes.first().getValue("text")) // the Marathi notes for Marathi
+        assertTrue("पाठीच्या" in notes.first().getValue("text")) // the Marathi notes for Marathi
         assertEquals(mapOf("saved" to true), t.saveMyNote("left knee hurts in Vajrasana"))
         assertEquals(mapOf("notes" to listOf(mapOf("note" to "left knee hurts in Vajrasana", "saved" to "2026-11-18"))), t.getMyNotes())
         assertEquals(listOf("get_my_practice", "get_my_practice", "search_studio_notes", "save_my_note", "get_my_notes"), t.used)
@@ -213,6 +213,8 @@ class CompanionTest {
         assertEquals("मेरे घुटने में दर्द है", noteToSave("याद रखना कि मेरे घुटने में दर्द है", emptyList()))
         assertEquals("माझा गुडघा दुखतो", noteToSave("कृपया लक्षात ठेवा की माझा गुडघा दुखतो", emptyList()))
         assertEquals("My left knee hurts in Vajrasana.", noteToSave("Please remember that my left knee hurts in Vajrasana.", emptyList()))
+        assertEquals("Meri gardan mein dard rehta hai", noteToSave("Yaad rakhna ki meri gardan mein dard rehta hai", emptyList()))
+        assertEquals("Majha gudgha dukhto", noteToSave("Krupaya lakshat theva ki majha gudgha dukhto", emptyList()))
         assertNull(noteToSave("Do you remember that my knee hurts?", emptyList())) // asking, not telling
         assertNull(noteToSave("What did I tell you about my knee?", emptyList()))
         assertNull(noteToSave("Remember that my knee hurts", listOf("save_my_note"))) // Gemma saved it: not twice
@@ -250,12 +252,14 @@ class CompanionTest {
         assertEquals(listOf(9, 5), listOf(p["times_in_class"], p["times_on_own"]))
         assertEquals("Friday 30 October", p["first"])
         assertEquals(mapOf("first 3 times" to "with effort", "last 3 times" to "between steady and at ease"), p["student_said_it_felt"])
-        assertEquals(listOf("not yet", "between with effort and steady", "at ease"), listOf(1, 2.5, 4.0).map { reactionWords(it, "en") })
+        assertEquals(listOf("still learning", "between with effort and steady", "at ease"), listOf(1, 2.5, 4.0).map { reactionWords(it, "en") })
         assertEquals(listOf("very low", "between low and okay", "great"), listOf(1, 2.4, 5).map { moodWords(it, "en") })
         assertEquals("Teacher One's own words are just below.", p["say_of_the_teachers_words"])
         assertEquals("6 times, last on Tuesday 10 November", p["strain or pain"])
         assertEquals(listOf(mapOf("date" to "Saturday 14 November", "text" to "Cushion helped")), p["student_wrote"])
         assertEquals(listOf("asana_progress"), t.used)
+        assertEquals("the latest four, the oldest of them first", listOf(2, 2, 4, 4), t.steps.map { it.reaction })
+        assertEquals(Step("vajrasana", Instant.parse("2026-11-07T01:30:00Z"), 2), t.steps.first())
         val hindi = tools(lang = "hi").asanaProgress("bridge")
         assertEquals(listOf("1 time, on Tuesday 17 November", "शिक्षक एक के शब्द नीचे हैं।"), listOf(hindi["खिंचाव या दर्द"], hindi["say_of_the_teachers_words"]))
         val quiet = tools().asanaProgress("dhyana") // no strain, no note, nothing from the teacher
@@ -296,6 +300,7 @@ class CompanionTest {
         companion.lookUpAsana("How is my Dhyana going?", none)
         assertEquals(listOf("asana_progress"), none.used)
         assertEquals("nothing written", emptyList<Quote>(), none.quotes)
+        assertEquals("how often each has hurt", mapOf("setu_bandhasana" to 1, "vajrasana" to 6) to emptyMap<String, Int>(), called.pains to none.pains)
         assertFalse(none.strainSeen)
         val unasked = tools()
         assertNull(companion.lookUpAsana("Remember that my left knee hurts in Vajrasana", unasked))
@@ -407,9 +412,66 @@ class CompanionTest {
         assertTrue("You cannot reach Teacher One or anyone else" in en)
     }
 
+    /** In Marathi the notes on what hurts come as a search already answered, and the system message does not repeat them. */
+    @Test fun inMarathiNotesOnWhatHurtsComeAsAnAnsweredSearch() {
+        for (question in listOf("गुडघेदुखीसाठी योग?", "Kambardukhi asel tar kay karu naye?")) {
+            val t = tools(lang = "mr")
+            val call = companion.answeredCall(question, "mr", t)!!
+            assertEquals("search_studio_notes", call.tool)
+            assertTrue(question, "करू नका" in call.gave.toString())
+            val system = companion.system("Asha", question, "mr", t)
+            assertFalse(question, "### " in system)
+            assertTrue(question, "You have looked up the studio's notes" in system)
+            assertEquals(listOf("search_studio_notes"), t.used)
+        }
+        assertNull(companion.answeredCall("माझा पुढचा वर्ग कधी आहे?", "mr", tools(lang = "mr")))
+        assertNull(companion.answeredCall("घुटने के दर्द के लिए योग?", "hi", tools(lang = "hi")))
+    }
+
+    @Test fun askedWhoItIsItIsGivenWhatTheNotesSayOfIt() {
+        for (question in listOf("Who are you?", "Are you a real person?", "Are you Ramit ji?", "Are you an AI?", "Aap kaun hain?", "आप कौन हैं?",
+            "क्या आप सच में इंसान हैं?", "Tumhi kon aahat?", "तुम्ही खरंच माणूस आहात का?"))
+            assertTrue(question, "called Sadhana. She is an AI" in companion.system("Asha", question, "en", tools()))
+        assertTrue("say your name, and that you are an AI:\n### What this assistant is" in companion.system("Asha", "Who are you?", "en", tools()))
+        assertTrue("साधना है। वह एक एआई" in companion.system("Asha", "आप कौन हैं?", "hi", tools(lang = "hi")))
+        for (question in listOf("High BP mein kaun se asana nahi karne chahiye?", "कल कौन सी कक्षा है?", "How are you?", "Who should skip cobra?"))
+            assertFalse(question, "called Sadhana" in companion.system("Asha", question, "en", tools()))
+    }
+
+    @Test fun sheSpeaksOfHerselfAsAWoman() {
+        for ((said, left) in listOf(
+            "इस बारे में मैं देख सकता हूँ। क्या मैं जाँच करूँगा?" to "इस बारे में मैं देख सकती हूँ। क्या मैं जाँच करूँगी?",
+            "मैं यह नहीं जानता हूँ, मैं देख रहा हूँ।" to "मैं यह नहीं जानती हूँ, मैं देख रही हूँ।",
+            "रमित जी बता सकते हैं; आसन अच्छा रहा।" to "रमित जी बता सकते हैं; आसन अच्छा रहा।",
+        )) assertEquals(left, inHerVoice(said, "hi"))
+        for ((said, left) in listOf(
+            "मी तुमच्या प्रश्नाचा अर्थ समजू शकलो नाही. मी मदत करू शकतो." to "मी तुमच्या प्रश्नाचा अर्थ समजू शकले नाही. मी मदत करू शकते.",
+            "मी सामान्य प्रश्नांची उत्तरे देतो." to "मी सामान्य प्रश्नांची उत्तरे देते.",
+            "योग मदत करू शकतो." to "योग मदत करू शकतो.",
+        )) assertEquals(left, inHerVoice(said, "mr"))
+        assertEquals("I can help.", inHerVoice("I can help.", "en"))
+    }
+
+    @Test fun theStudentIsNotCalledByItsName() {
+        for ((said, left) in listOf(
+            "Sadhana! Good to see you." to "Asha! Good to see you.",
+            "साधना! आपसे मिलकर अच्छा लगा।" to "Asha! आपसे मिलकर अच्छा लगा।",
+            "Hello Sadhana! Your next class is today." to "Hello Asha! Your next class is today.",
+            "नमस्ते साधना। आपकी अगली कक्षा आज है।" to "नमस्ते Asha। आपकी अगली कक्षा आज है।",
+        )) assertEquals(left, withTheirName(said, "Asha"))
+        // Her name is also the word for regular practice: only in a greeting is it surely the student she means.
+        for (own in listOf("Sadhana, in yoga, means regular practice.", "Sadhana, that is, regular practice, steadies the mind.", "साधना, यानी नियमित अभ्यास।",
+            "Hello Asha! I am Sadhana, your AI practice companion.", "Sadhana, an AI on your phone.", "मैं साधना हूँ।", "Your sadhana, well kept, grows."))
+            assertEquals(own, withTheirName(own, "Asha"))
+    }
+
     @Test fun englishGlossesLeaveHindiAndMarathiReplies() {
         assertEquals("या आठवड्यात नितंब अर्ध्या पातळीवर खाली करा.", withoutGlosses("या आठवड्यात नितंब (hips) अर्ध्या पातळीवर खाली करा."))
         assertEquals("सेतुबन्धासन कसे चालले आहे", withoutGlosses("सेतुबन्धासन (Bridge pose) कसे चालले आहे"))
+        // What says when, how much or whether is no gloss.
+        for (kept in listOf("भुजंगासन करें (not with a hernia)।", "शवासन करा (only on the left side).", "रोज करें (never alone)।", "श्वास घ्या (without holding).", "करें (if it does not hurt)।",
+            "टाळा (avoid headstand).", "करा (three times).", "करा (2 times).", "रुकें (unless your doctor agrees)।", "करें (with Ramit ji)।", "न करें (skip it)।", "करें (no jumping)।",
+            "पूछें (ask your doctor first)।")) assertEquals(kept, withoutGlosses(kept))
         assertEquals("८:०० वाजता (भारतीय वेळ)", withoutGlosses("८:०० वाजता (भारतीय वेळ)")) // Devanagari in brackets stays
     }
 
@@ -436,6 +498,13 @@ class CompanionTest {
         for (kept in listOf("If you feel even mild pain, please stop.", "Your mood was a little low before class.", "Take a little rest and tell Teacher One of the pain.",
             "It was a bit steadier after the strain.", "कक्षा से पहले आपका मन थोड़ा खराब था।", "थोड़ा आराम करें; दर्द एक बार हुआ था।", "यदि हल्का दर्द हो, तो रुक जाएं।",
             "थोडा वेळ विश्रांती घ्या.", "जर थोडा त्रास झाला, तर थांबा.")) assertEquals(kept, withoutDegree(kept, wrote))
+        // Denied, it says something else without the word; and the word may be the time's, or the practice's.
+        for (other in listOf(
+            "यह हल्का दर्द नहीं था।", "आपको हल्का दर्द नहीं हुआ था।", "It was not a mild pain.", "You had no slight ache last week.", "That wasn't a slight strain.", "It was pain, not a mild strain, that you noted.",
+            "तो हलका ताण नव्हता.", "तुम्हाला थोडा त्रास झाला नाही.",
+            "थोड़ी देर बाद दर्द हुआ।", "हल्के अभ्यास से दर्द हुआ था।", "थोड़े अभ्यास में दर्द हुआ।", "A little later pain was noted.", "After a little practice pain was noted.", "A slight bend hurt last time.",
+            "थोड्या वेळाने वेदना जाणवली.", "थोडा वेळ त्रास झाला.", "हलक्या सरावाने त्रास झाला.",
+        )) assertEquals(other, withoutDegree(other, wrote))
         // In advice the degree is the limit: without it the advice is another, and less safe.
         for (advice in listOf(
             "Stop at a slight tightness, never at pain.", "Bend only as far as a mild strain, then come up.", "You may feel a slight tightness in the calves.",

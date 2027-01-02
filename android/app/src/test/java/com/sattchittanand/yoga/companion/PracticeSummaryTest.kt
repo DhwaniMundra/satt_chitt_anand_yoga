@@ -30,7 +30,7 @@ class PracticeSummaryTest {
     }
 
     @Test fun everyStrainInTheDaysIsCounted() {
-        fun tools(strain: Boolean) = Tools(Server(summary(strain)), StudioNotes("", ""), "en", "Teacher One")
+        fun tools(strain: Boolean) = Tools(Server(summary(strain)), StudioNotes("", "", ""), "en", "Teacher One")
         val some = tools(strain = true)
         val week = some.getMyPractice(7)
         fun strains(key: String) = (week[key] as List<*>).associate { (it as Map<*, *>)["asana"] to it["strain or pain"] }
@@ -59,7 +59,7 @@ class PracticeSummaryTest {
             override fun practice(days: Int, lang: String) = if (days < 30) emptyMap() else mapOf("classes" to listOf(mapOf("strain" to listOf("Vajrasana"))))
         }
         for (looks in listOf(listOf(7, 30), listOf(30, 7))) {
-            val tools = Tools(server, StudioNotes("", ""), "en", "Teacher One")
+            val tools = Tools(server, StudioNotes("", "", ""), "en", "Teacher One")
             looks.forEach(tools::getMyPractice)
             assertEquals(listOf(Strain("Vajrasana", 1)), tools.strains)
         }

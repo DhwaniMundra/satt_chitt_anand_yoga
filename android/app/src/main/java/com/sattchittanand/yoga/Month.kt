@@ -26,12 +26,9 @@ fun practiceDays(classes: List<JoinedClass>, alone: List<SoloSession>, zone: Zon
     return (came.keys + own.keys).associateWith { PracticeDay(came[it].orEmpty(), own[it].orEmpty()) }
 }
 
-/** One [month] of [practiceDays]: its days with something done, how much was done in all, and its weeks to draw. */
+/** One [month] of [practiceDays]: its days with something done, and its weeks to draw. */
 class PracticeMonth(val month: YearMonth, practised: Map<LocalDate, PracticeDay>) {
     val days: Map<LocalDate, PracticeDay> = practised.filterKeys { YearMonth.from(it) == month }
-    val classes: Int = days.values.sumOf { it.classes.size }
-    val alone: Int = days.values.sumOf { it.alone.size }
-    val strainDays: Int = days.values.count { it.strain }
 
     /** The month's weeks, each Monday to Sunday; null where the day is another month's. */
     val weeks: List<List<LocalDate?>> =
@@ -50,13 +47,15 @@ fun monthsToShow(now: Instant, zone: ZoneId): ClosedRange<YearMonth> {
     return oldest..current
 }
 
-/** These classes with the one the Today tab asks about ([Home.afterClass]) as the student has said it went there: what
- *  was said on this phone shows before the server has it. [title] names an item. Newest first, as they come. */
+/** These classes with those that are over ([Home.recent]) as the student has told of them there: what was said on this phone,
+ *  and a class checked in to afterwards, show before the server has them. [title] names an item. Newest first. */
 fun List<JoinedClass>.asSaid(day: Home?, title: (String) -> String): List<JoinedClass> {
-    val asked = day?.afterClass ?: return this
-    val said = day.afterSaid ?: return this
-    val read = firstOrNull { it.at == asked.startsAt }
-    val now = JoinedClass(asked.startsAt, asked.batch.name, asked.curriculum, read?.moodBefore, said.mood, said.items.filter { it.pain }.map { title(it.item) },
-        asked.sequence.orEmpty().map { it.item })
-    return (filter { it.at != asked.startsAt } + now).sortedByDescending { it.at }
+    val told = day?.recent.orEmpty().mapNotNull { r ->
+        val s = r.session
+        val known = firstOrNull { it.at == s.startsAt }
+        if (r.said == null && (known != null || !s.checkedIn)) return@mapNotNull null
+        JoinedClass(s.startsAt, s.batch.name, s.curriculum, known?.moodBefore, r.said?.mood, r.said?.items.orEmpty().filter { it.pain }.map { title(it.item) },
+            s.sequence.orEmpty().map { it.item })
+    }
+    return (filter { c -> told.none { it.at == c.at } } + told).sortedByDescending { it.at }
 }

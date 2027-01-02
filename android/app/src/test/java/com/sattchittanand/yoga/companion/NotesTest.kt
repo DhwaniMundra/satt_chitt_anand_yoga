@@ -8,7 +8,7 @@ import java.io.File
 
 /** The studio's notes in content/knowledge (tests run in android/app), the files Gradle copies into the app's assets. */
 val KNOWLEDGE = File("../../content/knowledge")
-val NOTES = StudioNotes(File(KNOWLEDGE, "yoga_health.md").readText(), File(KNOWLEDGE, "yoga_health.mr.md").readText())
+val NOTES = listOf("yoga_health.md", "yoga_health.mr.md", "yoga_health.hi.md").map { File(KNOWLEDGE, it).readText() }.let { (en, mr, hi) -> StudioNotes(en, mr, hi) }
 
 /** The search over the notes, and the emergency check. */
 class NotesTest {
@@ -69,42 +69,55 @@ class NotesTest {
     }
 
     /** The notes name no class time: a batch's days and time are the Sheet's, and the app shows them on the student's
-     *  own clock. Nor any batch by level: the batches are times of the week. */
+     *  own clock. Nor how many batches there are, as the teacher adds and deletes them, nor any by level: the batches are
+     *  times of the week. */
     @Test fun theNotesGiveNoClassTimesAndNoBatchesByLevel() {
-        for (notes in listOf("yoga_health.md", "yoga_health.mr.md").map { File(KNOWLEDGE, it).readText() }) {
+        for (notes in listOf("yoga_health.md", "yoga_health.mr.md", "yoga_health.hi.md").map { File(KNOWLEDGE, it).readText() }) {
             assertFalse(Regex("\\b\\d{1,2}([:.]\\d{2})? ?(AM|PM|am|pm)\\b").containsMatchIn(notes))
             assertFalse(Regex("\\b(0?7|10|19):[03]0\\b").containsMatchIn(notes))
-            assertFalse("four batches" in notes || "batches by level" in notes || "चार बॅच" in notes)
+            assertFalse(Regex("(two|three|four|five|\\d) batches|batches by level|(दोन|तीन|चार|\\d) बॅच|(दो|तीन|चार|\\d) बैच").containsMatchIn(notes))
         }
         val about = NOTES.retriever.sections.first { it.title == "About the studio and classes" }
-        assertTrue("three batches by day and time" in about.text)
+        assertTrue("in batches by day and time" in about.text)
         assertTrue("Only the teacher gives it, and can change it at any time" in about.text)
         val calendar = NOTES.retriever.sections.first { it.title == "Calendar and reminders" }
         for (said in listOf("Add to my calendar", "Remind me before class", "30 minutes before")) assertTrue(said, said in calendar.text)
         val signUp = NOTES.retriever.sections.first { it.title == "Signing up and what is optional" }
         for (said in listOf("is optional", "the batch you would like")) assertTrue(said, said in signUp.text)
         val marathi = NOTES.translations.getValue("mr")
-        assertTrue("तीन बॅचमध्ये" in marathi.getValue("About the studio and classes"))
+        assertTrue("दिवस आणि वेळेनुसार बॅचमध्ये" in marathi.getValue("About the studio and classes"))
         assertTrue("माझ्या कॅलेंडरमध्ये जोडा" in marathi.getValue("Calendar and reminders"))
         assertTrue("ऐच्छिक" in marathi.getValue("Signing up and what is optional"))
     }
 
     @Test fun suggestedQuestionsFindTheirSection() = check(*SUGGESTIONS.toTypedArray())
 
-    /** The Ask screen's suggestions 2 and 4 are answered from the notes and must be among the questions tested above
-     *  (1 and 3 ask about the student's own practice). */
+    /** The Ask screen's suggestion about a sore knee is answered from the notes and must be among the questions tested above
+     *  (the others ask about the student's own practice and classes). */
     @Test fun noteSuggestionsInTheAppAreTested() {
         val res = File("src/main/res")
         val shown = listOf("values", "values-hi", "values-mr").flatMap { folder ->
-            File(res, "$folder/strings.xml").readLines().filter { "name=\"sugg_2\"" in it || "name=\"sugg_4\"" in it }
+            File(res, "$folder/strings.xml").readLines().filter { "name=\"sugg_knee_ask\"" in it }
                 .map { it.substringAfter(">").substringBefore("<").replace("\\'", "'") }
         }.toSet()
-        assertEquals(6, shown.size)
+        assertEquals(3, shown.size)
         assertTrue(shown.toString(), SUGGESTIONS.map { it.first }.containsAll(shown))
     }
 
     @Test fun marathiNotesHaveEverySection() {
         assertEquals(NOTES.retriever.sections.map { it.title }.toSet(), NOTES.translations.getValue("mr").keys)
+    }
+
+    /** In Hindi, those that say who should skip what, as many lines as the English has. */
+    @Test fun hindiNotesHaveEveryHealthSection() {
+        val hindi = NOTES.translations.getValue("hi")
+        val sections = NOTES.retriever.sections.associateBy { it.title }
+        val sayWhatToSkip = Care.entries.flatMap { it.sections.toList() } + listOf("Yoga Nidra", "Stress, anxiety and sleep", "Flexibility, strength and stamina")
+        assertTrue(hindi.keys.toString(), hindi.keys.containsAll(sayWhatToSkip))
+        for ((title, text) in hindi) {
+            assertEquals(title, sections.getValue(title).text.lines().count { it.startsWith("- ") }, text.lines().count { it.startsWith("- ") })
+            assertFalse(title, text.any { it in 'a'..'z' })
+        }
     }
 
     @Test fun inflectedWordsFindTheirStem() {
@@ -141,6 +154,9 @@ class NotesTest {
             "Yoga for back pain?" to "Back pain",
             "कमर दर्द के लिए योग?" to "Back pain",
             "पाठदुखीसाठी योग?" to "Back pain",
+            "Yoga for knee pain?" to "Knees and joints",
+            "घुटने के दर्द के लिए योग?" to "Knees and joints",
+            "गुडघेदुखीसाठी योग?" to "Knees and joints",
             "What should I eat before class?" to "Food and water around practice",
             "कक्षा से पहले क्या खाएँ?" to "Food and water around practice",
             "वर्गापूर्वी काय खावे?" to "Food and water around practice",

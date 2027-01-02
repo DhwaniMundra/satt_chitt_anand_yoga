@@ -1,0 +1,839 @@
+# Two-phone test: v1.2-two-phones
+
+- **Server:** the dev backend at http://10.0.2.2:8000 (the laptop as the emulators see it), on an empty Sheet for each build
+- **Phones:** emulator-5554 (teacher), emulator-5556 (students), Android 16 emulators with 2 GB and no WhatsApp, so each share button opens Android's share sheet. On both the app is allowed notifications and the calendar beforehand (pm grant), and the students' phone has a local calendar for "Add to my calendar" to write to
+- **Started:** 2027-01-02 06:24 India time. Any hour will do: each batch (Batch 1, 2, 3) meets every day from two and a half hours after the start, and the classes the steps need are made relative to now
+- **Who is where:** Meera asks for Batch 2, then for Batch 3, and is placed in Batch 1, with the tag Beginner; Asha asks for Batch 2 and gets it, with the tag Pain management; Batch 3 has no everyday link, and Meera is moved there later; Kavya asks for Batch 1, then for Evening (test), the batch the teacher makes, and both are in it until it is deleted
+- **Build:** commit 0043cde, both the debug and the release build; one run, the release build right after the debug one, with no data repaired by hand
+- **A run that is not counted:** the script's first run on v1.2, on the debug build of 5e5c583 the same day, passed 337 checks and failed 16. It is not a record, for three reasons. Faults in the script failed 14 of them: what it expected of the new screens, how it tapped and typed, and steps that could not go on after an earlier one. A helper script logging in beside it used up the server errors faked for Asha's login, which failed the other two. And the test data was mended by hand three times (students placed, a batch deleted) so that the later parts could run. Seen in it and mended in the app before this run: a class time already past told the teacher to type 24-hour times, and the box for a new password was named only "Password"
+- **Days after a class:** the class is moved back in the Sheet, as the run does not wait for them
+- **Not tested:** Sadhana's answers, as Gemma needs a phone with 6 GB (scripts/eval_phone.py). The Hindi pass is screenshots only (41_hindi_*, 42_hindi_*, and some screens' *_hi and *_mr), read by eye
+
+## Debug build (app-debug.apk): 394/394 passed
+
+- ✅ no WhatsApp on the teacher's phone (pm list packages)
+- ✅ no WhatsApp on the students' phone (pm list packages)
+- ✅ teacher phone shows the server address before sign-in
+- ✅ teacher signed up, and lands on Insights: the last two weeks
+- ✅ the tabs are Insights, Batches, Students and Library
+- ✅ with a card for each of the day's classes, one per batch (3 at 06:25 India time: Batch 1, Batch 2, Batch 3)
+- ✅ no class has a sequence of its own: in each, every student follows her tag's
+- ✅ a class's page says so, 'By student's tag' first of the two ways
+- ✅ and, as the batch has no students yet, no sequence
+- ✅ Batch 1's everyday link is saved
+- ✅ Batch 2's everyday link is saved
+- ✅ what is no link is refused, its reason beside the box
+- ✅ Back asks before leaving what is not saved
+- ✅ the two links are saved, and Batch 3 has none
+- ✅ no class group link is set
+- ✅ the day's classes use their batch's everyday link
+- ✅ sign-up asks for a phone number, with a hint for one from outside India
+- ✅ sign-up asks which batch she would like
+- ✅ each batch by its name, with the days and time it meets on this phone's clock
+- ✅ until she chooses one, Create account is off
+- ✅ and on once she has
+- ✅ signed up, she waits on the Today tab for the teacher to place her
+- ✅ the card names the batch she asked for
+- ✅ and says the teacher will confirm it or place her in another
+- ✅ the answers about herself do not open by themselves: they are hers to give or not
+- ✅ the server has her waiting, with the batch she asked for
+- ✅ the card opens the answers about herself, which say first who sees them, and that each is optional
+- ✅ while it waits, the button tapped says Saving…, in its own place
+- ✅ the answers are sent
+- ✅ then she is back at the card, waiting to be placed
+- ✅ and the card offers to change or add to what she told
+- ✅ her Me tab names the batch she asked for and, with no tag given, says nothing of one
+- ✅ a wrong group code is refused, saying it comes from the teacher
+- ✅ with the code, she waits to be placed, the card naming the batch she asked for
+- ✅ Ask for another batch lets her choose again, and the card names the new one
+- ✅ which the server now holds as the batch she asked for
+- ✅ the card opens the answers about herself
+- ✅ which she can leave unanswered, back at the card
+- ✅ her answers are sent from the waiting card
+- ✅ back in the app, having last typed in a link's box, he finds no keyboard over the tabs
+- ✅ Insights counts the two waiting for a batch
+- ✅ a tap opens the Students tab, each with the batch she asked for: Meera's
+- ✅ and Asha's
+- ✅ Meera's page has her answers, and the tag they point to: Beginner, for no pain and two easy poses
+- ✅ one tap gives Meera that tag
+- ✅ the tags to choose from are the studio's sequences
+- ✅ the pencil beside it gives her another: Intermediate
+- ✅ which her page shows
+- ✅ the tags to choose from are the studio's sequences
+- ✅ the pencil beside it gives her another: Beginner
+- ✅ which her page shows
+- ✅ the pencil beside the batch offers each, the one she asked for chosen
+- ✅ placed elsewhere, her page offers to move her
+- ✅ Asha's page shows her pain
+- ✅ in her words
+- ✅ and, under See all, the poses she tried
+- ✅ the tag they point to is Pain management
+- ✅ teacher places Meera in a batch other than the one she asked for, and Asha in hers; what each asked for is answered, and kept no longer
+- ✅ and each has the tag the teacher gave her
+- ✅ the list counts those active
+- ✅ and is a directory: a name, a number, the batch and the tag
+- ✅ the placed student leaves the waiting card, after returning to the app
+- ✅ her next class is of the batch the teacher chose
+- ✅ her next class, with its Meet link to join
+- ✅ with no group link set, Meera's Today tab has no button for a class group, nor any word of WhatsApp
+- ✅ and nothing on it is broken or empty: the next class to join, the week ahead, the calendar and the reminder, no error
+- ✅ with the class's sequence one tap away
+- ✅ Join class opens the class's Meet link, in the browser as there is no Meet app
+- ✅ her next class carries her batch's everyday link
+- ✅ she is not asked about a class held before she was placed
+- ✅ the sequence the server gives her for that class is her tag's, not one of her batch
+- ✅ the sequence opens on a page of its own, by its name
+- ✅ with its number of steps
+- ✅ a tap on a pose opens it, its animation first
+- ✅ with how much of it
+- ✅ her Me tab has her batch, the days and time it meets, and her tag
+- ✅ the Calendar button shows her class times
+- ✅ Add to my calendar puts her classes in the phone's calendar, and says so
+- ✅ as one entry that repeats weekly on her batch's days, fixed to India's time zone whatever the phone's
+- ✅ opened again, it says they are in
+- ✅ Remove from calendar takes the entry out of the phone's calendar
+- ✅ and the sheet offers to add them again
+- ✅ with the reminder off, the phone holds no alarm for one
+- ✅ set to 10 minutes before class, it holds one: the next reminder
+- ✅ a Telegram group link is saved
+- ✅ as the class group link
+- ✅ the student has a button for the class group
+- ✅ which opens the group's link
+- ✅ cleared, the group link is saved empty
+- ✅ and removed
+- ✅ and the student's button goes
+- ✅ a class's own link is for that class only
+- ✅ the teacher gives a coming class its own link
+- ✅ moved to 10:10, the class keeps its id and its own link, and the day has no second Batch 3 class
+- ✅ its page shows the new time
+- ✅ and its own link
+- ✅ the teacher chooses one sequence for the whole of a class
+- ✅ opened in full, a dose of 2.5 in the Sheet shows as written
+- ✅ and gives the class back to each student's tag
+- ✅ its page naming no sequence, as the batch has no students yet
+- ✅ a class of her batch that she did not check in to is the one she is asked about
+- ✅ a student who did not check in is asked 'Were you in class?'
+- ✅ about that class
+- ✅ with one button for 'I was there'
+- ✅ and one for 'Not this time'
+- ✅ one tap says she was; the card then asks how it went
+- ✅ and her coming lands, with no mood before
+- ✅ she can say how it went
+- ✅ her answers are kept
+- ✅ Asha, placed, sees her batch's class
+- ✅ her next class, with its Meet link to join
+- ✅ with no group link set, Asha's Today tab has no button for a class group, nor any word of WhatsApp
+- ✅ and nothing on it is broken or empty: the next class to join, the week ahead, the calendar and the reminder, no error
+- ✅ with the class's sequence one tap away
+- ✅ her next class carries its link: its own, or else her batch's everyday one
+- ✅ and the sequence the server gives her for it is her own tag's
+- ✅ which opens from the Today tab, by its name
+- ✅ the class he had opened is still open once a sooner one has come into the day
+- ✅ a class under way says so
+- ✅ Save and share opens Android's share sheet
+- ✅ the message carries the link, as the server keeps it
+- ✅ and names the batch
+- ✅ the share sheet is dismissed, back in the app
+- ✅ the pasted link is accepted and kept in its plain form, as the class's own
+- ✅ and shows on the class's page
+- ✅ the next class's card on Insights shares it with one tap
+- ✅ the shared class is her next, under way
+- ✅ before-class question appears in the check-in window
+- ✅ the mood tap opens the class's Meet link at once
+- ✅ the check-in reaches the server, and the link she is given is the one shared
+- ✅ after-class question appears on returning to the app
+- ✅ turned to landscape and back, her answers are all kept: the mood, each answer, the strain, the note
+- ✅ the answers are kept
+- ✅ on a 2 GB phone Sadhana says she needs more memory
+- ✅ the class Meera came to without a check-in counts her, with no mood before
+- ✅ the chart of students in class each day ends with today's two
+- ✅ the strain tile lists who, and how she put it
+- ✅ with the pose
+- ✅ the class review names the sequence followed in the class: her tag's
+- ✅ with her strain, her name and her note
+- ✅ strain or pain first: Setu Bandhasana leads, ahead of the class's order
+- ✅ the review of Meera's class counts her and what she said
+- ✅ and names the sequence she followed there, her own tag's
+- ✅ the page he opened last shows that student's poses, and not those of the one before, which came later
+- ✅ the teacher's word on one pose is sent
+- ✅ in the list of her poses, one says the teacher wrote
+- ✅ and she reads it in that pose's history
+- ✅ one pose at a time takes the whole screen, the tabs gone
+- ✅ the cross asks before leaving what is not saved
+- ✅ the practice on her own is saved
+- ✅ her streak is read out as 'Classes in a row': 1
+- ✅ her month marks today: the class, the practice on her own, and the strain she felt in class
+- ✅ a tap on today opens it, and it stays open when the phone turns: which pose had strain
+- ✅ and the practice on her own
+- ✅ and a second tap closes it
+- ✅ with the hold the stopwatch timed, in Vajrasana's history
+- ✅ "I was there", tapped in the class's last ten minutes, can be undone, on her phone and in the Sheet
+- ✅ and the Today tab asks again
+- ✅ each student on her own tag, he is asked which format to start from
+- ✅ the class's list opens
+- ✅ the pose added is open, with how much, one more than usual
+- ✅ the class's own list is saved
+- ✅ in his order, the pose taken out gone
+- ✅ the class's page shows its own list, and the format it came from
+- ✅ she refreshes, and the new pose is in her list
+- ✅ blank, for her to say
+- ✅ what she had said is all kept: the mood, the pose still there, and at the end, under 'No longer in this class', the one taken out, with its strain and its note
+- ✅ she sends it
+- ✅ and all three answers land, the strain on the pose taken out among them
+- ✅ he adds two poses after she has answered
+- ✅ her card says so
+- ✅ opened again, her earlier answers are filled in
+- ✅ she says how one of them went, and nothing said before is lost
+- ✅ and her card no longer asks
+- ✅ his review follows the class's own list
+- ✅ led by the strain on the pose he had taken out
+- ✅ with her name and her note
+- ✅ offline, what she changes is kept on her phone
+- ✅ he takes that pose out meanwhile
+- ✅ online again, it lands, the strain on the pose since taken out with it
+- ✅ and the line goes
+- ✅ both poses he took out are at the end of her list, each with its strain
+- ✅ Back to the set format asks first, naming what the class followed before
+- ✅ and puts the class back on it
+- ✅ her answers as they were
+- ✅ the note is shared
+- ✅ and the server gives it to the teacher as hers
+- ✅ the teacher finds it in her profile
+- ✅ in her words
+- ✅ and among the health notes that open from Insights, with her name
+- ✅ the photo she picks opens to be placed in its circle
+- ✅ it is hers on the Me tab
+- ✅ where it shows
+- ✅ the server has it, and since when
+- ✅ a square of 256 pixels, small enough for a cell of the Sheet, and the photo she picked
+- ✅ the teacher is given the same
+- ✅ the teacher sees it on his list
+- ✅ and in her profile
+- ✅ the library has a first draft of a pose's benefits, for the teacher to read
+- ✅ which the server gives no student
+- ✅ nor does the pose's page show them
+- ✅ the teacher reads that it is a draft
+- ✅ and what it says
+- ✅ one tap confirms it
+- ✅ then the server gives it to students
+- ✅ and the pose's page shows it
+- ✅ the teacher adds a pose, which opens
+- ✅ what he writes of it is a draft as well
+- ✅ and is saved
+- ✅ students are given the pose, and not yet what it is good for
+- ✅ she can choose it to practise
+- ✅ deleting asks first
+- ✅ and it is gone from the library
+- ✅ for students too
+- ✅ she finds it no more
+- ✅ the video he picks can be seen before it goes
+- ✅ with how long it is
+- ✅ it is made smaller and uploaded while he can go on
+- ✅ the server has it, live, for that pose
+- ✅ and the studio's Drive was sent one file
+- ✅ in the library the pose is marked as having his video
+- ✅ on her phone the video takes the place of the animation
+- ✅ marked as the teacher's
+- ✅ and plays, streamed
+- ✅ from the studio's Drive
+- ✅ she can keep it
+- ✅ and it plays with the phone offline
+- ✅ deleting it asks first
+- ✅ and his page offers to give one again
+- ✅ the server has none
+- ✅ its row in the Sheet says it is removed
+- ✅ and on her phone the animation is back
+- ✅ Meera is moved to Batch 3
+- ✅ her tag, which is not her batch's to change, stays as it was
+- ✅ her page shows the new batch
+- ✅ the move and its note are kept in her batch history (the Sheet's batch_changes tab; the app has no screen for it)
+- ✅ the teacher is asked first
+- ✅ Copy copies it
+- ✅ a tap outside leaves the dialog open
+- ✅ so does Back
+- ✅ OK closes it
+- ✅ the old password fails
+- ✅ and, the number typed as ten digits, a hint for a number from abroad
+- ✅ the new password works
+- ✅ and she sees the class of her new batch
+- ✅ a class with no link yet says so
+- ✅ and offers the check-in, the faces on its card
+- ✅ after the move, the class of her old batch from before it is still hers to say how it went
+- ✅ in her new batch her sequence is still her tag's: a batch is days and a time, not a level
+- ✅ with the server out of reach, she checks in from the faces, and the tab shows it done
+- ✅ still shown done once the app has stopped trying
+- ✅ back in reach, the check-in lands in the Sheet's checkins, once, with her mood
+- ✅ for her next class, which has no link
+- ✅ her new password is saved
+- ✅ the old one fails
+- ✅ and the new one works
+- ✅ a class of her new batch is the one she is asked about
+- ✅ with the studio out of reach, she says she was there
+- ✅ and what she said shows as told at once
+- ✅ and, a try having failed, as not sent yet
+- ✅ back in reach, it lands, written once: one pose
+- ✅ one mood after
+- ✅ and her coming to the class, once
+- ✅ and the Today tab still says she told
+- ✅ the invite sheet shows the group code
+- ✅ New code asks first
+- ✅ Cancel keeps the code
+- ✅ confirmed, a new group code is made
+- ✅ and shown
+- ✅ the invite opens Android's share sheet
+- ✅ the invite carries the new code
+- ✅ the share sheet is dismissed, back in the app
+- ✅ the old group code is refused
+- ✅ the new code works for a third sign-up, its answer lost on the way: the app finds the account made, and she waits to be placed in the batch she asked for
+- ✅ with no word of the number having an account, or of the studio out of reach
+- ✅ one account for her, waiting to be placed
+- ✅ how the app got her in: the server answered the repeated sign-up as it had the first
+- ✅ turned to landscape and back, the pain areas chosen are kept
+- ✅ with no age, height or weight given, her answers are sent all the same
+- ✅ and she waits to be placed
+- ✅ teacher signed in again, on Insights
+- ✅ the new student waits for him
+- ✅ and the day's classes are there
+- ✅ the everyday links are still set
+- ✅ Kavya is still on the Students tab
+- ✅ Meera is still on the Students tab
+- ✅ Asha is still on the Students tab
+- ✅ the server holds only what Kavya answered about herself: what she eats, where it hurts, one pose
+- ✅ her page shows just that: what she eats, where it hurts, and no age, height or weight
+- ✅ with the tag her answers point to, for any pain: Pain management
+- ✅ and, under See all, the one pose she said something about
+- ✅ a new batch cannot be saved empty
+- ✅ the teacher makes a batch
+- ✅ the server has it, with its days, time and length
+- ✅ and the tab shows it, with no students yet
+- ✅ and its days in words
+- ✅ Kavya, who waits, can ask for it
+- ✅ the teacher reads that she has
+- ✅ Kavya is placed in it, and Meera moved there
+- ✅ its card counts the two
+- ✅ Kavya's Me tab has the batch
+- ✅ with its days and time
+- ✅ the day after a class she joined from the message, the Today tab asks whether she was there
+- ✅ naming it
+- ✅ she says she was, and it asks how it went, now or later
+- ✅ her coming lands, once, with no mood
+- ✅ Later, and the card is quiet
+- ✅ the class waits under Earlier classes, in words that do not press
+- ✅ the teacher is told that one came, and said so after class
+- ✅ two days after the class, it is there, with what she said
+- ✅ its form opens
+- ✅ and does not ask how she feels: that is for the twelve hours after class
+- ✅ she says how it went
+- ✅ which lands, once
+- ✅ with no mood after class
+- ✅ and nothing is left to tell about
+- ✅ the teacher sees that she came, that she checked in after class, and that she said how it went
+- ✅ pose by pose
+- ✅ of the next class, which she missed, she is asked the same
+- ✅ Not this time, and the card goes
+- ✅ and stays gone
+- ✅ nothing was sent of it
+- ✅ nor is it counted among those to tell about
+- ✅ and her practice has the one class she came to, and no word of an absence
+- ✅ changing its days or time says what follows it
+- ✅ the batch is changed
+- ✅ the server has the new days and time, and the length as it was
+- ✅ Kavya's phone shows them
+- ✅ deleting asks where its students go
+- ✅ and waits until each has a place
+- ✅ the batch is deleted
+- ✅ each of its students is where the teacher chose
+- ✅ the batch is no longer among the studio's
+- ✅ its classes to come are gone
+- ✅ and what Kavya said of its class is kept
+- ✅ the tab has the other three
+- ✅ Kavya's phone shows the batch she was moved to
+- ✅ Deactivate asks first
+- ✅ Cancel, and she stays
+- ✅ deactivated, her page says since when
+- ✅ and the server has her so
+- ✅ the list of those active counts one fewer
+- ✅ and she is not in it
+- ✅ she is on the other list
+- ✅ her phone says the account is closed
+- ✅ activated, she is back in her batch
+- ✅ and on the list of those active
+- ✅ her phone opens on her day again
+- ✅ with what she practised before
+- ✅ a login answered with an error page says the studio's server had a problem, not the internet
+- ✅ logging in breathes ('Breathe in…', 'Signing in…') until the Today tab, and never says 'Couldn't reach the studio'
+- ✅ Asha signed in again, with her batch's class
+- ✅ reopened while the studio answers slowly, the saved Today tab shows at once (first frame 0.878 s, in the first look at the screen)
+- ✅ with a thin line while it is read again
+- ✅ and the line goes once the new one is in
+- ✅ reopened with the studio out of reach, the saved Today tab shows
+- ✅ with a calm line saying since when
+- ✅ and not the screen that only says it could not reach the studio
+- ✅ back in reach, Try again reads it afresh and the line goes
+- ✅ opened with nothing kept, the wait breathes
+- ✅ and says it is connecting
+- ✅ after fifteen seconds, that the server is slow and the app still at it
+- ✅ then the Today tab
+- ✅ her practice on her own is still in her month
+- ✅ and the teacher's word
+- ✅ her photo is there
+- ✅ her health note, kept on this phone, is still there
+- ✅ marked shared
+- ✅ her next class shows its time there, and India's on a line of its own (7:40 PM; 9:10 AM IST)
+- ✅ the last moment to change what she said carries its day there ('You can change it until Fri 8 Jan 5:26 PM')
+- ✅ on her Me tab, her batch's days and time in California, with India's under them marked IST (['Sun, Mon, Tue, Wed, Thu, Fri, Sat 7:40 PM', 'Mon, Tue, Wed, Thu, Fri, Sat, Sun 9:10 AM IST'])
+- ✅ the teacher's app is back in English
+- ✅ and the student's
+- ✅ Change time asks for the start in India and the length
+- ✅ the time typed is the one it shows
+- ✅ it is saved
+- ✅ the class starts now, ten minutes long, its time the teacher's own
+- ✅ Asha's Today tab shows the class at its new time
+- ✅ under way
+- ✅ she is checked in at once
+- ✅ and, a try having failed, her card says it is not sent yet
+- ✅ back in reach, the check-in lands, once, with her mood
+- ✅ and the line goes
+- ✅ a ten-minute class opens after class as it starts
+- ✅ and she can say how it went
+- ✅ which is kept
+- ✅ and lands, once
+- ✅ refused, the Practice tab says it was not saved
+- ✅ and why
+- ✅ and offers to open it again
+- ✅ opened again, the practice is as she left it, to send
+- ✅ sent again, it is saved
+- ✅ and lands, once
+- ✅ the refusal goes from the Practice tab
+
+## Release build (R8-shrunk, x86_64, built with -PscaServer=http://10.0.2.2:8000 -Pabi=x86_64): 389/389 passed
+
+- ✅ no WhatsApp on the teacher's phone (pm list packages)
+- ✅ no WhatsApp on the students' phone (pm list packages)
+- ✅ teacher signed up, and lands on Insights: the last two weeks
+- ✅ the tabs are Insights, Batches, Students and Library
+- ✅ with a card for each of the day's classes, one per batch (3 at 07:41 India time: Batch 1, Batch 2, Batch 3)
+- ✅ no class has a sequence of its own: in each, every student follows her tag's
+- ✅ a class's page says so, 'By student's tag' first of the two ways
+- ✅ and, as the batch has no students yet, no sequence
+- ✅ Batch 1's everyday link is saved
+- ✅ Batch 2's everyday link is saved
+- ✅ what is no link is refused, its reason beside the box
+- ✅ Back asks before leaving what is not saved
+- ✅ the two links are saved, and Batch 3 has none
+- ✅ no class group link is set
+- ✅ the day's classes use their batch's everyday link
+- ✅ sign-up asks for a phone number, with a hint for one from outside India
+- ✅ sign-up asks which batch she would like
+- ✅ each batch by its name, with the days and time it meets on this phone's clock
+- ✅ until she chooses one, Create account is off
+- ✅ and on once she has
+- ✅ signed up, she waits on the Today tab for the teacher to place her
+- ✅ the card names the batch she asked for
+- ✅ and says the teacher will confirm it or place her in another
+- ✅ the answers about herself do not open by themselves: they are hers to give or not
+- ✅ the server has her waiting, with the batch she asked for
+- ✅ the card opens the answers about herself, which say first who sees them, and that each is optional
+- ✅ while it waits, the button tapped says Saving…, in its own place
+- ✅ the answers are sent
+- ✅ then she is back at the card, waiting to be placed
+- ✅ and the card offers to change or add to what she told
+- ✅ her Me tab names the batch she asked for and, with no tag given, says nothing of one
+- ✅ a wrong group code is refused, saying it comes from the teacher
+- ✅ with the code, she waits to be placed, the card naming the batch she asked for
+- ✅ Ask for another batch lets her choose again, and the card names the new one
+- ✅ which the server now holds as the batch she asked for
+- ✅ the card opens the answers about herself
+- ✅ which she can leave unanswered, back at the card
+- ✅ her answers are sent from the waiting card
+- ✅ back in the app, having last typed in a link's box, he finds no keyboard over the tabs
+- ✅ Insights counts the two waiting for a batch
+- ✅ a tap opens the Students tab, each with the batch she asked for: Meera's
+- ✅ and Asha's
+- ✅ Meera's page has her answers, and the tag they point to: Beginner, for no pain and two easy poses
+- ✅ one tap gives Meera that tag
+- ✅ the tags to choose from are the studio's sequences
+- ✅ the pencil beside it gives her another: Intermediate
+- ✅ which her page shows
+- ✅ the tags to choose from are the studio's sequences
+- ✅ the pencil beside it gives her another: Beginner
+- ✅ which her page shows
+- ✅ the pencil beside the batch offers each, the one she asked for chosen
+- ✅ placed elsewhere, her page offers to move her
+- ✅ Asha's page shows her pain
+- ✅ in her words
+- ✅ and, under See all, the poses she tried
+- ✅ the tag they point to is Pain management
+- ✅ teacher places Meera in a batch other than the one she asked for, and Asha in hers; what each asked for is answered, and kept no longer
+- ✅ and each has the tag the teacher gave her
+- ✅ the list counts those active
+- ✅ and is a directory: a name, a number, the batch and the tag
+- ✅ the placed student leaves the waiting card, after returning to the app
+- ✅ her next class is of the batch the teacher chose
+- ✅ her next class, with its Meet link to join
+- ✅ with no group link set, Meera's Today tab has no button for a class group, nor any word of WhatsApp
+- ✅ and nothing on it is broken or empty: the next class to join, the week ahead, the calendar and the reminder, no error
+- ✅ with the class's sequence one tap away
+- ✅ Join class opens the class's Meet link, in the browser as there is no Meet app
+- ✅ her next class carries her batch's everyday link
+- ✅ she is not asked about a class held before she was placed
+- ✅ the sequence the server gives her for that class is her tag's, not one of her batch
+- ✅ the sequence opens on a page of its own, by its name
+- ✅ with its number of steps
+- ✅ a tap on a pose opens it, its animation first
+- ✅ with how much of it
+- ✅ her Me tab has her batch, the days and time it meets, and her tag
+- ✅ the Calendar button shows her class times
+- ✅ Add to my calendar puts her classes in the phone's calendar, and says so
+- ✅ as one entry that repeats weekly on her batch's days, fixed to India's time zone whatever the phone's
+- ✅ opened again, it says they are in
+- ✅ Remove from calendar takes the entry out of the phone's calendar
+- ✅ and the sheet offers to add them again
+- ✅ with the reminder off, the phone holds no alarm for one
+- ✅ set to 10 minutes before class, it holds one: the next reminder
+- ✅ a Telegram group link is saved
+- ✅ as the class group link
+- ✅ the student has a button for the class group
+- ✅ which opens the group's link
+- ✅ cleared, the group link is saved empty
+- ✅ and removed
+- ✅ and the student's button goes
+- ✅ a class's own link is for that class only
+- ✅ the teacher gives a coming class its own link
+- ✅ moved to 11:25, the class keeps its id and its own link, and the day has no second Batch 3 class
+- ✅ its page shows the new time
+- ✅ and its own link
+- ✅ the teacher chooses one sequence for the whole of a class
+- ✅ opened in full, a dose of 2.5 in the Sheet shows as written
+- ✅ and gives the class back to each student's tag
+- ✅ its page naming no sequence, as the batch has no students yet
+- ✅ a class of her batch that she did not check in to is the one she is asked about
+- ✅ a student who did not check in is asked 'Were you in class?'
+- ✅ about that class
+- ✅ with one button for 'I was there'
+- ✅ and one for 'Not this time'
+- ✅ one tap says she was; the card then asks how it went
+- ✅ and her coming lands, with no mood before
+- ✅ she can say how it went
+- ✅ her answers are kept
+- ✅ Asha, placed, sees her batch's class
+- ✅ her next class, with its Meet link to join
+- ✅ with no group link set, Asha's Today tab has no button for a class group, nor any word of WhatsApp
+- ✅ and nothing on it is broken or empty: the next class to join, the week ahead, the calendar and the reminder, no error
+- ✅ with the class's sequence one tap away
+- ✅ her next class carries its link: its own, or else her batch's everyday one
+- ✅ and the sequence the server gives her for it is her own tag's
+- ✅ which opens from the Today tab, by its name
+- ✅ the class he had opened is still open once a sooner one has come into the day
+- ✅ a class under way says so
+- ✅ Save and share opens Android's share sheet
+- ✅ the message carries the link, as the server keeps it
+- ✅ and names the batch
+- ✅ the share sheet is dismissed, back in the app
+- ✅ the pasted link is accepted and kept in its plain form, as the class's own
+- ✅ and shows on the class's page
+- ✅ the next class's card on Insights shares it with one tap
+- ✅ the shared class is her next, under way
+- ✅ before-class question appears in the check-in window
+- ✅ the mood tap opens the class's Meet link at once
+- ✅ the check-in reaches the server, and the link she is given is the one shared
+- ✅ after-class question appears on returning to the app
+- ✅ turned to landscape and back, her answers are all kept: the mood, each answer, the strain, the note
+- ✅ the answers are kept
+- ✅ on a 2 GB phone Sadhana says she needs more memory
+- ✅ the class Meera came to without a check-in counts her, with no mood before
+- ✅ the chart of students in class each day ends with today's two
+- ✅ the strain tile lists who, and how she put it
+- ✅ with the pose
+- ✅ the class review names the sequence followed in the class: her tag's
+- ✅ with her strain, her name and her note
+- ✅ strain or pain first: Setu Bandhasana leads, ahead of the class's order
+- ✅ the review of Meera's class counts her and what she said
+- ✅ and names the sequence she followed there, her own tag's
+- ✅ the page he opened last shows that student's poses, and not those of the one before, which came later
+- ✅ the teacher's word on one pose is sent
+- ✅ in the list of her poses, one says the teacher wrote
+- ✅ and she reads it in that pose's history
+- ✅ one pose at a time takes the whole screen, the tabs gone
+- ✅ the cross asks before leaving what is not saved
+- ✅ the practice on her own is saved
+- ✅ her streak is read out as 'Classes in a row': 1
+- ✅ her month marks today: the class, the practice on her own, and the strain she felt in class
+- ✅ a tap on today opens it, and it stays open when the phone turns: which pose had strain
+- ✅ and the practice on her own
+- ✅ and a second tap closes it
+- ✅ with the hold the stopwatch timed, in Vajrasana's history
+- ✅ "I was there", tapped in the class's last ten minutes, can be undone, on her phone and in the Sheet
+- ✅ and the Today tab asks again
+- ✅ each student on her own tag, he is asked which format to start from
+- ✅ the class's list opens
+- ✅ the pose added is open, with how much, one more than usual
+- ✅ the class's own list is saved
+- ✅ in his order, the pose taken out gone
+- ✅ the class's page shows its own list, and the format it came from
+- ✅ she refreshes, and the new pose is in her list
+- ✅ blank, for her to say
+- ✅ what she had said is all kept: the mood, the pose still there, and at the end, under 'No longer in this class', the one taken out, with its strain and its note
+- ✅ she sends it
+- ✅ and all three answers land, the strain on the pose taken out among them
+- ✅ he adds two poses after she has answered
+- ✅ her card says so
+- ✅ opened again, her earlier answers are filled in
+- ✅ she says how one of them went, and nothing said before is lost
+- ✅ and her card no longer asks
+- ✅ his review follows the class's own list
+- ✅ led by the strain on the pose he had taken out
+- ✅ with her name and her note
+- ✅ offline, what she changes is kept on her phone
+- ✅ he takes that pose out meanwhile
+- ✅ online again, it lands, the strain on the pose since taken out with it
+- ✅ and the line goes
+- ✅ both poses he took out are at the end of her list, each with its strain
+- ✅ Back to the set format asks first, naming what the class followed before
+- ✅ and puts the class back on it
+- ✅ her answers as they were
+- ✅ the note is shared
+- ✅ and the server gives it to the teacher as hers
+- ✅ the teacher finds it in her profile
+- ✅ in her words
+- ✅ and among the health notes that open from Insights, with her name
+- ✅ the photo she picks opens to be placed in its circle
+- ✅ it is hers on the Me tab
+- ✅ where it shows
+- ✅ the server has it, and since when
+- ✅ a square of 256 pixels, small enough for a cell of the Sheet, and the photo she picked
+- ✅ the teacher is given the same
+- ✅ the teacher sees it on his list
+- ✅ and in her profile
+- ✅ the library has a first draft of a pose's benefits, for the teacher to read
+- ✅ which the server gives no student
+- ✅ nor does the pose's page show them
+- ✅ the teacher reads that it is a draft
+- ✅ and what it says
+- ✅ one tap confirms it
+- ✅ then the server gives it to students
+- ✅ and the pose's page shows it
+- ✅ the teacher adds a pose, which opens
+- ✅ what he writes of it is a draft as well
+- ✅ and is saved
+- ✅ students are given the pose, and not yet what it is good for
+- ✅ she can choose it to practise
+- ✅ deleting asks first
+- ✅ and it is gone from the library
+- ✅ for students too
+- ✅ she finds it no more
+- ✅ the video he picks can be seen before it goes
+- ✅ with how long it is
+- ✅ it is made smaller and uploaded while he can go on
+- ✅ the server has it, live, for that pose
+- ✅ and the studio's Drive was sent one file
+- ✅ in the library the pose is marked as having his video
+- ✅ on her phone the video takes the place of the animation
+- ✅ marked as the teacher's
+- ✅ and plays, streamed
+- ✅ from the studio's Drive
+- ✅ she can keep it
+- ✅ and it plays with the phone offline
+- ✅ deleting it asks first
+- ✅ and his page offers to give one again
+- ✅ the server has none
+- ✅ its row in the Sheet says it is removed
+- ✅ and on her phone the animation is back
+- ✅ Meera is moved to Batch 3
+- ✅ her tag, which is not her batch's to change, stays as it was
+- ✅ her page shows the new batch
+- ✅ the move and its note are kept in her batch history (the Sheet's batch_changes tab; the app has no screen for it)
+- ✅ the teacher is asked first
+- ✅ Copy copies it
+- ✅ a tap outside leaves the dialog open
+- ✅ so does Back
+- ✅ OK closes it
+- ✅ the old password fails
+- ✅ and, the number typed as ten digits, a hint for a number from abroad
+- ✅ the new password works
+- ✅ and she sees the class of her new batch
+- ✅ a class with no link yet says so
+- ✅ and offers the check-in, the faces on its card
+- ✅ after the move, the class of her old batch from before it is still hers to say how it went
+- ✅ in her new batch her sequence is still her tag's: a batch is days and a time, not a level
+- ✅ with the server out of reach, she checks in from the faces, and the tab shows it done
+- ✅ still shown done once the app has stopped trying
+- ✅ back in reach, the check-in lands in the Sheet's checkins, once, with her mood
+- ✅ for her next class, which has no link
+- ✅ her new password is saved
+- ✅ the old one fails
+- ✅ and the new one works
+- ✅ a class of her new batch is the one she is asked about
+- ✅ with the studio out of reach, she says she was there
+- ✅ and what she said shows as told at once
+- ✅ and, a try having failed, as not sent yet
+- ✅ back in reach, it lands, written once: one pose
+- ✅ one mood after
+- ✅ and her coming to the class, once
+- ✅ and the Today tab still says she told
+- ✅ the invite sheet shows the group code
+- ✅ New code asks first
+- ✅ Cancel keeps the code
+- ✅ confirmed, a new group code is made
+- ✅ and shown
+- ✅ the invite opens Android's share sheet
+- ✅ the invite carries the new code
+- ✅ the share sheet is dismissed, back in the app
+- ✅ the old group code is refused
+- ✅ the new code works for a third sign-up, its answer lost on the way: the app finds the account made, and she waits to be placed in the batch she asked for
+- ✅ with no word of the number having an account, or of the studio out of reach
+- ✅ one account for her, waiting to be placed
+- ✅ how the app got her in: the server answered the repeated sign-up as it had the first
+- ✅ turned to landscape and back, the pain areas chosen are kept
+- ✅ with no age, height or weight given, her answers are sent all the same
+- ✅ and she waits to be placed
+- ✅ teacher signed in again, on Insights
+- ✅ the new student waits for him
+- ✅ and the day's classes are there
+- ✅ the everyday links are still set
+- ✅ Kavya is still on the Students tab
+- ✅ Meera is still on the Students tab
+- ✅ Asha is still on the Students tab
+- ✅ the server holds only what Kavya answered about herself: what she eats, where it hurts, one pose
+- ✅ her page shows just that: what she eats, where it hurts, and no age, height or weight
+- ✅ with the tag her answers point to, for any pain: Pain management
+- ✅ and, under See all, the one pose she said something about
+- ✅ a new batch cannot be saved empty
+- ✅ the teacher makes a batch
+- ✅ the server has it, with its days, time and length
+- ✅ and the tab shows it, with no students yet
+- ✅ and its days in words
+- ✅ Kavya, who waits, can ask for it
+- ✅ the teacher reads that she has
+- ✅ Kavya is placed in it, and Meera moved there
+- ✅ its card counts the two
+- ✅ Kavya's Me tab has the batch
+- ✅ with its days and time
+- ✅ the day after a class she joined from the message, the Today tab asks whether she was there
+- ✅ naming it
+- ✅ she says she was, and it asks how it went, now or later
+- ✅ her coming lands, once, with no mood
+- ✅ Later, and the card is quiet
+- ✅ the class waits under Earlier classes, in words that do not press
+- ✅ the teacher is told that one came, and said so after class
+- ✅ two days after the class, it is there, with what she said
+- ✅ its form opens
+- ✅ and does not ask how she feels: that is for the twelve hours after class
+- ✅ she says how it went
+- ✅ which lands, once
+- ✅ with no mood after class
+- ✅ and nothing is left to tell about
+- ✅ the teacher sees that she came, that she checked in after class, and that she said how it went
+- ✅ pose by pose
+- ✅ of the next class, which she missed, she is asked the same
+- ✅ Not this time, and the card goes
+- ✅ and stays gone
+- ✅ nothing was sent of it
+- ✅ nor is it counted among those to tell about
+- ✅ and her practice has the one class she came to, and no word of an absence
+- ✅ changing its days or time says what follows it
+- ✅ the batch is changed
+- ✅ the server has the new days and time, and the length as it was
+- ✅ Kavya's phone shows them
+- ✅ deleting asks where its students go
+- ✅ and waits until each has a place
+- ✅ the batch is deleted
+- ✅ each of its students is where the teacher chose
+- ✅ the batch is no longer among the studio's
+- ✅ its classes to come are gone
+- ✅ and what Kavya said of its class is kept
+- ✅ the tab has the other three
+- ✅ Kavya's phone shows the batch she was moved to
+- ✅ Deactivate asks first
+- ✅ Cancel, and she stays
+- ✅ deactivated, her page says since when
+- ✅ and the server has her so
+- ✅ the list of those active counts one fewer
+- ✅ and she is not in it
+- ✅ she is on the other list
+- ✅ her phone says the account is closed
+- ✅ activated, she is back in her batch
+- ✅ and on the list of those active
+- ✅ her phone opens on her day again
+- ✅ with what she practised before
+- ✅ a login answered with an error page says the studio's server had a problem, not the internet
+- ✅ logging in breathes ('Breathe in…', 'Signing in…') until the Today tab, and never says 'Couldn't reach the studio'
+- ✅ Asha signed in again, with her batch's class
+- ✅ reopened while the studio answers slowly, the saved Today tab shows at once (first frame 0.18 s, in the first look at the screen)
+- ✅ with a thin line while it is read again
+- ✅ and the line goes once the new one is in
+- ✅ reopened with the studio out of reach, the saved Today tab shows
+- ✅ with a calm line saying since when
+- ✅ and not the screen that only says it could not reach the studio
+- ✅ back in reach, Try again reads it afresh and the line goes
+- ✅ her practice on her own is still in her month
+- ✅ and the teacher's word
+- ✅ her photo is there
+- ✅ her health note, kept on this phone, is still there
+- ✅ marked shared
+- ✅ her next class shows its time there, and India's on a line of its own (8:55 PM; 10:25 AM IST)
+- ✅ the last moment to change what she said carries its day there ('You can change it until Fri 8 Jan 6:42 PM')
+- ✅ on her Me tab, her batch's days and time in California, with India's under them marked IST (['Sun, Mon, Tue, Wed, Thu, Fri, Sat 8:55 PM', 'Mon, Tue, Wed, Thu, Fri, Sat, Sun 10:25 AM IST'])
+- ✅ the teacher's app is back in English
+- ✅ and the student's
+- ✅ Change time asks for the start in India and the length
+- ✅ the time typed is the one it shows
+- ✅ it is saved
+- ✅ the class starts now, ten minutes long, its time the teacher's own
+- ✅ Asha's Today tab shows the class at its new time
+- ✅ under way
+- ✅ she is checked in at once
+- ✅ and, a try having failed, her card says it is not sent yet
+- ✅ back in reach, the check-in lands, once, with her mood
+- ✅ and the line goes
+- ✅ a ten-minute class opens after class as it starts
+- ✅ and she can say how it went
+- ✅ which is kept
+- ✅ and lands, once
+- ✅ refused, the Practice tab says it was not saved
+- ✅ and why
+- ✅ and offers to open it again
+- ✅ opened again, the practice is as she left it, to send
+- ✅ sent again, it is saved
+- ✅ and lands, once
+- ✅ the refusal goes from the Practice tab
+
+Test people only (98000001xx). The screenshots, with the screen and UI dump of each failed check (fail_<n>.png and .xml), and the recording are kept locally in .local/visualization/viz_v0.9/ (screens/v1.2-two-phones/ and tours/).
+
+## The later build, in parts: 12/12 passed
+
+Run on the release build of f8a2de8, on demo data: the parts that changed after the run above, and no others.
+
+- ✅ the teacher opens a student's page, and no pain is marked in Vrikshasana; she marks it, practising on her own
+- ✅ he opens her page again, and the pain is there
+- ✅ at sign-up each batch's card has its name, days and time, and no more; until one is chosen, Create account is off
+- ✅ signed up, she waits for the teacher with the batch she asked for, on her phone, in the Sheet and on his list
+
+## v1.2 installed over v1.1
+
+As the class will get it: release builds of v1.1 (the tag) and v1.2 (f8a2de8), signed with one key, for the emulator, v1.2
+installed over v1.1 with nothing cleared. Done by hand with small scripts, against v1.2's dev backend on demo data. Nothing
+was lost, asked for again or sent twice.
+
+**A student, on the 6 GB phone.** On v1.1 she logged in, downloaded the AI, asked it one question, wrote a health note, added
+her classes to the calendar, set the reminder to 60 minutes (it is 30 unless changed) and the language to Hindi. Then, offline,
+she said how today's class went: a mood, three poses, one with strain and a note. Still offline, v1.2 was installed and opened:
+
+| | After the update |
+|---|---|
+| Signed in | Yes, on her Today tab, with what she saw last |
+| Language | Hindi |
+| Health note | There |
+| Chat with the AI | There, with the card under the reply |
+| The AI's download (2.6 GB) | Kept: not offered again, and it answered a new question offline |
+| Reminder | 60 minutes; its alarm was held through the update, before the app was opened |
+| Calendar | The one entry, not added twice |
+| What she said of the class | Still waiting, "not sent yet" |
+
+Online again, it arrived within seconds, once: the mood and the three poses as she gave them, the strain and the note with them.
+Closing and opening the app sent nothing more.
+
+**The teacher, on a 2 GB phone.** Logged in on v1.1, then v1.2 over it: still signed in, on Insights, with the three batches,
+the students and the library there.
+
+**Not tried:** a real phone, the live backend, and a form left half answered in v1.1.

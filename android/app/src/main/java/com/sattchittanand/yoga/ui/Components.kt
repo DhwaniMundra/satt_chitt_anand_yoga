@@ -6,54 +6,81 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PersistableBundle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -141,7 +168,7 @@ fun Waiting(vm: AppViewModel, retry: () -> Unit, modifier: Modifier = Modifier.f
 @Composable
 fun SavingLabel(text: String, saving: Boolean, what: String? = stringResource(R.string.saving)) {
     Box(contentAlignment = Alignment.Center) {
-        Text(text, if (saving) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier)
+        Text(text, if (saving) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier, textAlign = TextAlign.Center)
         if (saving) {
             Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
@@ -151,6 +178,19 @@ fun SavingLabel(text: String, saving: Boolean, what: String? = stringResource(R.
                 }
             }
         }
+    }
+}
+
+/** A button for the lesser of a screen's actions, as wide as it is given room. */
+@Composable
+fun LesserButton(words: String, modifier: Modifier = Modifier.fillMaxWidth(), icon: ImageVector? = null, saving: Boolean = false, onClick: () -> Unit) {
+    OutlinedButton({ if (!saving) onClick() }, modifier.heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.moss),
+        border = BorderStroke(1.5.dp, Palette.moss.copy(alpha = 0.4f))) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+        }
+        SavingLabel(words, saving)
     }
 }
 
@@ -169,7 +209,35 @@ fun FitText(text: String, modifier: Modifier = Modifier, style: TextStyle = Loca
         autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = if (style.fontSize.isSpecified) style.fontSize else 14.sp))
 }
 
-/** Options side by side, equal widths, at most one selected: the reactions after class, the curricula, the batches.
+/** Words on as many lines as they need, a little smaller where a long one ("Paschimottanasana") would else break inside. */
+@Composable
+fun WholeWords(text: String, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = LocalContentColor.current,
+    textAlign: TextAlign = TextAlign.Start) {
+    BasicText(text, modifier, style = style.copy(color = color, textAlign = textAlign), autoSize = WordSize(style.fontSize))
+}
+
+/** The largest size up to [max] at which no line ends inside a word. */
+private data class WordSize(val max: TextUnit) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        var size = max.value
+        while (size > SMALLEST) {
+            val laid = performLayout(constraints, text, size.sp)
+            val broken = (0 until laid.lineCount - 1).any { line ->
+                val end = laid.getLineEnd(line)
+                end in 1 until text.length && text[end - 1].isLetter() && !text[end].isWhitespace()
+            }
+            if (!broken) break
+            size -= 0.5f
+        }
+        return size.sp
+    }
+
+    private companion object {
+        const val SMALLEST = 9f
+    }
+}
+
+/** Options side by side, equal widths, at most one selected: the curricula, the food habits, the minutes before class.
  *  [perRow] to a row (all in one by default); two to a row with a large font. */
 @Composable
 fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRow: Int = labels.size, saving: Int? = null, onPick: (Int) -> Unit) {
@@ -184,10 +252,10 @@ fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRo
                         enabled = enabled,
                         shape = MaterialTheme.shapes.small,
                         color = if (on) Palette.moss else Color.Transparent,
-                        border = BorderStroke(1.dp, if (on) Palette.moss else Palette.line),
+                        border = BorderStroke(1.dp, if (on) Palette.moss else Palette.edge),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Box(contentAlignment = Alignment.Center) { // [saving]: a small spinner in the room the words take
+                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { // [saving]: a small spinner in the room the words take
                             FitText(labels[i], Modifier.padding(vertical = 10.dp, horizontal = 4.dp).alpha(if (saving == i) 0f else 1f),
                                 MaterialTheme.typography.labelMedium, if (on) Color.White else Palette.ink, TextAlign.Center)
                             if (saving == i) CircularProgressIndicator(Modifier.size(16.dp), color = if (on) Color.White else Palette.moss, strokeWidth = 2.dp)
@@ -201,11 +269,10 @@ fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRo
 }
 
 /** The batches to choose from, one under another, at most one [selected] (by its key): each with when it meets, on
- *  this phone's clock and, abroad, in India too ([batchTimeLines]), and with [about] its own words. However many the
- *  studio has, whatever their names. [saving]: the one whose choice is on its way, shown by a small spinner. */
+ *  this phone's clock and, abroad, in India too ([batchTimeLines]). However many the studio has, whatever their names.
+ *  [saving]: the one whose choice is on its way, shown by a small spinner. */
 @Composable
-fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean = true, about: Boolean = false, saving: String? = null,
-    onPick: (String) -> Unit) {
+fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean = true, saving: String? = null, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         batches.forEach { batch ->
             val on = selected == batch.key
@@ -214,16 +281,13 @@ fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean =
                 enabled = enabled,
                 shape = MaterialTheme.shapes.small,
                 color = if (on) Palette.moss else Color.Transparent,
-                border = BorderStroke(1.dp, if (on) Palette.moss else Palette.line),
+                border = BorderStroke(1.dp, if (on) Palette.moss else Palette.edge),
                 modifier = Modifier.fillMaxWidth().semantics { this.selected = on },
             ) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(batch.name, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else Palette.ink)
                         batchTimeLines(batch).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (on) Color.White else Palette.ink) }
-                        if (about && batch.about.isNotBlank()) {
-                            Text(batch.about, style = MaterialTheme.typography.bodySmall, color = if (on) Palette.mossLight else Palette.muted)
-                        }
                     }
                     if (saving == batch.key) CircularProgressIndicator(Modifier.size(16.dp), color = if (on) Color.White else Palette.moss, strokeWidth = 2.dp)
                 }
@@ -232,21 +296,111 @@ fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean =
     }
 }
 
-/** Stat tiles, (value, label): side by side; one under another with a large font, so the labels keep whole words. */
+/** One number of [StatTiles]: its [value] and [label] under a mark, an [icon] or [faces]. [spoken]: for a screen reader, where
+ *  the label alone does not say it all. [alarm]: in red. [open]: what a tap on it opens, if anything. */
+data class Stat(val value: String, val label: String, val icon: ImageVector? = null, val faces: String? = null, val spoken: String? = null,
+    val alarm: Boolean = false, val open: (() -> Unit)? = null)
+
+/** Stat tiles side by side; one under another with a large font, so the labels keep whole words. */
 @Composable
-fun StatTiles(vararg tiles: Pair<String, String>) {
+fun StatTiles(vararg stats: Stat) {
     if (largeFont()) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { tiles.forEach { (value, label) -> StatTile(value, label, Modifier.fillMaxWidth()) } }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { stats.forEach { StatTile(it, Modifier.fillMaxWidth()) } }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { tiles.forEach { (value, label) -> StatTile(value, label, Modifier.weight(1f)) } }
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) { stats.forEach { StatTile(it, Modifier.weight(1f).fillMaxHeight()) } }
     }
 }
 
 @Composable
-private fun StatTile(value: String, label: String, modifier: Modifier) {
-    SectionCard(modifier, tint = Palette.mossLight) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = Palette.moss)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+private fun StatTile(stat: Stat, modifier: Modifier) {
+    val color = if (stat.alarm) Palette.dangerDeep else Palette.moss
+    val tap = stat.open?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
+    Surface(modifier.semantics(mergeDescendants = true) { }, color = if (stat.alarm) Palette.dangerLight else Palette.mossLight, shape = MaterialTheme.shapes.medium) {
+        Column(tap.padding(horizontal = 6.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            stat.icon?.let { Icon(it, null, Modifier.size(22.dp), tint = color) }
+            stat.faces?.let { Text(it, Modifier.clearAndSetSemantics { }, fontSize = 17.sp, lineHeight = 22.sp) }
+            Text(stat.value, style = MaterialTheme.typography.headlineSmall, color = color)
+            val spoken = stat.spoken
+            WholeWords(stat.label, if (spoken == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken },
+                MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp), Palette.muted, TextAlign.Center)
+        }
+    }
+}
+
+// ---------- lists and their controls ----------
+
+/** A row of a list, to tap: an icon, what it is, and its [value] as it stands, if it has one. */
+@Composable
+fun ListRow(icon: ImageVector, text: String, value: String = "", color: Color = Palette.moss, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(icon, null, tint = color)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (value.isNotEmpty()) Text(value, Modifier.widthIn(max = 130.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.muted, textAlign = TextAlign.End)
+        Chevron()
+    }
+}
+
+/** The arrow at the end of what opens something. */
+@Composable
+fun Chevron() = Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Palette.muted)
+
+/** A card of rows, a line between each two. */
+@Composable
+fun ListCard(vararg rows: (@Composable () -> Unit)?) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Palette.paper), border = BorderStroke(1.dp, Palette.line),
+        shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+            rows.filterNotNull().forEachIndexed { i, row ->
+                if (i > 0) HorizontalDivider(color = Palette.line)
+                row()
+            }
+        }
+    }
+}
+
+/** A few views of one thing, side by side in one frame, one of them shown. */
+@Composable
+fun Segments(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    Surface(shape = CircleShape, color = Palette.paper, border = BorderStroke(1.dp, Palette.edge), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.height(IntrinsicSize.Min).selectableGroup()) {
+            labels.forEachIndexed { i, label ->
+                val on = i == selected
+                Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).background(if (on) Palette.moss else Color.Transparent)
+                    .selectable(on, role = Role.Tab) { onPick(i) }.padding(horizontal = 6.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    WholeWords(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, lineHeight = 20.sp), color = if (on) Color.White else Palette.ink,
+                        textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+/** A field stands out from the page it is on. */
+@Composable
+fun fieldColors() = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Palette.paper, focusedContainerColor = Palette.paper,
+    disabledContainerColor = Color.Transparent, unfocusedBorderColor = Palette.edge)
+
+/** A search, with a cross to empty it. */
+@Composable
+fun SearchField(query: String, onChange: (String) -> Unit, hint: String) {
+    OutlinedTextField(
+        query, onChange, Modifier.fillMaxWidth(), placeholder = { Text(hint) }, singleLine = true, shape = CircleShape,
+        leadingIcon = { Icon(Icons.Filled.Search, null, tint = Palette.muted) },
+        trailingIcon = if (query.isEmpty()) null else ({ IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Close, stringResource(R.string.search_clear)) } }),
+        colors = fieldColors(),
+    )
+}
+
+/** A sheet from the foot of the screen for one small matter, closed with [close], a tap outside or a pull down. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Sheet(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Palette.paper) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            content()
+        }
     }
 }
 
@@ -417,9 +571,11 @@ fun shareText(context: Context, text: String) {
     context.startActivity(Intent.createChooser(send, null))
 }
 
-/** Puts [text] on the clipboard. */
-fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+/** Puts a password on the clipboard, marked so that the phone does not show it. */
+fun copyPassword(context: Context, password: String) {
+    val clip = ClipData.newPlainText(null, password)
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
 }
 
 /** Opens a call's or a group's link in its app, or the browser. */
@@ -435,7 +591,8 @@ private val FIELDS = mapOf(
     "name" to R.string.name, "age" to R.string.age, "height_cm" to R.string.height_cm, "weight_kg" to R.string.weight_kg,
     "password" to R.string.field_password, "new_password" to R.string.field_password, "current_password" to R.string.field_password,
     "meals" to R.string.field_meals, "pain_note" to R.string.field_pain_note, "note" to R.string.field_note,
-    "duration_min" to R.string.class_length, "time" to R.string.class_starts,
+    "duration_min" to R.string.length, "time" to R.string.starts_india, "body_parts" to R.string.body_parts, "benefits" to R.string.benefits,
+    "cautions" to R.string.cautions,
 )
 
 @Composable
@@ -468,6 +625,8 @@ fun errorText(code: String): String {
             "teacher_exists" -> R.string.err_teacher_exists
             "checkin_closed" -> R.string.err_checkin_closed
             "after_closed" -> R.string.err_after_closed
+            "faces_closed" -> R.string.err_faces_closed
+            "already_said" -> R.string.err_already_said
             "other_batch" -> R.string.err_other_batch
             "needs_batch" -> R.string.err_needs_batch
             "no_batch" -> R.string.err_no_batch
@@ -476,12 +635,22 @@ fun errorText(code: String): String {
             "nothing_said" -> R.string.err_nothing_said
             "empty_note" -> R.string.err_empty_note
             "unknown_item" -> R.string.err_unknown_item
+            "no_item" -> R.string.err_no_item
+            "last_batch" -> R.string.err_last_batch
+            "batch_has_students" -> R.string.err_batch_has_students
+            "empty_name" -> R.string.err_empty_name
             "gave_up" -> R.string.err_gave_up
             "bad_time" -> R.string.err_bad_time
             "class_past" -> R.string.err_class_past
             "class_overlap" -> R.string.err_class_overlap
             "class_answered" -> R.string.err_class_answered
             "sequence_closed" -> R.string.err_sequence_closed
+            "drive_full" -> R.string.err_drive_full
+            "drive_failed" -> R.string.err_drive_failed
+            "clip_not_arrived", "clip_expired" -> R.string.err_clip_not_arrived
+            "clip_unreadable" -> R.string.err_clip_unreadable
+            "clip_gone", "no_clip" -> R.string.err_clip_gone
+            "bad_photo" -> R.string.err_bad_photo
             else -> R.string.err_generic
         },
         LocalTeacher.current, // for the messages that name the teacher
@@ -506,16 +675,17 @@ fun LimitedField(
     OutlinedTextField(
         value, { onChange(it.limitedTo(limit)) }, modifier = modifier, label = label, placeholder = placeholder, minLines = minLines, maxLines = maxLines,
         supportingText = if (near) ({ Text("$count / $limit", Modifier.fillMaxWidth(), textAlign = TextAlign.End) }) else null,
+        shape = MaterialTheme.shapes.small, colors = fieldColors(),
     )
 }
 
-/** A sub-screen's title with an arrow back, so leaving it never depends on the phone's Back alone. */
+/** A sub-screen's title with an arrow back, so leaving it never depends on the phone's Back alone. [trailing]: what else
+ *  the screen offers, at the end of the line. */
 @Composable
-fun BackHeader(title: String, back: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = back, modifier = Modifier.offset(x = (-12).dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-        }
-        Text(title, Modifier.offset(x = (-8).dp), style = MaterialTheme.typography.headlineSmall)
+fun BackHeader(title: String, back: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Row(Modifier.offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.moss) }
+        Text(title, Modifier.weight(1f).padding(start = 2.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        trailing()
     }
 }

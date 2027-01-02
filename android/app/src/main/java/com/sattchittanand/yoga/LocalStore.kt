@@ -1,12 +1,15 @@
 package com.sattchittanand.yoga
 
+import com.sattchittanand.yoga.companion.Care
+import com.sattchittanand.yoga.companion.Caution
 import com.sattchittanand.yoga.companion.Quote
+import com.sattchittanand.yoga.companion.Step
 import com.sattchittanand.yoga.companion.Strain
+import java.io.File
+import java.time.Instant
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.File
-import java.time.Instant
 
 /**
  * The student's chat and health notes, on this phone only: one small JSON file per account in the app's private
@@ -68,9 +71,16 @@ class LocalStore(dir: File, userId: Int) {
         .put("tools", JSONArray(line.tools)).put("urgent", line.urgent)
         .put("quotes", JSONArray(line.quotes.map { JSONObject().put("item", it.item).put("at", it.at.toString()).put("text", it.text).put("student", it.fromStudent) }))
         .put("strains", JSONArray(line.strains.map { JSONObject().put("asana", it.asana).put("times", it.times) }))
+        .put("steps", JSONArray(line.steps.map { JSONObject().put("item", it.item).put("at", it.at.toString()).put("reaction", it.reaction) }))
+        .put("pains", JSONObject(line.pains)).put("care", line.care?.name ?: JSONObject.NULL)
+        .put("cautions", JSONArray(line.cautions.map { JSONObject().put("pose", it.pose).put("text", it.text) }))
 
     private fun fromJson(o: JSONObject) = ChatLine(o.getString("text"), o.getBoolean("student"), o.getJSONArray("tools").strings(), o.optBoolean("urgent"),
         // A chat may have been kept without them.
         o.optJSONArray("quotes")?.map { Quote(it.getString("item"), Instant.parse(it.getString("at")), it.getString("text"), it.getBoolean("student")) }.orEmpty(),
-        o.optJSONArray("strains")?.map { Strain(it.getString("asana"), it.getInt("times")) }.orEmpty())
+        o.optJSONArray("strains")?.map { Strain(it.getString("asana"), it.getInt("times")) }.orEmpty(),
+        o.optJSONArray("steps")?.map { Step(it.getString("item"), Instant.parse(it.getString("at")), it.getInt("reaction")) }.orEmpty(),
+        o.optJSONObject("pains")?.let { pains -> pains.keys().asSequence().associateWith(pains::getInt) }.orEmpty(),
+        Care.entries.firstOrNull { it.name == o.optString("care") },
+        o.optJSONArray("cautions")?.map { Caution(it.getString("pose"), it.getString("text")) }.orEmpty())
 }

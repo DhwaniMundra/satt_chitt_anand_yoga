@@ -7,12 +7,14 @@ import org.json.JSONObject
 /**
  * A write the app keeps on the phone: sent again, with the same request id and the login it was made with, until it
  * lands; then kept a while as [landed], so the screens show it over a reply read before it landed. [kind] says what it
- * is ([AFTER_MOOD], [AFTER_ITEMS], [SOLO]), [key] what a newer write of the same kind replaces (the class, the practice
- * run), and [shown] what the screens need of it meanwhile, and to undo it. [failures] counts the server's errors so
- * far; a practice on one's own the server refused, or gave up on, stays as [refused] (the reason), to open again.
+ * is ([CAME], [AFTER_MOOD], [AFTER_ITEMS], [SOLO]), [key] what a newer write of the same kind replaces (the class, the practice
+ * run), and [shown] what the screens need of it meanwhile, and to undo it. Once a day asked for after it landed has come, it
+ * is [known]: the server has the last word on it, as the student may have said otherwise on another phone. [failures] counts
+ * the server's errors so far; a practice on one's own the server refused, or gave up on, stays as [refused] (the reason), to open again.
  */
 data class PendingWrite(val kind: String, val key: String, val path: String, val body: String, val requestId: String, val token: String,
-    val shown: String = "{}", val failures: Int = 0, val landed: Boolean = false, val refused: String? = null) {
+    val shown: String = "{}", val failures: Int = 0, val landed: Boolean = false, val refused: String? = null,
+    val known: Boolean = false) {
 
     /** Waiting to be sent: neither landed nor refused. */
     val waiting get() = !landed && refused == null
@@ -21,6 +23,8 @@ data class PendingWrite(val kind: String, val key: String, val path: String, val
     val slot get() = "$kind:$key"
 
     companion object {
+        /** That the student was in a class that is over, or that this is taken back. */
+        const val CAME = "came"
         /** The mood after a class. */
         const val AFTER_MOOD = "after_mood"
         /** How each item of a class went. */
@@ -31,14 +35,15 @@ data class PendingWrite(val kind: String, val key: String, val path: String, val
         fun saved(list: List<PendingWrite>): String = JSONArray(list.map {
             JSONObject().put("kind", it.kind).put("key", it.key).put("path", it.path).put("body", it.body).put("id", it.requestId)
                 .put("token", it.token).put("shown", it.shown).put("failures", it.failures).put("landed", it.landed)
-                .put("refused", it.refused ?: JSONObject.NULL)
+                .put("refused", it.refused ?: JSONObject.NULL).put("known", it.known)
         }).toString()
 
         /** The writes [saved] wrote; none if the text is missing or not theirs. */
         fun restore(text: String?): List<PendingWrite> = try {
             if (text == null) emptyList() else JSONArray(text).map {
                 PendingWrite(it.getString("kind"), it.getString("key"), it.getString("path"), it.getString("body"), it.getString("id"),
-                    it.getString("token"), it.optString("shown", "{}"), it.optInt("failures"), it.optBoolean("landed"), it.str("refused"))
+                    it.getString("token"), it.optString("shown", "{}"), it.optInt("failures"), it.optBoolean("landed"), it.str("refused"),
+                    it.optBoolean("known"))
             }
         } catch (e: JSONException) {
             emptyList()
@@ -77,6 +82,14 @@ class Outbox(private val api: Api, private val memory: OutboxMemory) {
     /** Drops the writes [gone] picks: landed ones no longer needed on screen. */
     fun drop(gone: (PendingWrite) -> Boolean) {
         if (writes.any(gone)) writes = writes.filterNot(gone)
+    }
+
+    /** Those the server has, which a day asked for now will have too. */
+    val landed: List<PendingWrite> get() = writes.filter { it.landed }
+
+    /** Marks [those] as known to the day just read, but for any a newer one has replaced meanwhile. */
+    fun known(those: List<PendingWrite>) {
+        if (writes.any { it in those && !it.known }) writes = writes.map { if (it in those) it.copy(known = true) else it }
     }
 
     /** Keeps only the writes made with this login: none, signed out. */

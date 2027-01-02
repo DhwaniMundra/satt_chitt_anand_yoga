@@ -6,12 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,27 +27,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.JoinedClass
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.RefusedPractice
 import com.sattchittanand.yoga.SoloSession
-import java.time.Instant
-import java.time.temporal.ChronoUnit
-import java.util.Locale
 
-/** The student's practice: practice on one's own, the totals, the month ([MonthCard]), how each item has gone (each
- *  opens its history), then the last two weeks: each class with the mood before and after, and each session on one's
- *  own. */
+/** The student's practice: practice on one's own, the totals, the month ([MonthCard]), and how each pose has gone, the
+ *  first few here and all of them on a page of their own; each opens its history. */
 @Composable
 fun PracticeScreen(vm: AppViewModel) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var all by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var aboutMe by rememberSaveable { mutableStateOf(false) }
     if (aboutMe) return IntakeScreen(vm) { aboutMe = false }
@@ -63,48 +67,64 @@ fun PracticeScreen(vm: AppViewModel) {
         ItemHistoryScreen(vm, item, null) { open = null }
         return
     }
+    val items = vm.itemsOf().orEmpty()
+    if (all) {
+        BackHandler { all = false }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BackHeader(stringResource(R.string.each_item), { all = false })
+            ItemList(vm, items, teacherViewing = false, reload = { vm.loadItems() }) { open = it }
+        }
+        return
+    }
     LaunchedEffect(Unit) {
         vm.loadPractice()
         vm.loadItems()
     }
     val stats = vm.stats ?: return Waiting(vm, vm::refresh)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.my_practice), style = MaterialTheme.typography.headlineSmall)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(stringResource(R.string.tab_practice), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         SendError(vm)
         vm.refusedPractice.forEach { Refused(vm, it) }
-        Button(onClick = { choosing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.practise_alone)) }
+        PractiseCard { choosing = true }
+        if (vm.soloSessions.any { it.notSent }) {
+            Text(stringResource(R.string.solo_not_sent), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        }
         StatTiles(
-            stats.classesJoined.toString() to stringResource(R.string.classes_joined),
-            stats.streakDays.toString() to stringResource(R.string.streak),
-            (stats.moodChange?.let { String.format(Locale.US, "%+.1f", it) } ?: "–") to stringResource(R.string.mood_lift),
+            Stat("%d".format(locale(), stats.classesJoined), stringResource(R.string.classes_joined), Icons.Filled.Videocam),
+            Stat("%d".format(locale(), stats.streakDays), stringResource(R.string.streak), Icons.Filled.Repeat, spoken = stringResource(R.string.streak_spoken)),
+            Stat(stats.moodChange?.let { "%+.1f".format(locale(), it) } ?: "–", stringResource(R.string.mood_lift), faces = "😐 → 🙂",
+                spoken = stringResource(R.string.mood_lift_spoken)),
         )
-        Text(stringResource(R.string.mood_lift_help), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
-        Label(stringResource(R.string.my_month))
         MonthCard(vm)
-        Label(stringResource(R.string.each_item))
-        ItemList(vm, vm.items, teacherViewing = false, reload = { vm.loadItems() }, collapsed = 6) { open = it }
-        val twoWeeksAgo = Instant.now().minus(14, ChronoUnit.DAYS)
-        val history = (vm.practice.map { it.at to it } + vm.soloSessions.map { it.at to it }).filter { it.first >= twoWeeksAgo }
-            .sortedByDescending { it.first }
-        if (history.isNotEmpty()) {
-            Label(stringResource(R.string.last_two_weeks))
-            SectionCard {
-                history.forEachIndexed { i, (_, entry) ->
-                    if (i > 0) HorizontalDivider(color = Palette.line)
-                    if (entry is SoloSession) SoloDay(entry, dayLabel(entry.at)) else ClassMoods(entry as JoinedClass, dayLabel(entry.at))
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.each_item), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            if (items.isNotEmpty()) TextButton(onClick = { all = true }) { Text(stringResource(R.string.all)); Chevron() }
+        }
+        ItemTiles(vm, items, reload = { vm.loadItems() }) { open = it }
+    }
+}
+
+/** The way to practice on one's own. */
+@Composable
+private fun PractiseCard(onClick: () -> Unit) {
+    Surface(onClick, color = Palette.moss, contentColor = Color.White, shape = MaterialTheme.shapes.medium) {
+        Row(Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PosePicture("virabhadrasana", Modifier.size(72.dp), background = Palette.cream)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.practise_alone), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.practise_alone_help), style = MaterialTheme.typography.bodyMedium, color = Palette.mossLight)
             }
+            Icon(Icons.Filled.PlayCircle, null, Modifier.size(36.dp))
         }
     }
 }
 
-/** A practice on one's own: its length, [moment] (its day, or its time of day) and its items, cut to [lines]. */
+/** A practice on one's own: its length, [moment] (its time of day) and its items. */
 @Composable
-fun SoloDay(s: SoloSession, moment: String, lines: Int = 2) {
+fun SoloDay(s: SoloSession, moment: String, curricula: Curricula?) {
     Column {
         Text(stringResource(R.string.solo_row, stringResource(R.string.minutes, s.minutes)), style = MaterialTheme.typography.bodyLarge)
-        Text(moment + " · " + s.items.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Palette.muted,
-            maxLines = lines, overflow = TextOverflow.Ellipsis)
+        PoseNames("$moment · ", s.items.map { it to it }, curricula, color = Palette.muted)
         if (s.notSent) NotSent()
     }
 }

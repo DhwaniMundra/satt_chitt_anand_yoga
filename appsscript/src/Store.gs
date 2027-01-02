@@ -17,10 +17,13 @@ const LATER_ = 'later';
 const TABLES_ = {
   // A student's batch (a key of the batches tab) and since when; empty until the teacher places them. `preferred_batch`,
   // the batch the student asked for, until they are placed. `tag`, the level the teacher noted for them (a key of the
-  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_).
+  // curricula tab, whose sequence they then follow), since when, and the tags before it (tagsBefore_). `status` is pending,
+  // approved or rejected, which the app calls deactivated; `status_since`, when it last changed. `photo_at`, the moment
+  // of the photo they have in the photos tab.
   users: [['id', 'int'], ['name', 'text'], ['phone', 'text'], ['role', 'text'], ['status', 'text'], ['pw_hash', 'text'],
     ['lang', 'text'], ['created_at', 'time'], ['batch', 'text?'], ['batch_since', 'time'], ['preferred_batch', 'text?', LATER_],
-    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_]],
+    ['tag', 'text?', LATER_], ['tag_since', 'time', LATER_], ['tags_before', 'text?', LATER_],
+    ['status_since', 'time', LATER_], ['photo_at', 'time', LATER_]],
   tokens: [['token_hash', 'text'], ['user_id', 'int'], ['created_at', 'time']],
   // A class of one batch; its own Meet link, when set, wins over the batch's, and its own curriculum, when the teacher
   // chose one for that class, is everyone's in it (without one, each student follows their tag's). `time_set_by` is
@@ -40,8 +43,10 @@ const TABLES_ = {
   // Dashboard only as counts. `pain` like "knee, back".
   intake: [['user_id', 'int'], ['age', 'int'], ['height_cm', 'int'], ['weight_kg', 'int'], ['food', 'text'], ['meals', 'text?'],
     ['pain', 'text?'], ['pain_note', 'text?'], ['updated_at', 'time']],
-  // The intake's self-assessment: how each assessment asana went, 1 (not yet) to 4 (at ease), pain 1 for strain or pain.
+  // The intake's self-assessment: how each assessment asana went, 1 (still learning) to 4 (at ease), pain 1 for strain or pain.
   intake_ratings: [['user_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int']],
+  // A student's photo, a JPEG in base64 (Photos.gs).
+  photos: [['user_id', 'int'], ['jpeg', 'text'], ['updated_at', 'time']],
   // Each placement of a student in a batch, and each move between batches: the review history. An empty `to` is a
   // student leaving a batch that closed (updateTo11_), to wait for a new placement.
   batch_changes: [['id', 'int'], ['student_id', 'int'], ['from', 'text?'], ['to', 'text'], ['note', 'text?'], ['created_at', 'time']],
@@ -52,14 +57,19 @@ const TABLES_ = {
   batches: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['curriculum', 'text'], ['days', 'text'],
     ['time', 'clock'], ['duration_min', 'int'], ['meet_link', 'text?'], ['about', 'text'], ['about_hi', 'text'], ['about_mr', 'text']],
   // The curriculum: seeded by setup() from content/curriculum.json while the tabs are empty, then the owner's to edit.
+  // The three lists of an item (Library.gs), one entry a line; `info_at`, when the teacher confirmed them, without which
+  // no student sees them; `hidden`, 1 for an item the teacher deleted.
   library: [['key', 'text'], ['type', 'text'], ['level', 'int'], ['sanskrit', 'text'], ['name', 'text'], ['english', 'text'],
-    ['aliases', 'text'], ['source', 'text']],
+    ['aliases', 'text'], ['source', 'text'], ['body_parts', 'text', LATER_], ['body_parts_hi', 'text', LATER_],
+    ['body_parts_mr', 'text', LATER_], ['benefits', 'text', LATER_], ['benefits_hi', 'text', LATER_], ['benefits_mr', 'text', LATER_],
+    ['cautions', 'text', LATER_], ['cautions_hi', 'text', LATER_], ['cautions_mr', 'text', LATER_], ['info_at', 'time', LATER_],
+    ['hidden', 'int', LATER_]],
   curricula: [['key', 'text'], ['name', 'text'], ['name_hi', 'text'], ['name_mr', 'text'], ['level', 'int'], ['about', 'text'],
     ['about_hi', 'text'], ['about_mr', 'text'], ['source', 'text']],
   curriculum_items: [['curriculum', 'text'], ['position', 'int'], ['item', 'text'], ['dose', 'count'], ['unit', 'text'], ['cue', 'text'],
     ['cue_hi', 'text'], ['cue_mr', 'text']],
-  // How each item went for a student, in a class (session_id) or on their own (solo_id): reaction 1 (not yet) to 4
-  // (at ease), pain 1 for strain or pain, and on their own the stopwatch's seconds (hold_s). `item_name` and `week`
+  // How each item went for a student, in a class (session_id) or on their own (solo_id): reaction 1 (still learning)
+  // to 4 (at ease), pain 1 for strain or pain, and on their own the stopwatch's seconds (hold_s). `item_name` and `week`
   // (its Monday) copy the item's name and the week, for the owner's queries.
   practice: [['id', 'int'], ['user_id', 'int'], ['session_id', 'int'], ['item', 'text'], ['reaction', 'int'], ['pain', 'int'],
     ['note', 'text?'], ['created_at', 'time'], ['item_name', 'text'], ['week', 'date'], ['solo_id', 'int'], ['hold_s', 'int']],
@@ -68,7 +78,13 @@ const TABLES_ = {
   solo_sessions: [['id', 'int'], ['user_id', 'int'], ['started_at', 'time'], ['ended_at', 'time'], ['request_id', 'text?', LATER_]],
   // The teacher's word to one student about one item of the library.
   asana_feedback: [['id', 'int'], ['student_id', 'int'], ['item', 'text'], ['text', 'text'], ['created_at', 'time']],
+  // The teacher's video clips for items of the library, one row per upload (Clips.gs): the file's id in Drive, and the
+  // id of the permission that lets anyone with the link read it.
+  clips: [['id', 'int'], ['item', 'text'], ['state', 'text'], ['file_id', 'text'], ['link_id', 'text?'], ['bytes', 'int'],
+    ['created_at', 'time'], ['changed_at', 'time']],
 };
+
+const LATER_TABS_ = ['clips', 'photos']; // those a Sheet set up before them lacks until setup() runs again
 
 const LOCK_WAIT_MS_ = 20000;
 const CACHE_TTL_S_ = 600;
@@ -94,6 +110,11 @@ class Db_ {
       this.tables[name] = new Table_(sheet, name);
     }
     return this.tables[name];
+  }
+
+  /** A tab's rows; none for one of LATER_TABS_ the Sheet does not have yet. */
+  rows(name) {
+    return LATER_TABS_.indexOf(name) >= 0 && !this.ss().getSheetByName(name) ? [] : this.t(name).rows;
   }
 
   /** Forgets every tab read, and the spreadsheet's handle, so the next use reads afresh. */
@@ -271,6 +292,15 @@ class Table_ {
     this.rows = this.rows.filter((r) => emptied.indexOf(r) < 0);
   }
 
+  /** Empties every row after row `n`, as they were before rows were added there; the next insert takes them again. */
+  cut(n) {
+    const count = this.sheet.getLastRow() - n;
+    const blank = Array.from({ length: this.last - this.first + 1 }, () => '');
+    if (count > 0) this.sheet.getRange(n + 1, this.first + 1, count, blank.length).setValues(Array.from({ length: count }, () => blank));
+    this.rows = this.rows.filter((r) => r._row <= n);
+    this.lastRow = n;
+  }
+
   /** Writes `entries` ({n: row number, values: {column: encoded value}}, each with every column of `cols`): one
    * setValues for each block of neighbouring rows and neighbouring columns. */
   write_(entries, cols) {
@@ -296,6 +326,45 @@ class Table_ {
     });
     this.lastRow -= gone.length;
   }
+}
+
+/** Under the lock: all of `steps` or none of them. Each is [table, row, changes], cells of a row to change, or [table, null,
+ * objects], rows to add. When one fails, or the flush that sends them all to the Sheet, what was written is put back, the
+ * latest first, and the failure goes on. How to put a step back is noted before it is taken, as one that fails may have
+ * written some of its cells. */
+function writeAll_(steps) {
+  const undo = [];
+  try {
+    steps.forEach(([table, row, values]) => {
+      if (row) {
+        const before = {};
+        Object.keys(values).forEach((col) => {
+          before[col] = row[col];
+        });
+        undo.push(() => table.update(row, before));
+        table.update(row, values);
+      } else {
+        const last = table.lastRow;
+        undo.push(() => table.cut(last));
+        table.insert(values);
+      }
+    });
+    SpreadsheetApp.flush();
+  } catch (err) {
+    undo.reverse().forEach((back) => {
+      try {
+        back();
+      } catch (failed) {
+        console.error('writeAll_: a write could not be put back: %s', failed);
+      }
+    });
+    throw err;
+  }
+}
+
+/** The first of `rows` that holds `values` already, so the same thing sent again (a second tap) is not added twice. */
+function sameRow_(rows, values) {
+  return rows.filter((r) => Object.keys(values).every((col) => r[col] === values[col]))[0];
 }
 
 /** `list`, in order, cut into runs whose key goes up by one from each item to the next. */

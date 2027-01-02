@@ -162,13 +162,14 @@ test('a Sheet from before the columns of v1.1 takes them with the move, and unti
   // As the live Sheet is: no preferred_batch, tag or tag_since columns (Meera's tag aside, which added two of them).
   const sheet = b.ss.getSheetByName('users');
   const header = sheet.rows()[0];
-  assert.deepEqual(header.slice(10), ['preferred_batch', 'tag', 'tag_since', 'tags_before'], 'setup() made them here');
-  for (let r = 1; r <= sheet.getLastRow(); r++) sheet.getRange(r, 11, 1, 4).setValues([['', '', '', '']]);
+  assert.deepEqual(header.slice(10, 14), ['preferred_batch', 'tag', 'tag_since', 'tags_before'], 'setup() made them here');
+  const later = header.slice(10).map(() => '');
+  for (let r = 1; r <= sheet.getLastRow(); r++) sheet.getRange(r, 11, 1, later.length).setValues([later]);
   b.context.onEdit({});
   assert.equal(as(b, asha, 'GET', '/home').body.user.tag, null);
   assert.equal(as(b, t, 'GET', '/teacher/students').status, 200);
   b.context.updateTo11();
-  assert.deepEqual(sheet.rows()[0].slice(10), ['preferred_batch', 'tag', 'tag_since', 'tags_before']);
+  assert.deepEqual(sheet.rows()[0].slice(10, 14), ['preferred_batch', 'tag', 'tag_since', 'tags_before']);
   assert.equal(as(b, asha, 'GET', '/home').body.user.tag, 'beginner');
 });
 

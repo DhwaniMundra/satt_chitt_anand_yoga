@@ -1,11 +1,12 @@
 """Drives the app on the emulator through adb, by the text on screen: tap, type, screenshot, record; and runs the dev
 backend the app talks to, with the data a tour needs.
 
-Used by capture_tour.py and two_phone_test.py. Needs `source scripts/env.sh` first (for the project's adb and node)
+Used by capture_tour.py, two_phone_test.py and eval_phone.py. Needs `source scripts/env.sh` first (for the project's adb and node)
 and a running emulator.
 """
 
 import contextlib
+import functools
 import json
 import os
 import re
@@ -13,12 +14,18 @@ import subprocess
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from typing import Callable
 from pathlib import Path
 
 PACKAGE = "com.sattchittanand.yoga"
 ROOT = Path(__file__).resolve().parents[1]
 TEACHER_NAME = json.loads((ROOT / "content" / "studio.json").read_text(encoding="utf-8"))["teacher"]["short"]["en"]
+RES = ROOT / "android" / "app" / "src" / "main" / "res"
+STUDENT_TABS = ("tab_today", "tab_practice", "tab_studio", "tab_ask", "tab_me")
+TEACHER_TABS = ("tab_insights", "tab_batches", "tab_students", "tab_library")
+LANGUAGES = {"en": "English", "hi": "हिन्दी", "mr": "मराठी"}
+DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")  # which the app writes in Marathi
 PORT = os.environ.get("PORT", "8000")  # the dev backend's port, as scripts/dev_backend.mjs reads it: set PORT when 8000 is taken
 BACKEND = f"http://localhost:{PORT}"  # the dev backend as this laptop sees it; the emulator reaches it at 10.0.2.2:<PORT>
 
@@ -109,6 +116,33 @@ def trouble(path: str | None = None, times: int = 1, **kind) -> None:
     urllib.request.urlopen(urllib.request.Request(BACKEND + "/dev/trouble", data=body), timeout=10).read()
 
 
+def drive(**network) -> dict:
+    """Sets the network of the dev backend's stand-in for Google Drive (kbps=800; drop="upload", after_kb=700; pages=2;
+    delay_ms=900: scripts/dev_drive.mjs), and gives what its files have served since the last call."""
+    request = urllib.request.Request(BACKEND + "/dev/drive", data=json.dumps(network).encode())
+    with urllib.request.urlopen(request, timeout=10) as answer:
+        return json.load(answer)
+
+
+@functools.cache
+def words(lang: str) -> dict[str, str]:
+    """The app's own words in "en", "hi" or "mr", by their names in its strings, as the screen shows them: to find a
+    thing on a screen in a language adb cannot type, or whose words may be rewritten."""
+    folder = RES / ("values" if lang == "en" else f"values-{lang}")
+    found = {}
+    for file in sorted(folder.glob("strings*.xml")):
+        for node in ET.parse(file).getroot().iter("string"):
+            found[node.get("name")] = re.sub(r"\\(['\"])", r"\1", "".join(node.itertext())).replace("\\n", "\n")
+    return found
+
+
+def word_lists(lang: str, start: str) -> dict[str, list[str]]:
+    """The app's lists of lines whose names begin with `start`, in one language, as the screen shows them."""
+    folder = RES / ("values" if lang == "en" else f"values-{lang}")
+    return {node.get("name"): [re.sub(r"\\(['\"])", r"\1", "".join(item.itertext())) for item in node.iter("item")]
+            for file in sorted(folder.glob("strings*.xml")) for node in ET.parse(file).getroot().iter("string-array") if node.get("name").startswith(start)}
+
+
 def adb(*args: str, capture: bool = True) -> str:
     return subprocess.run(["adb", *args], check=True, capture_output=capture, text=True).stdout if capture else ""
 
@@ -158,8 +192,7 @@ def find(text: str, timeout: float = 15, exact: bool = False, last: bool = False
     while True:
         matches = []
         for node, tappable in nodes():
-            label = node.get("text") or node.get("content-desc") or ""
-            if (label == text) if exact else (text in label):
+            if (label(node) == text) if exact else (text in label(node)):
                 matches.append((tappable, node))
         if matches:
             best = [node for tappable, node in matches if tappable] or [node for _, node in matches]
@@ -222,8 +255,9 @@ def type_text(value: str) -> None:
 
 
 def tap_under(anchor: str, label: str) -> None:
-    """Taps the first `label` below the element containing `anchor` (a reaction on one item's card, say), scrolling a
-    little at a time until both are on screen."""
+    """Taps the first `label` beside the element containing `anchor` or below it (an answer on one pose's card, say),
+    scrolling a little at a time until both are on screen. Both are words on the screen, or those of a picture or an
+    icon."""
     tap_xy(*center(under(anchor, lambda n: (n.get("text") or n.get("content-desc")) == label, label)))
 
 
@@ -235,11 +269,12 @@ def type_under(anchor: str, value: str) -> None:
 
 
 def under(anchor: str, wanted: Callable[[ET.Element], bool], what: str) -> ET.Element:
-    """The first element below the one containing `anchor` that is `wanted`, scrolling a little at a time."""
+    """The first element that is `wanted` in the row of the one containing `anchor`, or below it, scrolling a little at a
+    time."""
     for _ in range(12):
-        found = nodes()
-        tops = [center(n)[1] for n, _ in found if anchor in (n.get("text") or "")]
-        below = [(center(n)[1], n) for n, _ in found if tops and wanted(n) and center(n)[1] > tops[0]]
+        found = [n for n, _ in nodes()]
+        rows = [center(n)[1] - 20 for n in found if anchor in label(n)]  # two sizes of text in a row differ by a few pixels
+        below = [(center(n)[1], n) for n in found if rows and wanted(n) and anchor not in label(n) and center(n)[1] > rows[0]]
         if below:
             return min(below, key=lambda pair: pair[0])[1]
         adb("shell", "input", "swipe", "540", "1500", "540", "1000", "400")
@@ -250,6 +285,89 @@ def under(anchor: str, wanted: Callable[[ET.Element], bool], what: str) -> ET.El
 def back() -> None:
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     time.sleep(0.6)
+
+
+def tab(name: str) -> None:
+    """Opens a tab by its name, in any of the app's languages. What is open over the tabs (the teacher's pages, a
+    sheet) hides them, and is closed with the phone's Back first."""
+    for _ in range(6):
+        for lang in ("en", "hi", "mr"):
+            said = words(lang)
+            bar = next((names for names in ([said[t] for t in tabs] for tabs in (STUDENT_TABS, TEACHER_TABS)) if name in names), None)
+            here = [label(n) for n, _ in nodes()] if bar else []
+            if bar and all(each in here for each in bar):
+                tap(name, exact=True, last=True)  # the lowest: a screen's heading may have the same words
+                return
+        back()
+    raise TimeoutError(f"no tab '{name}' on screen")
+
+
+def set_language(to: str, now: str = "en", teacher: bool = False) -> None:
+    """Has the app, which speaks `now`, speak `to`: from the row on the student's Me tab or the teacher's Settings."""
+    said = words(now)
+    tab(said["tab_insights" if teacher else "tab_me"])
+    if teacher:
+        scroll_to_top()
+        tap(said["settings"], exact=True)
+    tap_scrolling(said["language"], exact=True)
+    tap(LANGUAGES[to], exact=True, last=True)
+    time.sleep(4)
+
+
+def tap_chip(text: str, among: str) -> None:
+    """Taps a chip in a row that goes on beyond the screen's edge, the row moved sideways until `text` shows. `among`:
+    the words of a chip in view, to tell where the row is."""
+    y = center(find(among))[1]
+    for swipe in (None, *[("900", "200")] * 4, *[("200", "900")] * 8):
+        if swipe:
+            adb("shell", "input", "swipe", swipe[0], str(y), swipe[1], str(y), "400")
+            time.sleep(0.8)
+        try:
+            return tap(text, timeout=1)
+        except TimeoutError:
+            pass
+    raise TimeoutError(f"no chip '{text}'")
+
+
+def is_on(node: ET.Element, root: ET.Element) -> bool:
+    """Whether a choice (an answer, a toggle, a segment) is on, as a screen reader hears it: said by the element that
+    holds its words, or by the nearest around it that can be chosen."""
+    parents = {child: parent for parent in root.iter() for child in parent}
+    while node is not None:
+        if node.get("checkable") == "true" or node.get("selected") == "true":
+            return node.get("checked") == "true" or node.get("selected") == "true"
+        node = parents.get(node)
+    return False
+
+
+def choose_time(at: datetime) -> None:
+    """Types a time of day into the app's dialog for one, just opened, as a hand does: the hour, which goes on to the
+    minutes by itself (after 1 it waits for a second digit), then the minutes, AM or PM, and OK."""
+    find("for hour")
+    for digit in f"{at:%I}":
+        type_text(digit)
+    if at.hour % 12 == 1:
+        tap("minute")
+    for digit in f"{at:%M}":
+        type_text(digit)
+    hide_keyboard()
+    tap(f"{at:%p}", exact=True)
+    tap("OK", exact=True)
+
+
+def give_media(file: Path) -> None:
+    """Puts a picture or a video in the phone's gallery, as the newest there."""
+    folder = "Movies" if file.suffix == ".mp4" else "Pictures"
+    adb("push", str(file), f"/sdcard/{folder}/{file.name}")
+    adb("shell", "touch", f"/sdcard/{folder}/{file.name}")
+    adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+    time.sleep(2)
+
+
+def pick_media(kind: str) -> None:
+    """Chooses the newest "Photo" or "Video" in Android's own picker, opened by the app."""
+    tap(f"{kind} taken on", timeout=20)
+    time.sleep(2)
 
 
 def keyboard_open() -> bool:
@@ -520,6 +638,62 @@ def frame(start: str | None, through: str) -> None:
         at = layout.add(target)
     print(f"frame: '{start}' to '{through}' stopped {at - target} px from its place")
 
+
+# ---- the Ask tab ----
+
+def own_asana(number: str, lang: str, password: str = "demo123") -> str:
+    """The name on the chip that asks about the student's own asana: the first of theirs, as the server orders them."""
+    token = call("POST", "/auth/login", body={"phone": number, "password": password})["token"]
+    first = call("GET", "/me/asanas", token)["items"][0]["item"]
+    item = next(i for i in call("GET", f"/curricula?lang={lang}", token)["library"] if i["key"] == first)
+    return item["name"] if lang == "en" else item["sanskrit"]
+
+
+def conversation() -> list[str]:
+    """All the Ask tab's chat shows once a reply is there, from its top to its end: the words, and those of a picture (the
+    plant of an answer). The question is the first. The app shows a reply from its start, so the chat is first moved down
+    to the question."""
+    clear = {words(lang)["chat_clear"] for lang in LANGUAGES}
+
+    root = ET.fromstring(hierarchy())
+    # Its place: between the button that clears it and the row of chips.
+    top = next(bounds(n)[3] for n in root.iter() if label(n) in clear)
+    bottom = next(bounds(n)[1] for n in root.iter() if n.get("class") == "android.widget.HorizontalScrollView")
+
+    def shown(root: ET.Element) -> list[str]:
+        return [label(n) for n in root.iter() if label(n) and bounds(n)[1] >= top and bounds(n)[3] <= bottom]
+
+    def move(down: bool) -> list[str]:
+        """Moves the chat by half of its place, with a finger beside its cards, and gives what it then shows."""
+        ends = [bottom - 60, top + (bottom - top) // 2]
+        start, end = ends if down else ends[::-1]
+        adb("shell", "input", "swipe", "30", str(start), "30", str(end), "600")
+        time.sleep(1)
+        return shown(ET.fromstring(hierarchy()))
+
+    seen = shown(root)
+    if not any(n.get("scrollable") == "true" and top <= bounds(n)[1] < bottom for n in root.iter()):
+        return seen  # all of it is in view
+    while (above := move(down=False)) != seen:
+        seen = above
+    while (now := move(down=True)) != seen[-len(now):]:
+        # What was in view before and still is: the most lines that match, a line cut off at either edge apart.
+        n, lost, cut = max(((n, -lost, -cut) for lost in range(3) for cut in range(3) for n in range(1, min(len(seen) - lost, len(now) - cut) + 1)
+                            if seen[len(seen) - lost - n:len(seen) - lost] == now[cut:cut + n]), default=(0, 0, 0))
+        seen = seen[:len(seen) + lost] + now[n - cut:]
+    return seen
+
+
+def clear_chat(lang: str = "en") -> None:
+    """Clears the chat, which the app asks about first."""
+    said = words(lang)
+    tap(said["chat_clear"], exact=True)
+    find(said["chat_clear_ask"])
+    tap(said["chat_clear"], exact=True, last=True)
+    find(said["sadhana_hello"])
+
+
+# ---- the phone ----
 
 def screenshot(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)

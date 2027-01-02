@@ -121,7 +121,7 @@ test('a shared note reaches the teacher, and only that note', () => {
   const notes = b.call('GET', '/teacher/shared', { token: t.token }).body.shared;
   assert.deepEqual(notes.map((n) => [n.user_id, n.name, n.text]),
     [[one.user.id, 'Student One', 'Sore wrist'], [one.user.id, 'Student One', 'My left knee hurts in Vajrasana.']]); // newest first
-  assert.deepEqual(Object.keys(notes[0]), ['id', 'user_id', 'name', 'text', 'created_at']);
+  assert.deepEqual(Object.keys(notes[0]), ['id', 'user_id', 'student_id', 'name', 'text', 'created_at']);
   assert.equal(b.call('GET', '/teacher/shared', { token: one.token }).status, 403); // students cannot read them
 });
 

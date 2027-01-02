@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The teacher's video clips. -->
+<resources>
+    <string name="clip_of">Video: %1$s</string>
+    <string name="animation_of">Animation: %1$s</string>
+    <string name="animation">Animation</string>
+    <string name="clip_preview">The video you chose</string>
+    <string name="clip_play">Play</string>
+    <string name="clip_pause">Pause</string>
+    <string name="clip_playing">Playing</string>
+    <string name="clip_paused">Paused</string>
+    <string name="clip_sound_on">Turn the sound on</string>
+    <string name="clip_sound_off">Turn the sound off</string>
+    <string name="clip_failed">The video did not play. Check your internet and tap play again.</string>
+    <string name="clip_keep">Keep on this phone</string>
+    <string name="clip_downloading">Downloading: %1$d%%</string>
+    <string name="clip_kept">On this phone: plays without internet</string>
+    <string name="clip_remove">Remove from this phone</string>
+    <string name="clip_delete_title">Delete this video?</string>
+    <string name="clip_delete_body">Students will not see it any more. The file stays in the trash of the studio\'s Google Drive for 30 days.</string>
+    <string name="clip_starts">Starts at %1$s</string>
+    <string name="clip_upload">Upload</string>
+    <string name="clip_finishing">Almost done</string>
+    <string name="err_drive_full">The studio\'s Google Drive is full. Make some room there, then try again.</string>
+    <string name="err_drive_failed">Google Drive did not answer as it should. Please try again in a minute.</string>
+    <string name="err_clip_not_arrived">The video did not arrive whole. Please try again.</string>
+    <string name="err_clip_unreadable">This video could not be prepared. Please choose another.</string>
+    <string name="err_clip_gone">This video is not there any more.</string>
+    <string name="err_bad_photo">This photo could not be used. Please choose another.</string>
+</resources>

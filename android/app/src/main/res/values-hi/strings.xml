@@ -16,7 +16,6 @@
     <string name="group_code_help">कोड नहीं है? %1$s से पूछें।</string>
     <string name="teacher_code">शिक्षक कोड</string>
     <string name="back">वापस</string>
-    <string name="role_student">विद्यार्थी</string>
 
     <string name="err_bad_phone">कृपया सही फ़ोन नंबर डालें।</string>
     <string name="err_bad_login">नंबर या पासवर्ड गलत है।</string>
@@ -38,39 +37,52 @@
 
     <string name="tab_today">आज</string>
     <string name="tab_practice">अभ्यास</string>
+    <string name="tab_studio">स्टूडियो</string>
     <string name="tab_ask">पूछें</string>
     <string name="tab_me">मैं</string>
     <string name="tab_students">विद्यार्थी</string>
+    <string name="tab_batches">बैच</string>
     <string name="tab_insights">जानकारी</string>
+    <string name="tab_library">लाइब्रेरी</string>
+    <string name="name_means">नाम का अर्थ</string>
+    <string name="teacher_photo">%1$s योग करते हुए</string>
+    <string name="photo_yours">आपकी फ़ोटो</string>
+    <string name="photo_none">अभी फ़ोटो नहीं है</string>
+    <string name="photo_add">फ़ोटो जोड़ें</string>
+    <string name="photo_change">फ़ोटो बदलें</string>
+    <string name="photo_choose">दूसरी फ़ोटो चुनें</string>
+    <string name="photo_remove">फ़ोटो हटाएँ</string>
+    <string name="photo_move">फ़ोटो को खींचकर सही जगह लाएँ।</string>
+    <string name="photo_zoom">फ़ोटो का आकार</string>
+    <string name="photo_use">यह फ़ोटो लगाएँ</string>
+    <string name="photo_unreadable">यह फ़ोटो खुल नहीं पाई। कृपया दूसरी चुनें।</string>
 
     <string name="greeting">नमस्ते, %1$s</string>
     <string name="next_class">अगली कक्षा</string>
+    <string name="in_time">%1$s में</string>
     <string name="today">आज</string>
     <string name="tomorrow">कल</string>
     <string name="today_mid">आज</string>
     <string name="tomorrow_mid">कल</string>
     <string name="minutes">%1$d मिनट</string>
     <string name="live_now">अभी लाइव</string>
-    <string name="starts_in">%1$s में शुरू</string>
     <string name="join_class">कक्षा में जुड़ें</string>
-    <string name="link_soon">कक्षा का लिंक कक्षा से पहले यहाँ दिखेगा।</string>
+    <string name="link_soon">कक्षा का लिंक यहाँ दिखेगा।</string>
     <string name="checked_in">आपने चेक-इन कर लिया ✓</string>
     <string name="pending_title">%1$s की प्रतीक्षा</string>
-    <string name="your_batch">आपका बैच: %1$s</string>
-    <string name="batch_since">%1$s · %2$s से</string>
-    <string name="place_in_batch">बैच चुनें</string>
-    <string name="approve_into">%1$s में मंज़ूर करें</string>
-    <string name="move_batch">बैच बदलें</string>
-    <string name="move_to">%1$s में भेजें</string>
-    <string name="batch_note">समीक्षा के लिए नोट (वैकल्पिक)</string>
-    <string name="take_back">वापस लें</string>
     <string name="intake_title">आपके बारे में</string>
+    <string name="about_short">उम्र, खाना, दर्द</string>
+    <string name="about_you_help">%1$s के लिए। हर जवाब वैकल्पिक है।</string>
     <string name="tell_about_you">%1$s को अपने बारे में बताएँ (वैकल्पिक)</string>
     <string name="change_about_you">%1$s को जो बताया, उसे बदलें या उसमें जोड़ें</string>
-    <string name="about_me">मेरे बारे में, %1$s के लिए</string>
     <string name="age">उम्र</string>
     <string name="height_cm">लंबाई (से.मी.)</string>
     <string name="weight_kg">वज़न (कि.ग्रा.)</string>
+    <string name="height">लंबाई</string>
+    <string name="weight">वज़न</string>
+    <string name="food">खाना</string>
+    <string name="pain">दर्द</string>
+    <string name="poses">आसन</string>
     <string name="food_title">आप क्या खाते हैं</string>
     <string name="food_vegetarian">शाकाहारी</string>
     <string name="food_eggetarian">अंडाहारी</string>
@@ -86,15 +98,10 @@
     <string name="pain_other">अन्य</string>
     <string name="pain_note_hint">क्या दर्द होता है, और कब (वैकल्पिक)</string>
     <string name="assessment_title">कुछ आसन आज़माएँ</string>
-    <string name="assessment_help">हर आसन धीरे से, दीवार या कुर्सी के पास करें। दर्द हो तो रुकें, और जो न हो सके उसे छोड़ दें।</string>
-    <string name="intake_consent">ये जवाब %1$s के पास जाते हैं। हर जवाब वैकल्पिक है: जो चाहें बताएँ, अभी या बाद में।</string>
+    <string name="assessment_help">आराम से, दीवार या कुर्सी के पास। दर्द हो तो रुकें, और जो न हो सके छोड़ दें।</string>
+    <string name="intake_consent">ये जवाब %1$s के पास जाते हैं। हर जवाब वैकल्पिक है।</string>
     <string name="send_to">%1$s को भेजें</string>
     <string name="intake_thanks">धन्यवाद। %1$s अब आपके जवाब देख सकते हैं।</string>
-    <string name="intake_pain">दर्द: %1$s</string>
-    <string name="intake_none">अभी अपने बारे में कोई जवाब नहीं</string>
-    <string name="intake_meals">खाना: %1$s</string>
-    <string name="see_all">सब देखें</string>
-    <string name="open_group">कक्षा का ग्रुप खोलें</string>
     <string name="how_feel_before">अभी आप कैसा महसूस कर रहे हैं?</string>
     <string name="how_feel_after">कक्षा पूरी! अब आप कैसा महसूस कर रहे हैं?</string>
     <string name="how_did_it_go">कैसा रहा?</string>
@@ -103,14 +110,25 @@
     <string name="change_until">%1$s तक बदल सकते हैं</string>
     <string name="change">बदलें</string>
     <string name="after_class_help">हर एक पर एक टैप; जो चाहें छोड़ दें।</string>
-    <string name="reaction_1">अभी नहीं</string>
+    <string name="reaction_1">सीख रहे हैं</string>
     <string name="reaction_2">मेहनत से</string>
     <string name="reaction_3">स्थिर</string>
     <string name="reaction_4">सहज</string>
     <string name="pain_flag">खिंचाव या दर्द हुआ</string>
     <string name="add_note">नोट जोड़ें</string>
     <string name="done">हो गया</string>
-    <string name="sequence">क्रम</string>
+    <string name="sequence_today">आज का क्रम</string>
+    <string name="sequence_next">अगली कक्षा का क्रम</string>
+    <plurals name="steps">
+        <item quantity="one">%d चरण</item>
+        <item quantity="other">%d चरण</item>
+    </plurals>
+    <plurals name="steps_to_open">
+        <item quantity="one">%d चरण · देखने के लिए टैप करें</item>
+        <item quantity="other">%d चरण · देखने के लिए किसी पर टैप करें</item>
+    </plurals>
+    <string name="benefits">फ़ायदे</string>
+    <string name="cautions">सावधानियाँ</string>
     <string name="show_all">सभी %1$d देखें</string>
     <string name="show_less">कम दिखाएँ</string>
     <string name="mood_1">बहुत खराब</string>
@@ -119,20 +137,67 @@
     <string name="mood_4">अच्छा</string>
     <string name="mood_5">बहुत अच्छा</string>
     <string name="skip">छोड़ें</string>
+    <string name="next_days">आपके अगले 7 दिन</string>
+    <string name="class_group">कक्षा का ग्रुप</string>
+    <string name="calendar">कैलेंडर</string>
+    <string name="reminder">रिमाइंडर</string>
+    <string name="class_reminder">कक्षा का रिमाइंडर</string>
+    <string name="add_photo_details">अपनी फ़ोटो और जानकारी जोड़ें</string>
+    <string name="add_photo">अपनी फ़ोटो जोड़ें</string>
+    <string name="add_details">अपनी जानकारी जोड़ें</string>
+    <string name="close">बंद करें</string>
 
-    <string name="first_class_free">पहली कक्षा निःशुल्क है।</string>
 
 
     <string name="ask_title">अभ्यास साथी</string>
-    <string name="ask_hint">अपना प्रश्न लिखें…</string>
+    <string name="sadhana">साधना</string>
+    <string name="sadhana_hello">नमस्ते, मैं साधना हूँ।</string>
+    <string name="sadhana_who">मैं एक AI हूँ और आपके फ़ोन पर ही चलती हूँ। अपने अभ्यास के बारे में मुझसे पूछिए।</string>
+    <string name="sadhana_is">आपके फ़ोन पर AI</string>
+    <string name="sadhana_download">वाई-फ़ाई पर डाउनलोड करें</string>
+    <string name="sadhana_size">2.6 GB, एक बार</string>
+    <string name="chat_stays">आपकी चैट इसी फ़ोन पर रहती है</string>
+    <string name="not_medical">सामान्य जानकारी, चिकित्सा सलाह नहीं</string>
+    <string name="sadhana_downloading">साधना डाउनलोड हो रही है</string>
+    <string name="download_so_far">%2$s में से %1$s</string>
+    <string name="download_continues_tell">आप ऐप बंद कर सकते हैं। डाउनलोड चलता रहेगा, और तैयार होने पर हम आपको बताएँगे।</string>
+    <string name="download_continues">आप ऐप बंद कर सकते हैं। डाउनलोड चलता रहेगा।</string>
+    <string name="tell_when_ready">तैयार होने पर मुझे बताएँ</string>
+    <string name="waiting_wifi">वाई-फ़ाई का इंतज़ार है</string>
+    <string name="waiting_network">इंटरनेट का इंतज़ार है</string>
+    <string name="use_mobile_data">मोबाइल डेटा से करें</string>
+    <string name="download_checking">डाउनलोड की जाँच हो रही है</string>
+    <string name="sadhana_almost">बस थोड़ी देर</string>
+    <string name="sadhana_starting">साधना तैयार हो रही है</string>
+    <string name="sadhana_starting_help">पहली बार में एक-दो मिनट लगते हैं।</string>
+    <string name="sadhana_memory">साधना को ज़्यादा मेमोरी चाहिए</string>
+    <string name="sadhana_memory_help">वह एक AI है जो फ़ोन पर ही चलती है, और इसके लिए 6 GB मेमोरी चाहिए। इस फ़ोन में %1$s है।</string>
+    <string name="sadhana_cloud">ऐसे फ़ोन के लिए सुविधा आ रही है।</string>
+    <string name="no_space">जगह कम है</string>
+    <string name="no_space_help">साधना को इस फ़ोन पर लगभग 3.6 GB खाली जगह चाहिए।</string>
+    <string name="download_wrong">डाउनलोड ठीक से नहीं हुआ</string>
+    <string name="download_wrong_help">उसकी जगह कोई और फ़ाइल आई। कृपया बाद में फिर कोशिश करें।</string>
+    <string name="download_stopped">डाउनलोड रुक गया</string>
+    <string name="download_stopped_help">इंटरनेट देखें, फिर कोशिश करें।</string>
+    <string name="sadhana_no_start">साधना शुरू नहीं हो सकी</string>
+    <string name="sadhana_no_start_help">ऐप बंद करके फिर खोलें।</string>
+    <string name="sadhana_ready">साधना तैयार है</string>
+    <string name="sadhana_ready_help">अपने अभ्यास के बारे में उनसे पूछिए।</string>
+    <string name="sadhana_download_title">साधना, आपकी अभ्यास साथी</string>
+    <string name="sadhana_download_note">आपके फ़ोन के लिए, एक बार</string>
+    <string name="ask_hint">साधना से पूछिए…</string>
     <string name="ask_send">भेजें</string>
-    <string name="ask_disclaimer">इसे आपकी कक्षाएँ और आपका मूड पता है, और वह भी जो आप इसे याद रखने को कहें। स्टूडियो के नोट्स से सामान्य जानकारी, चिकित्सा सलाह नहीं।</string>
-    <string name="sugg_1">इस हफ्ते मेरी प्रैक्टिस कैसी रही?</string>
-    <string name="sugg_2">कमर दर्द के लिए योग?</string>
-    <string name="sugg_3">मेरी अगली कक्षा कब है?</string>
-    <string name="sugg_4">सत्·चित्·आनन्द का अर्थ क्या है?</string>
+    <string name="ask_disclaimer">चिकित्सा सलाह नहीं। दर्द हो तो %1$s या डॉक्टर से पूछिए।</string>
+    <string name="sugg_class">मेरी अगली कक्षा?</string>
+    <string name="sugg_class_ask">मेरी अगली कक्षा कब है?</string>
+    <string name="sugg_knee">घुटने में दर्द?</string>
+    <string name="sugg_knee_ask">घुटने के दर्द के लिए योग?</string>
+    <string name="sugg_week">मेरा हफ़्ता?</string>
+    <string name="sugg_week_ask">इस हफ्ते मेरी प्रैक्टिस कैसी रही?</string>
     <string name="sugg_asana">मेरा %1$s कैसा चल रहा है?</string>
     <string name="chat_clear">साफ़ करें</string>
+    <string name="chat_clear_ask">यह चैट मिटाएँ?</string>
+    <string name="chat_clear_help">यह सिर्फ़ इसी फ़ोन पर है और वापस नहीं आएगी।</string>
     <string name="tool_practice">आपका अभ्यास देखा</string>
     <string name="tool_progress">उस आसन को देखा</string>
     <string name="tool_schedule">कक्षाओं का समय देखा</string>
@@ -140,38 +205,68 @@
     <string name="tool_saved">एक नोट सेव किया</string>
     <string name="tool_memory">आपके नोट्स पढ़े</string>
     <string name="urgent_label">कृपया तुरंत मदद लें</string>
+    <string name="care_title">यह करने से पहले</string>
+    <string-array name="care_back">
+        <item>पवनमुक्तासन (घुटने छाती तक) और सेतुबन्धासन: पीठ के दर्द या अकड़न में केवल कक्षा में, शिक्षक के साथ करें। गर्भावस्था में, या स्लिप डिस्क, सायटिका, गर्दन या पीठ में चोट, उच्च रक्तचाप, हृदय रोग, हर्निया या पेट का अल्सर हो तो दोनों न करें।</item>
+        <item>पीठ में दर्द हो, या स्लिप डिस्क या सायटिका हो, तो सूर्य नमस्कार, शशांकासन, त्रिकोणासन, उल्टे आसन, आगे गहरा झुकना, गहरे मोड़ और ज़ोर से पीछे झुकना भी न करें। स्लिप डिस्क हो तो कपालभाति और भस्त्रिका भी न करें; पीठ में चोट हो तो भुजंगासन भी न करें। पालथी मारकर नहीं, कुर्सी पर बैठें। कुछ भी दुखे तो रुक जाएँ।</item>
+        <item>तेज़ या अचानक दर्द हो, दर्द पैर में उतरे, सुन्नपन, झनझनाहट, कमज़ोरी या बुखार हो, या गिरने या चोट के बाद दर्द हो: कोई आसन न करें, और डॉक्टर को दिखाएँ। दोनों पैरों में कमज़ोरी या सुन्नपन हो, या पेशाब या शौच करने में दिक्कत हो: तुरंत अस्पताल जाएँ या 112 पर कॉल करें।</item>
+    </string-array>
+    <string-array name="care_knees">
+        <item>घुटनों में दर्द या गठिया हो तो वज्रासन, शशांकासन, पद्मासन और उत्कटासन न करें; गठिया हो तो वृक्षासन भी न करें। वीरभद्रासन में आगे का घुटना थोड़ा ही मोड़ें। पालथी में बैठने से दर्द हो तो कुर्सी पर बैठें।</item>
+        <item>कोई जोड़ सूज जाए, बहुत दुखे, या अभ्यास के बाद दुखे: रुक जाएँ, और डॉक्टर को दिखाएँ।</item>
+    </string-array>
+    <string-array name="care_neck">
+        <item>शीर्षासन, सर्वांगासन और हलासन: केवल शिक्षक के साथ, अकेले कभी नहीं। गर्भावस्था और मासिक धर्म में, या गर्दन या पीठ में दर्द, उच्च रक्तचाप, हृदय रोग या काला मोतिया हो तो न करें।</item>
+        <item>गर्दन में दर्द हो तो सिर को दोनों ओर झुकाना, शशांकासन, मत्स्यासन, आगे गहरा झुकना और ज़ोर से पीछे झुकना भी न करें; सिर कभी पीछे न गिराएँ। गर्दन में चोट हो तो सेतुबन्धासन भी न करें। कंधा जकड़ा हो तो बाँहें ऊपर न उठाएँ। दुखे तो रुक जाएँ।</item>
+        <item>गर्दन में तेज़ या अचानक दर्द हो, बाँह में सुन्नपन, झनझनाहट या कमज़ोरी हो, या चोट के बाद दर्द हो: कोई आसन न करें, और डॉक्टर को दिखाएँ।</item>
+    </string-array>
+    <string-array name="care_heart">
+        <item>उच्च रक्तचाप या हृदय रोग हो तो सिर नीचे वाले आसन (शशांकासन भी), सूर्य नमस्कार, सेतुबन्धासन, पवनमुक्तासन, ज़ोर से पीछे झुकने वाले आसन, कपालभाति और भस्त्रिका न करें, और साँस कभी न रोकें।</item>
+        <item>हृदय रोग हो तो भ्रामरी डॉक्टर की सहमति से ही करें। उच्च रक्तचाप हो तो भुजंगासन केवल शिक्षक के साथ करें, और वृक्षासन में हाथ छाती के सामने रखें। लकवे (स्ट्रोक) के बाद भी कपालभाति और भस्त्रिका न करें।</item>
+        <item>कम रक्तचाप हो तो उज्जायी, शीतली और धनुरासन न करें, और शवासन या योगनिद्रा से पहले शिक्षक से पूछें।</item>
+        <item>शुरू करने से पहले डॉक्टर से पूछें। सीने में दर्द या दबाव, बेहोशी या साँस की बहुत तकलीफ़ हो: रुक जाएँ, और तुरंत 112 पर कॉल करें।</item>
+    </string-array>
+    <string-array name="care_pregnancy">
+        <item>डॉक्टर की सहमति हो तभी अभ्यास करें, और शिक्षक को बताएँ कि आप गर्भवती हैं।</item>
+        <item>पेट के बल वाले आसन, सेतुबन्धासन जैसे पीछे झुकने वाले आसन, आगे गहरा झुकना, मोड़, उल्टे आसन, पैर उठाने वाले आसन, पवनमुक्तासन, सूर्य नमस्कार, कपालभाति और भस्त्रिका न करें, और साँस कभी न रोकें। कूदने और शरीर के ज़्यादा गर्म होने से बचें। तीसरे महीने के बाद पीठ के बल नहीं, बाईं करवट लेटें। आख़िरी महीनों में संतुलन वाले आसन न करें।</item>
+        <item>दर्द, ख़ून आना, चक्कर, पानी जाना, या बच्चे की हलचल कम होना: रुक जाएँ, और तुरंत डॉक्टर को कॉल करें।</item>
+    </string-array>
+    <string-array name="care_periods">
+        <item>मासिक धर्म में शीर्षासन, सर्वांगासन, हलासन, वक्रासन, कपालभाति और भस्त्रिका न करें; भारी लगे तो सूर्य नमस्कार भी न करें।</item>
+        <item>किसी आसन से दर्द हो या चक्कर आए तो रुक जाएँ। बहुत ज़्यादा ख़ून आए या तेज़ दर्द हो: डॉक्टर को दिखाएँ।</item>
+    </string-array>
+    <string-array name="care_surya_namaskar">
+        <item>गर्भावस्था में, या उच्च रक्तचाप, हृदय रोग, पीठ दर्द, स्लिप डिस्क, सायटिका, हर्निया, बुखार, या पीठ या कलाई में हाल की चोट हो तो सूर्य नमस्कार न करें। मासिक धर्म में भारी लगे तो भी न करें।</item>
+        <item>तेज़ दर्द हो, चक्कर आए या साँस ज़्यादा फूले तो रुक जाएँ। सीने में दर्द या दबाव, बेहोशी या साँस की बहुत तकलीफ़ हो: तुरंत 112 पर कॉल करें।</item>
+    </string-array>
+    <string-array name="care_pranayama">
+        <item>कपालभाति और भस्त्रिका: केवल शिक्षक की देखरेख में। गर्भावस्था और मासिक धर्म में, लकवे (स्ट्रोक) या पेट के हाल के ऑपरेशन के बाद, या उच्च रक्तचाप, हृदय या फेफड़ों का रोग, मिर्गी, माइग्रेन, चक्कर की समस्या, नकसीर, काला मोतिया, दिमाग का ट्यूमर, हर्निया, पेट का अल्सर, स्लिप डिस्क या कान का संक्रमण हो तो दोनों न करें।</item>
+        <item>गर्भावस्था में, या उच्च रक्तचाप, हृदय या फेफड़ों का रोग हो तो साँस कभी न रोकें। कान या नाक में संक्रमण हो तो भ्रामरी न करें; हृदय रोग हो तो डॉक्टर की सहमति के बिना न करें। कम रक्तचाप हो तो उज्जायी और शीतली न करें। काला मोतिया हो तो उज्जायी में साँस बिना आवाज़ के छोड़ें।</item>
+        <item>चक्कर आए, घबराहट हो या साँस फूले तो रुक जाएँ, और सामान्य साँस लें। सीने में दर्द या दबाव, बेहोशी या साँस की बहुत तकलीफ़ हो: तुरंत 112 पर कॉल करें।</item>
+    </string-array>
+    <string-array name="care_any_pose">
+        <item>गर्भावस्था, मधुमेह या उच्च रक्तचाप हो, हृदय, पीठ, गर्दन या जोड़ों की तकलीफ़ हो, या हाल में गिरे हों या ऑपरेशन हुआ हो? नया आसन करने से पहले डॉक्टर और शिक्षक से पूछें।</item>
+        <item>दर्द हो, चक्कर आए या कँपकँपी लगे तो रुक जाएँ। सीने में दर्द या दबाव, बेहोशी या साँस की बहुत तकलीफ़ हो: तुरंत 112 पर कॉल करें।</item>
+    </string-array>
 
-    <string name="my_practice">मेरा अभ्यास</string>
     <string name="classes_joined">कक्षाएँ</string>
-    <string name="streak">लगातार कक्षाएँ</string>
+    <string name="streak">लगातार</string>
+    <string name="streak_spoken">लगातार कक्षाएँ</string>
     <string name="mood_lift">मूड में सुधार</string>
-    <string name="mood_lift_help">कक्षा के बाद आप औसतन कितना बेहतर महसूस करते हैं (−4 से +4)।</string>
-    <string name="my_month">मेरा महीना</string>
+    <string name="mood_lift_spoken">मूड में सुधार: कक्षा के बाद आप कितना बेहतर महसूस करते हैं, −4 से +4</string>
     <string name="previous_month">पिछला महीना</string>
     <string name="next_month">अगला महीना</string>
     <string name="month_empty">इस महीने कुछ दर्ज नहीं है।</string>
     <string name="mark_class">कक्षा</string>
     <string name="mark_alone">स्वयं अभ्यास</string>
     <string name="mark_strain">खिंचाव या दर्द</string>
-    <string name="strain_in">खिंचाव या दर्द: %1$s</string>
-    <plurals name="month_classes">
-        <item quantity="one">%d कक्षा</item>
-        <item quantity="other">%d कक्षाएँ</item>
-    </plurals>
-    <plurals name="month_alone">
-        <item quantity="one">%d बार स्वयं अभ्यास</item>
-        <item quantity="other">%d बार स्वयं अभ्यास</item>
-    </plurals>
-    <plurals name="month_strain">
-        <item quantity="one">%d दिन खिंचाव या दर्द</item>
-        <item quantity="other">%d दिन खिंचाव या दर्द</item>
-    </plurals>
-    <string name="memory_title">मेरे स्वास्थ्य नोट्स</string>
-    <string name="privacy">%1$s आपका नाम और नंबर, आपका माँगा हुआ बैच, अपने बारे में वे जवाब जो आप देना चाहें (उम्र, लंबाई, वज़न, खाना, दर्द, और आसन कैसे लगे), और आपका अभ्यास देखते हैं: चेक-इन, मूड, कक्षा में और स्वयं अभ्यास में हर आसन कैसा रहा और उस पर आपके नोट्स, और आपके सुझाव। आपकी Gemma चैट और स्वास्थ्य नोट्स इसी फ़ोन पर रहते हैं, जब तक आप कोई नोट साझा न करें। स्टूडियो के डैशबोर्ड पर ये जवाब सिर्फ़ गिनती में दिखते हैं। कक्षा के रिमाइंडर और आपके कैलेंडर की एंट्री इसी फ़ोन पर बनते हैं: इनके बारे में कुछ भी स्टूडियो को नहीं जाता।</string>
-    <string name="memory_empty">अभी कोई नोट नहीं। नीचे लिखें, जैसे कोई पुरानी चोट जिसके बारे में %1$s को पता होना चाहिए।</string>
+    <string name="memory_title">स्वास्थ्य नोट्स</string>
+    <string name="notes_help">सिर्फ़ इसी फ़ोन पर, जब तक आप %1$s से साझा न करें।</string>
+    <string name="privacy">%1$s आपकी जानकारी, फ़ोटो और अभ्यास देखते हैं; ये स्टूडियो की Google Sheet में रहते हैं। चैट इसी फ़ोन पर रहती है; स्वास्थ्य नोट्स भी, जब तक आप साझा न करें।</string>
     <string name="note_hint">जैसे: वज्रासन में मेरे बाएँ घुटने में दर्द होता है</string>
+    <string name="send_feedback">सुझाव भेजें</string>
+    <string name="feedback_help">हम क्या बेहतर करें? इसे %1$s पढ़ते हैं।</string>
     <string name="forget_note">भूल जाएँ</string>
-    <string name="feedback_title">हम क्या बेहतर करें?</string>
     <string name="feedback_hint">क्या अच्छा लगा? क्या मुश्किल था?</string>
     <string name="send">भेजें</string>
     <string name="feedback_thanks">धन्यवाद! हर सुझाव अगले संस्करण को आकार देता है।</string>
@@ -179,49 +274,18 @@
     <string name="save">सेव करें</string>
     <string name="logout">लॉग आउट</string>
 
-    <string name="classes_title">आपकी कक्षाएँ</string>
-    <string name="meet_link">Google Meet लिंक</string>
-    <string name="uses_standing_link">बैच का रोज़ का लिंक लगा है</string>
-    <string name="no_link_yet">अभी लिंक नहीं है</string>
-    <plurals name="joined_count">
-        <item quantity="one">%d जुड़ा</item>
-        <item quantity="other">%d जुड़े</item>
-    </plurals>
-    <string name="settings_title">कक्षा लिंक और ग्रुप</string>
-    <string name="standing_link">हर बैच का रोज़ का Meet लिंक</string>
-    <string name="standing_link_help">बैच की जिस कक्षा का अपना लिंक नहीं, उसमें यही लगेगा।</string>
-    <string name="group_link">कक्षा के ग्रुप का लिंक (वैकल्पिक)</string>
-    <string name="group_code_label">ग्रुप कोड</string>
-    <string name="invite_students">विद्यार्थियों को बुलाएँ</string>
-    <string name="new_code">नया कोड</string>
     <string name="saved">सेव हो गया</string>
     <string name="saving">सेव हो रहा है…</string>
     <string name="not_sent">अभी भेजा नहीं गया: ऑनलाइन होने पर अपने आप चला जाएगा।</string>
+    <string name="solo_not_sent">आपका अभ्यास यहाँ सहेजा है, और ऑनलाइन होते ही चला जाएगा।</string>
     <string name="students_title">विद्यार्थी</string>
-    <string name="waiting">इंतज़ार में</string>
-    <string name="approved">मंज़ूर</string>
-    <string name="removed">हटाए गए</string>
-    <string name="remove">हटाएँ</string>
-    <string name="new_password">नया पासवर्ड</string>
-    <string name="new_password_is">%1$s का नया पासवर्ड: %2$s</string>
-    <string name="no_students">अभी कोई विद्यार्थी नहीं। उन्हें इनवाइट भेजें।</string>
-    <string name="insights_title">कक्षाएँ कैसी चल रही हैं</string>
-    <string name="avg_lift">औसत मूड सुधार</string>
-    <plurals name="pairs">
-        <item quantity="one">%d पहले-और-बाद के चेक-इन से</item>
-        <item quantity="other">%d पहले-और-बाद के चेक-इन से</item>
-    </plurals>
-    <string name="last_two_weeks">पिछले दो सप्ताह</string>
     <string name="before">पहले</string>
     <string name="after">बाद में</string>
-    <string name="what_students_said">विद्यार्थियों ने क्या कहा</string>
-    <string name="no_data">अभी कोई चेक-इन नहीं।</string>
-    <string name="curriculum">पाठ्यक्रम</string>
     <string name="review_title">कक्षा कैसी रही</string>
-    <string name="review_open">हर आसन कैसा रहा</string>
     <string name="review_counts">%1$d जुड़े · %2$d ने बताया कैसा रहा</string>
     <string name="review_empty">अभी किसी ने नहीं बताया कि कैसा रहा।</string>
-    <string name="each_item">हर आसन कैसा चल रहा है</string>
+    <string name="each_item">हर आसन कैसा रहा</string>
+    <string name="all">सभी</string>
     <string name="no_items">कक्षा के बाद बताएँ कि हर आसन कैसा रहा; वह यहाँ दिखेगा।</string>
     <string name="loading">लोड हो रहा है…</string>
     <string name="signing_in">साइन इन हो रहा है…</string>
@@ -241,21 +305,20 @@
     <string name="since">%1$s से</string>
     <string name="each_time">हर बार</string>
     <string name="practise_alone">स्वयं अभ्यास करें</string>
-    <string name="solo_help">क्या अभ्यास करना है चुनें, फिर एक-एक करके करें: स्टॉपवॉच से समय देखें और बताएँ कि कैसा रहा। पूरा करने पर यह सहेजा जाता है।</string>
-    <string name="repeat_last">अपनी पिछली कक्षा दोहराएँ: %1$s</string>
-    <string name="repeat_sequence">या पूरा क्रम</string>
-    <string name="choose_items">या आसन चुनें</string>
+    <string name="practise_alone_help">आसन चुनें और शुरू करें</string>
+    <string name="last_class">पिछली कक्षा</string>
     <string name="search_library">नाम से खोजें</string>
-    <string name="search_none">इस नाम का कोई और आसन नहीं मिला। जो सूची में पहले से है, वह यहाँ नहीं दिखता।</string>
+    <string name="search_clear">खोज मिटाएँ</string>
+    <string name="search_none">इस नाम का कोई और आसन नहीं।</string>
     <string name="type_asana">आसन</string>
     <string name="type_pranayama">प्राणायाम</string>
     <string name="type_meditation">ध्यान</string>
     <string name="start_count">शुरू करें (%1$d)</string>
-    <string name="your_list">आपकी सूची</string>
     <string name="item_of">%2$d में से %1$d</string>
-    <string name="watch_start">स्टॉपवॉच शुरू करें</string>
-    <string name="watch_stop">रोकें</string>
-    <string name="next">आगे</string>
+    <string name="watch_start">स्टॉपवॉच चलाएँ</string>
+    <string name="watch_stop">स्टॉपवॉच रोकें</string>
+    <string name="next_pose">अगला आसन</string>
+    <string name="pose_before">पिछला आसन</string>
     <string name="finish">पूरा करें</string>
     <string name="finish_here">यहीं पूरा करें</string>
     <string name="leave_title">यह अभ्यास छोड़ें?</string>
@@ -272,52 +335,21 @@
     <string name="solo">स्वयं अभ्यास</string>
     <string name="solo_held">स्वयं अभ्यास · %1$s तक</string>
     <string name="holds_line">सबसे लंबा %1$s · पिछली बार %2$s</string>
-    <!-- Gemma on the phone -->
+    <!-- More of the Ask tab -->
     <string name="ask_thinking_phone">आपके फ़ोन पर सोच रहे हैं…</string>
-    <string name="gemma_title">आपके फ़ोन पर Gemma</string>
-    <string name="gemma_offer">Gemma से चैट करें, एक AI मॉडल जो इसी फ़ोन पर चलता है। इसके लिए 2.6 GB का एक बार का डाउनलोड चाहिए; वाई-फ़ाई पर करें। ऐप बंद करने पर भी डाउनलोड चलता रहता है।</string>
-    <string name="gemma_download">वाई-फ़ाई पर डाउनलोड करें (2.6 GB)</string>
-    <string name="gemma_downloading">Gemma डाउनलोड हो रहा है: %2$s में से %1$s</string>
-    <string name="gemma_keeps_going">ऐप बंद करने पर भी यह चलता रहेगा।</string>
-    <string name="gemma_waiting_wifi">वाई-फ़ाई का इंतज़ार है।</string>
-    <string name="gemma_waiting_network">इंटरनेट का इंतज़ार है।</string>
-    <string name="gemma_use_mobile">मोबाइल डेटा से करें</string>
     <string name="cancel">रद्द करें</string>
-    <string name="change_time">समय बदलें</string>
-    <string name="class_starts">शुरू होने का समय (भारत का समय, 24 घंटे)</string>
-    <string name="class_length">अवधि, मिनट में</string>
-    <string name="class_length_help">10 से 180 मिनट। 10 मिनट की कक्षा में छात्र शुरू होते ही बता सकते हैं कि कैसी रही।</string>
-    <string name="in_five_minutes">5 मिनट में</string>
-    <string name="time_saved">कक्षा का समय बदल गया</string>
-    <string name="time_set_by_you">समय आपने तय किया</string>
-    <string name="earlier_today">आज पहले</string>
-    <string name="gemma_checking">डाउनलोड की जाँच हो रही है…</string>
-    <string name="gemma_loading">आपके फ़ोन पर Gemma शुरू हो रहा है… पहली बार में एक-दो मिनट लगते हैं।</string>
-    <string name="chat_needs_memory">चैट के लिए ज़्यादा मेमोरी वाला फ़ोन चाहिए</string>
-    <string name="gemma_too_little_memory">Gemma फ़ोन पर ही चलता है और उसे 6 GB मेमोरी वाला फ़ोन चाहिए; इस फ़ोन में %1$s है। क्लाउड मॉडल की सुविधा जल्द आ रही है।</string>
-    <string name="gemma_no_space">जगह कम है: Gemma को लगभग 3.6 GB खाली जगह चाहिए।</string>
-    <string name="gemma_wrong_file">जो फ़ाइल आई वह Gemma नहीं थी। कृपया बाद में फिर कोशिश करें।</string>
-    <string name="gemma_download_failed">डाउनलोड रुक गया। इंटरनेट देखें और फिर कोशिश करें।</string>
-    <string name="gemma_start_failed">Gemma इस फ़ोन पर शुरू नहीं हो सका।</string>
     <string name="try_again">फिर कोशिश करें</string>
     <string name="ok">ठीक है</string>
-    <string name="new_password_ask">%1$s के लिए नया पासवर्ड?</string>
-    <string name="new_password_why">इससे %1$s हर फ़ोन से साइन आउट हो जाएँगे। उन्हें नया पासवर्ड दें।</string>
     <string name="closed_account">%1$s ने यह खाता बंद कर दिया है।</string>
     <string name="unreachable">स्टूडियो से जुड़ नहीं सके</string>
     <string name="unreachable_help">इंटरनेट देखें, फिर कोशिश करें। आप साइन इन रहेंगे।</string>
     <string name="shown_from">स्टूडियो से जुड़ नहीं सके। %1$s पर जो दिखा था, वही दिखा रहे हैं।</string>
     <string name="updating">अपडेट हो रहा है…</string>
-    <string name="gemma_download_title">सत्·चित्·आनन्द के लिए Gemma</string>
-    <string name="gemma_download_note">आपके फ़ोन के लिए अभ्यास साथी (एक बार)</string>
     <string name="share_note">%1$s से साझा करें</string>
     <string name="shared_note">%1$s से साझा किया</string>
     <string name="share_confirm_title">%1$s से साझा करें?</string>
     <string name="share_confirm_body">%1$s यह नोट ‘विद्यार्थी’ स्क्रीन पर देखेंगे। बाद में यहाँ नोट भूल जाने से वह %1$s के पास से नहीं हटता।</string>
     <string name="share">साझा करें</string>
-    <string name="shared_title">आपसे साझा किए गए</string>
-    <string name="shared_help">विद्यार्थियों ने जो स्वास्थ्य नोट्स आपसे साझा किए।</string>
-    <string name="notes_shared">साझा नोट्स</string>
     <plurals name="until_days">
         <item quantity="one">%d दिन</item>
         <item quantity="other">%d दिन</item>
@@ -350,10 +382,6 @@
         <item quantity="one">%d बार</item>
         <item quantity="other">%d बार</item>
     </plurals>
-    <plurals name="students_waiting">
-        <item quantity="one">%d विद्यार्थी बैच में रखे जाने का इंतज़ार कर रहा है</item>
-        <item quantity="other">%d विद्यार्थी बैच में रखे जाने का इंतज़ार कर रहे हैं</item>
-    </plurals>
     <plurals name="times_in_class">
         <item quantity="one">कक्षा में %d बार</item>
         <item quantity="other">कक्षा में %d बार</item>
@@ -362,27 +390,35 @@
         <item quantity="one">खिंचाव या दर्द: %d बार</item>
         <item quantity="other">खिंचाव या दर्द: %d बार</item>
     </plurals>
+    <plurals name="pain_short">
+        <item quantity="one">%d बार दर्द</item>
+        <item quantity="other">%d बार दर्द</item>
+    </plurals>
     <plurals name="times_solo">
         <item quantity="one">स्वयं %d बार</item>
         <item quantity="other">स्वयं %d बार</item>
     </plurals>
     <string name="phone_hint">भारत से बाहर हैं? + और अपने देश के कोड से शुरू करें।</string>
-    <string name="were_you_in_class">क्या आप कक्षा में थे?</string>
+    <string name="were_you_in_class">क्या आपने कक्षा की?</string>
+    <string name="i_was_there">हाँ, मैंने कक्षा की</string>
+    <string name="not_this_time">इस बार नहीं</string>
+    <string name="later">बाद में</string>
+    <string name="earlier_classes">पिछली कक्षाएँ</string>
+    <string name="to_tell_about">%1$d के बारे में बता सकते हैं</string>
+    <string name="last_days">पिछले 7 दिन</string>
+    <string name="you_were_there">आपने यह कक्षा की ✓</string>
+    <string name="undo">वापस लें</string>
     <string name="range_hint">%1$d से %2$d</string>
     <string name="change_password">पासवर्ड बदलें</string>
     <string name="current_password">अभी का पासवर्ड</string>
+    <string name="new_password_box">नया पासवर्ड (कम से कम 6 अक्षर)</string>
     <string name="new_password_again">नया पासवर्ड फिर से</string>
     <string name="passwords_differ">दोनों नए पासवर्ड एक जैसे नहीं हैं।</string>
     <string name="password_changed">पासवर्ड बदल गया</string>
-    <string name="new_code_ask">नया ग्रुप कोड बनाएँ?</string>
-    <string name="new_code_why">जिन विद्यार्थियों के पास पुराना कोड है, वे उससे साइन अप नहीं कर पाएँगे।</string>
-    <string name="remove_ask">%1$s को हटाएँ?</string>
-    <string name="remove_why">%1$s को अब कक्षाएँ नहीं दिखेंगी। आप बाद में उन्हें वापस ले सकते हैं।</string>
-    <string name="copy">कॉपी करें</string>
-    <string name="copied">कॉपी हो गया</string>
-    <string name="former_student">एक पूर्व विद्यार्थी</string>
     <string name="err_bad_password">यह आपका अभी का पासवर्ड नहीं है।</string>
-    <string name="err_after_closed">इस कक्षा के बारे में बताने का समय निकल गया: यह कक्षा के 12 घंटे बाद बंद हो जाता है।</string>
+    <string name="err_after_closed">इस कक्षा के बारे में बताने का समय निकल गया: यह कक्षा के 7 दिन बाद बंद हो जाता है।</string>
+    <string name="err_faces_closed">आपको कैसा लगा, यह बताने का समय निकल गया: यह कक्षा के 12 घंटे बाद बंद हो जाता है।</string>
+    <string name="err_already_said">यह कक्षा आपकी कक्षाओं में बनी रहेगी: आप इसमें चेक-इन कर चुके हैं या बता चुके हैं कि यह कैसी रही।</string>
     <string name="err_other_batch">यह कक्षा दूसरे बैच की है। ‘आज’ टैब पर अब आपकी अपनी कक्षाएँ हैं।</string>
     <string name="err_needs_batch">पहले इस विद्यार्थी को किसी बैच में रखें।</string>
     <string name="err_no_link">इस कक्षा का अभी कोई लिंक नहीं है। पहले लिंक डालें।</string>
@@ -390,8 +426,8 @@
     <string name="err_empty_note">नोट खाली है।</string>
     <string name="err_unknown_item">इसमें कुछ अब स्टूडियो की सूची में नहीं है।</string>
     <string name="err_gave_up">स्टूडियो का सर्वर बार-बार विफल रहा, इसलिए यह नहीं भेजा गया। कृपया बाद में फिर कोशिश करें।</string>
-    <string name="err_bad_time">समय घंटे:मिनट में लिखें, जैसे 18:30।</string>
-    <string name="err_class_past">यह समय आज निकल चुका है। समय 24 घंटे में है: शाम 6:30 यानी 18:30।</string>
+    <string name="err_bad_time">समय फिर से चुनें।</string>
+    <string name="err_class_past">यह समय आज निकल चुका है। AM है या PM?</string>
     <string name="err_class_overlap">यह इस बैच की दूसरी कक्षा के समय से टकराएगा।</string>
     <string name="err_class_answered">छात्र बता चुके हैं कि यह कक्षा कैसी रही, इसलिए इसका समय वही रहेगा।</string>
     <string name="err_field_too_long">%1$s बहुत लंबा है: ज़्यादा से ज़्यादा %2$d अक्षर।</string>
@@ -412,24 +448,8 @@
     <string name="waiting_body">%1$s इसे पक्का करेंगे, या आपको किसी दूसरे बैच में रखेंगे। फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
     <string name="waiting_choose">जो बैच आप चाहते हैं, वह चुनें। %1$s उसे पक्का करेंगे, फिर आपकी कक्षाएँ यहाँ दिखेंगी।</string>
     <string name="change_batch">दूसरा बैच माँगें</string>
-    <string name="asked_for">माँगा: %1$s</string>
-    <string name="place_in">%1$s में रखें</string>
-    <string name="intake_age">%1$d वर्ष</string>
-    <string name="intake_height">%1$d से.मी.</string>
-    <string name="intake_weight">%1$d कि.ग्रा.</string>
-    <string name="tag">टैग</string>
-    <string name="give_tag">टैग दें</string>
-    <string name="change_tag">टैग बदलें</string>
-    <string name="no_tag">कोई टैग नहीं</string>
-    <string name="suggested_tag">सुझाया टैग: %1$s</string>
-    <string name="your_tag">%1$s का दिया आपका टैग</string>
-    <string name="tag_none_yet">%1$s ने अभी आपको कोई टैग नहीं दिया है।</string>
-    <string name="tag_help">इससे तय होता है कि कक्षा के लिए आपको कौन सा क्रम दिखेगा। %1$s इसे कभी भी बदल सकते हैं।</string>
-    <string name="each_students_tag">हर विद्यार्थी का टैग</string>
-    <string name="by_tag_help">हर विद्यार्थी को अपने टैग का क्रम दिखता है। जिसका कोई टैग नहीं, उसे %1$s दिखता है।</string>
-    <string name="change_sequence">इस कक्षा का क्रम बदलें</string>
     <string name="class_sequence">इस कक्षा का क्रम</string>
-    <string name="sequence_help">इस कक्षा में सब यही क्रम देखेंगे, उनका टैग कोई भी हो। जिस विद्यार्थी का ऐप खुला है, वह बदलाव देखने के लिए ‘रीफ़्रेश करें’ दबाए।</string>
+    <string name="sequence_help">इस कक्षा में सबको यही क्रम दिखेगा, उनका टैग कोई भी हो।</string>
     <string name="sequence_from">%1$s से, इस कक्षा के लिए बदला हुआ</string>
     <string name="back_to_format">तय क्रम पर वापस जाएँ</string>
     <string name="back_to_format_ask">%1$s पर वापस जाएँ?</string>
@@ -453,7 +473,7 @@
         <item quantity="other">%1$s ने %2$d आसन जोड़े हैं। बताएँ कि वे कैसे रहे।</item>
     </plurals>
     <string name="class_times_title">आपकी कक्षाओं का समय</string>
-    <string name="class_times_help">कक्षाएँ भारत के समय से चलती हैं। आपका कैलेंडर और रिमाइंडर हर कक्षा को इस फ़ोन पर सही समय पर रखते हैं, आपके यहाँ घड़ियाँ बदलने पर भी।</string>
+    <string name="calendar_help">फिर हर कक्षा आपके यहाँ के सही समय पर दिखेगी।</string>
     <string name="add_to_calendar">मेरे कैलेंडर में जोड़ें</string>
     <string name="in_calendar">आपके कैलेंडर में है</string>
     <string name="remove_from_calendar">कैलेंडर से हटाएँ</string>

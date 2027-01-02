@@ -19,7 +19,8 @@ scripts/demo.sh stop
 ```
 Logins, password `demo123`: the teacher `9800000001`; students `9800000002` to `9800000006` and `9800000008` (Asha
 is in Batch 1 with the tag Intermediate, Kavita in Batch 2 with Pain management); `9800000007` (Neha) has asked for
-Batch 2 and is waiting to be placed, with her answers given.
+Batch 2 and is waiting to be placed, with her answers given; `9800000009` and `9800000010` are deactivated. Five have a
+drawn portrait as their photo.
 For Ask, download Gemma once in the app (2.6 GB, kept on the emulator).
 
 **Step by step**
@@ -31,6 +32,9 @@ scripts/build_app.sh                                    # android/app/build/outp
 SCA_AVD=sca_phone_big scripts/run_emulator.sh           # the 6 GB phone, which runs Gemma (sca_phone has 2 GB)
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
+The teacher gives an item their own video on the Library tab. The dev backend keeps the videos in `<data file>.drive/`, in
+place of Google Drive, and can slow a transfer down or break it ([`scripts/dev_drive.mjs`](../scripts/dev_drive.mjs)).
+
 The dev backend is the live backend's own `appsscript/dist/Code.gs`, run in Node on the test fakes, with its Sheet in
 a JSON file. On an empty Sheet it prints the teacher sign-up code (or set `SCA_TEACHER_CODE`). The emulator reaches
 the laptop at `http://10.0.2.2:8000`; for a phone on the same Wi-Fi, or a dev backend on another port, build with
@@ -51,8 +55,18 @@ To publish one, on the machine that holds that key:
 scripts/release.sh             # builds the signed APK and checks its version, its server and its key; publishes nothing
 scripts/release.sh --publish   # then tags v<version> and publishes the GitHub release, with docs/releases/v<version>.md as its notes
 ```
-It stops where the key is missing, never making a new one: an app signed with another key cannot update the one on
-the students' phones. It needs `gh`, signed in.
+It stops while the papers have a gap marked to be filled, while the library's drafts are placeholder text, and where the key
+is missing, never making a new one: an app signed with another key cannot update the one on the students' phones. It needs `gh`, signed in.
+
+**A trial of a new version on real phones**, with a web app and a Sheet of its own
+([set up](../appsscript/README.md#set-up-5-minutes) as a new, empty one):
+```bash
+scripts/build_app.sh --trial -PscaServer=<the trial web app's URL>   # android/app/build/outputs/apk/release/app-release.apk
+```
+It is the release as the class would get it, but called "SCA trial", with an application id of its own, so it installs beside
+the live app and keeps its own data. It is signed with the laptop's debug key. Gradle (`-Ptrial`) refuses to build it without
+a server, or for the live web app's address where `.local/live_backend_url.txt` says what that is. Its Ask tab downloads Gemma
+again, 2.6 GB. Uninstall it when the trial is over.
 
 To try the shrunk app against the dev backend, Gemma and its tools included (R8 must keep what LiteRT-LM reads by
 reflection), build the release for the emulator with the dev backend's address and the debug key, so it installs over
@@ -85,11 +99,12 @@ each tour shot with its UI dump beside it (`<name>.xml`, every element's bounds)
 made from them in `tours/`. Only what the README and the iteration log show goes in `docs/media/`.
 
 ```bash
-python3 scripts/capture_tour.py v1.1                       # one version's screenshots and recordings (6 GB emulator)
-python3 scripts/two_phone_test.py v1.1-two-phones PILOT1   # two 2 GB emulators, one dev backend, an empty Sheet
+python3 scripts/capture_tour.py v1.2                       # one version's screenshots and recordings (6 GB emulator)
+python3 scripts/two_phone_test.py v1.2-two-phones PILOT1   # two 2 GB emulators, one dev backend, an empty Sheet
 scripts/setup_media.sh                                     # once: tools/media-venv
 tools/media-venv/bin/python scripts/make_figures.py        # hero, GIF strips, contact sheets
 tools/media-venv/bin/python scripts/make_diagrams.py       # the diagrams
+tools/media-venv/bin/python scripts/make_poses.py --out <dir>  # the poses' animations, each frame checked; --check, --stills
 tools/media-venv/bin/python scripts/make_video.py          # the narrated tour (Kokoro-82M voice)
 python3 scripts/preview_readme.py                          # the README as GitHub renders it
 ```
@@ -103,8 +118,8 @@ when it has none, so "Add to my calendar" has somewhere to write, and allows the
 |---|---|
 | `android/` | The app: `Data.kt` (the envelope client and models), `AppViewModel.kt`, `ui/` (one file per screen), `companion/` (Gemma on the phone, its tools and the notes' search), text in `res/values{,-hi,-mr}` |
 | `appsscript/` | The live backend: `src/` (one file per part), `dist/Code.gs` (the file to paste), `test/` (every route, on fakes of the Sheet) |
-| `content/` | The studio in three languages (`studio.json`: name, teacher, batches, the intake's poses), the curriculum and asana library (`curriculum.json`), and the companion's notes (`knowledge/`) |
-| `scripts/` | Run it (`demo.sh`, `dev_backend.mjs`, `seed_demo.mjs`, `build_app.sh`, `run_emulator.sh`), release it (`release.sh`), test it on phones (`eval_phone.py`, `capture_tour.py`, `two_phone_test.py`, `phone.py`), make media (`make_figures.py`, `make_diagrams.py`, `make_video.py`, `make_masked_data.py`, `preview_readme.py`) |
+| `content/` | The studio in three languages (`studio.json`: name, teacher, batches, the intake's poses), the curriculum and asana library (`curriculum.json`), the drafts of each pose's body parts, benefits and cautions (`pose_info.json`), and the companion's notes (`knowledge/`) |
+| `scripts/` | Run it (`demo.sh`, `dev_backend.mjs`, `seed_demo.mjs`, `build_app.sh`, `run_emulator.sh`), release it (`release.sh`), test it on phones (`eval_phone.py`, `capture_tour.py`, `two_phone_test.py`, `phone.py`), make media (`make_figures.py`, `make_diagrams.py`, `make_video.py`, `make_masked_data.py`, `preview_readme.py`), draw the poses (`make_poses.py`, `poses/`) |
 | `docs/` | `decisions.md`, `iterations/` (the log), `evals/` (every answer), `releases/` (each release's notes, from v1.1), `media/` (what the README shows), `masked_data/` (stand-in first ten days, not the class) |
 | `.local/` | *Not committed.* The live URL and the release key; recordings and raw screenshots in `visualization/` |
 | `data/`, `tools/`, `models/` | *Not committed.* The dev backend's Sheets; the toolchain; the Gemma model |

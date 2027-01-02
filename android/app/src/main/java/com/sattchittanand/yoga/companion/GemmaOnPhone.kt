@@ -3,6 +3,7 @@ package com.sattchittanand.yoga.companion
 import android.app.ActivityManager
 import android.app.DownloadManager
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.StatFs
@@ -22,6 +23,10 @@ import com.google.ai.edge.litertlm.ToolSet
 import com.google.ai.edge.litertlm.tool
 import com.sattchittanand.yoga.BuildConfig
 import com.sattchittanand.yoga.R
+import com.sattchittanand.yoga.inAppLanguage
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,9 +37,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.security.MessageDigest
-import java.util.concurrent.Executors
 
 /** The model file: Gemma 4 E2B for LiteRT-LM. */
 object GemmaFile {
@@ -51,12 +53,13 @@ object GemmaFile {
     val urls: List<String> get() = listOf(BuildConfig.MODEL_URL, HUGGING_FACE).filter { it.isNotBlank() }.distinct()
 }
 
-/** Where Gemma on this phone stands, for the Ask screen. */
+/** Where Gemma on this phone stands, for the Ask screen. [OnPhone]: there and checked, to be started once Ask opens. */
 sealed interface GemmaState {
     data class TooLittleMemory(val totalBytes: Long) : GemmaState
     data object NotDownloaded : GemmaState
     data class Downloading(val done: Long, val total: Long, val waiting: Waiting?) : GemmaState
     data class Checking(val done: Long, val total: Long) : GemmaState
+    data object OnPhone : GemmaState
     data object Loading : GemmaState
     data object Ready : GemmaState
     data class Failed(val problem: Problem) : GemmaState
@@ -64,6 +67,22 @@ sealed interface GemmaState {
 
 enum class Waiting { WIFI, NETWORK }
 enum class Problem { NO_SPACE, WRONG_FILE, DOWNLOAD, START }
+
+/** What follows when Android says that a download has ended: it is [HERE], the [NEXT] address is tried, or it was
+ *  [CANCELLED] from its notification, which Android reports the same way. */
+enum class Ended {
+    HERE, NEXT, CANCELLED;
+
+    companion object {
+        /** [status]: the download's, as Android's list has it; null once it is off the list. One cancelled is reported while it
+         *  is being taken off, so it may still stand there as under way. [whole]: as many bytes as Gemma has have come. */
+        fun of(status: Int?, whole: Boolean): Ended = when (status) {
+            DownloadManager.STATUS_SUCCESSFUL -> if (whole) HERE else NEXT
+            DownloadManager.STATUS_FAILED -> NEXT
+            else -> CANCELLED
+        }
+    }
+}
 
 /**
  * Gemma 4 E2B on this phone: the one-time download (Android's DownloadManager, which resumes after a dropped
@@ -83,6 +102,7 @@ class GemmaOnPhone private constructor(private val context: Context) {
 
     private val prefs = context.getSharedPreferences("gemma", Context.MODE_PRIVATE)
     private val downloads = context.getSystemService(DownloadManager::class.java)
+    private val network = context.getSystemService(ConnectivityManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val thread = Executors.newSingleThreadExecutor { Thread(it, "gemma") }.asCoroutineDispatcher()
     private val dir: File get() = context.getExternalFilesDir("models")!!.apply { mkdirs() }
@@ -90,6 +110,8 @@ class GemmaOnPhone private constructor(private val context: Context) {
     private var engine: Engine? = null
     private var watching: Job? = null
     private var foreign: List<Int>? = null
+    /** Ask has been opened: a download that ends is then started at once. */
+    private var wanted = false
 
     private val totalMemory: Long = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem
     private val _state = MutableStateFlow<GemmaState>(
@@ -100,10 +122,11 @@ class GemmaOnPhone private constructor(private val context: Context) {
     /** Picks up where things stand: a download under way or finished while the app was closed, or a checked file to
      *  load (when Ask opens; [loadModel] false when the app merely comes back, so 2.6 GB is not loaded unasked). */
     fun refresh(loadModel: Boolean = true) {
+        if (loadModel) wanted = true
         val now = _state.value
         if (now is GemmaState.TooLittleMemory || now is GemmaState.Loading || now is GemmaState.Ready || now is GemmaState.Checking) return
         when {
-            verified() -> if (loadModel) load()
+            verified() -> if (loadModel) load() else _state.value = GemmaState.OnPhone
             prefs.contains("download") -> watch()
             now !is GemmaState.Failed -> _state.value = GemmaState.NotDownloaded
         }
@@ -127,9 +150,10 @@ class GemmaOnPhone private constructor(private val context: Context) {
             _state.value = GemmaState.Failed(Problem.NO_SPACE)
             return
         }
+        val words = context.inAppLanguage()
         val request = DownloadManager.Request(Uri.parse(urls[from]))
-            .setTitle(context.getString(R.string.gemma_download_title))
-            .setDescription(context.getString(R.string.gemma_download_note))
+            .setTitle(words.getString(R.string.sadhana_download_title))
+            .setDescription(words.getString(R.string.sadhana_download_note))
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationInExternalFilesDir(context, "models", GemmaFile.NAME)
             .setAllowedOverMetered(mobileData)
@@ -151,6 +175,21 @@ class GemmaOnPhone private constructor(private val context: Context) {
 
     /** Goes on with the download over mobile data (DownloadManager cannot change a request: it starts again). */
     fun useMobileData() = download(mobileData = true, from = prefs.getInt("from", 0))
+
+    /** Android says that the download [id] has ended, the app perhaps closed by then ([DownloadReceiver]). One that came
+     *  whole is told of; its check waits for Ask, as Android gives this only a moment. One that failed goes on from the next
+     *  address, unless the app is open and does so itself ([watch]). One cancelled is over. */
+    fun ended(id: Long) {
+        if (id != prefs.getLong("download", -1L)) return // cancelled in the app, or seen to already
+        val status = downloads.query(DownloadManager.Query().setFilterById(id)).use { c ->
+            if (c.moveToFirst()) c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
+        }
+        when (Ended.of(status, whole = file.length() == GemmaFile.SIZE)) {
+            Ended.HERE -> CompanionNotice.show(context)
+            Ended.NEXT -> if (watching?.isActive != true) download(prefs.getBoolean("mobile", false), prefs.getInt("from", 0) + 1)
+            Ended.CANCELLED -> cancel()
+        }
+    }
 
     /** Follows the download under way, and the next one after a failed or wrong file, until there is none. */
     private fun watch() {
@@ -177,6 +216,7 @@ class GemmaOnPhone private constructor(private val context: Context) {
                 val total = bytes.second.takeIf { it > 0 } ?: GemmaFile.SIZE
                 when (code) {
                     DownloadManager.STATUS_SUCCESSFUL -> {
+                        if (file.length() == GemmaFile.SIZE) CompanionNotice.show(context)
                         prefs.edit().remove("download").apply()
                         verify(next = prefs.getInt("from", 0) + 1) // a wrong file starts the next address, watched below
                         continue
@@ -188,11 +228,18 @@ class GemmaOnPhone private constructor(private val context: Context) {
                     }
                     DownloadManager.STATUS_PAUSED -> _state.value = GemmaState.Downloading(bytes.first, total,
                         if (reason == DownloadManager.PAUSED_QUEUED_FOR_WIFI) Waiting.WIFI else Waiting.NETWORK)
-                    else -> _state.value = GemmaState.Downloading(bytes.first, total, null)
+                    else -> _state.value = GemmaState.Downloading(bytes.first, total, if (code == DownloadManager.STATUS_PENDING) waitingToStart() else null)
                 }
                 delay(1000)
             }
         }
+    }
+
+    /** What a download that has not started is waiting for: Android calls it pending, and does not say why. */
+    private fun waitingToStart(): Waiting? = when {
+        network.activeNetwork == null -> Waiting.NETWORK
+        network.isActiveNetworkMetered && !prefs.getBoolean("mobile", false) -> Waiting.WIFI
+        else -> null
     }
 
     /** The file is Gemma only if it has the right size and SHA-256 (a Drive link without confirm=t sends a web page). */
@@ -223,7 +270,7 @@ class GemmaOnPhone private constructor(private val context: Context) {
             return
         }
         prefs.edit().putString("verified", "${file.length()}:${file.lastModified()}").apply()
-        load()
+        if (wanted) load() else _state.value = GemmaState.OnPhone
     }
 
     /** A wrong file: tries the next address, or says so when there is none. */

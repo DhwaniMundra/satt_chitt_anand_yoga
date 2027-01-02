@@ -10,7 +10,7 @@ import kotlin.math.ln
 
 val STOPWORDS: Set<String> = (
     ("a am an and are as at be but by can do does for from how i if in is it its me my of on or should so that the this " +
-        "to was what when where which who why will with you your yoga").split(" ") +
+        "to was what when where which who why will with you your yoga good safe").split(" ") +
         // Common Hindi and Marathi function words.
         ("का की के को में से है हैं पर और या क्या कैसे करें कर मैं मुझे मेरा मेरी भी तो यह वह लिए नहीं " +
             "आहे आहेत मला माझा माझी मी ला ने चा ची चे मध्ये साठी आणि किंवा कसे काय करू करा शकते शकतो नाही").split(" ") +
@@ -99,11 +99,11 @@ class Retriever(val sections: List<Section>, private val k1: Double = 1.5, priva
     }
 }
 
-/** The English notes and, for Marathi, a translation made by a person, which the companion copies from: Gemma
- *  translating the English notes itself changed facts. */
-class StudioNotes(english: String, marathi: String) {
+/** The English notes and the translations the companion copies from, all of them in Marathi and the health sections in Hindi:
+ *  Gemma translating the English notes itself changed facts, and names of poses to skip. */
+class StudioNotes(english: String, marathi: String, hindi: String) {
     val retriever = Retriever(loadSections(english))
-    val translations: Map<String, Map<String, String>> = mapOf("mr" to loadTranslation(marathi))
+    val translations: Map<String, Map<String, String>> = mapOf("mr" to loadTranslation(marathi), "hi" to loadTranslation(hindi))
 
     /** A section's text in [lang] when the notes exist in it, else in English. */
     fun text(section: Section, lang: String): String = translations[lang]?.get(section.title) ?: section.text

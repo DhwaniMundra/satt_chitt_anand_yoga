@@ -10,9 +10,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -36,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -45,11 +45,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sattchittanand.yoga.AppViewModel
+import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.PracticeDay
 import com.sattchittanand.yoga.PracticeMonth
 import com.sattchittanand.yoga.R
@@ -62,7 +62,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /** The student's month on their own calendar: the days they came to class, practised on their own, or felt strain or
- *  pain, and a line that adds them up. A tap on such a day opens what was done under the grid; another closes it. It
+ *  pain. A tap on such a day opens what was done under the grid; another closes it. It
  *  shows only what was done: a day without a mark says nothing. */
 @Composable
 fun MonthCard(vm: AppViewModel) {
@@ -106,23 +106,17 @@ fun MonthCard(vm: AppViewModel) {
                 }
             }
         }
-        opened?.let { date -> shown.days[date]?.let { DayDone(date, it) } }
+        opened?.let { date -> shown.days[date]?.let { DayDone(date, it, vm.curricula) } }
         Legend()
     }
 }
 
-/** "9 classes · 3 on your own · strain or pain on 2 days", or that the month has nothing; until the practice is read,
- *  that it is loading, or a way to try again. */
+/** Until the practice is read, that it is loading, or a way to try again; then, for a month with nothing done, that. */
 @Composable
 private fun MonthLine(vm: AppViewModel, m: PracticeMonth) {
-    val counts = listOf(R.plurals.month_classes to m.classes, R.plurals.month_alone to m.alone, R.plurals.month_strain to m.strainDays)
-        .filter { (_, n) -> n > 0 }.map { (words, n) -> pluralStringResource(words, n, n) }
-    val text = when {
-        !vm.practiceRead -> stringResource(if (mayStillCome(vm)) R.string.loading else R.string.not_loaded)
-        else -> counts.joinToString("\u00A0· ").ifEmpty { stringResource(R.string.month_empty) }
-    }
-    Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading), // on two lines, two even ones, no dot first
-        color = Palette.muted, textAlign = TextAlign.Center)
+    if (vm.practiceRead && m.days.isNotEmpty()) return
+    val words = if (vm.practiceRead) R.string.month_empty else if (mayStillCome(vm)) R.string.loading else R.string.not_loaded
+    Text(stringResource(words), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted, textAlign = TextAlign.Center)
     if (!vm.practiceRead && !mayStillCome(vm)) {
         TextButton(onClick = vm::loadPractice, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.try_again)) }
     }
@@ -143,7 +137,7 @@ private fun Day(date: LocalDate, done: PracticeDay?, today: LocalDate, open: Boo
     val size = with(LocalDensity.current) { minOf(15.sp.toDp(), 18.dp).toSp() } // no larger than the class's disc holds
     Box(
         Modifier.widthIn(max = 48.dp).fillMaxWidth().height(48.dp).clip(MaterialTheme.shapes.small).background(behind)
-            .then(if (date == today) Modifier.border(1.5.dp, Palette.muted, MaterialTheme.shapes.small) else Modifier)
+            .then(if (date == today) Modifier.padding(4.dp).border(1.5.dp, Palette.ink, CircleShape) else Modifier)
             .then(if (done != null) Modifier.clickable(role = Role.Button, onClick = tap) else Modifier)
             .semantics(mergeDescendants = true) {
                 contentDescription = spoken
@@ -174,36 +168,34 @@ private fun DrawScope.marks(came: Boolean, alone: Boolean, strain: Boolean, behi
 /** What was done on the day opened: each class with its time and its moods, then each practice on one's own with its
  *  time, length and items, each with the items that had strain or pain. */
 @Composable
-private fun DayDone(date: LocalDate, done: PracticeDay) {
+private fun DayDone(date: LocalDate, done: PracticeDay, curricula: Curricula?) {
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalDivider(color = Palette.line)
         Text(dateFormat("EEEE d MMMM").format(date), style = MaterialTheme.typography.titleMedium, color = Palette.moss)
         done.classes.forEach {
             ClassMoods(it, timeLabel(it.at))
-            Strain(it.strain)
+            Strain(it.strain, curricula)
         }
         done.alone.forEach {
-            SoloDay(it, dateFormat("h:mm a").format(it.at.atZone(ZoneId.systemDefault())), lines = Int.MAX_VALUE)
-            Strain(it.strain)
+            SoloDay(it, dateFormat("h:mm a").format(it.at.atZone(ZoneId.systemDefault())), curricula)
+            Strain(it.strain, curricula)
         }
         HorizontalDivider(color = Palette.line)
     }
 }
 
 @Composable
-private fun Strain(items: List<String>) {
-    if (items.isEmpty()) return
-    Text(stringResource(R.string.strain_in, items.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
+private fun Strain(items: List<String>, curricula: Curricula?) {
+    if (items.isNotEmpty()) PoseNames(stringResource(R.string.mark_strain) + ": ", items.map { it to it }, curricula, color = Palette.danger)
 }
 
 /** The marks and what each means. */
 @Composable
 private fun Legend() {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Meaning(R.string.mark_class) { Box(Modifier.size(18.dp).drawBehind { marks(came = true, alone = false, strain = false, Palette.paper) }) }
         Meaning(R.string.mark_alone) { Box(Modifier.size(18.dp).drawBehind { marks(came = false, alone = true, strain = false, Palette.paper) }) }
         Meaning(R.string.mark_strain) { Dot(Palette.danger) }
-        Meaning(R.string.today) { Box(Modifier.size(14.dp).border(1.5.dp, Palette.muted, RoundedCornerShape(4.dp))) }
     }
 }
 

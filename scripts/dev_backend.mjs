@@ -19,6 +19,9 @@
 // "unknown_item"} answers it as the server refuses a call, a 400 with that detail in the envelope (or the envelope's
 // `status`, 500 for a server error), without running it;
 // {"delay_ms": 3000} holds its answer back that long. Each trouble lasts `times` calls; POST /dev/trouble {} clears them.
+//
+// The teacher's clips go to a stand-in for Google Drive on this same port (dev_drive.mjs, with its own POST /dev/drive
+// for a slow or broken connection).
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -26,6 +29,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeSheet, loadBackend } from '../appsscript/test/fakes.mjs';
 import { addRow, classStarted, DAY, MIN, setSetting, setting } from '../appsscript/test/helpers.mjs';
+import { DriveServer } from './dev_drive.mjs';
 
 const isDate = (v) => Object.prototype.toString.call(v) === '[object Date]';
 const DELAY_MS = Number(process.env.SCA_DELAY_MS || 0);
@@ -82,12 +86,13 @@ function troubleFor(troubles, envelope) {
   return trouble || null;
 }
 
-function serve(b, host, port) {
+function serve(b, host, port, drive) {
   const replies = new Map(); // one-time /echo keys -> the envelope to answer with
   let troubles = []; // from POST /dev/trouble
   const send = (res, status, text) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(text);
   createServer((req, res) => {
     const url = new URL(req.url, 'http://' + req.headers.host);
+    if (drive.serve(req, res, url)) return null;
     if (req.method === 'GET') {
       const reply = url.pathname === '/echo' && replies.get(url.search.slice(1));
       replies.delete(url.search.slice(1));
@@ -109,6 +114,8 @@ function serve(b, host, port) {
         const { phone, starts_at: startsAt, mood } = JSON.parse(text);
         reply = JSON.stringify({ session_id: joined(b, phone, Date.parse(startsAt), mood) });
         b.context.onEdit({});
+      } else if (url.pathname === '/dev/drive') {
+        reply = drive.control(text);
       } else if (url.pathname === '/dev/trouble') {
         const trouble = JSON.parse(text || '{}');
         troubles = trouble.path ? troubles.filter((t) => t.times > 0).concat([Object.assign({ times: 1 }, trouble)]) : [];
@@ -124,7 +131,7 @@ function serve(b, host, port) {
           console.log('trouble: ' + trouble.path + ' refused, ' + trouble.refuse);
           reply = JSON.stringify({ status: trouble.status || 400, body: { detail: trouble.refuse } });
         } else {
-          reply = b.context.doPost({ postData: { contents: text, type: 'application/json' } }).getContent();
+          reply = drive.localAddresses(b.context.doPost({ postData: { contents: text, type: 'application/json' } }).getContent(), req.headers.host);
         }
         logCall(text, reply);
         if (trouble && trouble.drop) {
@@ -134,7 +141,10 @@ function serve(b, host, port) {
         }
         held = trouble && trouble.delay_ms ? trouble.delay_ms : DELAY_MS;
       }
-      if (b.ss.writes !== writes) b.save();
+      if (b.ss.writes !== writes) {
+        b.save();
+        drive.save();
+      }
       if (url.pathname.startsWith('/dev/')) return send(res, 200, reply);
       const key = randomUUID();
       replies.set(key, reply);
@@ -164,5 +174,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const fresh = !existsSync(file);
   const b = open(file, process.env.SCA_TEACHER_CODE);
   if (fresh) console.log('new Sheet in ' + file + '; teacher sign-up code ' + setting(b, 'teacher_code'));
-  serve(b, process.env.HOST || '0.0.0.0', Number(process.env.PORT || 8000));
+  serve(b, process.env.HOST || '0.0.0.0', Number(process.env.PORT || 8000), new DriveServer(b.drive, file + '.drive'));
 }

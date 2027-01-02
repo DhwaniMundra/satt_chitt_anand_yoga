@@ -26,11 +26,12 @@ const val HISTORY_TURNS = 6 // earlier messages replayed as context; lasting fac
 val SCHEDULE_WORDS = listOf("class", "batch", "tomorrow", "today", "next", "schedule", "कक्षा", "क्लास", "बैच", "कल ", "आज", "अगल", "कब",
     "वर्ग", "बॅच", "उद्या", "पुढ", "कधी")
 
-/** The words the app teaches for saving a note ("Remember that…"), at the start of a message. `\s` spelt out as in
- *  [isUrgent]. */
+/** The words the app teaches for saving a note ("Remember that…"), at the start of a message, in Devanagari or in the Latin
+ *  letters many write Hindi and Marathi in. `\s` spelt out as in [isUrgent]. */
 private const val S = "[\\s\\p{Z}]"
 private val REMEMBER = Regex(
-    "^(?:$S*(?:please$S+)?remember${S}+that$S+|$S*(?:कृपया$S+)?याद${S}+रख(?:ना|ें|िए|ो)$S+कि$S+|$S*(?:कृपया$S+)?लक्षात${S}+ठेवा$S+की$S+)",
+    "^(?:$S*(?:please$S+)?remember${S}+that$S+|$S*(?:कृपया$S+)?याद${S}+रख(?:ना|ें|िए|ो)$S+कि$S+|$S*(?:कृपया$S+)?लक्षात${S}+ठेवा$S+की$S+|" +
+        "$S*(?:(?:please|kripaya|krupaya)$S+)?(?:yaa?d$S+rakh(?:na|en|ein|iye|o)|laksha+t$S+theva)$S+k[ie]$S+)",
     RegexOption.IGNORE_CASE,
 )
 
@@ -82,6 +83,10 @@ data class ItemName(val key: String, val sanskrit: String, val name: String, val
  *  data, never from Gemma's words. */
 data class Quote(val item: String, val at: Instant, val text: String, val fromStudent: Boolean)
 
+/** How one [item] went on one time: the answer given (1 to 4). The app shows the latest few under a reply that looked the
+ *  item up. */
+data class Step(val item: String, val at: Instant, val reaction: Int)
+
 /** An item with strain or pain in the days a reply looked at ([asana], its name in the student's language) and how many
  *  times. The app lists every one under the reply, from the student's data: Gemma may name only some. */
 data class Strain(val asana: String, val times: Int)
@@ -117,6 +122,12 @@ fun exchange(item: String, p: Map<String, Any?>): List<Quote> {
         list("feedback").firstOrNull()?.let { quote(it, it["text"], fromStudent = false) }).sortedBy { it.at }
 }
 
+/** The latest [n] answers about [item], from its history as the server gives it ([p], the newest first), in the order they
+ *  were given. */
+@Suppress("UNCHECKED_CAST")
+fun lastSteps(item: String, p: Map<String, Any?>, n: Int = 4): List<Step> = (p["entries"] as? List<Map<String, Any?>>).orEmpty()
+    .mapNotNull { e -> (e["reaction"] as? Number)?.let { Step(item, Instant.parse(e["at"] as String), it.toInt()) } }.take(n).reversed()
+
 /** Every item with strain or pain in the practice summary ([summary], as the server gives it), the most often first: from
  *  each class and each practice on one's own, which name theirs, and from the few items the server sums up. */
 @Suppress("UNCHECKED_CAST")
@@ -133,20 +144,27 @@ private fun hurt(entry: Map<String, Any?>) = (entry["pain"] as? Number)?.toInt()
 
 // ---------- finding the item a name means ----------
 
-private val SELF_WORDS = listOf("my ", "i ", "i'", "me ", "मेरा", "मेरी", "मेरे", "मैं", "मुझे", "माझ", "मी ", "मला")
+private val SELF_WORDS = listOf("my ", "i ", "i'", "me ", "मेरा", "मेरी", "मेरे", "मैं", "मुझे", "माझ", "मी ", "मला",
+    "mera ", "meri ", "mere ", "main ", "maine ", "mujhe ", "majh", "maza ", "maze ", "mazi ", "mazya ", "mala ")
 
 /** ध्यान as care or attention ("ध्यान रखें", "ध्यान से", "ध्यान द्या"), and not as meditation. */
 private val CARE = Regex("ध्यान (?:(?:में |न )?रख|दे|दिय|से|द्य|ठेव)")
 
 /** A name reduced for comparing: lower case, without accents or the nukta, with one i for the short and the long
- *  ("कपालभाति", "कपालभाती"), without "pose" or "posture" and without "asana", "asan" or "आसन" (as a word or an ending,
+ *  ("कपालभाति", "कपालभाती") and one nasal for two ("सेतुबन्धासन", "सेतुबंधासन"), without "pose" or "posture" and without "asana", "asan" or "आसन" (as a word or an ending,
  *  with whatever Marathi joins to it), the words run together: "Vajrāsana", "vajrasan", "वज्रासन", "वज्र आसन" and
  *  "वज्रासनाबद्दल" (about Vajrasana) all become one form, as do "Thunderbolt pose" and "thunderbolt". */
 fun foldName(text: String): String {
-    val plain = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ी', 'ि')
+    val plain = Normalizer.normalize(text.lowercase().replace("न्ध", "ंध"), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace('ी', 'ि')
     return plain.split(Regex("[^\\p{L}\\p{M}\\p{N}]+"))
         .filter { it.isNotEmpty() && it != "pose" && it != "posture" }
         .joinToString("") { word -> word.removeSuffix("asana").removeSuffix("asan").replace(Regex("[ाआ]सन.*"), "") }
+}
+
+/** The words of [message], three, two and one together, the longest first. */
+private fun phrases(message: String): Sequence<String> {
+    val words = message.split(Regex("[^\\p{L}\\p{M}\\p{N}']+")).filter { it.isNotEmpty() }
+    return (3 downTo 1).asSequence().flatMap { n -> words.windowed(n).map { it.joinToString(" ") } }
 }
 
 /** The library key [asked] names: one of an item's names exactly (folded), else the one item a name starts. */
@@ -172,9 +190,9 @@ private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 /** The words the student tapped, as the app shows them in each language (reaction_1 to 4 and mood_1 to 5 in
  *  strings.xml), so Gemma has none of them to translate. */
 private val REACTIONS = mapOf(
-    "en" to listOf("not yet", "with effort", "steady", "at ease"),
-    "hi" to listOf("अभी नहीं", "मेहनत से", "स्थिर", "सहज"),
-    "mr" to listOf("अजून नाही", "कष्टाने", "स्थिर", "सहज"),
+    "en" to listOf("still learning", "with effort", "steady", "at ease"),
+    "hi" to listOf("सीख रहे हैं", "मेहनत से", "स्थिर", "सहज"),
+    "mr" to listOf("शिकत आहे", "कष्टाने", "स्थिर", "सहज"),
 )
 private val MOODS = mapOf(
     "en" to listOf("very low", "low", "okay", "good", "great"),
@@ -330,8 +348,21 @@ class Tools(
 ) {
     val used = mutableListOf<String>()
 
+    /** The sections of the notes Gemma was given, the best match of each look first. */
+    val given = mutableListOf<Section>()
+
     /** What was written about each item looked up, for the app to show under the reply. */
     val quotes = mutableListOf<Quote>()
+
+    /** [reply] without the sentence that those words are below ([wordsBelow]), for where the app does not show them. */
+    fun withoutPointer(reply: String): String = quotes.fold(reply) { said, quote -> said.replace(wordsBelow(quote, teacher, lang), "") }.trim().ifEmpty { reply }
+
+    /** How each item looked up went the last few times, for the app to show there too. */
+    val steps = mutableListOf<Step>()
+
+    /** How many times in all each item looked up has had strain or pain, those without left out: the app shows it there too,
+     *  as Gemma may leave it out. */
+    val pains = mutableMapOf<String, Int>()
 
     /** Every strain or pain in the days looked at, the longest look if there were several, for the app to list under the
      *  reply. */
@@ -403,6 +434,8 @@ class Tools(
                 ?: return mapOf("error" to "Nothing called \"$asana\" is in the studio's list. The closest: ${closestItems(asana, library).joinToString(", ")}.")
             val progress = data.itemProgress(key)
             exchange(key, progress).filterTo(quotes) { it !in quotes }
+            lastSteps(key, progress).filterTo(steps) { it !in steps }
+            ((progress["strain_or_pain"] as? Map<*, *>)?.get("times") as? Number)?.toInt()?.takeIf { it > 0 }?.let { pains[key] = it }
             @Suppress("UNCHECKED_CAST")
             for (entry in (progress["entries"] as? List<Map<String, Any?>>).orEmpty()) {
                 strainSeen = strainSeen || hurt(entry)
@@ -425,8 +458,7 @@ class Tools(
         }
         // "easy", "tree" and "chair" are everyday words: alone, the English name of a pose counts only with its "pose".
         val everyday = library.filter { it.english.endsWith(" pose") }.map { foldName(it.english) }.toSet()
-        val words = message.replace(CARE, " ").split(Regex("[^\\p{L}\\p{M}\\p{N}']+")).filter { it.isNotEmpty() }
-        return (3 downTo 1).asSequence().flatMap { n -> words.windowed(n).map { it.joinToString(" ") } }
+        return phrases(message.replace(CARE, " "))
             .filterNot { phrase -> foldName(phrase) in everyday && !Regex("\\bpos(?:e|ture)\\b", RegexOption.IGNORE_CASE).containsMatchIn(phrase) }
             .firstNotNullOfOrNull { phrase -> foldName(phrase).takeIf { it.isNotEmpty() }?.let { f -> library.firstOrNull { f in it.forms }?.key } }
     }
@@ -440,9 +472,13 @@ class Tools(
         }
     }
 
-    fun searchStudioNotes(query: String): Map<String, Any?> {
+    fun searchStudioNotes(query: String): Map<String, Any?> = read(notes.retriever.top(query).map { Extract(it, notes.text(it, lang)) })
+
+    /** These notes as search_studio_notes gives them, recorded as its use. */
+    fun read(found: List<Extract>): Map<String, Any?> {
         used += "search_studio_notes"
-        return mapOf("notes" to notes.retriever.top(query).map { mapOf("title" to it.title, "text" to notes.text(it, lang)) })
+        given += found.map { it.from }
+        return mapOf("notes" to found.map { mapOf("title" to it.from.title, "text" to it.text) })
     }
 
     fun saveMyNote(note: String): Map<String, Any?> {
@@ -526,11 +562,17 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
             "\n\n$teacher has noted $firstName's level as \"$it\". It sets the sequence $firstName sees for class, whatever their " +
                 "batch, and it is $teacher's to change: for another level, they can ask $teacher."
         }.orEmpty()
-        val progress = (if (lang == "mr") null else lookUpAsana(message, tools))?.gave?.let { gone ->
-            "\n\nHow ${gone["asana"]} has gone for this student (asana_progress). Answer from it:\n" + gone.entries.joinToString("\n") { (k, v) -> "- $k: $v" }
-        }.orEmpty()
+        val look = if (lang == "mr") null else lookUpAsana(message, tools)
         val schedule = preloadedSchedule(message, tools)
-        return base + placed + noted + progress + schedule + preloadedNotes(message, lang, tools.used, schedule = schedule.isNotEmpty())
+        val read = if (tools.given.isNotEmpty()) "\n\nYou have looked up the studio's notes on what the student asks about. $SKIP_FIRST." // in answeredCall
+            else preloadedNotes(message, lang, tools.used, tools.given, schedule.isNotEmpty(), own = if (lang == "mr") "asana_progress" in tools.used else onlyGone(message, look),
+                pose = look != null && namesPose(message, tools))
+        // Beside notes on what to skip, how it has gone is for her to know, and not the answer.
+        val from = if (tools.given.any { Care.of(it) != null }) "" else " Answer from it"
+        val progress = look?.gave?.let { gone ->
+            "\n\nHow ${gone["asana"]} has gone for this student (asana_progress).$from:\n" + gone.entries.joinToString("\n") { (k, v) -> "- $k: $v" }
+        }.orEmpty()
+        return base + placed + noted + progress + schedule + read
     }
 
     /** The look at the asana a message about the student's own practice names, made before Gemma is asked, or null.
@@ -543,10 +585,29 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
         return LookedUp("asana_progress", mapOf("asana" to progress["asana"]), progress)
     }
 
-    /** That look as Gemma's own call, already answered, for a message in Marathi: given it in the system message, Gemma
-     *  often says in Marathi that it will look, and stops there. In English and Hindi it answers better from the system
-     *  message, which then has it ([system]), and this is null. */
-    fun answeredCall(message: String, lang: String, tools: Tools): LookedUp? = if (lang == "mr") lookUpAsana(message, tools) else null
+    /** Whether [message] plainly asks only how the asana just looked up ([look]) has gone, and the student has practised it. */
+    private fun onlyGone(message: String, look: LookedUp?): Boolean =
+        look != null && listOf("times_in_class", "times_on_own").any { ((look.gave[it] as? Number)?.toInt() ?: 0) > 0 } && asksOnlyHowItWent(message)
+
+    /** Whether the student's [message] about themselves names a pose by any of its names in the library. */
+    private fun namesPose(message: String, tools: Tools): Boolean = tools.itemNamedIn(message)?.endsWith("asana") == true
+
+    /** The notes that say what to skip, on what [message] names, or null. Recorded as [preloadedNotes] does. */
+    private fun lookUpNotes(message: String, tools: Tools): LookedUp? {
+        if (REMEMBER.containsMatchIn(message)) return null
+        val found = notesOn(message, "mr", pose = namesPose(message, tools)).takeIf { it.isNotEmpty() && Care.of(it.first().from) != null } ?: return null
+        return LookedUp("search_studio_notes", mapOf("query" to found.first().from.title), tools.read(found))
+    }
+
+    /** That look, where only how it has gone is asked, or else those notes, as Gemma's own call, already answered, for a message in Marathi: given them in the
+     *  system message, Gemma often says in Marathi that it will look, or asks what the student wants to know, and stops
+     *  there. In English and Hindi it answers better from the system message, which then has them ([system]), and this is
+     *  null. */
+    fun answeredCall(message: String, lang: String, tools: Tools): LookedUp? {
+        if (lang != "mr") return null
+        val look = if (asksOnlyHowItWent(message)) lookUpAsana(message, tools) else null
+        return look?.takeIf { onlyGone(message, it) } ?: lookUpNotes(message, tools) ?: look ?: lookUpAsana(message, tools)
+    }
 
     /** The coming classes as text for the system message when [message] is about the schedule (or ""). Recorded as a
      *  use of get_upcoming_classes, since the student sees it the same way. */
@@ -562,30 +623,143 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
         return "\n\nToday is ${schedule["today_is"]}. ${next}This student's coming classes, in their batch. Answer from them:\n$lines"
     }
 
-    /** The notes section on the topic [message] names, as text for the system message (or ""), so a health question
-     *  is answered from the notes even when Gemma does not search them. With the [schedule] already handed over, a
-     *  class word does not count as naming a topic, so "which class tomorrow?" is answered from the schedule rather
-     *  than from "About the studio and classes". */
-    fun preloadedNotes(message: String, lang: String, used: MutableList<String>, schedule: Boolean = false): String {
-        val ignore = if (schedule) SCHEDULE_WORDS.map { it.trim() } else emptyList()
-        val section = notes.retriever.named(message, ignore) ?: return ""
+    /** The notes on what [message] names, as text for the system message (or ""), so a health question is answered from the
+     *  notes even when Gemma does not search them ([notesOn] says which). With the [schedule] already handed over, a class
+     *  word does not count as naming a topic, so "which class tomorrow?" is answered from the schedule rather than from
+     *  "About the studio and classes". Asked only how a pose of their [own] practice has gone, she is given none that say
+     *  what to skip, as how to do it is not what they ask; in every other case she is, as a caution left out may do harm.
+     *
+     *  Asked who or what it is, Gemma is given what the notes say of it. With notes that leave poses out, it is told to begin
+     *  with those: asked about pain, it else may only send the student to a doctor, or offer to look. Recorded as a use of
+     *  search_studio_notes, and the sections among those [given]. */
+    fun preloadedNotes(message: String, lang: String, used: MutableList<String>, given: MutableList<Section> = mutableListOf(), schedule: Boolean = false,
+        own: Boolean = false, pose: Boolean = false): String {
+        val found = notesOn(message, lang, schedule, pose).filterNot { own && Care.of(it.from) != null }.ifEmpty { return "" }
         used += "search_studio_notes"
-        return "\n\nThe studio's notes on what the student asks about. Answer from them:\n### ${section.title}\n${notes.text(section, lang)}"
+        given += found.map { it.from }
+        val first = found.first().from
+        val how = when {
+            first.title == ASSISTANT -> "You are this assistant: say your name, and that you are an AI"
+            Care.of(first) != null -> SKIP_FIRST
+            else -> "Answer from them"
+        }
+        return "\n\nThe studio's notes on what the student asks about. $how:\n" + found.joinToString("\n") { "### ${it.from.title}\n${it.text}" }
+    }
+
+    /** What the notes have on [message], what says what to skip before the rest: the section on the illness it names, and
+     *  after it the lines on the poses it names with it; else the one on the topic it names; else, for a pose, or an illness
+     *  the notes have no section on, the one on the poses, but not for a question of what has hurt. [pose]: it names one by
+     *  its name in the library. Who the companion is comes only where nothing of health is asked. */
+    private fun notesOn(message: String, lang: String, schedule: Boolean = false, pose: Boolean = false): List<Extract> {
+        val named = notes.retriever.named(message, if (schedule) SCHEDULE_WORDS.map { it.trim() } else emptyList())?.takeIf { names(message, it) }
+            ?.takeUnless { it.title == WHEN_TO_STOP && asksWhatHurt(message) }
+        val ofPose = named?.title == POSES || namesAsana(message) || pose && named == null
+        val careful = illnessNamed(message, ofPose) ?: named?.takeIf { Care.of(it) != null }
+            ?: section(POSES).takeIf { ofPose || namesIllness(message) && !asksWhatHurt(message) }
+        if (careful == null) return listOfNotNull(if (WHO.containsMatchIn(message)) section(ASSISTANT) else named).map { Extract(it, notes.text(it, lang)) }
+        val lines = if (careful.title == POSES) "" else poseLines(message, lang).joinToString("\n")
+        return listOfNotNull(Extract(careful, notes.text(careful, lang)), lines.ifEmpty { null }?.let { Extract(section(POSES), it) },
+            named?.takeIf { Care.of(it) == null && it.title != ASSISTANT }?.let { Extract(it, notes.text(it, lang)) })
+    }
+
+    private fun section(title: String): Section = notes.retriever.sections.first { it.title == title }
+
+    /** The lines of the notes on the poses for those [message] names, in any language, each with who should skip it. */
+    private fun poseLines(message: String, lang: String): List<String> {
+        fun lines(text: String) = text.split(Regex("^(?=- )", RegexOption.MULTILINE)).filter { it.startsWith("- ") }.map { it.trim() }
+        val poses = section(POSES)
+        val asked = phrases(message).map(::foldName).map { ALSO_CALLED[it] ?: it }.toSet()
+        val named = listOf("en", "hi", "mr").flatMap { each ->
+            lines(notes.text(poses, each)).withIndex().filter { (_, line) -> line.substringBefore(':').split(POSE_NAMES).any { foldName(it).isNotEmpty() && foldName(it) in asked } }.map { it.index }
+        }.toSortedSet()
+        return lines(notes.text(poses, lang)).filterIndexed { i, _ -> i in named }
+    }
+
+    /** What those lines say of who should not do the pose, or how they should change it, word for word: for the card, as
+     *  Gemma may say only to ask a doctor. */
+    fun cautions(message: String, lang: String): List<Caution> = poseLines(message, lang).map { line ->
+        val words = line.removePrefix("- ").replace(Regex("\\s+"), " ")
+        val pose = words.substringBefore(':').let { if (lang == "en") it else it.replace(Regex(" \\([^)]*[a-z][^)]*\\)"), "") } // no English gloss
+        Caution(pose, words.substringAfter(": ").split(Regex("(?<=[.।]) ")).filter { namesIllness(it) || UNSTEADY.containsMatchIn(it) }.joinToString(" "))
+    }.filter { it.text.isNotEmpty() }
+
+    /** The care to show under the reply to [message]: that of the illness it names; else, of the health topics in the notes
+     *  Gemma was given for it, the one that fits the message best, one with lines of its own before [Care.ANY_POSE]; null
+     *  when there was none. */
+    fun care(message: String, tools: Tools): Care? {
+        val words = tokenize(message).map(notes.retriever::expand)
+        val illness = illnessNamed(message)
+        val topics = tools.given.sortedByDescending { if (it === illness) Double.MAX_VALUE else notes.retriever.score(it, words) }.mapNotNull(Care::of)
+        return topics.firstOrNull { it != Care.ANY_POSE } ?: topics.firstOrNull()
+    }
+
+    /** The section on the illness [message] names, the one it names most of by words of its title or Keywords line where it
+     *  names several; or null. [ofPose]: as [illnessesIn] takes it. */
+    private fun illnessNamed(message: String, ofPose: Boolean = false): Section? {
+        val words = tokenize(message).map(notes.retriever::expand)
+        return illnessesIn(message, ofPose).map(::section).maxByOrNull { s -> notes.retriever.score(s, words.filter { it in s.keys }) }
     }
 }
 
-/** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
- *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. */
-fun withoutGlosses(reply: String): String = reply.replace(Regex("[ \\t]*\\([A-Za-z][A-Za-z ,'/-]*\\)"), "")
+/** What Gemma is given to read [from] a section of the notes: its whole [text], or a few lines of it. */
+class Extract(val from: Section, val text: String)
 
-private const val WORD = "[\\p{L}\\p{M}]+"
+/** Where the names end in "- Shashankasana (hare pose, like child's pose): …". */
+private val POSE_NAMES = Regex("[(),]|(?<=asana)-|^- |\\blike | जैसा| सारखे")
+/** What those lines name as a reason for care that a message need not: poor balance, and in Marathi a stiff back. */
+private val UNSTEADY = Regex("unsteady|संतुलन न बने|तोल जात|ताठरपण")
+/** Other names of those poses, as [foldName] reduces them. */
+private val ALSO_CALLED = mapOf("bal" to "shashank", "sav" to "shav", "setubandha" to "setubandh", "downdog" to "downwarddog", "downwardfacingdog" to "downwarddog")
+/** How Gemma is to answer from notes that leave poses out. */
+private const val SKIP_FIRST = "Tell the student now what they say, first what to skip"
+/** The sections of the notes on the companion itself, on the poses, and on pain of any kind. */
+private const val ASSISTANT = "What this assistant is"
+private const val POSES = "Common poses (asanas)"
+private const val WHEN_TO_STOP = "When to stop and get help"
+/** A question of who or what the companion is, in Latin letters or Devanagari. */
+private val WHO = Regex(
+    "\\bwho are you\\b|\\bwhat are you\\b|\\byour name\\b|\\bare you (?:an? |the )?(?:\\w+ )?(?:person|human|robot|bot|machine|computer|ai|ramit|teacher|doctor)\\b|" +
+        "\\b(?:aap|tum) (?:kaun|kon)\\b|\\b(?:tumhi|tu) kon\\b|\\binsaan\\b|\\bmanus\\b|(?:आप|तुम) कौन|(?:तुम्ही|तू) कोण|इंसान|इन्सान|माणूस|माणुस",
+    RegexOption.IGNORE_CASE,
+)
+
+/** A reply that greets the student ([firstName]) by the companion's own name, as Gemma sometimes does ("Hello Sadhana!"),
+ *  with theirs. Only a greeting: the name is also the word for regular practice. */
+fun withTheirName(reply: String, firstName: String): String = reply.replaceFirst(
+    Regex("^((?:Hello|Hi|Namaste|Thank you|नमस्ते|नमस्कार|धन्यवाद),? |(?=[\\p{L}\\p{M}]+!))(?:Sadhana|साधना)(?=[!।]|,(?! (?:an|your|the|एक|आपकी|तुमची) ))"), "$1$firstName",
+)
+
+/** What ends a verb of a man speaking of himself, and of a woman. In Hindi only the speaker takes हूँ and -ऊँगा; in Marathi
+ *  a third person has -तो too, so there only with मी before it in the sentence. */
+private val HER_VOICE = mapOf(
+    "hi" to listOf(Regex("ता( नहीं)? हूँ") to "ती$1 हूँ", Regex("(?<![\\p{L}\\p{M}])(रह|गय|आय)ा हूँ") to "$1ी हूँ", Regex("(ूँ|ऊँ)गा(?![\\p{L}\\p{M}])") to "$1गी"),
+    "mr" to listOf(Regex("((?<![\\p{L}\\p{M}])मी [^.?!।\n]*(?:शक|दे|कर|सांग|बघ|पाह|समज))तो(?![\\p{L}\\p{M}])") to "$1ते", Regex("((?<![\\p{L}\\p{M}])मी [^.?!।\n]*शक)लो(?![\\p{L}\\p{M}])") to "$1ले"),
+)
+
+/** A Hindi or Marathi reply in which Sadhana speaks of herself as a woman: Gemma now and then does as a man ("मैं देख सकता हूँ"). */
+fun inHerVoice(reply: String, lang: String): String = HER_VOICE[lang].orEmpty().fold(reply) { said, (his, hers) -> said.replace(his, hers) }
+
+/** What makes English words in brackets more than a name: what not to do, when, with whom or how much. */
+private const val SAYS_MORE = "not|no|don't|do|does|never|only|always|must|should|may|can|without|with|if|unless|until|till|when|while|before|after|during|except|but|avoid|skip|stop|ask|see|call|tell|" +
+    "less|more|most|least|one|two|three|four|five|six|seven|eight|nine|ten|once|twice|thrice|half|first|last|each|every|daily"
+private val GLOSS = Regex("[ \\t]*\\((?![^)]*\\b(?:$SAYS_MORE)\\b)[a-z][a-z'-]*(?:[ /][a-z][a-z'-]*){0,3}\\)", RegexOption.IGNORE_CASE)
+
+/** A Hindi or Marathi reply without the English glosses Gemma adds in brackets ("नितंब (hips)"), which the prompt's rule
+ *  alone does not stop: it translates a note the student typed in English and keeps the word it started from. Only a bare
+ *  name or word goes: "(not with a hernia)" is no gloss. */
+fun withoutGlosses(reply: String): String = reply.replace(GLOSS, "")
+
 private const val HURTS = "(?:(?:strain|strained|pain|painful|ache|aches|aching|discomfort|sore|soreness|stiff|stiffness|tight|tightness|hurt|twinge)\\b|" +
     "खिंचाव|तनाव|दर्द|अकड\u093Cन|जकड\u093Cन|तकलीफ|परेशानी|ताण|वेदना|दुख|त्रास|जकड)"
+/** What may stand between such a word and the strain it speaks of: where it was, and nothing else, as in "a little practice
+ *  hurt" or "थोड़ी देर बाद दर्द" the word is the practice's or the time's. */
+private const val WHERE = "(?:(?:lower|upper|left|right|inner|outer|muscle|joint|feeling|sense|amount|of|back|neck|shoulder|knee|wrist|ankle|elbow|hip|leg|foot|hand|arm|calf|thigh|spine|head|" +
+    "(?:बाए|बाई|दाए|दाई|डाव|उजव|निचल|खालच|ऊपर|वरच|पीठ|पाठ|कमर|कंबर|गर्दन|मान|कंध|खांद|घुटन|गुडघ|कलाई|मनगट|टखन|घोट|कूल्ह|नितंब|पैर|पाय|हाथ|हात|जांघ|जाँघ|मांड|सिर|डोक|पेट|पोट|मांसपेश|स्नायू)[\\p{L}\\p{M}]*) (?:(?:में|के|का|की) )?)"
 /** A word that makes a strain small, with "a" or "an" before it apart, up to two words before the strain. */
 private val DEGREE = Regex(
     "(?:\\ba (?:little |tiny )?bit (?:of )?|\\ba little |\\b(an? )?(?:slight|slightly|mild|mildly|minor) |" +
         "(?:(?:हल्क|हलक|थोड\u093C|थोड|मामूल)[ािीे](?:[ -]?[सश][ािीे])?|किंचित|सौम्य)[ -])" +
-        "(?=(?:(?!(?:and|or|और|या|आणि|किंवा) )$WORD ){0,2}$HURTS)",
+        "(?=$WHERE{0,2}$HURTS)",
     RegexOption.IGNORE_CASE,
 )
 /** What says that a strain was felt: a past or perfect form, and not "feel", "जाणवेल" or "महसूस हो". */
@@ -603,19 +777,30 @@ private val ADVISED = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+/** What denies it, or sets it against something else. */
+private val DENIED = Regex(
+    "\\b(?:not|no|never|none|nothing|without|cannot|hardly)\\b|n['’]t\\b|(?<![\\p{L}\\p{M}])(?:नहीं|नही|न|ना|मत|बिना|बगैर|नाही[\\p{L}\\p{M}]*|नव्ह[\\p{L}\\p{M}]*|नको|नका|विना)(?![\\p{L}\\p{M}])|शिवाय",
+    RegexOption.IGNORE_CASE,
+)
+
 /** A reply about a strain or pain the student had, without a word that makes it small: the app asks only whether there
  *  was any, and Gemma, told of one, calls it slight all the same ("a slight ache in your wrists"). Only in a clause that
  *  reports it as felt: in advice the word is the limit itself ("stop at a slight tightness"), and where it is not clear
- *  which, the word stays. Left as it is, too, when the student [wrote] such a word of it. */
+ *  which, the word stays. A sentence that denies it stays whole ("it was not a slight ache"), as it does when the student
+ *  [wrote] such a word of it. */
 fun withoutDegree(reply: String, wrote: List<String>): String {
     if (wrote.any(DEGREE::containsMatchIn)) return reply
-    return Regex("[^.!?।,;:\n]+").replace(reply) { clause ->
-        if (!REPORTED.containsMatchIn(clause.value) || ADVISED.containsMatchIn(clause.value)) clause.value
-        else DEGREE.replace(clause.value) { found ->
-            val article = found.groupValues[1]
-            val next = clause.value[found.range.last + 1]
-            if (article.isEmpty()) "" else article.take(1) + if (next.lowercaseChar() in "aeiou") "n " else " "
-        }
+    return Regex("[^.!?।\n]+").replace(reply) { sentence ->
+        if (DENIED.containsMatchIn(sentence.value)) sentence.value else Regex("[^,;:]+").replace(sentence.value) { clause -> withoutDegreeIn(clause.value) }
+    }
+}
+
+private fun withoutDegreeIn(clause: String): String {
+    if (!REPORTED.containsMatchIn(clause) || ADVISED.containsMatchIn(clause)) return clause
+    return DEGREE.replace(clause) { found ->
+        val article = found.groupValues[1]
+        val next = clause[found.range.last + 1]
+        if (article.isEmpty()) "" else article.take(1) + if (next.lowercaseChar() in "aeiou") "n " else " "
     }
 }
 

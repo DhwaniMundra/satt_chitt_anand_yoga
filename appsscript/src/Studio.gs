@@ -2,7 +2,6 @@
 
 const IST_OFFSET_MS_ = 330 * 60000; // India is UTC+5:30 all year
 const DAY_MS_ = 86400000;
-const DAYS_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const MONTH_NAMES_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CHECKIN_BEFORE_MIN_ = 60; // how early before class the "before" check-in opens
 const MEET_CODE_ = /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i;
@@ -172,6 +171,13 @@ function startMinutes_(time) {
   return hour < 24 && minute < 60 ? hour * 60 + minute : null;
 }
 
+/** A time of day as the app sends it ("18:30"), as minutes after midnight; else 400 bad_time. */
+function clockMinutes_(text) {
+  const clock = /^(\d{1,2}):(\d\d)$/.exec(latinDigits_(text).trim());
+  if (!clock || Number(clock[1]) > 23 || Number(clock[2]) > 59) throw new HttpError_(400, 'bad_time');
+  return Number(clock[1]) * 60 + Number(clock[2]);
+}
+
 /** A batch for the app, in `lang`: its key, name, words, its days and start in India ("tue", "07:00"; null while its
  * time is no time) and its classes' length, which together say when it meets every week: enough for the phone to show
  * the class in its own time zone, put it in its calendar and remind before it. */
@@ -225,7 +231,9 @@ function weekStarts_(now, batches) {
   return out;
 }
 
-/** Makes the next 7 days' classes match the batches, one class per batch per day. A day without its class gets one.
+/** Makes the next 7 days' classes match the batches, one class per batch per day. A day without its class gets one,
+ * unless that class would be over already: a day or a time the teacher gives a batch this afternoon makes no class of this
+ * morning.
  * A class whose time or length no longer matches the batch's (the owner changed it) is moved in its row, keeping its
  * id, its own link and its curriculum, when nobody has checked in to it and both its old and its new start are more
  * than an hour away (out of its check-in window, perhaps after its message was shared); otherwise it stays as it is,
@@ -263,8 +271,9 @@ function ensureWeek_(ctx) {
       want[dayOf(w)] = true;
       const rows = byDay[dayOf(w)] || [];
       const row = rows[0];
-      if (!row) todo.missing.push(w);
-      else if (rows.length === 1 && !row.time_set_by && free(row) && away(w.starts_at) &&
+      if (!row) {
+        if (endOf_(w) > ctx.now) todo.missing.push(w);
+      } else if (rows.length === 1 && !row.time_set_by && free(row) && away(w.starts_at) &&
         (row.starts_at !== w.starts_at || row.duration_min !== w.duration_min)) {
         todo.moved.push([row, w]);
       }
@@ -304,15 +313,34 @@ function ensureWeek_(ctx) {
   }
 }
 
-/** Whether a class's after-class window is open at [now]: from 10 minutes before its end to 12 hours after it. */
-function afterOpen_(session, now) {
-  const end = session.starts_at + session.duration_min * 60000;
-  return end - 10 * 60000 <= now && now <= afterCloses_(session);
+// After a class there are two limits. A mood is that of after class for AFTER_MS_ only: remembered days later it would say
+// nothing of what the class did, and would count in the mood change. That a student came, and how the poses went, they
+// know for longer, and may say until ANSWERS_MS_.
+const AFTER_MS_ = 12 * 3600000;
+const ANSWERS_MS_ = 7 * DAY_MS_;
+
+function endOf_(session) {
+  return session.starts_at + session.duration_min * 60000;
 }
 
-/** The last moment to say how a class went, or for the teacher to change what was in it. */
+/** Whether a class's after-class window is open at [now], for the mood after it: from 10 minutes before its end. */
+function afterOpen_(session, now) {
+  return endOf_(session) - 10 * 60000 <= now && now <= afterCloses_(session);
+}
+
+/** The last moment for the mood after a class, or for the teacher to change what was in it. */
 function afterCloses_(session) {
-  return session.starts_at + session.duration_min * 60000 + 12 * 3600000;
+  return endOf_(session) + AFTER_MS_;
+}
+
+/** The last moment for a student to say that they came to a class, or how its poses went. */
+function answersClose_(session) {
+  return endOf_(session) + ANSWERS_MS_;
+}
+
+/** Whether a student can say at [now] how a class's poses went: from when its after-class window opens. */
+function answersOpen_(session, now) {
+  return afterOpen_(session, now) || (endOf_(session) <= now && now <= answersClose_(session));
 }
 
 /** Sessions that have not ended yet, soonest first: [batch]'s, or every batch's. */
@@ -376,21 +404,22 @@ function ownClasses_(ctx, user) {
 /** Classes joined, the run of classes in a row the student came to, and the average mood change. The run goes back
  * through the classes of the batch the student was in at the time of each ([ownClasses_]; a move starts no new count), and any
  * other they joined; one checked in to counts at once. A class still to come or under way does not break it, nor
- * one nobody came to: it was probably not held. Sent as streak_days. */
+ * one nobody came to: it was probably not held. Someone who says later than afterCloses_ that they came has the class in
+ * their own run, and leaves everyone else's as it is. Sent as streak_days. */
 function practiceStats_(ctx, user) {
   const sessions = ctx.db.t('class_sessions').rows;
   const checkins = ctx.db.t('checkins').rows;
-  const held = {};
+  const first = {}; // when someone first said they came to a class
   const mine = {};
   checkins.forEach((c) => {
     if (c.phase !== 'before') return;
-    held[c.session_id] = true;
+    first[c.session_id] = c.session_id in first ? Math.min(first[c.session_id], c.created_at) : c.created_at;
     if (c.user_id === user.id) mine[c.session_id] = true;
   });
   const own = ownClasses_(ctx, user);
-  const ended = (s) => s.starts_at + s.duration_min * 60000 <= ctx.now;
+  const held = (s) => endOf_(s) <= ctx.now && first[s.id] <= afterCloses_(s);
   const run = sessions
-    .filter((s) => mine[s.id] || (held[s.id] && ended(s) && own(s)))
+    .filter((s) => mine[s.id] || (held(s) && own(s)))
     .sort((a, b) => b.starts_at - a.starts_at);
   let streak = 0;
   while (streak < run.length && mine[run[streak].id]) streak++;
@@ -504,10 +533,10 @@ function practiceSummary_(ctx, user, days, lang) {
   };
 }
 
-/** An item's name for people: transliterated in English, Devanagari in Hindi and Marathi. */
+/** An item's name for people: transliterated in English, Devanagari, when it has such a name, in Hindi and Marathi. */
 function itemTitle_(entry, key, lang) {
   if (!entry) return key;
-  return lang === 'en' ? entry.name : entry.sanskrit;
+  return lang === 'en' ? entry.name : entry.sanskrit || entry.name;
 }
 
 /** The message for one session, for the teacher to share with the class. */
@@ -517,6 +546,11 @@ function shareFor_(ctx, row, lang) {
   if (!link) throw new HttpError_(400, 'no_link');
   const name = batchJson_(batch, row.batch, lang).name;
   return { text: classMessage_(name, row.starts_at, row.duration_min, link, lang) };
+}
+
+/** The check-in of a student who came to a class and gave no mood before it. */
+function cameRow_(ctx, user, session) {
+  return Object.assign({ user_id: user.id, session_id: session.id, phase: 'before', mood: null, created_at: ctx.now }, checkinCopy_(ctx, session));
 }
 
 /** What a check-in row copies from its class for the owner's queries: the batch's name and the India date. */
