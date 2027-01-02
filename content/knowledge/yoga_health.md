@@ -18,7 +18,7 @@ Keywords: who are you, assistant, help, doctor, medical advice, सहायक,
 Keywords: studio, classes, batch, schedule, timing, time, when, Ramit, teacher, Google Meet, Zoom, free class, level, tag, कक्षा, बैच, समय, शिक्षक, स्तर, टैग, वर्ग, बॅच, वेळ, गुरुजी, टॅग
 
 - Satt Chitt Anand Yoga Classes has run since 1994. Sat-Chit-Ananda means truth, consciousness and bliss.
-- Classes are live online on Google Meet, in three batches by day and time. Each batch meets on its own weekdays,
+- Classes are live online on Google Meet, in batches by day and time. Each batch meets on its own weekdays,
   at its own time in India, and all levels practise together in it. The app shows your batch's schedule on your
   phone's own clock, with India's time beside it when you are abroad.
 - When you sign up, you choose the batch whose schedule suits you, and the teacher confirms it. To change your

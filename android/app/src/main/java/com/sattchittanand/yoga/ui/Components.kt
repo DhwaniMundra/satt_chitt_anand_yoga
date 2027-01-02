@@ -269,11 +269,10 @@ fun Choices(labels: List<String>, selected: Int?, enabled: Boolean = true, perRo
 }
 
 /** The batches to choose from, one under another, at most one [selected] (by its key): each with when it meets, on
- *  this phone's clock and, abroad, in India too ([batchTimeLines]), and with [about] its own words. However many the
- *  studio has, whatever their names. [saving]: the one whose choice is on its way, shown by a small spinner. */
+ *  this phone's clock and, abroad, in India too ([batchTimeLines]). However many the studio has, whatever their names.
+ *  [saving]: the one whose choice is on its way, shown by a small spinner. */
 @Composable
-fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean = true, about: Boolean = false, saving: String? = null,
-    onPick: (String) -> Unit) {
+fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean = true, saving: String? = null, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         batches.forEach { batch ->
             val on = selected == batch.key
@@ -289,9 +288,6 @@ fun BatchChoices(batches: List<BatchInfo>, selected: String?, enabled: Boolean =
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(batch.name, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else Palette.ink)
                         batchTimeLines(batch).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (on) Color.White else Palette.ink) }
-                        if (about && batch.about.isNotBlank()) {
-                            Text(batch.about, style = MaterialTheme.typography.bodySmall, color = if (on) Palette.mossLight else Palette.muted)
-                        }
                     }
                     if (saving == batch.key) CircularProgressIndicator(Modifier.size(16.dp), color = if (on) Color.White else Palette.moss, strokeWidth = 2.dp)
                 }

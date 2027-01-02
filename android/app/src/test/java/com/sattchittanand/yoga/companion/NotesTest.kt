@@ -69,22 +69,23 @@ class NotesTest {
     }
 
     /** The notes name no class time: a batch's days and time are the Sheet's, and the app shows them on the student's
-     *  own clock. Nor any batch by level: the batches are times of the week. */
+     *  own clock. Nor how many batches there are, as the teacher adds and deletes them, nor any by level: the batches are
+     *  times of the week. */
     @Test fun theNotesGiveNoClassTimesAndNoBatchesByLevel() {
         for (notes in listOf("yoga_health.md", "yoga_health.mr.md", "yoga_health.hi.md").map { File(KNOWLEDGE, it).readText() }) {
             assertFalse(Regex("\\b\\d{1,2}([:.]\\d{2})? ?(AM|PM|am|pm)\\b").containsMatchIn(notes))
             assertFalse(Regex("\\b(0?7|10|19):[03]0\\b").containsMatchIn(notes))
-            assertFalse("four batches" in notes || "batches by level" in notes || "चार बॅच" in notes)
+            assertFalse(Regex("(two|three|four|five|\\d) batches|batches by level|(दोन|तीन|चार|\\d) बॅच|(दो|तीन|चार|\\d) बैच").containsMatchIn(notes))
         }
         val about = NOTES.retriever.sections.first { it.title == "About the studio and classes" }
-        assertTrue("three batches by day and time" in about.text)
+        assertTrue("in batches by day and time" in about.text)
         assertTrue("Only the teacher gives it, and can change it at any time" in about.text)
         val calendar = NOTES.retriever.sections.first { it.title == "Calendar and reminders" }
         for (said in listOf("Add to my calendar", "Remind me before class", "30 minutes before")) assertTrue(said, said in calendar.text)
         val signUp = NOTES.retriever.sections.first { it.title == "Signing up and what is optional" }
         for (said in listOf("is optional", "the batch you would like")) assertTrue(said, said in signUp.text)
         val marathi = NOTES.translations.getValue("mr")
-        assertTrue("तीन बॅचमध्ये" in marathi.getValue("About the studio and classes"))
+        assertTrue("दिवस आणि वेळेनुसार बॅचमध्ये" in marathi.getValue("About the studio and classes"))
         assertTrue("माझ्या कॅलेंडरमध्ये जोडा" in marathi.getValue("Calendar and reminders"))
         assertTrue("ऐच्छिक" in marathi.getValue("Signing up and what is optional"))
     }
