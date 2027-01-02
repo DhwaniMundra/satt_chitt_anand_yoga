@@ -68,9 +68,6 @@ fun namesIllness(message: String): Boolean = normalise(message).let { text ->
     SICK in text || HURTS_IN_ONE in text || TROUBLED in text && BODY in text || ILLNESSES.any { it.itself in text }
 }
 
-/** Whether it names a part of the body, well or not. */
-fun namesBody(message: String): Boolean = BODY in normalise(message)
-
 /** The titles of the sections on the illnesses [message] names, and, where something is wrong or it is about a pose
  *  ([ofPose]: "is the cobra good for the back?"), on the parts of the body; where it names none of them but a pose one of
  *  them is about, that one's. */

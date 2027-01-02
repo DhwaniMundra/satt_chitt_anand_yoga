@@ -208,6 +208,22 @@ class CareTest {
         assertEquals(wrong.joinToString("\n", "\n"), 0, wrong.size)
     }
 
+    /** What the pose's own line says of the illness is in what she is handed and, where the illness has a card of its own, on
+     *  the card too. */
+    @Test fun aPosesOwnCautionIsInTheNotesAndOnTheCard() {
+        val lines = arrays("values")
+        for ((message, noted, shown) in listOf(
+            Triple("Can I do cobra with high blood pressure?", "with high blood pressure, only with Ramit ji", "With high blood pressure, do Bhujangasana only with the teacher"),
+            Triple("Is the tree pose fine with arthritis?", "Not with vertigo or arthritis", "with arthritis, Vrikshasana too"),
+            Triple("Can I do child's pose with neck pain?", "or with back, neck or knee pain", "With neck pain, also skip head tilts, Shashankasana"),
+            Triple("Can I do the bridge with a stomach ulcer?", "a hernia, a stomach ulcer, a slipped disc", "Ask your doctor and the teacher before a new pose"), // the general card names no pose
+        )) {
+            val asked = Asked(message)
+            assertTrue(message, noted in asked.text.replace(Regex("\\s+"), " "))
+            assertTrue(message, lines.getValue("care_${asked.card!!.name.lowercase()}").any { shown in it })
+        }
+    }
+
     /** Whatever else is asked: a pose and an illness together always bring a card. */
     @Test fun everyPoseWithEveryIllnessGivesACard() {
         val asks = mapOf(
@@ -255,13 +271,13 @@ class CareTest {
         }
     }
 
-    @Test fun eachCardHasOneToThreeLinesInEachLanguage() {
+    @Test fun eachCardHasOneToFourLinesInEachLanguage() {
         val names = R.array::class.java.fields.associate { it.getInt(null) to it.name }
         val (en, hi, mr) = listOf("values", "values-hi", "values-mr").map(::arrays)
         for (care in Care.entries) {
             val name = "care_${care.name.lowercase()}"
             assertEquals(name, names[care.lines])
-            assertTrue(name, en.getValue(name).size in 1..3)
+            assertTrue(name, en.getValue(name).size in 1..4)
             for (other in listOf(hi, mr)) {
                 assertEquals(name, en.getValue(name).size, other.getValue(name).size)
                 for (line in other.getValue(name)) assertTrue(line, line.any { it in 'ऀ'..'ॿ' } && line.none { it in 'a'..'z' })

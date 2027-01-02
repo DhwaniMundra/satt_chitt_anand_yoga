@@ -225,7 +225,8 @@
         <item>Severe or sudden neck pain, numbness, tingling or weakness in an arm, or pain after an injury: do no poses, and see a doctor.</item>
     </string-array>
     <string-array name="care_heart">
-        <item>With high blood pressure or heart disease, skip poses with the head down (Shashankasana too), Surya Namaskar, Setu Bandhasana, Pavanamuktasana, strong backbends, Kapalabhati and Bhastrika, and never hold the breath. With heart disease, do Bhramari only if your doctor agrees. With high blood pressure, do Bhujangasana only with the teacher, and Vrikshasana with the hands at the chest. After a stroke too, skip Kapalabhati and Bhastrika.</item>
+        <item>With high blood pressure or heart disease, skip poses with the head down (Shashankasana too), Surya Namaskar, Setu Bandhasana, Pavanamuktasana, strong backbends, Kapalabhati and Bhastrika, and never hold the breath.</item>
+        <item>With heart disease, do Bhramari only if your doctor agrees. With high blood pressure, do Bhujangasana only with the teacher, and Vrikshasana with the hands at the chest. After a stroke too, skip Kapalabhati and Bhastrika.</item>
         <item>With low blood pressure, skip Ujjayi, Shitali and Dhanurasana, and ask the teacher before Shavasana or Yoga Nidra.</item>
         <item>Ask your doctor before you start. Chest pain or pressure, fainting or severe breathlessness: stop, and call 112 at once.</item>
     </string-array>
