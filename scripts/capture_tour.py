@@ -25,20 +25,22 @@ another batch (30, 30b), sees who is deactivated (30c), reads the class's review
 to Asha about the strain she felt (31-34), and opens the library, a pose whose benefits are a draft, and confirms it
 (35-35c); Neha placed (27b); then Asha: the class the teacher changed (06c), her practice with the teacher's word, a
 practice on her own with the stopwatch, her practice after it and her month, with today opened and the month before
-(07-12e), Sadhana on her own asana (asked again in a fresh chat if the answer misreads her data), asked to remember her
+(07-12e), Sadhana on her own asana (what her answer misreads of the data is printed), asked to remember her
 wrists and about her week (13-15b), Me, and that note shared (16-17), and Hindi and Marathi (18-20b), the teacher's
 Insights and Library too (36, 36b).
 
 With a video, the teacher also gives it to a pose, and Asha sees it there (35d-35g): one the teacher has made and wants
 shown, as nothing else may stand in for it.
 
-Usage: python3 scripts/capture_tour.py v1.2 [<a video of a pose, an mp4>]
+Usage: python3 scripts/capture_tour.py v1.2 [--release <a release APK for the emulator>] [--video <a video of a pose, an mp4>]
+With a release APK, signed with the debug build's key, that build is shown: the debug one is started afresh first, as only
+there can the app be cleared and Gemma's download kept, and the release goes over it.
 """
 
+import argparse
 import os
 import re
 import subprocess
-import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -58,16 +60,16 @@ TEACHER = ("9800000001", "demo123")
 INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
-def main(version: str, video: Path | None = None) -> None:
+def main(version: str, release: Path | None, video: Path | None) -> None:
     os.environ["SCA_DEMO_CLASS_AT"] = class_time()  # scripts/seed_demo.mjs reads it
     with p.dev_backend(ROOT / "data" / "tour.json", demo=True):
         # Under way 5 minutes (the schedule drops a made-up class still to come): the check-in is open, the after-class
         # question not yet. Asha skips the mood, so it stays out of Insights.
         p.add_class("batch_1", -5)
-        tour(version, video)
+        tour(version, release, video)
 
 
-def tour(version: str, given: Path | None) -> None:
+def tour(version: str, release: Path | None, given: Path | None) -> None:
     out = viz.fresh_screens(version)  # swapped in for screens/<version>/ at the end of a run that succeeds
 
     def shot(name: str) -> None:
@@ -111,13 +113,16 @@ def tour(version: str, given: Path | None) -> None:
         p.find(f"Call {name}", exact=True)
         time.sleep(2)  # the photo, and how each pose went
 
-    p.adb("install", "-r", str(APK))
+    p.install(APK)
+    p.launch(fresh=True)
+    if release:
+        p.install(release)
     p.allow_reminders_and_calendar()
     p.test_calendar()
     p.adb("shell", "cmd", "alarm", "set-timezone", "Asia/Kolkata")
     p.adb("shell", "cmd", "statusbar", "collapse")  # a notification shade left open would cover the app
     p.demo_mode()
-    p.launch(fresh=True)
+    p.launch()
 
     # ---- Asha: her day and today's class ----
     video = p.Recording(viz.tours(version) / f"student_tour_{version}.mp4")
@@ -417,16 +422,12 @@ def tour(version: str, given: Path | None) -> None:
     p.tab("Ask")
     p.find("My next class?", timeout=600)  # Gemma starts on the first visit
     shot("13_ask")
-    for attempt in range(1, 4):  # the answer must hold to her data; a wrong one is asked again in a fresh chat
-        p.tap_chip(p.own_asana(STUDENT[0], "en"), among="My next class?")  # the one that most needs attention: Surya Namaskar
-        p.find("Looked at that asana", timeout=180)
-        chat = p.conversation()
-        answer = " ".join(chat[1:next(i for i, text in enumerate(chat) if "Looked at that asana" in text)])
-        wrong = misreadings(answer)
-        print(f"14_ask_asana, try {attempt}: {'holds' if not wrong else 'wrong: ' + '; '.join(wrong)}\n  {answer}")
-        if not wrong or attempt == 3:
-            break
-        p.clear_chat()
+    p.tap_chip(p.own_asana(STUDENT[0], "en"), among="My next class?")  # the one that most needs attention: Surya Namaskar
+    p.find("Looked at that asana", timeout=180)
+    chat = p.conversation()
+    answer = " ".join(chat[1:next(i for i, text in enumerate(chat) if "Looked at that asana" in text)])
+    wrong = misreadings(answer)
+    print(f"14_ask_asana: {'holds' if not wrong else 'wrong: ' + '; '.join(wrong)}\n  {answer}")
     if not any(text.startswith(f"{p.TEACHER_NAME} wrote · ") for text in chat):
         print("14_ask_asana: no card with the teacher's words under the answer")
     p.scroll_to_top()
@@ -560,4 +561,9 @@ def make_small(video: Path, small: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], *map(Path, sys.argv[2:3]))
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("version")
+    parser.add_argument("--release", type=Path)
+    parser.add_argument("--video", type=Path)
+    args = parser.parse_args()
+    main(args.version, args.release, args.video)
