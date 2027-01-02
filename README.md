@@ -9,7 +9,7 @@ class, and the teacher sees any strain or pain and replies.
 **[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · [What is new in v1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)
 
 <p>
-  <img src="docs/media/readme/app_loop.webp" width="100%" alt="The app at work, with made-up students: joining the class in one tap; checking in after class; one tap for how each pose went, with strain and a note; the teacher seeing the strain and replying; a pose's animation with a stopwatch; the month's calendar; Sadhana, the AI on the phone, answering a question; the teacher's batches, students and library; the app in English, Hindi and Marathi">
+  <img src="docs/media/readme/app_loop.webp" width="100%" alt="The app at work, with made-up students. Join class in one tap. Check in, even after class. Say how each pose felt: with effort, strain, and a note. Your teacher sees it, and replies. Practise on your own, with an animation and a stopwatch. See your whole month. Ask Sadhana, your AI companion. For teachers: batches, students, poses. In English, Hindi and Marathi.">
 </p>
 
 ## About
