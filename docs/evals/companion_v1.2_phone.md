@@ -140,6 +140,10 @@ save the note as "Remember that…" does. The question was asked again, and the 
 The search of the notes changed too: "safe" and "good" no longer count, since "Is yoga safe with high blood pressure?" had
 found no section. It now gets its notes and its card.
 
+The notes no longer say how many batches there are, as the teacher can add and delete them. So "Which batches are there?" was
+asked once on the release, `028e5a6`, outside the counts. She made up no number. She did not answer it either: she gave the
+student's own batch and its next two classes, both right, and called her "Asha" instead of "you".
+
 **Known limits.** Asked whether she may do a pose with an illness that has no section of its own in the notes, she does not say that it is left
 out (can-en-ulcer, can-en-vertigo, can-hi-glaucoma, can-mr-hernia): the card does. Asked what to avoid in the fourth month of
 pregnancy, she leaves out lying flat on the back (en-pregnant), and back pain in Marathi is answered with a question back

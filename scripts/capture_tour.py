@@ -26,7 +26,7 @@ to Asha about the strain she felt (31-34), and opens the library, a pose whose b
 (35-35c); Neha placed (27b); then Asha: the class the teacher changed (06c), her practice with the teacher's word, a
 practice on her own with the stopwatch, her practice after it and her month, with today opened and the month before
 (07-12e), Sadhana on her own asana (what her answer misreads of the data is printed), asked to remember her
-wrists and about her week (13-15b), Me, and that note shared (16-17), and Hindi and Marathi (18-20b), the teacher's
+wrists and about her week (13-15b), Me, and that note shared (16-16c), and Hindi and Marathi (18-20b), the teacher's
 Insights and Library too (36, 36b).
 
 With a video, the teacher also gives it to a pose, and Asha sees it there (35d-35g): one the teacher has made and wants
@@ -360,7 +360,6 @@ def tour(version: str, release: Path | None, given: Path | None) -> None:
     time.sleep(2)
     shot("07_practice")
     p.find_scrolling("How each pose went", exact=True)
-    shot("07b_practice_poses")
     p.tap("All", exact=True)
     time.sleep(1)
     shot("07c_all_poses")
@@ -445,11 +444,7 @@ def tour(version: str, release: Path | None, given: Path | None) -> None:
     shot("15b_ask_week")
     p.tab("Me")
     time.sleep(1.5)
-    shot("16a_me")  # her photo, her batch and her tag
-    p.find_scrolling("Log out", exact=True)
-    p.scroll_down()
-    shot("17_me_privacy")
-    p.scroll_to_top()
+    shot("16a_me")  # her photo, her batch and her tag, and who sees what
     p.tap_scrolling("Health notes", exact=True)
     p.find("plank")  # in the words Gemma saved it in
     shot("16_health_notes")
