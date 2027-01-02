@@ -60,7 +60,7 @@ android {
         applicationId = "com.sattchittanand.yoga"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         versionName = "1.2"
         manifestPlaceholders["label"] = if (trial) "SCA trial" else "@string/app_name"
         if (trial) {

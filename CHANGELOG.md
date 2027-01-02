@@ -4,7 +4,7 @@ Every release of Satt Chitt Anand, newest first. Each version's download and ful
 [releases page](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases); the reasons behind the changes are in
 [`docs/decisions.md`](docs/decisions.md).
 
-## [1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2) · TO FILL (date)
+## [1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2) · 1 January 2027
 
 From the class's use of v1.1.
 
@@ -17,9 +17,10 @@ From the class's use of v1.1.
 - The Library tab: the body parts, benefits and cautions of each pose, drafts until the teacher confirms them; poses added
   and deleted.
 - A student's photo, kept in the studio's Google Sheet; in the app only the student and the teacher see it.
-- Under Sadhana's answers on back pain, knees, neck, blood pressure, pregnancy, periods, Surya Namaskar and pranayama: the
+- "Before you try this", a card under Sadhana's answers on back pain, knees, neck, blood pressure, pregnancy, periods, Surya Namaskar and pranayama: the
   app's own lines on who should skip what, when to stop and when to see a doctor; a general line or two under those on
-  poses, diabetes and chair yoga.
+  poses, diabetes and chair yoga. For ten poses the card begins with the pose's own caution.
+- Hindi notes for Sadhana on the health topics, beside the Marathi ones, both drafted with AI.
 - Students deactivated and activated again, in a list of their own.
 - The Studio tab, about the teacher and the name.
 - In the Insights tab: students in class each day, and whose each strain or pain is.
@@ -27,14 +28,22 @@ From the class's use of v1.1.
 **Changed**
 - The teacher's app has four tabs, Insights, Batches, Students and Library, and opens on Insights.
 - The Today tab shows the next class and its poses in pictures, in place of the full list.
-- The practice companion is called Sadhana. She says that she is an AI on the phone.
+- The practice companion is called Sadhana. She says that she is an AI on the phone. A line under the chat says that she can be wrong.
 - The reaction "Not yet" is "Still learning".
 - A student with no tag sees nothing about tags.
+- What the teacher wrote about a pose shows under Sadhana's answer only when the question is how that pose has gone, not under one
+  on an illness or on how to do it.
+- At sign-up, a batch's card has its name, days and time, and nothing else.
+- For chest pain or pressure, fainting or severe breathlessness, Sadhana's notes say to call 112 at once.
+- The teacher sets a class's time with AM and PM, not as "18:30".
 - The backend asks for two more permissions, for the files it makes itself in the studio's Google Drive.
 
 **Fixed**
 - The words about the companion's download said that it "goes on if you close the app". They now say that the download
   continues, and that the app tells you when it is ready.
+- When the server's replies came late, the teacher could see one student's poses on another's page.
+- With one student on two phones, a change to an answer on one could stay hidden on the other.
+- In "Change password", the box for the new password is named "New password".
 
 ## [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) · 23 December 2026
 

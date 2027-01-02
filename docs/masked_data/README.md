@@ -4,7 +4,13 @@
 
 The class's own record stays with the studio. These files stand in for it: ten days, Saturday 21 to Monday
 30 November 2026, made by [`scripts/make_masked_data.py`](../../scripts/make_masked_data.py) with a fixed seed.
-The chart in the [README](../../README.md#in-class) is drawn from them.
+The chart below is drawn from them.
+
+![Masked data: each class's mood before and after, by batch and day, and how the items went in class](../media/figures/masked_data.png)
+
+The top shows each class's average mood before and after, by batch and day, on the days each batch meets. The bottom
+shows how the items of the classes went on the app's scale, and how often a student turned on "Felt strain or pain".
+A few small stories run through the rows, such as a knee in Ushtrasana that the teacher answers the same day.
 
 - **Stand-ins, not the class:** a teacher and 19 students with stand-in first names: 6 in Beginner, 6 in Intermediate, 3 in Advanced
   and 4 in Pain management. Two live abroad: one in California, whose 8:00 AM class is 6:30 PM the evening before, and
