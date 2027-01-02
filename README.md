@@ -41,7 +41,7 @@ since 21 November 2026, with their consent. The people in the pictures are made 
   <img src="docs/media/screens/insights.png" width="24%" alt="The teacher's Insights tab: strain or pain, mood before and after, the day's classes">
   <img src="docs/media/screens/batches.png" width="24%" alt="The Batches tab: each batch's days, time and students">
   <img src="docs/media/screens/students.png" width="24%" alt="The Students tab: who waits for a batch, and the list">
-  <img src="docs/media/screens/library.png" width="24%" alt="The Library tab: the poses, each with its animation">
+  <img src="docs/media/screens/library.png" width="24%" alt="The Library tab: the poses in pictures, most with an animation">
 </p>
 
 - **Insights:** who had strain or pain in the last two weeks, moods before and after class, and today's classes.
