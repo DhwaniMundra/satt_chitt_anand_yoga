@@ -799,3 +799,41 @@
 - ✅ the refusal goes from the Practice tab
 
 Test people only (98000001xx). The screenshots, with the screen and UI dump of each failed check (fail_<n>.png and .xml), and the recording are kept locally in .local/visualization/viz_v0.9/ (screens/v1.2-two-phones/ and tours/).
+
+## The later build, in parts: 12/12 passed
+
+Run on the release build of f8a2de8, on demo data: the parts that changed after the run above, and no others.
+
+- ✅ the teacher opens a student's page, and no pain is marked in Vrikshasana; she marks it, practising on her own
+- ✅ he opens her page again, and the pain is there
+- ✅ at sign-up each batch's card has its name, days and time, and no more; until one is chosen, Create account is off
+- ✅ signed up, she waits for the teacher with the batch she asked for, on her phone, in the Sheet and on his list
+
+## v1.2 installed over v1.1
+
+As the class will get it: release builds of v1.1 (the tag) and v1.2 (f8a2de8), signed with one key, for the emulator, v1.2
+installed over v1.1 with nothing cleared. Done by hand with small scripts, against v1.2's dev backend on demo data. Nothing
+was lost, asked for again or sent twice.
+
+**A student, on the 6 GB phone.** On v1.1 she logged in, downloaded the AI, asked it one question, wrote a health note, added
+her classes to the calendar, set the reminder to 60 minutes (it is 30 unless changed) and the language to Hindi. Then, offline,
+she said how today's class went: a mood, three poses, one with strain and a note. Still offline, v1.2 was installed and opened:
+
+| | After the update |
+|---|---|
+| Signed in | Yes, on her Today tab, with what she saw last |
+| Language | Hindi |
+| Health note | There |
+| Chat with the AI | There, with the card under the reply |
+| The AI's download (2.6 GB) | Kept: not offered again, and it answered a new question offline |
+| Reminder | 60 minutes; its alarm was held through the update, before the app was opened |
+| Calendar | The one entry, not added twice |
+| What she said of the class | Still waiting, "not sent yet" |
+
+Online again, it arrived within seconds, once: the mood and the three poses as she gave them, the strain and the note with them.
+Closing and opening the app sent nothing more.
+
+**The teacher, on a 2 GB phone.** Logged in on v1.1, then v1.2 over it: still signed in, on Insights, with the three batches,
+the students and the library there.
+
+**Not tried:** a real phone, the live backend, and a form left half answered in v1.1.
