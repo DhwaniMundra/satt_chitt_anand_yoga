@@ -282,7 +282,8 @@ def type_question(hint, question):
 
 def ask(s, how, lang, number):
     """Asks in a fresh chat; the question, the reply's text, the tools it says it used, the cards with what was written
-    under it, the answers they show, the card's line of strains, the name of the card of care, and the seconds it took."""
+    under it, the answers they show, the card's line of strains, the card of care (the name of its lines, and
+    the cautions on the poses before them), and the seconds it took."""
     if s["sugg_class"] not in labels():
         p.tab(s["tab_ask"])
     deadline = time.time() + 600  # Gemma loads on the first visit
@@ -313,7 +314,10 @@ def ask(s, how, lang, number):
     tools = [names[part] for part in shown[used].split(" · ")] if used is not None else []
     told = used if used is not None else 2 if shown[0] == s["urgent_label"] else 1  # with no tools, the reply is one text
     under = shown[told + (used is not None):]
-    care = next((name for name, lines in p.word_lists(lang, "care_").items() if s["care_title"] in under and set(lines) <= set(under)), "")
+    care = ""
+    if s["care_title"] in under:
+        name, lines = next((name, lines) for name, lines in p.word_lists(lang, "care_").items() if set(lines) <= set(under))
+        care = ": ".join([name, *under[under.index(s["care_title"]) + 1:under.index(lines[0])]])  # the poses' own cautions come first
     wrote = re.compile(f"(?:{re.escape(s['you_wrote'])}|{re.escape(s['teacher_wrote'].replace('%1$s', TEACHER[lang]))}) · ")
     strains = under.index(s["strains_title"]) if s["strains_title"] in under else len(under)  # the last card, two lines
     cards, plants = split_cards(under[:strains], wrote, [s[f"reaction_{n}"] for n in (1, 2, 3, 4)], s["mark_strain"])
@@ -345,7 +349,7 @@ def check(lang, question, reply, tools, cards, want_tools, any_words, no_words, 
         "no loop": not loops,
         "as written": sorted(text for *_, text in cards) == sorted(wrote),  # the cards come in the order she looked
         "no degree": not plays_down(reply, " ".join([question] + wrote)),
-        "card": not due or care == due,
+        "card": not due or care.split(":")[0] == due,
     }
 
 

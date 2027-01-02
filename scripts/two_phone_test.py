@@ -2455,7 +2455,7 @@ def opened_again(run: Run, name: str) -> None:
 
     on(TEACHER)
     before = row()
-    run.verdict("the teacher opens her page: no pain marked in that pose", not hurts(before), str(before))
+    run.verdict("the teacher opens her page: no pain marked in that pose", bool(before) and not hurts(before), str(before))
     p.tab("Students")
     on(STUDENT)
     p.tab("Practice")
