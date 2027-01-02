@@ -28,12 +28,11 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
 
 ## What it does
 
-<!-- TO FILL: the screens below are v1.1's; v1.2's tour takes their place -->
 <p>
-  <img src="docs/media/screens/today.png" width="24%" alt="A student's Today tab">
-  <img src="docs/media/screens/after_class.png" width="24%" alt="After class: how each item went">
-  <img src="docs/media/screens/month.png" width="24%" alt="My month: classes, practice on one's own, and strain or pain">
-  <img src="docs/media/screens/ask.png" width="24%" alt="The Ask tab: Gemma on the phone">
+  <img src="docs/media/screens/today.png" width="24%" alt="A student's Today tab: were you in class, the next class, its poses, the next seven days">
+  <img src="docs/media/screens/pose.png" width="24%" alt="Trikonasana, its animation playing">
+  <img src="docs/media/screens/month.png" width="24%" alt="The Practice tab's month: classes, practice on one's own, and strain or pain">
+  <img src="docs/media/screens/ask.png" width="24%" alt="The Ask tab: Sadhana's answer on arthritis and Vajrasana, with the app's own card under it">
 </p>
 
 **For a student**
@@ -52,10 +51,10 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
   they typed it. Under an answer on health, the app's own card says who should skip what.
 
 <p>
-  <img src="docs/media/screens/class_sequence.png" width="24%" alt="The teacher changes a class's poses">
-  <img src="docs/media/screens/feedback.png" width="24%" alt="The teacher's feedback on an asana">
-  <img src="docs/media/screens/review.png" width="24%" alt="A class's review, strain or pain first">
-  <img src="docs/media/screens/insights.png" width="24%" alt="The Insights tab: mood before and after">
+  <img src="docs/media/screens/insights.png" width="24%" alt="The teacher's Insights tab: strain or pain, mood before and after, the day's classes">
+  <img src="docs/media/screens/batches.png" width="24%" alt="The Batches tab: each batch's days, time and students">
+  <img src="docs/media/screens/students.png" width="24%" alt="The Students tab: who waits for a batch, and the list">
+  <img src="docs/media/screens/library.png" width="24%" alt="The Library tab: the poses, each with its animation">
 </p>
 
 **For the teacher**
