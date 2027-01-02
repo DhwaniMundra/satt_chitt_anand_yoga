@@ -147,7 +147,7 @@ The record: [iteration log](docs/iterations/README.md) · [evaluations, every an
 
 | Version | Date | What is new |
 |---|---|---|
-| **[1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)** | TO FILL (date; waits for the release) | Pictures and short animations of the poses; checking in after class, for a week; a photo; Sadhana, the companion; the teacher runs batches, students and a library of poses from the app |
+| **[1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)** | 1 January 2027 | Pictures and short animations of the poses; checking in after class, for a week; a photo; Sadhana, the companion; the teacher runs batches, students and a library of poses from the app |
 | [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) | 23 December 2026 | The teacher changes a class while teaching; My month; classes in the phone's calendar; batches as times, levels as tags; a shorter sign-up; people's own words under the AI's answers |
 | [1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) | 21 November 2026 | The first version the class used: answers saved on the phone first, a breathing circle while connecting, one class moved to another time |
 | [0.9.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v0.9.1) | 20 November 2026 | Test release: works without WhatsApp, the streak counted in classes |
@@ -161,7 +161,7 @@ About 20 people, the teacher and the students, have used the app since
 [v1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) on 21 November 2026, with their consent. The studio's Sheet records what the app is for
 (attendance, moods, how each item went, strain or pain, notes on items, practice alone, the teacher's feedback). The
 chat with the companion stays on the phones, and so do health notes unless a student shares one. The studio's backend has run
-v1.1 since 24 December 2026, and the class has moved from the four level batches to the three by day and time
+v1.2 since 1 January 2027, and the class has moved from the four level batches to the three by day and time
 ([how](appsscript/README.md#update-later)); each student's old level became their tag.
 
 ### Masked data: the first ten days

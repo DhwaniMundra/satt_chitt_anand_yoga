@@ -4,7 +4,7 @@ Every release of Satt Chitt Anand, newest first. Each version's download and ful
 [releases page](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases); the reasons behind the changes are in
 [`docs/decisions.md`](docs/decisions.md).
 
-## [1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2) · TO FILL (date; waits for the release)
+## [1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2) · 1 January 2027
 
 From the class's use of v1.1.
 
