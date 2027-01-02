@@ -541,7 +541,7 @@ Hindi says little.
 
 ## Held-out questions
 
-Kept out of the work on the companion, to see how it does on questions it was not tuned on. Asked again after a change, one is no longer that. Passed the automatic checks: 14/18.
+Kept out of the work on the companion, to see how it does on questions it was not tuned on. Nine were asked again after a change: held-en-wants, held-en-two, held-en-told, held-en-easier, held-hi-knee, held-hi-alone, held-mr-easier, held-mr-both and held-mr-change. And held-hi-remember failed, and was mended. Those ten are no longer unseen; the other eight were asked once, and nothing was changed for them. Passed the automatic checks: 14/18.
 
 | id | lang | tools | language | includes | excludes | no loop | as written | no degree | time | read |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -421,7 +421,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tap(f"Give {TAGS[ASHA_TAG]}", exact=True)
         wait_for(lambda: [1] if student(token, "Asha (test)")["tag"] else [])
         p.tab("Students")
-        p.tap_under("Asha (test)", "Place")
+        p.tap("Place Asha (test)", exact=True)
         p.tap(f"Place in {batch_name(ASHA_BATCH)}", exact=True)  # the batch she asked for, chosen already
         wait_for(lambda: [1] if student(token, "Asha (test)")["batch"] else [])
         students = p.call("GET", "/teacher/students", token)["students"]
@@ -478,8 +478,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         p.tab("Today")
         p.tap_scrolling("Calendar", exact=True)
         run.check("the Calendar button shows her class times", batch_times(MEERA_BATCH)[0], exact=True)
-        add_to_calendar()
-        run.check("Add to my calendar puts her classes in the phone's calendar", "Your classes are in your calendar")
+        run.verdict("Add to my calendar puts her classes in the phone's calendar, and says so", add_to_calendar(), "it never said so")
         events = wait_for(p.calendar_events)
         entry = {key: value.strip() for key, value in events[0].items()} if events else {}
         days = set(entry.get("rrule", "").removeprefix("FREQ=WEEKLY;BYDAY=").split(","))
@@ -666,7 +665,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("and shows on the class's page", CLASS_LINK.removeprefix("https://"), scroll=True)
         run.shot("16_teacher_link_saved")
         p.tab("Insights")
-        p.tap_scrolling(f"Share {batch_name(ASHA_BATCH)} with the class", exact=True)
+        soonest = teacher_home(token)["sessions"][0]["batch"]["name"]  # this class, or Meera's from before while it lasts
+        p.tap_scrolling(f"Share {soonest} with the class", exact=True)
         time.sleep(2)
         run.verdict("the next class's card on Insights shares it with one tap", p.resumed().startswith("com.android.intentresolver/"), p.resumed())
         p.back()
@@ -749,6 +749,19 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         run.check("the review of Meera's class counts her and what she said", "1 joined · 1 said how it went")
         run.check("and names the sequence she followed there, her own tag's", TAGS[MEERA_TAG], exact=True)
         run.shot("21_teacher_review_no_checkin")
+
+    # 12b. The teacher goes from one student to the next while the studio answers slowly: the page is the one's he opened last.
+    with run.part("the teacher goes quickly from one student to the next"):
+        asha, meera = (student(token, name)["id"] for name in ("Asha (test)", "Meera (test)"))
+        p.tab("Insights")  # leaves no student's page open
+        p.trouble(f"/teacher/students/{asha}/asanas", delay_ms=9000)
+        open_student("Asha (test)")
+        p.back()
+        p.tap("Meera (test)", exact=True)
+        time.sleep(10)  # Asha's poses have come by now
+        page = labels(whole_page=True)
+        run.verdict("the page he opened last shows that student's poses, and not those of the one before, which came later",
+                    "Meera (test)" in page and "Omkar" in page and "Setu Bandhasana" not in page and "Asha (test)" not in page, str(page))
 
     # 13. The teacher writes to Asha about that pose; she reads it in its history on the Practice tab.
     with run.part("the teacher's word on one pose"):
@@ -1390,7 +1403,7 @@ def batch_made(run: Run, token: str) -> None:
     on(TEACHER)
     p.tab("Students")
     run.check("the teacher reads that she has", f"Asked for {NEW_BATCH}")
-    p.tap_under("Kavya (test)", "Place")
+    p.tap("Place Kavya (test)", exact=True)
     p.tap(f"Place in {NEW_BATCH}", exact=True)
     wait_for(lambda: [1] if student(token, "Kavya (test)")["batch"] == made["key"] else [])
     open_student("Meera (test)")
@@ -1605,8 +1618,18 @@ def class_changed_live(run: Run, token: str) -> None:
 
     on(STUDENT)
     live = p.add_class(ASHA_BATCH, -49)  # began 49 minutes ago; the after-class questions are open
+    asha = student(token, "Asha (test)")["id"]
     p.tab("Today")
     come_back()
+    p.tap("I was there", exact=True)
+    came = wait_for(lambda: said_of(run, asha, live, "checkins"))
+    p.tap_scrolling("Earlier classes", exact=True)
+    p.tap("Undo", exact=True)
+    undone = wait_for(lambda: [] if said_of(run, asha, live, "checkins") else ["undone"])
+    run.verdict("\"I was there\", tapped in the class's last ten minutes, can be undone, on her phone and in the Sheet",
+                len(came) == 1 and undone == ["undone"], f"{came}, then {said_of(run, asha, live, 'checkins')}")
+    p.tab("Today")
+    run.check("and the Today tab asks again", "Were you in class?")
     p.tap("I was there", exact=True)
     p.tap(f"Tell {T}", exact=True)
     p.tap("Good", exact=True)
@@ -2335,15 +2358,21 @@ def keys(days: list[datetime]) -> list[str]:
     return [WEEK[day.weekday()] for day in days]
 
 
-def add_to_calendar() -> None:
+def add_to_calendar() -> bool:
     """Taps "Add to my calendar" on its sheet, and answers what may come before the classes are in: Android's question,
-    on a phone where the app was not allowed its calendar beforehand, and which calendar, on a phone with several."""
+    on a phone where the app was not allowed its calendar beforehand, and which calendar, on a phone with several. Gives
+    whether the app then says that they are in, which it does for a few seconds."""
     p.tap("Add to my calendar", exact=True)
-    with contextlib.suppress(TimeoutError):
-        p.tap("Allow", exact=True, timeout=2)
-    with contextlib.suppress(TimeoutError):
-        p.find("Which calendar?", timeout=2)
-        p.tap_xy(*p.center(p.under("Which calendar?", lambda n: n.get("clickable") == "true", "a calendar to choose")))
+    end = time.time() + 20
+    while time.time() < end:
+        here = labels()
+        if "Your classes are in your calendar" in here:
+            return True
+        if "Allow" in here:
+            p.tap("Allow", exact=True)
+        elif "Which calendar?" in here:
+            p.tap_xy(*p.center(p.under("Which calendar?", lambda n: n.get("clickable") == "true", "a calendar to choose")))
+    return False
 
 
 def reminder_alarms() -> list[str]:
