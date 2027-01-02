@@ -49,7 +49,7 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
   stopwatch; how each pose has gone, in class and alone, and what the teacher wrote; My month, a calendar of what was done.
 - **The Ask tab:** Sadhana, a practice companion: an AI, Gemma 4, that runs on the phone and answers from their own practice
   and the studio's notes. "How is my Setu Bandhasana going?" What they and the teacher wrote is shown under the answer, as
-  they typed it.
+  they typed it. Under an answer on health, the app's own card says who should skip what.
 
 <p>
   <img src="docs/media/screens/class_sequence.png" width="24%" alt="The teacher changes a class's poses">
@@ -84,7 +84,8 @@ teacher and students have used it since November 2026 ([In class](#in-class)).
 | **Each class has its own sequence,** started from a set format and changed from the app, also during class | No two classes are the same, and the teacher changes them while teaching. Answers go by pose, so those already given stay; one on a pose taken out is still sent |
 | **People's own words are shown, not retold** by the AI | Reading its answers showed Gemma changing the teacher's advice and calling a strain "slight". Under an answer, the app shows what each wrote |
 | **Drawn animations until there is a video of the teacher.** 42 of 45 poses, breaths and meditations move; the three inversions have a still | The class asked for pictures in place of text. Inversions are for class, with the teacher, and a clip invites copying |
-| **Health texts are drafts until the teacher confirms them,** pose by pose | They were written with AI from published texts. A student should not follow a caution the teacher has not read |
+| **The app, not the AI, says who should skip what,** on a card under each answer about health | The AI may leave a line out. A caution must not depend on how an answer turns out |
+| **The library's health texts are drafts until the teacher confirms them,** pose by pose | They were written with AI from published texts. A student should not follow a caution the teacher has not read |
 | **Two limits after class:** 7 days to say "I was there" and how the poses went, 12 hours for the mood | Strain is still known days later. A mood remembered days later is not the mood after class |
 
 Every decision, with the options considered: [`docs/decisions.md`](docs/decisions.md).
@@ -147,7 +148,7 @@ The record: [iteration log](docs/iterations/README.md) · [evaluations, every an
 
 | Version | Date | What is new |
 |---|---|---|
-| **[1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)** | TO FILL (date) | Pictures and short animations of the poses; checking in after class, for a week; a photo; Sadhana, the companion; the teacher runs batches, students and a library of poses from the app |
+| **[1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)** | TO FILL (date; waits for the release) | Pictures and short animations of the poses; checking in after class, for a week; a photo; Sadhana, the companion; the teacher runs batches, students and a library of poses from the app |
 | [1.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.1) | 23 December 2026 | The teacher changes a class while teaching; My month; classes in the phone's calendar; batches as times, levels as tags; a shorter sign-up; people's own words under the AI's answers |
 | [1.0](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.0) | 21 November 2026 | The first version the class used: answers saved on the phone first, a breathing circle while connecting, one class moved to another time |
 | [0.9.1](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v0.9.1) | 20 November 2026 | Test release: works without WhatsApp, the streak counted in classes |
@@ -200,13 +201,15 @@ flowchart LR
 - What a student says about themselves, and their photo, are for them and the teacher; the Sheet's Dashboard shows the
   answers only as counts.
 - **The benefits and cautions in the library** are drafts, written with AI from published texts, and students see a pose's only
-  once the teacher has confirmed them. **The cautions in the companion's notes** come from the same kind of texts and are
-  general guidance. No yoga teacher or doctor has read those yet.
-- **How often Gemma is right:** TO FILL (v1.2's numbers, read by hand). In v1.1, 18 of 21 answers held, and 12 of 18 to
+  once the teacher has confirmed them. None is confirmed yet. **The cautions in the companion's notes**, and on the card
+  "Before you try this" under its answers, come from the same kind of texts and are general guidance. The teacher has read the
+  card's lines and agrees with them; thirteen were added after that, and the teacher has not answered on those yet. No doctor or
+  physiotherapist has read any of these texts.
+- **How often Gemma is right:** TO FILL (v1.2's numbers, read by hand; waits for the last run, under way). In v1.1, 18 of 21 answers held, and 12 of 18 to
   questions it had not been tried on ([every answer](docs/evals/companion_v1.1_phone.md)). Questions typed in Hindi or Marathi with Latin letters fail most.
   So nothing that matters depends on it: the app itself shows every strain, and what people wrote.
-- The Marathi health notes were read by a second Marathi speaker before v1.2 added its cautions to them. Those, and the
-  app's newest Hindi and Marathi lines, wait for a native reader.
+- The Marathi health notes were read by a second Marathi speaker before v1.2 added its cautions to them. Those cautions, the
+  new Hindi notes, and the app's newest Hindi and Marathi lines were drafted with AI and wait for a native reader.
 
 ## Try it
 
