@@ -3,6 +3,20 @@
 Each decision with the options considered and the reason for the choice. When a decision changes, edit its row and
 say so in the iteration log.
 
+## The problem
+
+Online yoga classes run on a video call and a chat group. The call shows a teacher each pose, but not how it felt. One
+class often holds several levels, from beginners to students managing knee, back or neck pain, so a strain or a pain
+is the signal a teacher must not miss. Students want to see their own progress, in their own language, and to keep
+their health private. Some join from abroad, where the class falls at another hour, and at a different one when their
+clocks change.
+
+The call and the chat run the class but keep little of it: the link gets buried, how each pose felt goes unsaid, and
+nothing is remembered from week to week. Satt Chitt Anand keeps that record and turns it into feedback. Students
+**record** each class and **track** their practice over time, and the teacher **replies** where it hurt.
+
+## The decisions
+
 | # | Question | Options considered | Chosen | Why |
 |---|---|---|---|---|
 | 1 | How does the app connect to the class WhatsApp group? | (a) Read the group automatically with an unofficial WhatsApp Web library (whatsapp-web.js, Baileys). (b) WhatsApp Business Cloud API. (c) The teacher posts from the app through Android's share sheet; the app has its own accounts | **(c)** | (a) breaks WhatsApp's terms and can get the teacher's own number banned; it also needs a phone logged in 24/7. (b) is for business numbers messaging customers, not for reading a personal group. (c) keeps WhatsApp as the place the class already talks, with no risk to the teacher's number |
@@ -13,7 +27,7 @@ say so in the iteration log.
 | 6 | How do we stop the assistant giving medical advice? | Prompt rules only, or prompt rules plus checks in code | **Both** | The prompt forbids diagnosis, cures and medicine changes, and sends people to their doctor and the teacher. Before the model runs, a fixed list of emergency signs (chest pain, fainting, self-harm…) in three languages returns a fixed reply with 112 and Tele-MANAS (14416), with no model involved. Since v1.2 the app also shows its own lines of care under answers on health (row 38) |
 | 7 | Which languages? | English only, or English, Hindi and Marathi | **All three** | The students' own languages. The app's text, the class names, the WhatsApp message and the assistant all follow the chosen language. Translations are drafts until a native speaker has read them |
 | 8 | How do students say how a class went? | Forms, star ratings, or **five faces before and after class** | **Faces** | One tap, no reading needed. Before-and-after pairs give the teacher (and the iteration log) a signal of whether classes help, without collecting health details |
-| 9 | What does the studio keep of the questions people ask? | Everything, or nothing, or only with consent | **Nothing**, since v0.6 (was "only with consent") | Gemma runs on the phone (row 4), so the chat and the health notes it saves stay there. The student can share one note at a time with the teacher. The research consent went with the server that needed it |
+| 9 | What does the studio keep of the questions people ask? | Everything, or nothing, or only with consent | **Nothing**, since v0.6 (was "only with consent") | Gemma runs on the phone (row 4), so the chat and the health notes it saves stay there. The student can share one note at a time with the teacher. The research consent went with the server that needed it. Check-ins, moods, reactions, notes on items, a student's answers and photo, and the teacher's feedback go to the studio's Sheet, as the teacher needs the practice record. A health note leaves the phone only if its student shares it |
 | 10 | Which demo data appears in screenshots and videos? | Real students, or **synthetic data** | **Synthetic**, labelled on every image | No real person's data in a public repository. The Insights numbers in the demo are invented and are never results |
 | 11 | App technology? | Flutter, React Native, **Kotlin with Jetpack Compose** | **Kotlin + Compose** | Native Android is what LiteRT-LM supports for running Gemma on the phone later, and it needs no extra runtime |
 | 12 | How are Marathi answers made? | (a) Gemma answers in Marathi from the English notes. (b) Gemma answers in English, then translates. (c) **A Marathi version of the notes, which Gemma copies** | **(c)** | Measured on 19 questions, read by hand: (a) changed facts in 5 answers, (b) the translation step changed facts too, (c) changed none. The cost: the Marathi notes must be checked by a Marathi speaker and kept in step with the English ([v0.4](iterations/v0.4.md)). Since v1.2 the health sections are in Hindi too: asked in Hindi about knee pain, Gemma had translated the English notes itself and named the wrong pose to skip |
