@@ -9,7 +9,7 @@ class, and the teacher sees any strain or pain and replies.
 **[Download for Android](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest)** · [What is new in v1.2](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/tag/v1.2)
 
 <p>
-  <img src="docs/media/readme/class_loop.webp" width="100%" alt="Animation with sample data: a class in its yoga poses. One student's knee hurts in Vajrasana, and they mark strain or pain in the app. Their teacher replies, “Sit on a chair today.” They practise on a chair, and their month fills in beside the class.">
+  <img src="docs/media/readme/app_loop.webp" width="100%" alt="The app at work, with made-up students: joining the class in one tap; checking in after class; one tap for how each pose went, with strain and a note; the teacher seeing the strain and replying; a pose's animation with a stopwatch; the month's calendar; Sadhana, the AI on the phone, answering a question; the teacher's batches, students and library; the app in English, Hindi and Marathi">
 </p>
 
 ## About
