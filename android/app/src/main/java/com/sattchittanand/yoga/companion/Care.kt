@@ -3,6 +3,10 @@ package com.sattchittanand.yoga.companion
 import androidx.annotation.ArrayRes
 import com.sattchittanand.yoga.R
 
+/** What the notes say, word for word, of who should not do a [pose], or how they should change it: what the card begins with
+ *  when a message names the pose. */
+data class Caution(val pose: String, val text: String)
+
 /** The care to take with a health topic of the studio's notes: the app's own [lines] of who should skip what, when to stop
  *  and when to see a doctor, shown under a reply made from one of the topic's [sections] (by their titles in the notes), as
  *  Gemma may leave any of it out. */

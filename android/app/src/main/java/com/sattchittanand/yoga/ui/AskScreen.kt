@@ -84,6 +84,7 @@ import com.sattchittanand.yoga.Curricula
 import com.sattchittanand.yoga.ChatLine
 import com.sattchittanand.yoga.R
 import com.sattchittanand.yoga.companion.Care
+import com.sattchittanand.yoga.companion.Caution
 import com.sattchittanand.yoga.companion.CompanionNotice
 import com.sattchittanand.yoga.companion.GemmaOnPhone
 import com.sattchittanand.yoga.companion.GemmaState
@@ -258,7 +259,7 @@ private fun ColumnScope.Conversation(vm: AppViewModel, ready: Boolean) {
             items(vm.chat) { line ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (line.fromStudent) Mine(line.text) else Hers(line)
-                    line.care?.let { CareCard(it) }
+                    line.care?.let { CareCard(it, line.cautions) }
                     (line.steps.map { it.item } + line.quotes.map { it.item }).distinct().forEach { item ->
                         ItemCard(item, vm.curricula?.library?.get(item)?.short(vm.prefs.lang), line.steps.filter { it.item == item }, line.pains[item] ?: 0,
                             line.quotes.filter { it.item == item })
@@ -389,10 +390,14 @@ private fun ItemCard(item: String, name: String?, steps: List<Step>, pains: Int,
     }
 }
 
-/** What to take care of with the health topic a reply is about, in the app's own fixed lines: never in Gemma's words. */
+/** What to take care of: who should not do the poses asked about, in the notes' own words ([cautions]), then the app's fixed
+ *  lines on the health topic the reply is about. Never in Gemma's words. */
 @Composable
-private fun CareCard(care: Care) = DataCard {
+private fun CareCard(care: Care, cautions: List<Caution>) = DataCard {
     Text(stringResource(R.string.care_title), style = MaterialTheme.typography.labelMedium, color = Palette.danger)
+    cautions.forEach { (pose, text) ->
+        Text(buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("$pose: ") }; append(text) }, style = MaterialTheme.typography.bodyLarge)
+    }
     stringArrayResource(care.lines).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
 }
 

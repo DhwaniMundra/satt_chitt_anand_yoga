@@ -1,6 +1,7 @@
 package com.sattchittanand.yoga
 
 import com.sattchittanand.yoga.companion.Care
+import com.sattchittanand.yoga.companion.Caution
 import com.sattchittanand.yoga.companion.Quote
 import com.sattchittanand.yoga.companion.Step
 import com.sattchittanand.yoga.companion.Strain
@@ -20,7 +21,8 @@ class LocalStoreTest {
             Quote("ujjayi", Instant.parse("2026-12-21T04:00:00.123Z"), "साँस पर ज़ोर मत दो,\n\"आवाज़\" धीमी रखो।", fromStudent = false))
         val reply = ChatLine("It has been steady.", fromStudent = false, tools = listOf("asana_progress", "get_my_practice"), quotes = exchange,
             strains = listOf(Strain("सेतुबन्धासन", 5), Strain("Ujjayi", 1)), steps = listOf(Step("ujjayi", Instant.parse("2026-12-19T01:30:00Z"), 2)),
-            pains = mapOf("ujjayi" to 3), care = Care.PRANAYAMA)
+            pains = mapOf("ujjayi" to 3), care = Care.PRANAYAMA,
+            cautions = listOf(Caution("वृक्षासन", "चक्कर की बीमारी हो तो न करें।")))
         LocalStore(dir, 2).apply {
             add(ChatLine("How is my Ujjayi?", fromStudent = true))
             add(reply)
@@ -39,5 +41,6 @@ class LocalStoreTest {
         assertEquals(emptyList<Step>(), chat.last().steps)
         assertEquals(emptyMap<String, Int>(), chat.last().pains)
         assertNull(chat.last().care)
+        assertEquals(emptyList<Caution>(), chat.last().cautions)
     }
 }
