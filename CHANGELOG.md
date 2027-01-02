@@ -19,7 +19,7 @@ From the class's use of v1.1.
 - A student's photo, kept in the studio's Google Sheet; in the app only the student and the teacher see it.
 - "Before you try this", a card under Sadhana's answers on back pain, knees, neck, blood pressure, pregnancy, periods, Surya Namaskar and pranayama: the
   app's own lines on who should skip what, when to stop and when to see a doctor; a general line or two under those on
-  poses, diabetes and chair yoga.
+  poses, diabetes and chair yoga. For ten poses the card begins with the pose's own caution.
 - Hindi notes for Sadhana on the health topics, beside the Marathi ones, both drafted with AI.
 - Students deactivated and activated again, in a list of their own.
 - The Studio tab, about the teacher and the name.
@@ -31,6 +31,8 @@ From the class's use of v1.1.
 - The practice companion is called Sadhana. She says that she is an AI on the phone.
 - The reaction "Not yet" is "Still learning".
 - A student with no tag sees nothing about tags.
+- What the teacher wrote about a pose shows under Sadhana's answer only when the question is how that pose has gone, not under one
+  on an illness or on how to do it.
 - At sign-up, a batch's card has its name, days and time, and nothing else.
 - For chest pain or pressure, fainting or severe breathlessness, Sadhana's notes say to call 112 at once.
 - The teacher sets a class's time with AM and PM, not as "18:30".

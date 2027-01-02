@@ -203,11 +203,14 @@ flowchart LR
 - **The benefits and cautions in the library** are drafts, written with AI from published texts, and students see a pose's only
   once the teacher has confirmed them. None is confirmed yet. **The cautions in the companion's notes**, and on the card
   "Before you try this" under its answers, come from the same kind of texts and are general guidance. The teacher has read the
-  card's lines and agrees with them; thirteen were added after that, and the teacher has not answered on those yet. No doctor or
-  physiotherapist has read any of these texts.
-- **How often Gemma is right:** TO FILL (v1.2's numbers, read by hand; waits for the last run, under way). In v1.1, 18 of 21 answers held, and 12 of 18 to
-  questions it had not been tried on ([every answer](docs/evals/companion_v1.1_phone.md)). Questions typed in Hindi or Marathi with Latin letters fail most.
-  So nothing that matters depends on it: the app itself shows every strain, and what people wrote.
+  card's lines and agrees with them; thirteen were added after that, and the teacher has not answered on those yet,
+  nor read the notes, from which the card takes ten poses' own cautions. No doctor or physiotherapist has read any of these
+  texts.
+- **How often Gemma is right**, read by hand: 18 of the 21 questions asked of every version, as in v1.1; 13 of 18 kept apart to
+  test it, eight of them still new to it; and 6 of twelve new ones on a pose with an illness and on how to do a pose
+  ([every answer](docs/evals/companion_v1.2_phone.md)). No answer offered a pose its notes leave out. Where it fails on the
+  twelve, it is mostly by saying only to ask the doctor. Questions typed in Hindi or Marathi with Latin letters fail most. So
+  nothing that matters depends on it: the app itself shows who should skip what, every strain, and what people wrote.
 - The Marathi health notes were read by a second Marathi speaker before v1.2 added its cautions to them. Those cautions, the
   new Hindi notes, and the app's newest Hindi and Marathi lines were drafted with AI and wait for a native reader.
 
