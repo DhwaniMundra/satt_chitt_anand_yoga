@@ -6,7 +6,7 @@ plugins {
 }
 
 /**
- * The studio's notes (English and Marathi) and its classes, copied from content/ into the app's assets at build time,
+ * The studio's notes (English, Marathi and Hindi) and its classes, copied from content/ into the app's assets at build time,
  * so the companion on the phone reads the same files the backend is built from.
  */
 abstract class CopyStudioContent : DefaultTask() {
@@ -29,6 +29,11 @@ abstract class CopyStudioContent : DefaultTask() {
 val content = rootDir.resolve("../content")
 val copyStudioContent = tasks.register<CopyStudioContent>("copyStudioContent") {
     files.from(listOf("knowledge/yoga_health.md", "knowledge/yoga_health.mr.md", "knowledge/yoga_health.hi.md", "studio.json").map(content::resolve))
+}
+
+// The tests read the studio's notes, sequences and names where they are: a change there runs them again.
+tasks.withType<Test>().configureEach {
+    inputs.files(listOf("knowledge", "curriculum.json", "studio.json").map(content::resolve))
 }
 
 // The backend's address is fixed at build time. Debug builds use the dev backend on the laptop (10.0.2.2 is the laptop

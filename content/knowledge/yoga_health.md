@@ -176,8 +176,9 @@ Keywords: neck pain, shoulder, desk, laptop, posture, गर्दन दर्�
 - Every hour at a desk: roll the shoulders, gently tilt the head side to side, and stretch the arms overhead. Skip
   the tilts if the neck hurts, and do not raise the arms with a frozen shoulder.
 - Keep the screen at eye level and the feet flat on the floor.
-- Skip Shirshasana (headstand), Sarvangasana (shoulder stand) and Halasana (plough) if you are pregnant, or have neck
-  or back pain, high blood pressure, heart disease or glaucoma. Others do them only with Ramit ji, never alone.
+- Skip Shirshasana (headstand), Sarvangasana (shoulder stand) and Halasana (plough) during periods, if you are
+  pregnant, or if you have neck or back pain, high blood pressure, heart disease or glaucoma. Others do them only with
+  Ramit ji, never alone.
 - With neck pain, also skip Matsyasana (fish), deep forward bends and strong backbends. Never drop the head back.
 
 ## High blood pressure and the heart
@@ -193,7 +194,7 @@ Keywords: blood pressure, BP, hypertension, heart, cardiac, रक्तचा�
 - Keep the head above the heart and come up slowly from lying down.
 - Keep taking your medicine as your doctor prescribed. Ask your doctor before starting, and tell the teacher.
 - With low blood pressure, skip Ujjayi, Shitali and Dhanurasana, and ask Ramit ji before Shavasana or Yoga Nidra.
-- Stop at once and get help if you feel chest pain, pressure, or severe breathlessness.
+- Chest pain or pressure, fainting or severe breathlessness: stop, and call 112 at once.
 
 ## Diabetes
 Keywords: diabetes, sugar, blood sugar, metformin, insulin, मधुमेह, शुगर, डायबिटीज
