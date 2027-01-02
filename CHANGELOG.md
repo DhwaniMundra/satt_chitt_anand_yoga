@@ -31,6 +31,7 @@ From the class's use of v1.1.
 - The practice companion is called Sadhana. She says that she is an AI on the phone.
 - The reaction "Not yet" is "Still learning".
 - A student with no tag sees nothing about tags.
+- At sign-up, a batch's card has its name, days and time, and nothing else.
 - For chest pain or pressure, fainting or severe breathlessness, Sadhana's notes say to call 112 at once.
 - The teacher sets a class's time with AM and PM, not as "18:30".
 - The backend asks for two more permissions, for the files it makes itself in the studio's Google Drive.

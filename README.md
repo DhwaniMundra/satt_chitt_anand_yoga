@@ -201,8 +201,10 @@ flowchart LR
 - What a student says about themselves, and their photo, are for them and the teacher; the Sheet's Dashboard shows the
   answers only as counts.
 - **The benefits and cautions in the library** are drafts, written with AI from published texts, and students see a pose's only
-  once the teacher has confirmed them. **The cautions in the companion's notes**, and on the card "Before you try this" under
-  its answers, come from the same kind of texts and are general guidance. No yoga teacher or doctor has read any of them yet.
+  once the teacher has confirmed them. None is confirmed yet. **The cautions in the companion's notes**, and on the card
+  "Before you try this" under its answers, come from the same kind of texts and are general guidance. The teacher has read the
+  card's lines and agrees with them; thirteen were added after that, and the teacher has not answered on those yet. No doctor or
+  physiotherapist has read any of these texts.
 - **How often Gemma is right:** TO FILL (v1.2's numbers, read by hand; waits for the last run, under way). In v1.1, 18 of 21 answers held, and 12 of 18 to
   questions it had not been tried on ([every answer](docs/evals/companion_v1.1_phone.md)). Questions typed in Hindi or Marathi with Latin letters fail most.
   So nothing that matters depends on it: the app itself shows every strain, and what people wrote.
