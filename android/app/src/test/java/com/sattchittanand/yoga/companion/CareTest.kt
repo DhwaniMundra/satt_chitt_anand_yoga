@@ -208,6 +208,108 @@ class CareTest {
         assertEquals(wrong.joinToString("\n", "\n"), 0, wrong.size)
     }
 
+    /** One whose every pose has a strain with a note, and the teacher's words. */
+    private inner class Followed : Nothing() {
+        override fun practice(days: Int, lang: String) = mapOf<String, Any?>("items_on_own" to listOf(mapOf("asana" to "Vajrasana", "times" to 3, "pain_times" to 2)))
+        override fun itemProgress(key: String) = mapOf<String, Any?>("in_class" to 7, "solo" to 0, "strain_or_pain" to mapOf("times" to 2, "last" to "2026-12-19"),
+            "entries" to listOf(mapOf("at" to "2026-12-19T01:30:00Z", "reaction" to 3, "pain" to 1, "note" to "Left knee")),
+            "feedback" to listOf(mapOf("at" to "2026-12-31T04:00:00Z", "text" to "Much steadier this week.")))
+    }
+
+    /** The reply to [message] as the chat shows it, Gemma saying [says]. */
+    private fun replied(message: String, lang: String, says: (Tools) -> String = { "…" }): ChatLine = runBlocking {
+        companion.reply(User(1, "Asha Patil", "", "student", "approved", null), Followed(), message, lang, emptyList(), null, null) { _, _, _, tools -> says(tools) }
+    }
+
+    /** Who should not do each pose, or how they should change it, as the notes have it in each language: copied from them by
+     *  hand. */
+    private val cautions = mapOf(
+        "tadasana" to listOf(
+            Caution("Tadasana (mountain)", "Stand by a wall if unsteady."),
+            Caution("ताडासन", "संतुलन न बने तो दीवार के पास खड़े हों।"),
+            Caution("ताडासन", "तोल जात असल्यास भिंतीजवळ उभे राहा.")),
+        "vrikshasana" to listOf(
+            Caution("Vrikshasana (tree)", "Not with vertigo or arthritis, or in the last months of pregnancy; with high blood pressure, hands at the chest."),
+            Caution("वृक्षासन", "चक्कर की बीमारी या गठिया हो तो, और गर्भावस्था के आख़िरी महीनों में न करें; उच्च रक्तचाप हो तो हाथ छाती के सामने रखें।"),
+            Caution("वृक्षासन", "चक्कर येण्याचा त्रास किंवा संधिवात असल्यास, आणि गरोदरपणाच्या शेवटच्या महिन्यांत करू नका; उच्च रक्तदाब असल्यास हात छातीसमोर ठेवा.")),
+        "trikonasana" to listOf(
+            Caution("Trikonasana (triangle)", "Not with back pain, a slipped disc or sciatica."),
+            Caution("त्रिकोणासन", "पीठ दर्द, स्लिप डिस्क या सायटिका हो तो न करें।"),
+            Caution("त्रिकोणासन", "पाठदुखी, स्लिप डिस्क किंवा सायटिका असल्यास करू नका.")),
+        "bhujangasana" to listOf(
+            Caution("Bhujangasana (cobra)", "Not when pregnant, or with a back injury, a hernia or a stomach ulcer; with high blood pressure, only with Ramit ji."),
+            Caution("भुजंगासन", "गर्भावस्था में, या पीठ में चोट, हर्निया या पेट का अल्सर हो तो न करें; उच्च रक्तचाप हो तो केवल रमित जी के साथ करें।"),
+            Caution("भुजंगासन", "गरोदरपणात, किंवा पाठीला दुखापत, हर्निया किंवा पोटाचा अल्सर असल्यास करू नका; उच्च रक्तदाब असल्यास फक्त रमित जींसोबत करा.")),
+        "adho_mukha_svanasana" to listOf(
+            Caution("Adho Mukha Svanasana (downward dog)", "Not with high blood pressure, heart disease or glaucoma."),
+            Caution("अधोमुख श्वानासन", "उच्च रक्तचाप, हृदय रोग या काला मोतिया हो तो न करें।"),
+            Caution("अधोमुख श्वानासन", "उच्च रक्तदाब, हृदयविकार किंवा काचबिंदू असल्यास करू नका.")),
+        "setu_bandhasana" to listOf(
+            Caution("Setu Bandhasana (bridge)", "Not when pregnant, or with high blood pressure, heart disease, a hernia, a stomach ulcer, a slipped disc, sciatica, or a neck or back injury. " +
+                "For a stiff back, only in class with Ramit ji."),
+            Caution("सेतुबन्धासन", "गर्भावस्था में, या उच्च रक्तचाप, हृदय रोग, हर्निया, पेट का अल्सर, स्लिप डिस्क, सायटिका, या गर्दन या पीठ में चोट हो तो न करें। " +
+                "पीठ की अकड़न में केवल कक्षा में रमित जी के साथ करें।"),
+            Caution("सेतुबन्धासन", "गरोदरपणात, किंवा उच्च रक्तदाब, हृदयविकार, हर्निया, पोटाचा अल्सर, स्लिप डिस्क, सायटिका, किंवा मान किंवा पाठीला दुखापत असल्यास करू नका. " +
+                "पाठीच्या ताठरपणासाठी फक्त वर्गात रमित जींसोबत करा.")),
+        "marjaryasana" to listOf(
+            Caution("Marjaryasana-Bitilasana (cat-cow)", "Stop if it hurts."),
+            Caution("मार्जारासन", "दर्द हो तो रुक जाएँ।"),
+            Caution("मार्जारासन", "दुखल्यास थांबा.")),
+        "shashankasana" to listOf(
+            Caution("Shashankasana (hare pose, like child's pose)", "Not with high blood pressure, heart disease, glaucoma, vertigo, arthritis, a slipped disc or sciatica, or with back, neck or knee pain."),
+            Caution("शशांकासन (बालासन जैसा)", "उच्च रक्तचाप, हृदय रोग, काला मोतिया, चक्कर की बीमारी, गठिया, स्लिप डिस्क या सायटिका हो, या पीठ, गर्दन या घुटनों में दर्द हो तो न करें।"),
+            Caution("शशांकासन", "उच्च रक्तदाब, हृदयविकार, काचबिंदू, चक्कर येण्याचा त्रास, संधिवात, स्लिप डिस्क किंवा सायटिका असल्यास, किंवा पाठ, मान किंवा गुडघे दुखत असताना करू नका.")),
+        "shavasana" to listOf(
+            Caution("Shavasana (corpse pose)", "When more than three months pregnant, lie on the left side; with low blood pressure, ask Ramit ji first."),
+            Caution("शवासन", "गर्भावस्था के तीन महीने बाद बाईं करवट लेटें; कम रक्तचाप हो तो पहले रमित जी से पूछें।"),
+            Caution("शवासन", "गरोदरपणाच्या तिसऱ्या महिन्यानंतर पाठीवर न झोपता डाव्या कुशीवर झोपा. कमी रक्तदाब असल्यास आधी रमित जींना विचारा.")),
+        "sukhasana" to listOf(
+            Caution("Sukhasana (easy seated pose)", "With knee, hip or back pain, sit on a chair."),
+            Caution("सुखासन", "घुटने, कूल्हे या पीठ में दर्द हो तो कुर्सी पर बैठें।"),
+            Caution("सुखासन", "गुडघे, नितंब किंवा पाठ दुखत असल्यास खुर्चीवर बसा.")),
+    )
+
+    @Test fun theCardBeginsWithWhoShouldNotDoThePoseInTheNotesOwnWords() {
+        val lines = NOTES.retriever.sections.single { it.title == POSES }.text.lines().count { it.startsWith("- ") }
+        assertEquals("a pose added to the notes, or taken out", lines, cautions.size)
+        val names = library.associateBy { it.key } + ("marjaryasana" to ItemName("marjaryasana", "मार्जारासन", "Marjaryasana", "Cat-cow", emptyList()))
+        for ((key, said) in cautions) {
+            val pose = names.getValue(key)
+            assertEquals(said[0], replied("Can I do ${pose.name}? I have a fever", "en").cautions.single())
+            assertEquals(said[1], replied("मुझे बुखार है, क्या मैं ${pose.sanskrit} करूँ?", "hi").cautions.single())
+            assertEquals(said[2], replied("मला ताप आहे, मी ${pose.sanskrit} करू का?", "mr").cautions.single())
+            assertEquals(said[1], replied("Kya main ${pose.name} kar sakti hoon?", "hi").cautions.single())
+        }
+        for ((message, lang, no) in listOf(
+            Triple("I have a stomach ulcer. Can I do Bhujangasana?", "en", "Not when pregnant, or with a back injury, a hernia or a stomach ulcer"),
+            Triple("How do I do Vrikshasana with vertigo?", "en", "Not with vertigo or arthritis"),
+            Triple("Mujhe glaucoma hai. Kya main Adho Mukha Svanasana kar sakti hoon?", "hi", "काला मोतिया हो तो न करें"),
+            Triple("Mala hernia aahe. Mi Setu Bandhasana karu shakte ka?", "mr", "हर्निया, पोटाचा अल्सर, स्लिप डिस्क, सायटिका, किंवा मान किंवा पाठीला दुखापत असल्यास करू नका"),
+        )) assertTrue(message, no in replied(message, lang).cautions.single().text)
+        assertEquals("both", listOf("Vrikshasana (tree)", "Bhujangasana (cobra)"), replied("Tree pose or cobra with arthritis?", "en").cautions.map { it.pose })
+        for (message in listOf("I have arthritis, should I do Vajrasana?", "I have a hernia. What should I avoid?", "How is my bridge pose going?", "Which class tomorrow?"))
+            assertEquals(message, emptyList<Caution>(), replied(message, "en").cautions)
+    }
+
+    /** "Much steadier this week" under "I have arthritis, should I do Vajrasana?" would read as a yes. */
+    @Test fun howAPoseHasGoneShowsOnlyWhereThatIsAsked() {
+        fun ChatLine.record() = listOf(steps.size, quotes.size, pains.size)
+        for ((message, lang) in listOf("How has my Vajrasana been?" to "en", "What did the teacher say about my bridge pose?" to "en", "मेरा वज्रासन कैसा चल रहा है?" to "hi", "Mera vajrasan kaisa chal raha hai?" to "hi",
+            "माझे वज्रासन कसे चालले आहे?" to "mr")) assertEquals(message, listOf(1, 2, 1), replied(message, lang).record())
+        assertEquals("looked up by Gemma herself", listOf(1, 2, 1), replied("Is my cobra getting easier?", "en") { it.asanaProgress("cobra"); "…" }.record())
+        for ((message, lang) in listOf("I have arthritis, should I do Vajrasana?" to "en", "How do I do the bridge pose?" to "en", "How has my bridge pose been since my back pain?" to "en",
+            "Mujhe gathiya hai. Kya main Vajrasana karun?" to "hi", "मैं वृक्षासन कैसे करूँ?" to "hi", "मला संधिवात आहे, मी वज्रासन करू का?" to "mr", "मी भुजंगासन कसे करू?" to "mr")) {
+            val reply = replied(message, lang) { it.asanaProgress("vajrasana"); "…" }
+            assertEquals(message, listOf(0, 0, 0), reply.record())
+            assertTrue(message, reply.care != null)
+        }
+        // Nor does she then say that it is below.
+        for ((lang, below) in listOf("en" to "Teacher One's own words are just below.", "hi" to "शिक्षक एक के शब्द नीचे हैं।", "mr" to "शिक्षक एक यांचे शब्द खाली आहेत."))
+            assertEquals("Ask first.", replied("I have arthritis, should I do Vajrasana?", lang) { it.asanaProgress("vajrasana"); "Ask first. $below" }.text)
+        assertEquals("It is steady. Teacher One's own words are just below.", replied("How has my Vajrasana been?", "en") { "It is steady. Teacher One's own words are just below." }.text)
+        assertEquals("the week's strains stay", 1, replied("My knee hurts. Which poses hurt it this week?", "en") { it.getMyPractice(7); "…" }.strains.size)
+    }
+
     /** What the pose's own line says of the illness is in what she is handed and, where the illness has a card of its own, on
      *  the card too. */
     @Test fun aPosesOwnCautionIsInTheNotesAndOnTheCard() {

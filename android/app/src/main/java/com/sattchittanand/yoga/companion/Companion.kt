@@ -354,6 +354,9 @@ class Tools(
     /** What was written about each item looked up, for the app to show under the reply. */
     val quotes = mutableListOf<Quote>()
 
+    /** [reply] without the sentence that those words are below ([wordsBelow]), for where the app does not show them. */
+    fun withoutPointer(reply: String): String = quotes.fold(reply) { said, quote -> said.replace(wordsBelow(quote, teacher, lang), "") }.trim().ifEmpty { reply }
+
     /** How each item looked up went the last few times, for the app to show there too. */
     val steps = mutableListOf<Step>()
 
@@ -654,7 +657,7 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
         val careful = illnessNamed(message, ofPose) ?: named?.takeIf { Care.of(it) != null }
             ?: section(POSES).takeIf { ofPose || namesIllness(message) && !asksWhatHurt(message) }
         if (careful == null) return listOfNotNull(if (WHO.containsMatchIn(message)) section(ASSISTANT) else named).map { Extract(it, notes.text(it, lang)) }
-        val lines = if (careful.title == POSES) "" else poseLines(message, lang)
+        val lines = if (careful.title == POSES) "" else poseLines(message, lang).joinToString("\n")
         return listOfNotNull(Extract(careful, notes.text(careful, lang)), lines.ifEmpty { null }?.let { Extract(section(POSES), it) },
             named?.takeIf { Care.of(it) == null && it.title != ASSISTANT }?.let { Extract(it, notes.text(it, lang)) })
     }
@@ -662,15 +665,23 @@ class PracticeCompanion(private val notes: StudioNotes, private val studioName: 
     private fun section(title: String): Section = notes.retriever.sections.first { it.title == title }
 
     /** The lines of the notes on the poses for those [message] names, in any language, each with who should skip it. */
-    private fun poseLines(message: String, lang: String): String {
+    private fun poseLines(message: String, lang: String): List<String> {
         fun lines(text: String) = text.split(Regex("^(?=- )", RegexOption.MULTILINE)).filter { it.startsWith("- ") }.map { it.trim() }
         val poses = section(POSES)
         val asked = phrases(message).map(::foldName).map { ALSO_CALLED[it] ?: it }.toSet()
         val named = listOf("en", "hi", "mr").flatMap { each ->
             lines(notes.text(poses, each)).withIndex().filter { (_, line) -> line.substringBefore(':').split(POSE_NAMES).any { foldName(it).isNotEmpty() && foldName(it) in asked } }.map { it.index }
         }.toSortedSet()
-        return lines(notes.text(poses, lang)).filterIndexed { i, _ -> i in named }.joinToString("\n")
+        return lines(notes.text(poses, lang)).filterIndexed { i, _ -> i in named }
     }
+
+    /** What those lines say of who should not do the pose, or how they should change it, word for word: for the card, as
+     *  Gemma may say only to ask a doctor. */
+    fun cautions(message: String, lang: String): List<Caution> = poseLines(message, lang).map { line ->
+        val words = line.removePrefix("- ").replace(Regex("\\s+"), " ")
+        val pose = words.substringBefore(':').let { if (lang == "en") it else it.replace(Regex(" \\([^)]*[a-z][^)]*\\)"), "") } // no English gloss
+        Caution(pose, words.substringAfter(": ").split(Regex("(?<=[.।]) ")).filter { namesIllness(it) || UNSTEADY.containsMatchIn(it) }.joinToString(" "))
+    }.filter { it.text.isNotEmpty() }
 
     /** The care to show under the reply to [message]: that of the illness it names; else, of the health topics in the notes
      *  Gemma was given for it, the one that fits the message best, one with lines of its own before [Care.ANY_POSE]; null
@@ -695,6 +706,8 @@ class Extract(val from: Section, val text: String)
 
 /** Where the names end in "- Shashankasana (hare pose, like child's pose): …". */
 private val POSE_NAMES = Regex("[(),]|(?<=asana)-|^- |\\blike | जैसा| सारखे")
+/** What those lines name as a reason for care that a message need not: poor balance, and in Marathi a stiff back. */
+private val UNSTEADY = Regex("unsteady|संतुलन न बने|तोल जात|ताठरपण")
 /** Other names of those poses, as [foldName] reduces them. */
 private val ALSO_CALLED = mapOf("bal" to "shashank", "sav" to "shav", "setubandha" to "setubandh", "downdog" to "downwarddog", "downwardfacingdog" to "downwarddog")
 /** How Gemma is to answer from notes that leave poses out. */

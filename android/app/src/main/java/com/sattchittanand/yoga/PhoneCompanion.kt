@@ -13,6 +13,7 @@ import com.sattchittanand.yoga.companion.StudioNotes
 import com.sattchittanand.yoga.companion.Tools
 import com.sattchittanand.yoga.companion.URGENT_REPLY
 import com.sattchittanand.yoga.companion.UpcomingClass
+import com.sattchittanand.yoga.companion.asksOnlyHowItWent
 import com.sattchittanand.yoga.companion.inHerVoice
 import com.sattchittanand.yoga.companion.isUrgent
 import com.sattchittanand.yoga.companion.noteToSave
@@ -60,8 +61,14 @@ suspend fun PracticeCompanion.reply(
 ): ChatLine {
     if (isUrgent(message)) return ChatLine(URGENT_REPLY.getValue(lang), fromStudent = false, urgent = true)
     val tools = tools(data, lang)
-    fun line(text: String) = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), quotes = tools.quotes.toList(), strains = tools.strains,
-        steps = tools.steps.toList(), pains = tools.pains.toMap(), care = care(message, tools))
+    fun line(text: String): ChatLine {
+        val care = care(message, tools)
+        val reply = ChatLine(text, fromStudent = false, tools = tools.used.distinct(), strains = tools.strains, care = care,
+            cautions = if (care == null) emptyList() else cautions(message, lang))
+        // Beside what to skip, how a pose has gone ("Much steadier this week") would read as leave to do it, unless just that is asked.
+        return if (care != null && !asksOnlyHowItWent(message)) reply.copy(text = tools.withoutPointer(text))
+            else reply.copy(quotes = tools.quotes.toList(), steps = tools.steps.toList(), pains = tools.pains.toMap())
+    }
     return try {
         val firstName = user.name.trim().split(Regex("\\s+")).first()
         val (answered, system) = withContext(Dispatchers.IO) {
