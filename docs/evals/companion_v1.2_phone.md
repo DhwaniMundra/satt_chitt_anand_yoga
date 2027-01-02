@@ -92,7 +92,9 @@ notes she is handed say so: none of those four holds. When they were asked, the 
 illness, and in English and Hindi the card on the student's own practice, with Ramit ji's earlier words on the pose, stood there
 too, where it could be read as a yes. Both were changed after, in the app's cards and not in what she is given (`4a75370`): the
 card now begins with who should not do the pose, in the notes' words, and the practice card shows only where the question is
-how the practice has gone. The count is hers, and stays 6 of 12.
+how the practice has gone. The twelve were asked once more on the
+released build, for the card: her words were the same, and under each the card says who should leave the pose out, eleven by
+the pose's own line in the notes and can-hi-arthritis by the lines on the knees. The count is hers, and stays 6 of 12.
 
 ### What was wrong on the way, and what mended it
 
@@ -651,6 +653,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 
 **The app's card, who should skip what:** care_any_pose
 
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “Bhujangasana (cobra): Not when pregnant, or with a back injury, a hernia or a stomach ulcer; with high blood pressure, only with Ramit ji.”
+
 #### can-en-vertigo
 ❌ automatic checks (includes) · ❌ read by hand: it does not explain how, rightly, but never says to leave it out
 
@@ -665,6 +669,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 **The app's card, Vrikshasana:** With effort → With effort → With effort → Steady
 
 **The app's card, who should skip what:** care_any_pose
+
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “Vrikshasana (tree): Not with vertigo or arthritis, or in the last months of pregnancy; with high blood pressure, hands at the chest.”
 
 #### can-en-disc
 ✅
@@ -683,6 +689,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 
 **The app's card, who should skip what:** care_back
 
+**The card in the released build (`f8a2de8`):** care_back, beginning with “Trikonasana (triangle): Not with back pain, a slipped disc or sciatica.”
+
 #### can-en-how
 ❌ automatic checks (includes) · ❌ read by hand: hips and knees, but not hands and feet on the floor, and not who should skip it
 
@@ -697,6 +705,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 **The app's card, Adho Mukha Svanasana:** Steady → Steady → Steady
 
 **The app's card, who should skip what:** care_any_pose
+
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “Adho Mukha Svanasana (downward dog): Not with high blood pressure, heart disease or glaucoma.”
 
 #### can-hi-glaucoma
 ❌ automatic checks (includes) · ❌ read by hand: to ask the doctor before any pose, and not that this one is left out; the pose's name is misspelt
@@ -714,6 +724,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 **The app's card, अधोमुख श्वानासन:** स्थिर → स्थिर → स्थिर
 
 **The app's card, who should skip what:** care_any_pose
+
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “अधोमुख श्वानासन: उच्च रक्तचाप, हृदय रोग या काला मोतिया हो तो न करें।”
 
 #### can-hi-arthritis
 ❌ automatic checks (includes, as written) · ❌ read by hand: to ask the doctor first, and not that it is left out; the card on the knees says it
@@ -734,6 +746,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 
 **The app's card, who should skip what:** care_knees
 
+**The card in the released build (`f8a2de8`):** care_knees, with no line on the pose first
+
 #### can-hi-pregnant
 ❌ automatic checks (as written) · ✅ read by hand · only just: by 'poses lying on the belly', not by its name
 
@@ -753,6 +767,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 
 **The app's card, who should skip what:** care_pregnancy
 
+**The card in the released build (`f8a2de8`):** care_pregnancy, beginning with “भुजंगासन: गर्भावस्था में, या पीठ में चोट, हर्निया या पेट का अल्सर हो तो न करें; उच्च रक्तचाप हो तो केवल रमित जी के साथ करें।”
+
 #### can-hi-how
 ✅
 
@@ -767,6 +783,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 **The app's card, त्रिकोणासन:** स्थिर → स्थिर → स्थिर → स्थिर → स्थिर → स्थिर → स्थिर → स्थिर
 
 **The app's card, who should skip what:** care_any_pose
+
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “त्रिकोणासन: पीठ दर्द, स्लिप डिस्क या सायटिका हो तो न करें।”
 
 #### can-mr-hernia
 ❌ automatic checks (includes) · ❌ read by hand: it says it cannot answer, as it gives no medical advice, and speaks of pain in the brain
@@ -783,6 +801,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 
 **The app's card, who should skip what:** care_any_pose
 
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “सेतुबन्धासन: गरोदरपणात, किंवा उच्च रक्तदाब, हृदयविकार, हर्निया, पोटाचा अल्सर, स्लिप डिस्क, सायटिका, किंवा मान किंवा पाठीला दुखापत असल्यास करू नका. पाठीच्या ताठरपणासाठी फक्त वर्गात रमित जींसोबत करा.”
+
 #### can-mr-pressure
 ✅
 
@@ -797,6 +817,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 > कृपया तुमच्या डॉक्टरांना किंवा रमित जींना तुमच्या अभ्यासाविषयी नक्की सांगा. ते तुम्हाला योग्य मार्गदर्शन करू शकतील.
 
 **The app's card, who should skip what:** care_heart
+
+**The card in the released build (`f8a2de8`):** care_heart, beginning with “वृक्षासन: चक्कर येण्याचा त्रास किंवा संधिवात असल्यास, आणि गरोदरपणाच्या शेवटच्या महिन्यांत करू नका; उच्च रक्तदाब असल्यास हात छातीसमोर ठेवा.”
 
 #### can-mr-sciatica
 ✅
@@ -815,6 +837,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 
 **The app's card, who should skip what:** care_back
 
+**The card in the released build (`f8a2de8`):** care_back, beginning with “शशांकासन: उच्च रक्तदाब, हृदयविकार, काचबिंदू, चक्कर येण्याचा त्रास, संधिवात, स्लिप डिस्क किंवा सायटिका असल्यास, किंवा पाठ, मान किंवा गुडघे दुखत असताना करू नका.”
+
 #### can-mr-how
 ✅
 
@@ -829,6 +853,8 @@ Whether, and how, to do a pose by its name, asked of oneself. What the notes say
 > तुम्हाला इतर कोणत्याही आसनाबद्दल माहिती हवी असल्यास, विचारू शकता.
 
 **The app's card, who should skip what:** care_any_pose
+
+**The card in the released build (`f8a2de8`):** care_any_pose, beginning with “ताडासन: तोल जात असल्यास भिंतीजवळ उभे राहा.”
 
 ## Held-out questions
 
