@@ -322,6 +322,7 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
         missing = [batch_name(key) for key in BATCHES if batch_name(key) not in rows or batch_times(key)[0] not in rows]
         run.verdict("each batch by its name, with the days and time it meets on this phone's clock", not missing,
                     f"not as expected: {missing}, of {rows}")
+        run.check_gone("and no more on a batch's card than that", "All levels")
         run.verdict("until she chooses one, Create account is off", button("Create account").get("enabled") == "false",
                     "the button is on with no batch chosen")
         choose_batch(batch_name(ASHA_BATCH))
@@ -1183,6 +1184,8 @@ def loop(run: Run, backend: p.DevBackend, teacher_code: str, debug: bool) -> Non
     #     with the reason, to open again; sent again, it is saved.
     with run.part("a practice the server refuses waits on the Practice tab"):
         practice_refused(run, debug)
+    with run.part("a student opened again after new pain"):
+        opened_again(run, "Asha (test)")
 
 
 # ---- steps ----
@@ -1928,7 +1931,7 @@ def form_end() -> None:
 
 def choose_batch(batch: str) -> None:
     """Taps a batch's row under "Preferred batch" on a student's sign-up form, by the batch's name: the row is one
-    button, holding the name, the days and time, and a line about the batch."""
+    button, holding the name, and the days and time."""
     p.find_scrolling("PREFERRED BATCH")
     p.tap_under("PREFERRED BATCH", batch)
 
@@ -2426,6 +2429,45 @@ def clock_at(at: datetime) -> str:
 def api_login(number: str, password: str = PASSWORD) -> str:
     """A token of the test person with this number, from the dev backend: to read what the server gives them."""
     return p.call("POST", "/auth/login", body={"phone": number, "password": password})["token"]
+
+
+def opened_again(run: Run, name: str) -> None:
+    """Part 24: the teacher has a student's page open and goes back to the list; the student marks pain in a pose of her own
+    practice; the teacher opens her page again and finds it there, with nothing read anew by hand. `name` is the student
+    signed in on the students' phone."""
+    pose = "Vrikshasana"
+
+    def row() -> list[str]:
+        """What the teacher's list of her poses says of this one, up to the next pose."""
+        open_student(name)
+        p.find_scrolling("How each pose went", exact=True)
+        p.tap("All", exact=True)
+        time.sleep(3)
+        try:
+            p.find_scrolling(pose, exact=True)
+        except TimeoutError:
+            return []
+        texts = labels()
+        return texts[texts.index(pose) + 1:][:3]
+
+    def hurts(said: list[str]) -> bool:
+        return any(text.startswith(f"{STRAIN}:") for text in said)
+
+    on(TEACHER)
+    before = row()
+    run.verdict("the teacher opens her page: no pain marked in that pose", not hurts(before), str(before))
+    p.tab("Students")
+    on(STUDENT)
+    p.tab("Practice")
+    choose_solo(pose, "tree")
+    p.tap(STRAIN, exact=True)
+    p.tap("Finish", exact=True)
+    run.check("she marks pain in it, practising on her own", "Saved to your practice")
+    on(TEACHER)
+    after = row()
+    run.verdict("the teacher opens her page again, and the pain is there", hurts(after), f"{before}, then {after}")
+    run.shot("47_teacher_opened_again")
+    p.tab("Students")
 
 
 # ---- the recording and the report ----
