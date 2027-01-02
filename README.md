@@ -1,7 +1,7 @@
 # Satt Chitt Anand
 
-An Android app for live online yoga classes, in English, Hindi and Marathi: students record how each pose felt, and the
-teacher sees any strain or pain and replies.
+**A yoga class tracker for Android,** in English, Hindi and Marathi. Students record how each pose felt in their live online
+class, and the teacher sees any strain or pain and replies.
 
 [![Latest release](https://img.shields.io/github/v/release/DhwaniMundra/satt_chitt_anand_yoga?label=release&color=3F5B45)](https://github.com/DhwaniMundra/satt_chitt_anand_yoga/releases/latest) ![Android 8 or later](https://img.shields.io/badge/Android-8%2B-3F5B45) ![English, Hindi, Marathi](https://img.shields.io/badge/languages-English%20%C2%B7%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80%20%C2%B7%20%E0%A4%AE%E0%A4%B0%E0%A4%BE%E0%A4%A0%E0%A5%80-3F5B45)
 
