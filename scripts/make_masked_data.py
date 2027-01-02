@@ -1,6 +1,6 @@
 """Makes MASKED data for the studio's first ten days with the app in class, Saturday 21 to Monday 30 November 2026,
-and draws it for the README. Nothing in it is real: the 19 students are invented first names, and every mood,
-reaction, note and practice is drawn at random around a few small stories. It is modelled on how the class uses the
+and draws it for docs/masked_data/README.md. Nothing in it is real: the 19 students are invented first names, and every
+mood, reaction, note and practice is drawn at random around a few small stories. It is modelled on how the class uses the
 app, to show that use, since the real class's data stays with the studio. The same seed gives the same files on every
 run.
 
